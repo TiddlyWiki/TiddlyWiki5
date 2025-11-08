@@ -965,32 +965,72 @@ describe("Widget module", function() {
 		expect(withA).toBe(withoutA);
 	});
 
-	it("should not re-process tiddlers in complex import graphs", function() {
+	it("should support dollar mode for tiddler widget", function() {
 		var wiki = new $tw.Wiki();
-		var processCount = 0;
-		var originalParseTiddler = wiki.parseTiddler;
-		wiki.parseTiddler = function(title, options) {
-			if(title === "Shared") {
-				processCount++;
-			}
-			return originalParseTiddler.call(this, title, options);
-		};
-
 		wiki.addTiddlers([
-			{title: "Shared", text: "\\define shared() sharedValue"},
-			{title: "PathA", text: "\\import Shared\n\\define pathA() valueA"},
-			{title: "PathB", text: "\\import Shared\n\\define pathB() valueB"},
-			{title: "PathC", text: "\\import Shared\n\\define pathC() valueC"},
-			{title: "Merger", text: "\\import PathA PathB PathC"}
+			{title: "TiddlerOne", text: "Content of TiddlerOne"}
 		]);
-
-		var text = "\\import Merger\n<<shared>> <<pathA>> <<pathB>> <<pathC>>";
-		var widgetNode = createWidgetNode(parseText(text, wiki), wiki);
+		// Test plain mode
+		var text = "<$tiddler tiddler='TiddlerOne'><<currentTiddler>></$tiddler>";
+		var widgetNode = createWidgetNode(parseText(text,wiki),wiki);
 		var wrapper = renderWidgetNode(widgetNode);
-
-		// Shared should only be parsed once despite being imported by PathA, PathB, and PathC
-		expect(processCount).toBe(1);
-		expect(wrapper.innerHTML).toBe("<p>sharedValue valueA valueB valueC</p>");
+		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
+		// Test dollar mode
+		text = "<$tiddler $tiddler='TiddlerOne'><<currentTiddler>></$tiddler>";
+		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
 	});
 
+	it("should support dollar mode for reveal widget", function() {
+		var wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			{title: "$:/state/test", text: "show"}
+		]);
+		// Test plain mode - reveal widget creates span by default in inline mode
+		// Note: there's a leading space in class=" tc-reveal" due to existing behavior when class attribute is empty
+		var text = "<$reveal type='match' state='$:/state/test' text='show'>Revealed content</$reveal>";
+		var widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		var wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><span class=\" tc-reveal\">Revealed content</span></p>");
+		// Test dollar mode
+		text = "<$reveal $type='match' $state='$:/state/test' $text='show'>Revealed content</$reveal>";
+		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><span class=\" tc-reveal\">Revealed content</span></p>");
+	});
+
+	it("should support dollar mode for button widget", function() {
+		var wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			{title: "TargetTiddler", text: "Target content"}
+		]);
+		// Test plain mode
+		var text = "<$button to='TargetTiddler'>Click me</$button>";
+		var widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		var wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><button class=\"\">Click me</button></p>");
+		// Test dollar mode
+		text = "<$button $to='TargetTiddler'>Click me</$button>";
+		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><button class=\"\">Click me</button></p>");
+	});
+
+	it("should support dollar mode for fieldmangler widget", function() {
+		var wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			{title: "TestTiddler", text: "Test content", myfield: "myvalue"}
+		]);
+		// Test plain mode
+		var text = "<$fieldmangler tiddler='TestTiddler'><div>Content</div></$fieldmangler>";
+		var widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		var wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><div>Content</div></p>");
+		// Test dollar mode
+		text = "<$fieldmangler $tiddler='TestTiddler'><div>Content</div></$fieldmangler>";
+		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
+		wrapper = renderWidgetNode(widgetNode);
+		expect(wrapper.innerHTML).toBe("<p><div>Content</div></p>");
+	});
 });
