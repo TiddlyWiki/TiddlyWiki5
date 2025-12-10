@@ -939,6 +939,68 @@ exports.makeDataUri = function(text,type,_canonical_uri) {
 };
 
 /*
+Useful for finding out the fully escaped CSS selector equivalent to a given tag. For example:
+
+$tw.utils.tagToCssSelector("$:/tags/Stylesheet") --> tc-tagged-\%24\%3A\%2Ftags\%2FStylesheet
+*/
+exports.tagToCssSelector = function(tagName) {
+	return "tc-tagged-" + encodeURIComponent(tagName).replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^`{\|}~,]/mg,function(c) {
+		return "\\" + c;
+	});
+};
+
+/*
+Return a Set of all tiddler titles that are descendants in the tag tree rooted at the given tag.
+The input tag itself is not included in the returned Set.
+*/
+exports.getTagDescendants = function(wiki,rootTag) {
+	wiki = wiki || $tw.wiki;
+	var results = new Set();
+	if(!rootTag) {
+		return results;
+	}
+	function collect(title) {
+		var tagged = wiki.getTiddlersWithTag(title) || [];
+		for(var index = 0; index < tagged.length; index++) {
+			var childTitle = tagged[index];
+			if(!results.has(childTitle)) {
+				results.add(childTitle);
+				collect(childTitle);
+			}
+		}
+	}
+	collect(rootTag);
+	return results;
+};
+
+/*
+IE does not have sign function
+*/
+exports.sign = Math.sign || function(x) {
+	x = +x; // convert to a number
+	if(x === 0 || isNaN(x)) {
+		return x;
+	}
+	return x > 0 ? 1 : -1;
+};
+
+/*
+IE does not have an endsWith function
+*/
+exports.strEndsWith = function(str,ending,position) {
+	if(str.endsWith) {
+		return str.endsWith(ending,position);
+	} else {
+		if(typeof position !== 'number' || !isFinite(position) || Math.floor(position) !== position || position > str.length) {
+			position = str.length;
+		}
+		position -= ending.length;
+		var lastIndex = str.indexOf(ending, position);
+		return lastIndex !== -1 && lastIndex === position;
+	}
+};
+
+/*
 Return system information useful for debugging
 */
 exports.getSystemInfo = function(str,ending,position) {
