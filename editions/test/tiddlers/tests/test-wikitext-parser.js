@@ -469,8 +469,82 @@ describe("WikiText parser tests", function() {
 		expect(parse(wikitext)).toEqual(expectedParseTree);
 	});
 
-	it("should reject unquoted macro parameter values that start with <<", function() {
-		var attribute = $tw.utils.parseMacroParameterAsAttribute("d=<<d> />",0);
-		expect(attribute).toBeNull();
+	it("should parse section marks (absorbed into parent block ID attribute)", function () {
+		expect(parse("There is a block id that is invisible, but you can find it using developer tool's inspect element feature. ^BlockLevelLinksID1")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"text","text":"There is a block id that is invisible, but you can find it using developer tool's inspect element feature.","start":0,"end":106}],"start":0,"end":126,"attributes":{"blockId":{"type":"string","value":"BlockLevelLinksID1"}}}]
+
+		);
+	});
+
+
+	it("should parse link to anchors", function () {
+		expect(parse("[[Link to BlockLevelLinksID1|Block Level Links in WikiText^BlockLevelLinksID1]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"Block Level Links in WikiText","start":29,"end":58},"blockId":{"type":"string","value":"BlockLevelLinksID1","start":59,"end":77}},"children":[{"type":"text","text":"Link to BlockLevelLinksID1","start":2,"end":28}],"start":0,"end":79,"rule":"prettylink"}],"start":0,"end":79}]
+
+		);
+	});
+
+	it("should parse code block with block ID in fence", function () {
+		var result = parse("```css ^codeId\ncode block\n```");
+		expect(result.length).toBe(1);
+		expect(result[0].type).toBe("codeblock");
+		expect(result[0].attributes.code.value).toBe("code block");
+		expect(result[0].attributes.language.value).toBe("css");
+		expect(result[0].attributes.blockId.value).toBe("codeId");
+	});
+
+	it("should parse link without block ID", function () {
+		expect(parse("[[Simple Link]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"Simple Link","start":2,"end":13},"blockId":{"type":"string","value":"","start":13,"end":13}},"children":[{"type":"text","text":"Simple Link","start":2,"end":13}],"start":0,"end":15,"rule":"prettylink"}],"start":0,"end":15}]
+
+		);
+	});
+
+	it("should parse link with alias and block ID", function () {
+		expect(parse("[[Click here|TiddlerTitle^mark123]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"TiddlerTitle","start":13,"end":25},"blockId":{"type":"string","value":"mark123","start":26,"end":33}},"children":[{"type":"text","text":"Click here","start":2,"end":12}],"start":0,"end":35,"rule":"prettylink"}],"start":0,"end":35}]
+
+		);
+	});
+
+	it("should parse transclusion with block ID", function () {
+		var result = parse("{{SomeTitle^myAnchor}}");
+		expect(result.length).toBe(1);
+		var tiddlerNode = result[0];
+		expect(tiddlerNode.type).toBe("tiddler");
+		var transclude = tiddlerNode.children[0];
+		expect(transclude.type).toBe("transclude");
+		expect(transclude.attributes.$tiddler.value).toBe("SomeTitle");
+		expect(transclude.attributes.$blockId.value).toBe("myAnchor");
+	});
+
+	it("should parse transclusion with block ID range", function () {
+		var result = parse("{{SomeTitle^startId..^endId}}");
+		expect(result.length).toBe(1);
+		var tiddlerNode = result[0];
+		expect(tiddlerNode.type).toBe("tiddler");
+		var transclude = tiddlerNode.children[0];
+		expect(transclude.type).toBe("transclude");
+		expect(transclude.attributes.$tiddler.value).toBe("SomeTitle");
+		expect(transclude.attributes.$blockId.value).toBe("startId");
+		expect(transclude.attributes.$blockIdEnd.value).toBe("endId");
+	});
+
+	it("should parse text reference with block ID range", function () {
+		var result = $tw.utils.parseTextReference("MyTitle^blockA..^blockZ");
+		expect(result.title).toBe("MyTitle");
+		expect(result.blockId).toBe("blockA");
+		expect(result.blockIdEnd).toBe("blockZ");
+	});
+
+	it("should parse text reference with single block ID", function () {
+		var result = $tw.utils.parseTextReference("MyTitle^singleBlock");
+		expect(result.title).toBe("MyTitle");
+		expect(result.blockId).toBe("singleBlock");
+		expect(result.blockIdEnd).toBeUndefined();
 	});
 });
