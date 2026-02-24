@@ -98,14 +98,13 @@ tags: $:/tags/Stylesheet
 .tc-tour-panel-controls .tc-tour-panel-list-button {
 	padding: 2px 8px;
 	border-radius: 1em;
-	color: <<color tour-chooser-button-foreground>>;
+	color: <<colour tour-chooser-button-foreground>>;
 	text-align: left;
 }
 
 .tc-tour-panel-controls .tc-tour-panel-list-button.tc-selected {
 	color: <<colour tour-chooser-button-selected-foreground>>;
-	fill: <<colour tour-chooser-button-selected-foreground>>;
-	background: <<color tour-chooser-button-selected-background>>;
+	background: <<colour tour-chooser-button-selected-background>>;
 }
 
 .tc-tour-panel-controls .tc-tour-panel-list-button:hover {
