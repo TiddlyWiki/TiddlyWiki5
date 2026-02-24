@@ -782,15 +782,17 @@ Returns an object with the following fields, all optional:
 exports.parseTextReference = function(textRef) {
 	// Check for ^anchor suffix before processing !! and ## separators
 	// ^anchor is only valid for wikitext text content and is mutually exclusive with !!field and ##index
-	// Supports range syntax: Title^start..^end (both anchors required for range)
+	// Supports range syntax: Title^start^end (both anchors required for range; ^ is safe separator
+	// since anchor ids cannot contain ^)
 	var anchor, anchorEnd, caretPos = textRef.indexOf("^");
 	if(caretPos !== -1) {
 		// Only treat as anchor if there's no !! or ## before the ^
 		var beforeCaret = textRef.substring(0,caretPos);
 		if(beforeCaret.indexOf("!!") === -1 && beforeCaret.indexOf("##") === -1) {
 			var anchorPart = textRef.substring(caretPos + 1);
-			// Check for range syntax: anchorStart..^anchorEnd
-			var rangeMatch = /^(\S+?)\.\.\^(\S+)$/.exec(anchorPart);
+			// Check for range syntax: anchorStart^anchorEnd
+			// Anchor ids cannot contain ^ so this split is unambiguous
+			var rangeMatch = /^([^\^]+)\^([^\^]+)$/.exec(anchorPart);
 			if(rangeMatch) {
 				anchor = rangeMatch[1];
 				anchorEnd = rangeMatch[2];
