@@ -579,8 +579,8 @@ exports.extractLinks = function(parseTreeRoot) {
 };
 
 /*
-Return an array of "title^blockId" strings for links with block IDs, plus plain titles.
-Used by the blockidlink back-indexer for block-level backlink tracking.
+Return an array of "title^anchor" strings for links with anchors, plus plain titles.
+Used by the anchorlink back-indexer for block-level backlink tracking.
 */
 exports.extractLinkDetails = function(parseTreeRoot) {
 	var details = [],
@@ -589,8 +589,8 @@ exports.extractLinkDetails = function(parseTreeRoot) {
 				var parseTreeNode = parseTree[t];
 				if(parseTreeNode.type === "link" && parseTreeNode.attributes.to && parseTreeNode.attributes.to.type === "string") {
 					var title = parseTreeNode.attributes.to.value;
-					var blockId = parseTreeNode.attributes.blockId && parseTreeNode.attributes.blockId.value;
-					var key = blockId ? (title + "^" + blockId) : title;
+					var anchor = parseTreeNode.attributes.anchor && parseTreeNode.attributes.anchor.value;
+					var key = anchor ? (title + "^" + anchor) : title;
 					if(details.indexOf(key) === -1) {
 						details.push(key);
 					}
@@ -646,19 +646,19 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 };
 
 /*
-Return an array of tiddler titles that link to the specified tiddler+block ID combination
+Return an array of tiddler titles that link to the specified tiddler+anchor combination
 */
-exports.getTiddlerBlockIdBacklinks = function(targetTitle,blockId) {
+exports.getTiddlerAnchorBacklinks = function(targetTitle,anchor) {
 	var backIndexer = this.getIndexer("BackIndexer"),
-		key = targetTitle + "^" + blockId,
-		backlinks = backIndexer && backIndexer.subIndexers.blockidlink.lookup(key);
+		key = targetTitle + "^" + anchor,
+		backlinks = backIndexer && backIndexer.subIndexers.anchorlink.lookup(key);
 	return backlinks || [];
 };
 
 /*
-Return an array of block IDs that a source tiddler links to in a given target tiddler
+Return an array of anchors that a source tiddler links to in a given target tiddler
 */
-exports.getTiddlerBlockIdLinks = function(sourceTitle,targetTitle) {
+exports.getTiddlerAnchorLinks = function(sourceTitle,targetTitle) {
 	var self = this;
 	var parser = self.parseTiddler(sourceTitle);
 	if(!parser) {
@@ -669,9 +669,9 @@ exports.getTiddlerBlockIdLinks = function(sourceTitle,targetTitle) {
 			for(var t=0; t<parseTree.length; t++) {
 				var node = parseTree[t];
 				if(node.type === "link" && node.attributes.to && node.attributes.to.type === "string" && node.attributes.to.value === targetTitle) {
-					var blockId = node.attributes.blockId && node.attributes.blockId.value;
-					if(blockId && marks.indexOf(blockId) === -1) {
-						marks.push(blockId);
+					var anchor = node.attributes.anchor && node.attributes.anchor.value;
+					if(anchor && marks.indexOf(anchor) === -1) {
+						marks.push(anchor);
 					}
 				}
 				if(node.children) {
