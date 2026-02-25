@@ -502,7 +502,9 @@ Save a tiddler to a file described by the fileInfo:
 */
 exports.saveTiddlerToFile = function(tiddler,fileInfo,callback) {
 	$tw.utils.createDirectory(path.dirname(fileInfo.filepath));
-	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type];
+	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
+		fileTypeInfo = $tw.config.contentTypeInfo[fileInfo.type || "text/plain"],
+		fileEncoding = fileInfo.encoding || (fileTypeInfo && fileTypeInfo.encoding) || "utf8";
 	if(fileInfo.hasMetaFile) {
 		// Save the tiddler as a separate body and meta file
 		var typeInfo = $tw.config.contentTypeInfo[tiddler.fields.type || "text/plain"] || {encoding: "utf8"};
@@ -520,7 +522,7 @@ exports.saveTiddlerToFile = function(tiddler,fileInfo,callback) {
 	} else {
 		// Save the tiddler as a self contained templated file
 		if(fileInfo.type === "application/x-tiddler") {
-			fs.writeFile(fileInfo.filepath,tiddler.getFieldStringBlock({exclude: ["text","bag"]}) + (!!tiddler.fields.text ? "\n\n" + tiddler.fields.text : ""),"utf8",function(err) {
+			fs.writeFile(fileInfo.filepath,tiddler.getFieldStringBlock({exclude: ["text","bag"]}) + (!!tiddler.fields.text ? "\n\n" + tiddler.fields.text : ""),fileEncoding,function(err) {
 				if(err) {
 					return callback(err);
 				}
@@ -533,14 +535,14 @@ exports.saveTiddlerToFile = function(tiddler,fileInfo,callback) {
 			} catch(err) {
 				return callback(err);
 			}
-			fs.writeFile(fileInfo.filepath,serialized,"utf8",function(err) {
+			fs.writeFile(fileInfo.filepath,serialized,fileEncoding,function(err) {
 				if(err) {
 					return callback(err);
 				}
 				return callback(null,fileInfo);
 			});
 		} else {
-			fs.writeFile(fileInfo.filepath,JSON.stringify([tiddler.getFieldStrings({exclude: ["bag"]})],null,$tw.config.preferences.jsonSpaces),"utf8",function(err) {
+			fs.writeFile(fileInfo.filepath,JSON.stringify([tiddler.getFieldStrings({exclude: ["bag"]})],null,$tw.config.preferences.jsonSpaces),fileEncoding,function(err) {
 				if(err) {
 					return callback(err);
 				}
@@ -558,7 +560,9 @@ Save a tiddler to a file described by the fileInfo:
 */
 exports.saveTiddlerToFileSync = function(tiddler,fileInfo) {
 	$tw.utils.createDirectory(path.dirname(fileInfo.filepath));
-	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type];
+	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
+		fileTypeInfo = $tw.config.contentTypeInfo[fileInfo.type || "text/plain"],
+		fileEncoding = fileInfo.encoding || (fileTypeInfo && fileTypeInfo.encoding) || "utf8";
 	if(fileInfo.hasMetaFile) {
 		// Save the tiddler as a separate body and meta file
 		var typeInfo = $tw.config.contentTypeInfo[tiddler.fields.type || "text/plain"] || {encoding: "utf8"};
@@ -567,11 +571,11 @@ exports.saveTiddlerToFileSync = function(tiddler,fileInfo) {
 	} else {
 		// Save the tiddler as a self contained templated file
 		if(fileInfo.type === "application/x-tiddler") {
-			fs.writeFileSync(fileInfo.filepath,tiddler.getFieldStringBlock({exclude: ["text","bag"]}) + (!!tiddler.fields.text ? "\n\n" + tiddler.fields.text : ""),"utf8");
+			fs.writeFileSync(fileInfo.filepath,tiddler.getFieldStringBlock({exclude: ["text","bag"]}) + (!!tiddler.fields.text ? "\n\n" + tiddler.fields.text : ""),fileEncoding);
 		} else if(serializer) {
-			fs.writeFileSync(fileInfo.filepath,serializer(tiddler),"utf8");
+			fs.writeFileSync(fileInfo.filepath,serializer(tiddler),fileEncoding);
 		} else {
-			fs.writeFileSync(fileInfo.filepath,JSON.stringify([tiddler.getFieldStrings({exclude: ["bag"]})],null,$tw.config.preferences.jsonSpaces),"utf8");
+			fs.writeFileSync(fileInfo.filepath,JSON.stringify([tiddler.getFieldStrings({exclude: ["bag"]})],null,$tw.config.preferences.jsonSpaces),fileEncoding);
 		}
 	}
 	return fileInfo;
@@ -643,6 +647,9 @@ exports.cleanupTiddlerFiles = function(options,callback) {
 		if(fs.existsSync(oldMetaPath)) {
 			fs.unlink(oldMetaPath,function(err) {
 				if(err) {
+					if(err.code == "ENOENT") {
+						return callback(null,bootInfo);
+					}
 					if((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "unlink") {
 						$tw.syncer.displayError("Server desynchronized. Error cleaning up previous metafile for tiddler: \"" + title + "\"",err);
 						return callback(null,bootInfo);
