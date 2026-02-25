@@ -13,9 +13,6 @@ $__StoryList.tid
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/playwright/.auth/
-test-screenshots/
-test-output.txt
-.playwright-mcp
-# TiddlyWiki MPC
-.tw-mcp
+$__StoryList.tid
+# Generated TypeScript declaration files (run `tsc` to regenerate)
+types/core/
