@@ -165,3 +165,11 @@ pre code.hljs {
 .hljs-highlight {
 	background: <<colour highlight-background>>;
 }
+
+.hljs-inline-style {
+	background-image: radial-gradient(circle, currentColor .5px, transparent .6px);
+	background-size: 5px 2px;
+	background-repeat: repeat-x;
+	background-position: bottom left;
+	padding-bottom: 1px;
+}
