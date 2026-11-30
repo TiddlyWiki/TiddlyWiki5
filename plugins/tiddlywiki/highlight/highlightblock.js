@@ -27,17 +27,17 @@ if(hljs.getLanguage !== undefined) {
 	for(const lang of hljs.listLanguages()) {
 		const dfn = hljs.getLanguage(lang);
 
-		LANGUAGE_MAP.set(lang, lang);
+		LANGUAGE_MAP.set(lang,lang);
 		if(dfn.aliases) {
 			for(const alias of dfn.aliases) {
-				LANGUAGE_MAP.set(alias, lang);
+				LANGUAGE_MAP.set(alias,lang);
 			}
 		}
 	}
-	LANGUAGE_MAP.set("plain", "plaintext");
+	LANGUAGE_MAP.set("plain","plaintext");
 
 	CodeBlockWidget.prototype.postRender = function() {
-		function updateInnerHTML(node, text, html, language) {
+		function updateInnerHTML(node,text,html,language) {
 			node.innerHTML = html;
 			node.className = "hljs language-" + language;
 			node.setAttribute("data-highlighted","yes");
@@ -50,41 +50,43 @@ if(hljs.getLanguage !== undefined) {
 
 		const domNode = this.domNodes[0];
 		const code = domNode.children[0].textContent;
+		let autoDetect = !Boolean(this.language);
+		let langHLJS;
 
-		if(!Boolean(this.language)) {	// auto-detect
-			const wordCount = code.trim().split(/\s+/).length || 1;
-			let result = hljs.highlightAuto(code, [ "tiddlywiki", "javascript" ]);
+		if(this.language) {
+			let languageName = this.language.toLowerCase();
+			langHLJS = LANGUAGE_MAP.get(languageName);
 
-			const score = result.relevance / Math.sqrt(wordCount);
-			if(score >= 2) {
+			if(! langHLJS) {
+				const tiddler = this.wiki.getTiddler(TYPE_MAPPINGS_BASE + languageName);
+
+				if(tiddler && tiddler.fields.text) {
+					languageName = tiddler.fields.text;
+				} else {
+					// parse through possible MIME type, only interested in the last part
+					const re = /[^\s\/]+\/(?:[^\s\/]+\+|x-|vnd.)?([\w\-]+)/;
+					const mime = re.exec(languageName);
+					languageName = mime ? mime[1] : null;
+				}
+				langHLJS = LANGUAGE_MAP.get(languageName);
+			}
+
+			if(!langHLJS) {
+				domNode.children[0].className = "language-unknown";
+				return;
+			}
+			if(langHLJS === "tiddlywiki") {
+				autoDetect = true;
+			}
+		}
+
+		if(autoDetect) {
+			let result = hljs.highlightAuto(code,[ "tiddlywiki", "tiddlywiki-filter" ]);
+
+			if(result.relevance > 0) {
 				updateInnerHTML(domNode.children[0],code,result.value,result.language);
 			}
-			return;
-		}
-
-		let languageName = this.language.toLowerCase();
-		let langHLJS = LANGUAGE_MAP.get(languageName);
-
-		if(! langHLJS) {
-			const tiddler = this.wiki.getTiddler(TYPE_MAPPINGS_BASE + languageName);
-
-			if(tiddler && tiddler.fields.text) {
-				languageName = tiddler.fields.text;
-			} else {
-				// parse through possible MIME type, only interested in the last part
-				const re = /[^\s\/]+\/(?:[^\s\/]+\+|x-|vnd.)?([\w\-]+)/;
-				const mime = re.exec(languageName);
-				languageName = mime ? mime[1] : null;
-			}
-			langHLJS = LANGUAGE_MAP.get(languageName);
-		}
-
-		if(!langHLJS) {
-			domNode.children[0].className = "language-unknown";
-			return;
-		}
-
-		if($tw.browser && !domNode.isTiddlyWikiFakeDom) {
+		} else if($tw.browser && !domNode.isTiddlyWikiFakeDom) {
 			domNode.children[0].className = "language-" + langHLJS;
 			hljs.highlightElement(domNode.children[0]);
 		} else {
