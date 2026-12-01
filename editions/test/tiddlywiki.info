@@ -6,6 +6,7 @@
 		"tiddlywiki/hard-line-breaks",
 		"tiddlywiki/editor-command-menu",
 		"tiddlywiki/geospatial",
+		"tiddlywiki/bibtex",
 		"tiddlywiki/markdown",
 		"tiddlywiki/prosemirror"
 	],
