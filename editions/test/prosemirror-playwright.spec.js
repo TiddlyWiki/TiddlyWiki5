@@ -2,9 +2,9 @@
 
 const { test, expect } = require("@playwright/test");
 const { resolve } = require("path");
-const { pathToFileURL } = require("url");
+const { operationPageUrl, waitForOperationPage } = require("../../plugins/tiddlywiki/prosemirror/tests/helpers.js");
 
-const indexUrl = pathToFileURL(resolve(__dirname, "output", "test.html")).href;
+const indexUrl = operationPageUrl(resolve(__dirname, "output", "test.html"));
 
 function parseRgb(cssColor) {
 	const components = cssColor.match(/[\d.]+/g);
@@ -30,6 +30,7 @@ async function loadTestPage(page) {
 	await page.route("https://**/*", (route) => route.abort());
 	await page.goto(indexUrl, { waitUntil: "domcontentloaded" });
 	await expect(page.locator(".tc-site-title")).toHaveText("TiddlyWiki5");
+	await waitForOperationPage(page);
 }
 
 async function createEditor(page, title, initialText, toolbarMarkup, palette) {

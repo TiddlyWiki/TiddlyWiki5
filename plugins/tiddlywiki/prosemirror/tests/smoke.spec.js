@@ -1,20 +1,7 @@
 const { test, expect } = require("@playwright/test");
-const { resolve } = require("path");
-const { pathToFileURL } = require("url");
+const { loadTestPage } = require("./helpers.js");
 
 test.describe("ProseMirror Editor - Smoke Tests", () => {
-	async function loadTestPage(page) {
-		// TiddlyWiki test.html sometimes references external resources; on CI/offline these can
-		// stall for many seconds due to connection timeouts.
-		await page.route("http://**/*", (route) => route.abort());
-		await page.route("https://**/*", (route) => route.abort());
-
-		const repoRoot = resolve(__dirname, "../../../../");
-		const indexPath = resolve(repoRoot, "editions/test/output", "test.html");
-		await page.goto(pathToFileURL(indexPath).href, { waitUntil: "domcontentloaded" });
-		await page.waitForSelector(".tc-site-title", { timeout: 10000 });
-	}
-
 	test("should load TiddlyWiki and render ProseMirror editors", async ({ page }) => {
 		await loadTestPage(page);
 		await expect(page.locator(".tc-site-title")).toHaveText("TiddlyWiki5");

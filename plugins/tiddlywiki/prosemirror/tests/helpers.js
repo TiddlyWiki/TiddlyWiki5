@@ -361,6 +361,24 @@ async function installInteractiveChecklistTestModules(page) {
 // Page setup
 // ---------------------------------------------------------------------------
 
+function operationPageUrl(filename) {
+	const url = pathToFileURL(filename);
+	// The full Jasmine suite runs in editions/test/playwright.spec.js. Do not
+	// run it again in the background while native input tests use the wiki.
+	url.searchParams.set("spec", "__playwright_operations_only__");
+	return url.href;
+}
+
+async function waitForOperationPage(page) {
+	await page.waitForFunction(() => window.jsApiReporter && window.jsApiReporter.status() === "done");
+	const executed = await page.evaluate(() => window.jsApiReporter.specs()
+		.filter((spec) => spec.status !== "excluded")
+		.map((spec) => spec.fullName));
+	if(executed.length) {
+		throw new Error("Operation page unexpectedly ran Jasmine specs: " + executed.join(", "));
+	}
+}
+
 async function loadTestPage(page) {
 	if(!_externalRoutesInstalled.has(page)) {
 		await page.route("http://**/*", (route) => route.abort());
@@ -370,7 +388,7 @@ async function loadTestPage(page) {
 
 	const repoRoot = resolve(__dirname, "../../../../");
 	const indexPath = resolve(repoRoot, "editions/test/output", "test.html");
-	const indexUrl = pathToFileURL(indexPath).href;
+	const indexUrl = operationPageUrl(indexPath);
 
 	try {
 		await page.goto(indexUrl, { waitUntil: "domcontentloaded" });
@@ -379,6 +397,7 @@ async function loadTestPage(page) {
 		await page.goto(indexUrl, { waitUntil: "domcontentloaded" });
 	}
 	await page.waitForSelector(".tc-site-title", { timeout: 30000 });
+	await waitForOperationPage(page);
 }
 
 async function setupProseMirrorTest(page, tiddlerTitle = null, options = {}) {
@@ -443,6 +462,8 @@ async function setupProseMirrorTest(page, tiddlerTitle = null, options = {}) {
 }
 
 module.exports = {
+	operationPageUrl,
+	waitForOperationPage,
 	clearEditor,
 	dispatchEditorShortcut,
 	installCustomSyntaxTestModules,

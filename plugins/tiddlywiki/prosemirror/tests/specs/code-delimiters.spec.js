@@ -1,8 +1,7 @@
 "use strict";
 
 const {test, expect} = require("@playwright/test");
-const {pathToFileURL} = require("url");
-const {setupProseMirrorTest} = require("../helpers.js");
+const {setupProseMirrorTest, operationPageUrl, waitForOperationPage} = require("../helpers.js");
 
 async function saveAndReopen(page, testInfo, title) {
 	const [download] = await Promise.all([
@@ -12,7 +11,8 @@ async function saveAndReopen(page, testInfo, title) {
 	const filename = testInfo.outputPath("code-delimiters.html");
 	await download.saveAs(filename);
 	await page.goto("about:blank");
-	await page.goto(pathToFileURL(filename).href + "#" + encodeURIComponent("Harness_" + title),{waitUntil: "domcontentloaded"});
+	await page.goto(operationPageUrl(filename) + "#" + encodeURIComponent("Harness_" + title),{waitUntil: "domcontentloaded"});
+	await waitForOperationPage(page);
 }
 
 test.describe("ProseMirror code delimiter safety", () => {
