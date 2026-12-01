@@ -31,6 +31,16 @@ function isBlockNode(node) {
 	return require("$:/plugins/tiddlywiki/wikitext-serialize/utils/parsetree-factory.js").wikitextParseTree.isBlock(node);
 }
 
+function trailingNode(tree) {
+	var node = $tw.utils.isArray(tree) ? tree[tree.length - 1] : tree,
+		factory = $tw.utils.wikitextParseTree;
+	while(node && node.children && node.children.length &&
+		(factory.kindOf(node) === "pragma" || (node.rule === "html" && factory.hasImplicitCloseTag(node)))) {
+		node = node.children[node.children.length - 1];
+	}
+	return node;
+}
+
 exports.serializeWikitextParseTree = function(tree,options) {
 	options = options || {};
 	var Parser = $tw.utils.getParser("text/vnd.tiddlywiki");
@@ -100,13 +110,13 @@ exports.serializeWikitextParseTree = function(tree,options) {
 	}
 	if(result === null) {
 		result = serialize(tree);
-		// A trailing block macro call, or a block widget without a close tag,
-		// needs its line end to stay a block on reparse
-		var last = $tw.utils.isArray(tree) ? tree[tree.length - 1] : tree,
-			needsLineEnd = last && (last.rule === "macrocallblock" || (last.rule === "html" && isBlockNode(last) && (last.isSelfClosing || $tw.config.htmlVoidElements.includes(last.tag))));
-		if(needsLineEnd && result.slice(-1) !== "\n") {
-			result += "\n";
-		}
+	}
+	var last = trailingNode(tree),
+		needsLineEnd = last && (last.rule === "macrocallblock" ||
+			(last.rule === "html" && isBlockNode(last) && (last.isSelfClosing || $tw.config.htmlVoidElements.includes(last.tag))) ||
+			(last.rule === "codeblock" && result.slice(-2) === "/>"));
+	if(needsLineEnd && result.slice(-1) !== "\n") {
+		result += "\n";
 	}
 	return result;
 };
