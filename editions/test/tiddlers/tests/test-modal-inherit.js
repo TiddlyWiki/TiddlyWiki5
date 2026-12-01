@@ -1,16 +1,16 @@
 /*\
-title: test-modal-embedded.js
+title: test-modal-inherit.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests the embedded parameter of tm-modal, which places the modal under the
+Tests the inherit parameter of tm-modal, which places the modal under the
 widget that sent the message.
 
 \*/
 
 "use strict";
 
-describe("Modal embedded", function() {
+describe("Modal inherit", function() {
 
 	var modal = require("$:/core/modules/utils/dom/modal.js"),
 		navigator = require("$:/core/modules/widgets/navigator.js"),
@@ -63,14 +63,22 @@ describe("Modal embedded", function() {
 		expect(result.receivedMessages).toEqual([]);
 	});
 
-	it("should see the sender's variables and pass messages to its ancestors when embedded", function() {
-		var result = displayModal({embedded: "yes"});
+	it("should see the sender's variables and pass messages to its ancestors when inherit is yes", function() {
+		var result = displayModal({inherit: "yes"});
 		expect(result.text).toContain("yes/outer/from a procedure outer/SampleModal");
 		expect(result.receivedMessages).toEqual(["tm-test-message"]);
 	});
 
 	it("should let variables on the tm-modal message override the sender's", function() {
-		expect(displayModal({embedded: "true", myVar: "message"}).text).toContain("yes/message/from a procedure message/SampleModal");
+		expect(displayModal({inherit: "yes", myVar: "message"}).text).toContain("yes/message/from a procedure message/SampleModal");
+	});
+
+	["no","true"].forEach(function(value) {
+		it("should keep the default behaviour when inherit is " + value, function() {
+			var result = displayModal({inherit: value});
+			expect(result.text).toContain("///SampleModal");
+			expect(result.receivedMessages).toEqual([]);
+		});
 	});
 
 });
