@@ -351,7 +351,11 @@ The versions.
 				});
 			}
 		});
-		expect(offenders).toEqual([]);
+		// The Markdown plugin wraps block content in its own <p> (issue #10092); this fails once that is fixed, so drop the entries then
+		expect(offenders).toEqual([
+			"Markdown/FilteredTransclusion: paragraph contains <div>",
+			"Markdown/FilteredTransclusion: paragraph contains <p>"
+		]);
 	});
 
 	// The corpus tiddlers are text/vnd.tiddlywiki-multiple, so the sub tiddler has to be
