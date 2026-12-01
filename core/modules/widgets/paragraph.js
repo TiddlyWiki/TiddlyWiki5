@@ -84,7 +84,11 @@ bare, so the run is split the way a browser splits it instead
 */
 ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 	var self = this,
-		currentParagraph = null;
+		currentParagraph = null,
+		nodes = Array.prototype.slice.call(domNode.childNodes),
+		// Moving an iframe reloads it and loses what its widget wrote into it, eg: a framed editor
+		kept = iframeStretch(nodes),
+		before = domNode;
 	// A stretch holding nothing but whitespace is not worth a paragraph of its own. This
 	// runs for every stretch, not only the last one, or the gaps between block elements
 	// would each acquire an empty paragraph
@@ -103,26 +107,36 @@ ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 		}
 		currentParagraph = null;
 	};
-	while(domNode.firstChild) {
-		var node = domNode.firstChild;
+	$tw.utils.each(nodes,function(node) {
+		if(kept.includes(node)) {
+			if(before === domNode) {
+				flush();
+				self.decorate(domNode);
+				self.domNodes.push(domNode);
+				before = domNode.nextSibling;
+			}
+			return;
+		}
 		domNode.removeChild(node);
 		if(isBlockNode(node)) {
 			flush();
-			parent.insertBefore(node,domNode);
+			parent.insertBefore(node,before);
 			self.decorate(node);
 			self.domNodes.push(node);
 		} else {
 			if(!currentParagraph) {
 				currentParagraph = self.document.createElement("p");
-				parent.insertBefore(currentParagraph,domNode);
+				parent.insertBefore(currentParagraph,before);
 				self.decorate(currentParagraph);
 				self.domNodes.push(currentParagraph);
 			}
 			currentParagraph.appendChild(node);
 		}
-	}
+	});
 	flush();
-	parent.removeChild(domNode);
+	if(!kept.length) {
+		parent.removeChild(domNode);
+	}
 	// Every descendant that rendered straight into the paragraph cached it as its parent
 	// node, and pass throughs such as $vars put that node arbitrarily deep. Leaving those
 	// stale makes a later refreshSelf render into the discarded paragraph, which is how
@@ -191,6 +205,36 @@ function hasContent(nodes) {
 			return true;
 		}
 		if(node.nodeType === 3 && /\S/.test(node.textContent || "")) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+The first stretch of inline nodes that holds an iframe at any depth, or an empty array
+*/
+function iframeStretch(nodes) {
+	var stretch = [];
+	for(var t=0; t<nodes.length; t++) {
+		if(isBlockNode(nodes[t])) {
+			if(holdsIframe(stretch)) {
+				return stretch;
+			}
+			stretch = [];
+		} else {
+			stretch.push(nodes[t]);
+		}
+	}
+	return holdsIframe(stretch) ? stretch : [];
+}
+
+/*
+Whether any of these nodes is or contains an iframe
+*/
+function holdsIframe(nodes) {
+	for(var t=0; t<nodes.length; t++) {
+		if((nodes[t].tagName || "").toLowerCase() === "iframe" || (nodes[t].childNodes && holdsIframe(nodes[t].childNodes))) {
 			return true;
 		}
 	}

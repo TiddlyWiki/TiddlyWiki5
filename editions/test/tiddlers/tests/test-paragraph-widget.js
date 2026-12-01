@@ -277,6 +277,34 @@ The versions.
 			.toBe('<p class="myClass">lead </p><div class="myClass">x</div><p class="myClass"> tail\n</p>');
 	});
 
+	// A browser reloads a moved iframe, which wiped the framed editor that $edit-text writes into
+	// it: open a tiddler holding <$edit-text tiddler="X" class="probe"><$button>Bold</$button></$edit-text>
+	// in a wiki built from this branch and run, in the F12 console:
+	//	document.querySelector("iframe.probe").contentDocument.querySelectorAll("textarea").length -> 1 (0 before the fix)
+	// The fake DOM never reloads, so the spec asserts the cause: the iframe stays in its first paragraph
+	it("should split a run around an iframe instead of moving it", function() {
+		var wiki = $tw.test.wiki(),
+			createElement = $tw.fakeDocument.createElement,
+			paragraphs = [],
+			rendered;
+		// Test scaffolding: record each <p> in creation order
+		$tw.fakeDocument.createElement = function(tag) {
+			var node = createElement.apply(this,arguments);
+			if(tag === "p") {
+				paragraphs.push(node);
+			}
+			return node;
+		};
+		try {
+			rendered = render("lead <div>x</div> tail <iframe></iframe>\n",wiki);
+		} finally{
+			$tw.fakeDocument.createElement = createElement;
+		}
+		expect(rendered.wrapper.innerHTML).toBe("<p>lead </p><div>x</div><p> tail <iframe></iframe>\n</p>");
+		var iframe = rendered.wrapper.childNodes[2].childNodes[1];
+		expect(iframe.parentNode).toBe(paragraphs[0]);
+	});
+
 	it("should lift out inline markup that hides a block inside it", function() {
 		// A browser closes the paragraph before a <div> even when it sits inside inline
 		// markup, so the detection has to recurse. Without that <p><strong><div> survives,
