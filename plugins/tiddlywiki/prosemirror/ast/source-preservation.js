@@ -124,7 +124,7 @@ function ensureCanonicalBoundary(output, previousNode, serializeNodes) {
 	}
 	const previousCanonical = serializeNodes([stripSourceMetadata(previousNode)], { atDocumentStart: true });
 	const canonicalNewlines = countTrailingNewlines(previousCanonical);
-	const requiredNewlines = canonicalNewlines > 0 ? canonicalNewlines : 2;
+	const requiredNewlines = Math.max(2, canonicalNewlines);
 	const missingNewlines = Math.max(0, requiredNewlines - countTrailingNewlines(output));
 	return output + "\n".repeat(missingNewlines);
 }

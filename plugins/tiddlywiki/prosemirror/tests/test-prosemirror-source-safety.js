@@ -92,6 +92,24 @@ describe("ProseMirror source safety", () => {
 		expect(doc.firstChild.child(1).type.name).toBe("opaque_inline");
 	});
 
+	[false,true].forEach((preserveSource) => {
+		it("keeps a paragraph after regenerated fallback code, source=" + preserveSource, () => {
+			let json = shared.parseWikiTextToDoc($tw.wiki,type,"```markdown\nbefore\n```\n\nAfter");
+			if(!preserveSource) {
+				json = require("$:/plugins/tiddlywiki/prosemirror/ast/source-preservation.js").stripSourceMetadata(json);
+			}
+			json.content[0].content = [{type: "text",text: "before\n```\nafter"}];
+			const output = shared.serializeDocJSON(json);
+			expect(output).toMatch(/\/>\n\nAfter$/);
+			const reparsed = schema.nodeFromJSON(shared.parseWikiTextToDoc($tw.wiki,type,output));
+			expect(reparsed.childCount).toBe(2);
+			expect(reparsed.firstChild.type.name).toBe("code_block");
+			expect(reparsed.lastChild.type.name).toBe("paragraph");
+			expect(reparsed.lastChild.textContent).toBe("After");
+			expect(shared.serializeDocJSON(reparsed.toJSON())).toBe(output);
+		});
+	});
+
 	it("keeps both image spellings editable without changing their original source", () => {
 		const doc = checkSource('[img[Motovun Jack.jpg]]\n\n<$image source="Motovun Jack.jpg" />');
 		expect(doc.childCount).toBe(2);

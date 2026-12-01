@@ -16,6 +16,39 @@ async function saveAndReopen(page, testInfo, title) {
 }
 
 test.describe("ProseMirror code delimiter safety", () => {
+	test("keeps the following paragraph next to fallback code after editing and reopening", async ({page}, testInfo) => {
+		const title = "Code fence with following paragraph";
+		const editor = await setupProseMirrorTest(page,title,{useReadmeTiddler: false, initialText: "```markdown\nbefore\n```\n\nAfter"});
+		await page.evaluate(() => {
+			const clipboard = document.createElement("textarea");
+			clipboard.id = "code-clipboard";
+			document.body.prepend(clipboard);
+		});
+		const clipboard = page.locator("#code-clipboard");
+		await clipboard.fill("\n```\nafter");
+		await clipboard.press("ControlOrMeta+a");
+		await clipboard.press("ControlOrMeta+c");
+		await editor.locator("pre code").click({position: {x: 5,y: 5}});
+		await page.keyboard.press("End");
+		await expect.poll(() => page.evaluate(() => window.getSelection().anchorOffset)).toBe(6);
+		await page.keyboard.press("ControlOrMeta+v");
+		await expect(editor.locator("pre code")).toHaveText("before\n```\nafter");
+		await expect.poll(() => page.evaluate((title) => $tw.wiki.getTiddlerText(title),title)).toMatch(/\/>\n\nAfter$/);
+		await expect.poll(() => page.evaluate((title) => {
+			const source = $tw.wiki.getTiddlerText(title);
+			return $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: true}).tree.map(node => node.type);
+		},title)).toEqual(["codeblock","element"]);
+		const source = await page.evaluate((title) => $tw.wiki.getTiddlerText(title),title);
+		await saveAndReopen(page,testInfo,title);
+		await expect(editor.locator("pre code")).toHaveText("before\n```\nafter");
+		await expect(editor.locator(":scope > p")).toHaveText(["After"]);
+		await editor.locator("p").click();
+		await editor.press("End");
+		await page.keyboard.type("X");
+		await expect.poll(() => page.evaluate((title) => $tw.wiki.getTiddlerText(title),title)).toBe(source + "X");
+		await editor.screenshot({path: testInfo.outputPath("code-block-following-paragraph.png")});
+	});
+
 	test("edits a closing fence inside code, undoes it and reopens a saved wiki", async ({page}, testInfo) => {
 		const title = "Code fence collision";
 		const initial = "```markdown\nbefore\n```";
