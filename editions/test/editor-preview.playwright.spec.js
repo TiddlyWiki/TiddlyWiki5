@@ -119,12 +119,13 @@ test.describe("Editor preview dropdown in the edit template", () => {
 				{title: "Review snippet",tags: ["$:/tags/TextEditor/Snippet"],caption: "Review snippet",text: "Inserted snippet"},
 				{title: "Review dropdown",text: "! Review heading\n\nReview paragraph\n\n* First item\n* Second item\n\n----"},
 				{title: "Review toolbar",tags: ["$:/tags/EditorToolbar"],caption: "Review blocks",description: "Review block dropdown",
-					condition: "[<targetTiddler>]",icon: "$:/core/images/more-button",dropdown: "Review dropdown",text: ""},
+					condition: "[<targetTiddler>]",icon: "$:/core/images/menu-button",dropdown: "Review dropdown",text: ""},
 				{title: "$:/config/EditorToolbarButtons/Visibility/Review toolbar",text: "show"},
 				{title: "$:/config/EditorToolbarButtons/Visibility/$:/core/ui/EditorToolbar/stamp",text: "show"}
 			]);
 		});
 		const popup = frame.locator(".tc-drop-down:visible");
+		await expect(frame.getByRole("button",{name: "Review block dropdown",exact: true}).locator("svg")).toBeVisible();
 		await frame.getByRole("button",{name: "Review block dropdown",exact: true}).click();
 		await expect(popup.getByRole("heading",{name: "Review heading",exact: true})).toBeVisible();
 		await expect(popup.locator("ul > li")).toHaveText(["First item","Second item"]);
