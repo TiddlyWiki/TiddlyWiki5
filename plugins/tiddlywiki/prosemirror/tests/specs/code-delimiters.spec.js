@@ -31,12 +31,23 @@ test.describe("ProseMirror code delimiter safety", () => {
 		await editor.locator("pre code").click({position: {x: 5,y: 5}});
 		await page.keyboard.press("End");
 		await expect.poll(() => page.evaluate(() => window.getSelection().anchorOffset)).toBe(6);
+		await expect.poll(() => editor.evaluate((element) => {
+			function findView(widget) {
+				if(widget.engine && widget.engine.view && widget.engine.view.dom === element) return widget.engine.view;
+				for(const child of widget.children || []) {
+					const view = findView(child);
+					if(view) return view;
+				}
+			}
+			const view = findView($tw.rootWidget);
+			return view && view.state.selection.from;
+		})).toBe(7);
 		await page.keyboard.press("ControlOrMeta+v");
 		await expect(editor.locator("pre code")).toHaveText("before\n```\nafter");
 		await expect.poll(() => page.evaluate((title) => $tw.wiki.getTiddlerText(title),title)).toMatch(/\/>\n\nAfter$/);
 		await expect.poll(() => page.evaluate((title) => {
 			const source = $tw.wiki.getTiddlerText(title);
-			return $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: true}).tree.map(node => node.type);
+			return $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: true}).tree.map((node) => node.type);
 		},title)).toEqual(["codeblock","element"]);
 		const source = await page.evaluate((title) => $tw.wiki.getTiddlerText(title),title);
 		await saveAndReopen(page,testInfo,title);
