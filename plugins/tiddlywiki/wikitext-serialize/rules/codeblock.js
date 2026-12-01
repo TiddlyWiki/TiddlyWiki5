@@ -22,7 +22,7 @@ exports.serialize = function(tree,serialize,options) {
 	// accepts only word characters and hyphens in the language. The standard
 	// codeblock widget can carry code outside those limits without changing it.
 	if(/(^|\n)```\r?(\n|$)/.test(code) || !/^[\w-]*$/.test(language)) {
-		return "<$codeblock " + literalAttribute("code",code) + " " + literalAttribute("language",language) + "/>\n";
+		return "<$codeblock " + literalAttribute("code",code) + " " + literalAttribute("language",language) + "/>";
 	}
 	return "```" + language + "\n" + code + "\n```";
 };

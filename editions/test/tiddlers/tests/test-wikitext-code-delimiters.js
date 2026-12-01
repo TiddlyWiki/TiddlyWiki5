@@ -42,6 +42,40 @@ describe("WikiText code delimiter safety", function() {
 		expect(factory.codeBlockParts(render(output).tree[0])).toEqual({code: "body", language: "c++"});
 	});
 
+	["before\n```\nafter", "```\n\"double\" 'single' \"\"\"triple\"\"\""].forEach(function(code) {
+		it("keeps the separator after fallback code stable: " + JSON.stringify(code), function() {
+			var tree = [factory.codeBlock(code,"markdown"),factory.paragraph([factory.text("After")])],
+				output = $tw.utils.serializeWikitextParseTree(tree),
+				parsed = $tw.wiki.parseText("text/vnd.tiddlywiki",output,{preserveBlankLines: true}).tree;
+			expect(output.slice(output.lastIndexOf("/>") + 2)).toBe("\n\nAfter");
+			expect(parsed.length).toBe(2);
+			expect($tw.utils.serializeWikitextParseTree(parsed)).toBe(output);
+		});
+	});
+
+	it("keeps an edited source-backed fallback code block at block level at EOF", function() {
+		var source = "```js\nbefore\n```",
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source).tree;
+		tree[0].attributes.code.value = "before\n```\nafter";
+		var output = $tw.utils.serializeWikitextParseTree(tree,{source: source});
+		expect(output.slice(-3)).toBe("/>\n");
+		expect(render(output).tree[0].type).toBe("codeblock");
+		expect($tw.utils.serializeWikitextParseTree(render(output).tree)).toBe(output);
+	});
+
+	[false,true].forEach(function(withSource) {
+		it("keeps fallback code in an implicitly closed block at EOF, source=" + withSource, function() {
+			var source = "<div>\n\n```js\nbefore\n```",
+				tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source).tree;
+			tree[0].children[0].attributes.code.value = "before\n```\nafter";
+			var output = $tw.utils.serializeWikitextParseTree(tree,withSource ? {source: source} : {}),
+				parsed = $tw.wiki.parseText("text/vnd.tiddlywiki",output).tree;
+			expect(parsed[0].children[0].type).toBe("codeblock");
+			expect(factory.codeBlockParts(parsed[0].children[0])).toEqual({code: "before\n```\nafter",language: "js"});
+			expect($tw.utils.serializeWikitextParseTree(parsed)).toBe(output);
+		});
+	});
+
 	["before``after", "value`", "`value`", "before\n```\nafter", "`js\nbody", "before``after\tend", "``<&amp;> ''bold'' <<now>> {{X}} 中文 📝"].forEach(function(code) {
 		it("retains literal inline code: " + JSON.stringify(code), function() {
 			var output = $tw.utils.serializeWikitextParseTree([factory.paragraph([
