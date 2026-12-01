@@ -22,16 +22,19 @@ function hasInlineRoot(tree) {
 	});
 }
 
-function equal(left,right) {
+function equal(left,right,comparisons) {
 	if(left === right) return true;
 	if(!left || !right || typeof left !== "object" || typeof right !== "object" ||
 		Array.isArray(left) !== Array.isArray(right)) return false;
 	if(Array.isArray(left) && left.length !== right.length) return false;
+	if(comparisons.get(left) === right) return true;
 	var leftKeys = Object.keys(left).filter(function(key) { return left[key] !== undefined; }),
 		rightKeys = Object.keys(right).filter(function(key) { return right[key] !== undefined; });
-	return leftKeys.length === rightKeys.length && leftKeys.every(function(key) {
-		return Object.prototype.hasOwnProperty.call(right,key) && equal(left[key],right[key]);
+	var result = leftKeys.length === rightKeys.length && leftKeys.every(function(key) {
+		return Object.prototype.hasOwnProperty.call(right,key) && equal(left[key],right[key],comparisons);
 	});
+	if(result) comparisons.set(left,right);
+	return result;
 }
 
 function walk(tree,visit) {
@@ -50,12 +53,14 @@ function key(node) {
 exports.createSourceVerifier = function(source,tree,options) {
 	options = options || {};
 	var index = null,
+		comparisons = new WeakMap(),
 		preserveBlankLines = false;
 	walk(tree,function(node) {
 		if(node.rule === "blankline") preserveBlankLines = true;
 	});
 	return function(node) {
 		if(typeof node.start !== "number" || typeof node.end !== "number") return false;
+		if(comparisons.has(node)) return true;
 		if(index === null) {
 			index = new Map();
 			try {
@@ -76,7 +81,7 @@ exports.createSourceVerifier = function(source,tree,options) {
 			}
 		}
 		return (index.get(key(node)) || []).some(function(originalNode) {
-			return equal(node,originalNode);
+			return equal(node,originalNode,comparisons);
 		});
 	};
 };

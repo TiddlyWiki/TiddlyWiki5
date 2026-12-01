@@ -134,4 +134,52 @@ describe("WikiText serialization after parse-tree edits", function() {
 			parseText: function() { throw new Error("Source parser must not run"); }
 		}})).toBe("```js\nbody\n```");
 	});
+
+	it("reuses descendant comparisons when verifying nested source-backed nodes", function() {
+		var verifierModule = require("$:/plugins/tiddlywiki/wikitext-serialize/utils/source-verifier.js"),
+			leaf = {type: "text", text: "body", start: 60, end: 64},
+			root = leaf,
+			nodes = [leaf],
+			reads = 0;
+		for(var depth = 59; depth >= 0; depth--) {
+			root = {type: "element", tag: "span", start: depth, end: 124 - depth, children: [root]};
+			nodes.unshift(root);
+		}
+		var original = JSON.parse(JSON.stringify(root));
+		Object.defineProperty(leaf,"text",{enumerable: true, get: function() {
+			reads++;
+			return "body";
+		}});
+		var verify = verifierModule.createSourceVerifier("source",[root],{wiki: {
+			parseText: function() { return {tree: [original]}; }
+		}});
+		nodes.forEach(function(node) { expect(verify(node)).toBe(true); });
+		expect(reads).toBeLessThan(5);
+	});
+
+	it("keeps verification results local to each serialization", function() {
+		var source = "<span>Before</span>",
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source).tree;
+		expect($tw.utils.serializeWikitextParseTree(tree,{source: source})).toBe(source);
+		tree[0].children[0].children[0].text = "After";
+		expect($tw.utils.serializeWikitextParseTree(tree,{source: source})).toBe("<span>After</span>");
+	});
+
+	it("checks each candidate when source positions are shared", function() {
+		var verifierModule = require("$:/plugins/tiddlywiki/wikitext-serialize/utils/source-verifier.js"),
+			original = [{type: "text", start: 0, end: 1, text: "first"},{type: "text", start: 0, end: 1, text: "second"}],
+			current = {type: "text", start: 0, end: 1, text: "second"},
+			verify = verifierModule.createSourceVerifier("source",[current],{wiki: {
+				parseText: function() { return {tree: original}; }
+			}});
+		expect(verify(current)).toBe(true);
+		expect(verify({type: "text", start: 0, end: 1, text: "changed"})).toBe(false);
+	});
+
+	it("keeps a changed descendant authoritative after checking an unchanged sibling", function() {
+		var source = "<span><em>Keep</em><strong>Before</strong></span>";
+		checkEdit(source,function(tree) {
+			tree[0].children[0].children[1].children[0].text = "After";
+		},"<span><em>Keep</em><strong>After</strong></span>");
+	});
 });
