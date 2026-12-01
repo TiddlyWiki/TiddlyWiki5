@@ -211,7 +211,7 @@ describe("WikiAST serialization of editor-built trees", function () {
 		return {type: "element", tag: "p", rule: "parseblock", children: [text(value)]};
 	}
 	function blankLine() {
-		return {type: "element", tag: "p", rule: "blankline", attributes: {class: {name: "class", type: "string", value: "tc-blankline"}}, children: []};
+		return {type: "element", tag: "br", rule: "blankline", attributes: {}, children: []};
 	}
 
 	it("should separate blocks told by a block-only rule name or the isBlock flag", function () {

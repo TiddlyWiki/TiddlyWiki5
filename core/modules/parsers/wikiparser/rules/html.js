@@ -62,7 +62,7 @@ exports.parse = function() {
 	if(!tag.isSelfClosing && $tw.config.htmlVoidElements.indexOf(tag.tag) === -1) {
 		var reEndString = "</" + $tw.utils.escapeRegExp(tag.tag) + ">";
 		if(hasLineBreak) {
-			// The tag's own line end is syntax, not a blank line of the body
+			// Otherwise preserveBlankLines counts the line end after the open tag as a blank line
 			this.parser.skipLineEnd();
 			// Let the terminator claim the newline before the close tag, or it
 			// is swallowed into the preceding paragraph text node

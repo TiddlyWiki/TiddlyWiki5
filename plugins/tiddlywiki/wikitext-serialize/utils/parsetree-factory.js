@@ -137,7 +137,7 @@ api.paragraph = function(children) {
 };
 
 api.blankLine = function() {
-	return element("p","blankline",[],{"class": "tc-blankline"});
+	return element("br","blankline",[]);
 };
 
 api.heading = function(level,children,options) {
@@ -467,8 +467,11 @@ api.kindOf = function(node) {
 		default:
 			return "unknown";
 	}
+	if(rule === "blankline") {
+		return "blankLine";
+	}
 	if(tag === "p") {
-		return rule === "blankline" || hasClass(node,"tc-blankline") ? "blankLine" : "paragraph";
+		return "paragraph";
 	}
 	if(tag === "cite" && isQuoteCite(node)) {
 		return "quoteCite";

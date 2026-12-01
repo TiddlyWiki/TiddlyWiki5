@@ -30,6 +30,7 @@ options: see below:
 	wiki: reference to wiki to use
 	_canonical_uri: optional URI of content if text is missing or empty
 	configTrimWhiteSpace: true to trim whitespace
+	preserveBlankLines: true to keep extra blank lines as <br> blocks, false to drop them; defaults to $:/config/Parser/PreserveBlankLines
 */
 var WikiParser = function(type,text,options) {
 	this.wiki = options.wiki;
@@ -47,7 +48,7 @@ var WikiParser = function(type,text,options) {
 	this.configTrimWhiteSpace = options.configTrimWhiteSpace !== undefined ? options.configTrimWhiteSpace : false;
 	// Parser mode
 	this.parseAsInline = options.parseAsInline;
-	// Preserve extra blank lines as empty paragraph blocks when explicitly requested or configured
+	// Flag for keeping extra blank lines
 	this.preserveBlankLines = options.preserveBlankLines === true ||
 		(options.preserveBlankLines !== false && this.wiki && this.wiki.getTiddlerText("$:/config/Parser/PreserveBlankLines","no") === "yes");
 	// Set current parse position
@@ -204,6 +205,10 @@ WikiParser.prototype.parsePragmas = function() {
 		this.skipWhitespace();
 		// Check for the end of the text
 		if(this.pos >= this.sourceLength) {
+			// Leave a whitespace-only body for the opt-in block parser
+			if(this.preserveBlankLines && !this.parseAsInline) {
+				this.pos = savedPos;
+			}
 			break;
 		}
 		// Check if we've arrived at a pragma rule match
@@ -295,46 +300,53 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 };
 
 /*
-Return parse tree nodes for extra blank lines in a whitespace run.
-The first blank line separates blocks; each additional blank line represents an
-empty paragraph block. At the start of a block list, two leading newlines are
-needed to represent the first empty paragraph.
-	options.root: the run opens the whole text, so a serializer must write the first blank line as two newlines
+Return <br> parse tree nodes for the extra blank lines in a whitespace run
+	start: source position of the run
+	whitespace: the whitespace run
+	options: see below:
+		leading: true if the run opens a block list
+		root: true if the run opens the whole text
 */
 WikiParser.prototype.makeBlankLineBlocks = function(start,whitespace,options) {
 	options = options || {};
-	var newlineMatches = whitespace.match(/\r?\n/g),
-		newlineCount = newlineMatches ? newlineMatches.length : 0,
-		blankLineCount = options.leading ? Math.max(0,newlineCount - 1) : Math.max(0,newlineCount - 2),
-		blankLineBlocks = [];
-	for(var index = 0; index < blankLineCount; index++) {
+	var blankLineBlocks = [],
+		// Between blocks the first blank line is the separator, eg: "A\n\n\nB" has one extra; a leading run has no separator
+		separatorLines = options.leading ? 1 : 2,
+		newlineCount = 0,
+		lineEnd = whitespace.indexOf("\n");
+	while(lineEnd !== -1) {
+		newlineCount++;
+		if(newlineCount <= separatorLines) {
+			lineEnd = whitespace.indexOf("\n",lineEnd + 1);
+			continue;
+		}
+		// The node owns no source bytes, so anchor it before its own LF or CRLF to keep positions distinct
+		var anchor = start + lineEnd - (whitespace.charAt(lineEnd - 1) === "\r" ? 1 : 0);
 		blankLineBlocks.push({
 			type: "element",
-			tag: "p",
-			attributes: {
-				class: {name: "class", type: "string", value: "tc-blankline"}
-			},
-			orderedAttributes: [
-				{name: "class", type: "string", value: "tc-blankline"}
-			],
+			tag: "br",
+			attributes: {},
+			orderedAttributes: [],
 			children: [],
-			start: start,
-			end: start,
+			start: anchor,
+			end: anchor,
 			rule: "blankline",
-			isLeadingBlankLine: !!options.root && index === 0
+			// A serializer must write the first blank line of the whole text as two newlines
+			isLeadingBlankLine: !!options.root && blankLineBlocks.length === 0
 		});
+		lineEnd = whitespace.indexOf("\n",lineEnd + 1);
 	}
 	return blankLineBlocks;
 };
 
 /*
-Consume the whitespace run at the parse position and return parse tree nodes for its extra blank lines.
-	options.leading: the run opens the block list, where a single newline is not a blank line
+Skip the whitespace run at the current position and return <br> parse tree nodes for its extra blank lines
+	options: see makeBlankLineBlocks
 */
 WikiParser.prototype.parseBlankLineBlocks = function(options) {
 	options = options || {};
 	var start = this.pos;
-	// A block rule consumes its own line end, so the run starts after the block's last visible character
+	// Block rules consume their own line end, so measure the run from the last visible character
 	while(!options.leading && start > 0 && /\s/.test(this.source.charAt(start - 1))) {
 		start--;
 	}
@@ -349,7 +361,7 @@ WikiParser.prototype.parseBlankLineBlocks = function(options) {
 };
 
 /*
-Skip the line end at the parse position, e.g. the one closing an open tag line whose blank line switches the content to block mode
+Skip the line end at the current position, if any
 */
 WikiParser.prototype.skipLineEnd = function() {
 	var lineEndRegExp = /[^\S\n\r]*\r?\n/y;
