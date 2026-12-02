@@ -1,0 +1,11 @@
+created: 20260724203824363
+modified: 20260725072714079
+tags: 
+title: New Tiddler
+type: text/vnd.tiddlywiki
+
+
+\procedure flag() raw
+
+
+{{{[enlist:<flag>[ones ones ones]]}}}
