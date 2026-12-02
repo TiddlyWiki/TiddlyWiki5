@@ -106,8 +106,7 @@ if($tw.node) {
 					result.headers = headers;
 					result.body += data === undefined ? "" : String(data);
 					response.end();
-				},
-				server: {}
+				}
 			});
 		}
 
