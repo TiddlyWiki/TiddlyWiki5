@@ -1,0 +1,12 @@
+change-category: performance
+change-type: performance
+created: 20261202020921000
+description: Optimize wiki.js methods using modern ES2017 data structures (Map and Set)
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9948
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9948
+type: text/vnd.tiddlywiki
+
+* Optimizes the internal wiki operations used to find links and transcludes in tiddlers as well as the sorting of tiddlers by using modern ES2017 data structures (Map and Set).
