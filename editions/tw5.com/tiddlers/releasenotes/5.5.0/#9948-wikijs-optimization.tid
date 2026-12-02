@@ -1,4 +1,4 @@
-change-category: performance
+change-category: internal
 change-type: performance
 created: 20261202020921000
 description: Optimize wiki.js methods using modern ES2017 data structures (Map and Set)
