@@ -63,6 +63,27 @@ describe("deprecated.js — backwards-compat",function() {
 		});
 	});
 
+	describe("$tw.utils.domMatchesSelector",function() {
+		function fakeNode(nodeType,props) {
+			return Object.assign({nodeType: nodeType},props);
+		}
+		it("matches an element against the selector",function() {
+			var el = fakeNode(1,{matches: function(sel) { return sel === ".handle"; }});
+			expect($tw.utils.domMatchesSelector(el,".handle")).toBe(true);
+			expect($tw.utils.domMatchesSelector(el,".other")).toBe(false);
+		});
+		it("tests the parent element for a text node instead of throwing (dragging selected text)",function() {
+			var parent = fakeNode(1,{matches: function(sel) { return sel === ".handle"; }}),
+				text = fakeNode(3,{parentElement: parent});
+			expect(function() { $tw.utils.domMatchesSelector(text,".handle"); }).not.toThrow();
+			expect($tw.utils.domMatchesSelector(text,".handle")).toBe(true);
+			expect($tw.utils.domMatchesSelector(text,".other")).toBe(false);
+		});
+		it("returns false for a node without a parent element",function() {
+			expect($tw.utils.domMatchesSelector(fakeNode(3,{parentElement: null}),".handle")).toBe(false);
+		});
+	});
+
 	describe("$tw.utils.domContains",function() {
 		// Stub nodes expose both .contains() and .compareDocumentPosition() so
 		// both the old (compareDocumentPosition & 16 → number) and new

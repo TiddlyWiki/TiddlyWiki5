@@ -74,7 +74,11 @@ exports.domContains = function(a,b) {
 	return a !== b && a.contains(b);
 };
 
-exports.domMatchesSelector = (node,selector) => node.matches(selector);
+// Text nodes (eg the target of dragging selected text) have no matches(), so test their parent element
+exports.domMatchesSelector = (node,selector) => {
+	var el = node && node.nodeType !== 1 ? node.parentElement : node;
+	return !!el && el.matches(selector);
+};
 
 exports.hasClass = function(el,className) {
 	return !!(el && el.classList && el.classList.contains(className));
