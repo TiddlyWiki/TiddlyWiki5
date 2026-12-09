@@ -33,16 +33,14 @@ src="""\function testfunction(one)
 <$text text=<<testfunction one={{{ [[re]addprefix[The]] }}}>>/>
 """/>
 
-<$macrocall $name='wikitext-example'
-src="""\define innermacro(one)
-:$one$:$one$:
-\end innermacro
+Dynamic parameters are not supported inside filter operands, for example `[<mymacro param={{Something}}>]`: the text `param={{Something}}` is passed through literally as an unnamed parameter. Compute the value first and use it in the filter:
 
-\define mymacro(param)
-|$param$|$param$|
-\end mymacro
+<$macrocall $name='wikitext-example-without-html'
+src="""\function inner(one)
+[<one>addprefix[Hello]]
+\end inner
 
-<div class=<<mymacro param={{{ [<innermacro one={{$:/palette}}>addprefix[The palette named ]] }}}>>>
-Content
-</div>
+<$let v=<<inner one={{{ [[re]addprefix[The]] }}}>>>
+<$text text={{{ [<v>] }}}/>
+</$let>
 """/>
