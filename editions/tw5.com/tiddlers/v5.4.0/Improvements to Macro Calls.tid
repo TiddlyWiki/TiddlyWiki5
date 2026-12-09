@@ -33,7 +33,7 @@ src="""\function testfunction(one)
 <$text text=<<testfunction one={{{ [[re]addprefix[The]] }}}>>/>
 """/>
 
-Dynamic parameters are not yet supported inside filter operands, for example `[<mymacro param={{Something}}>]`: the text `param={{Something}}` is passed through literally as an unnamed parameter. Until that is added, compute the value first and use it in the filter:
+Dynamic parameters are not supported inside filter operands, for example `[<mymacro param={{Something}}>]`: the text `param={{Something}}` is passed through literally as an unnamed parameter. Compute the value first and use it in the filter:
 
 <$macrocall $name='wikitext-example-without-html'
 src="""\function inner(one)
