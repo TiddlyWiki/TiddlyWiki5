@@ -18,10 +18,11 @@ This PR extends the handling of macro/procedure/function invocationsmade via the
 
 Note that the new syntax obviates the need for `<$transclude $variable=...>` constructions in many cases.
 
-The extended syntax allows parameter values to be passed as transclusions, filter expressions or nested invocations in three settings:
+The extended syntax allows parameter values to be passed as transclusions, filter expressions or nested invocations in two settings:
 
 * As a standalone construction
 * As a widget attribute value
-* As a filter operand value
+
+Using the extended syntax in a filter operand value, as in `[<mymacro param={{Something}}>]`, is not supported yet: the parameter text is passed through literally (see [[#9620|https://github.com/TiddlyWiki/TiddlyWiki5/issues/9620]]).
 
 See [[Calls]] for more details and examples.
