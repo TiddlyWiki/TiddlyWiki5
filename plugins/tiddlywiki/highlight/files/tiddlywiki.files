@@ -10,7 +10,7 @@
 			"suffix": "\nexports.hljs = hljs;\n"
 		},
 		{
-			"file": "tiddlywiki-all.min.js",
+			"file": "tiddlywiki-all.js",
 			"fields": {
 				"type": "application/javascript",
 				"title": "$:/plugins/tiddlywiki/highlight/highlightjs-tiddlywiki.js",
