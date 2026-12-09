@@ -23,6 +23,5 @@ The extended syntax allows parameter values to be passed as transclusions, filte
 * As a standalone construction
 * As a widget attribute value
 
-Using the extended syntax in a filter operand value, as in `[<mymacro param={{Something}}>]`, is not supported yet: the parameter text is passed through literally (see [[#9620|https://github.com/TiddlyWiki/TiddlyWiki5/issues/9620]]).
 
 See [[Calls]] for more details and examples.
