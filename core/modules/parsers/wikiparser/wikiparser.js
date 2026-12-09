@@ -45,6 +45,7 @@ var WikiParser = function(type,text,options) {
 	this.sourceLength = this.source.length;
 	// Flag for ignoring whitespace
 	this.configTrimWhiteSpace = options.configTrimWhiteSpace !== undefined ? options.configTrimWhiteSpace : false;
+	this.hasExplicitWhitespaceSetting = !!options.hasExplicitWhitespaceSetting;
 	// Parser mode
 	this.parseAsInline = options.parseAsInline;
 	// Set current parse position

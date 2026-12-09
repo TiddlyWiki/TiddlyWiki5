@@ -50,9 +50,17 @@ SetWidget.prototype.execute = function() {
 	} else if(this.parseTreeNode.isFunctionDefinition) {
 		this.setVariable(this.setName,this.getValue(),this.parseTreeNode.params,undefined,{isFunctionDefinition: true});
 	} else if(this.parseTreeNode.isProcedureDefinition) {
-		this.setVariable(this.setName,this.getValue(),this.parseTreeNode.params,undefined,{isProcedureDefinition: true, configTrimWhiteSpace: this.parseTreeNode.configTrimWhiteSpace});
+		this.setVariable(this.setName,this.getValue(),this.parseTreeNode.params,undefined,{
+			isProcedureDefinition: true,
+			configTrimWhiteSpace: this.parseTreeNode.configTrimWhiteSpace,
+			hasExplicitWhitespaceSetting: this.parseTreeNode.hasExplicitWhitespaceSetting
+		});
 	} else if(this.parseTreeNode.isWidgetDefinition) {
-		this.setVariable(this.setName,this.getValue(),this.parseTreeNode.params,undefined,{isWidgetDefinition: true, configTrimWhiteSpace: this.parseTreeNode.configTrimWhiteSpace});
+		this.setVariable(this.setName,this.getValue(),this.parseTreeNode.params,undefined,{
+			isWidgetDefinition: true,
+			configTrimWhiteSpace: this.parseTreeNode.configTrimWhiteSpace,
+			hasExplicitWhitespaceSetting: this.parseTreeNode.hasExplicitWhitespaceSetting
+		});
 	} else {
 		this.setVariable(this.setName,this.getValue());
 	}

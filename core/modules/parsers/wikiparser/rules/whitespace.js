@@ -56,9 +56,11 @@ exports.parse = function() {
 		switch(token) {
 			case "trim":
 				self.parser.configTrimWhiteSpace = true;
+				self.parser.hasExplicitWhitespaceSetting = true;
 				break;
 			case "notrim":
 				self.parser.configTrimWhiteSpace = false;
+				self.parser.hasExplicitWhitespaceSetting = true;
 				break;
 		}
 	});
