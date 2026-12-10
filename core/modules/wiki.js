@@ -364,7 +364,7 @@ exports.makeTiddlerIterator = function(titles) {
 
 /*
 Evaluate an array of filter strings as a cascade for an array of titles
-Each filter is run in turn with each title as the only input and he first non-empty result wins
+Each filter is run in turn with each title as the only input and the first non-empty result wins
 
 Returns an array where each member is the first item of the first matching filter,
 or options.defaultValue if none matched
@@ -378,21 +378,23 @@ options: optional object with the following properties:
     defaultValue: value to return when no filter matches; defaults to undefined
 */
 exports.filterCascade = function(titles,filters,widget,options) {
-	var self = this;
+	let self = this;
 	widget = widget || $tw.rootWidget;
 	options = options || {};
-	var compiledFilters = filters.map(function(filter) {
-			return self.compileFilter(filter);
-		}),
+	let outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+		compiledFilters = [],
 		results = [];
 	$tw.utils.each(titles,function(title) {
 		var fakeWidget = widget.makeFakeWidgetWithVariables({
 				"currentTiddler": "" + title,
-				"..currentTiddler": widget.getVariable("currentTiddler",{defaultValue:""})
+				"..currentTiddler": outerCurrentTiddler
 			}),
 			result;
-		$tw.utils.each(compiledFilters,function(filter) {
-			var output = filter(self.makeTiddlerIterator([title]),fakeWidget);
+		$tw.utils.each(filters,function(filter,index) {
+			if(!compiledFilters[index]) {
+				compiledFilters[index] = self.compileFilter(filter);
+			}
+			var output = compiledFilters[index](self.makeTiddlerIterator([title]),fakeWidget);
 			if(output.length !== 0) {
 				result = output[0];
 				if(!(options.skipEmptyResults && result === "")) {

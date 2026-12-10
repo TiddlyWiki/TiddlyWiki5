@@ -250,11 +250,30 @@ Options include:
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-	var fileInfo = {}, metaExt;
-	// Build the widget used to evaluate the filters once, so that it is shared by the path and extension filters
+
+	function hasNonEmptyFilters(filters) {
+		if (!filters || !filters.length) {
+			return false;
+		}
+		for (const filter of filters) {
+			if (filter && filter.trim() !== "") {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	var fileInfo = {}, metaExt,
+		hasExtFilters = hasNonEmptyFilters(options.extFilters),
+		hasPathFilters = hasNonEmptyFilters(options.pathFilters);
+	// Build the widget lazily. It is shared by the path and extension filters
+	// and skipped altogether when no filters will be evaluated
 	var widget = options.widget;
-	if(!widget && options.wiki && (options.pathFilters || options.extFilters)) {
-		widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+	function getWidget() {
+		if(!widget && options.wiki) {
+			widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+		}
+		return widget;
 	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
@@ -292,12 +311,12 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 			fileInfo.type = tiddlerType;
 			fileInfo.hasMetaFile = true;
 		}
-		if(options.extFilters) {
+		if(hasExtFilters) {
 			// Check for extension overrides
 			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
 				extFilters: options.extFilters,
 				wiki: options.wiki,
-				widget: widget
+				widget: getWidget()
 			});
 			if(metaExt) {
 				if(metaExt === ".tid") {
@@ -320,13 +339,15 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	}
 	// Take the file extension from the tiddler content type or metaExt
 	var contentTypeInfo = $tw.config.contentTypeInfo[fileInfo.type] || {extension: ""};
+	// Only build the widget for pathFilters if they can actually be evaluated
+	var isPinnedPath = options.fileInfo && options.fileInfo.pinFilepath && options.fileInfo.originalpath;
 	// Generate the filepath
 	fileInfo.filepath = $tw.utils.generateTiddlerFilepath(tiddler.fields.title,{
 		extension: metaExt || contentTypeInfo.extension,
 		directory: options.directory,
-		pathFilters: options.pathFilters,
+		pathFilters: hasPathFilters ? options.pathFilters : undefined,
 		wiki: options.wiki,
-		widget: widget,
+		widget: (hasPathFilters && !isPinnedPath) ? getWidget() : widget,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
