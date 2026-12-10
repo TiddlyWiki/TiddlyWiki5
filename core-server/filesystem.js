@@ -344,7 +344,7 @@ exports.generateTiddlerExtension = function(title,options) {
 	// Check if any of the extFilters applies
 	if(options.extFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available
-		extension = options.wiki.filterCascade(title,options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true});
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -376,7 +376,7 @@ exports.generateTiddlerFilepath = function(title,options) {
 	// Check if any of the pathFilters applies
 	if(!filepath && options.pathFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
-		filepath = options.wiki.filterCascade(title,options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true});
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension

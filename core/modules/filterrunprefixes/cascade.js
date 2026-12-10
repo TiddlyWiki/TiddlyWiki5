@@ -15,11 +15,9 @@ exports.cascade = function(operationSubFunction,options) {
 			var filterList = operationSubFunction(source,widget),
 				inputResults = results.toArray();
 			results.clear();
-			$tw.utils.each(inputResults,function(title) {
-				var result = options.wiki.filterCascade(title,filterList,widget);
-				// If no filter matches, we return an empty string
-				results.push(result === undefined ? "" : result);
-			});
+			results.push(options.wiki.filterCascade(inputResults,filterList,widget,{
+				defaultValue: ""
+			}));
 		}
 	};
 };

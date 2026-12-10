@@ -363,36 +363,46 @@ exports.makeTiddlerIterator = function(titles) {
 };
 
 /*
-Evaluate an array of filter strings as a cascade for a single title: each filter is run	
-	in turn with the title as the only input, and the first non-empty result wins
-Returns the first item of the first filter with a non-empty result, or undefined if none matched
-	title: the title of the tiddler to evaluate
-	filters: array of filter strings
-	widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
-	options: optional object with the following properties:
-		skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
-			if any subsequent filter produces a non-empty string. Otherwise the empty string is returned. 
-			This is the behaviour of the file system path and extension filters;
-			the cascade filter run prefix accepts an empty string as a match
+Evaluate an array of filter strings as a cascade for an array of titles
+Each filter is run in turn with each title as the only input and he first non-empty result wins
+
+Returns an array where each member is the first item of the first matching filter,
+or options.defaultValue if none matched
+
+titles: array of tiddler titles
+filters: array of filter strings
+widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
+options: optional object with the following properties:
+    skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
+        if a subsequent filter produces a non-empty result.
+    defaultValue: value to return when no filter matches; defaults to undefined
 */
-exports.filterCascade = function(title,filters,widget,options) {
+exports.filterCascade = function(titles,filters,widget,options) {
 	var self = this;
 	widget = widget || $tw.rootWidget;
-	var	fakeWidget = widget.makeFakeWidgetWithVariables({
-			"currentTiddler": "" + title,
-			"..currentTiddler": widget.getVariable("currentTiddler",{defaultValue:""})
+	options = options || {};
+	var compiledFilters = filters.map(function(filter) {
+			return self.compileFilter(filter);
 		}),
-		result;
-	$tw.utils.each(filters,function(filter) {
-		var output = self.compileFilter(filter)(self.makeTiddlerIterator([title]),fakeWidget);
-		if(output.length !== 0) {
-			result = output[0];
-			if(!(options && options.skipEmptyResults && result === "")) {
-				return false;
+		results = [];
+	$tw.utils.each(titles,function(title) {
+		var fakeWidget = widget.makeFakeWidgetWithVariables({
+				"currentTiddler": "" + title,
+				"..currentTiddler": widget.getVariable("currentTiddler",{defaultValue:""})
+			}),
+			result;
+		$tw.utils.each(compiledFilters,function(filter) {
+			var output = filter(self.makeTiddlerIterator([title]),fakeWidget);
+			if(output.length !== 0) {
+				result = output[0];
+				if(!(options.skipEmptyResults && result === "")) {
+					return false;
+				}
 			}
-		}
+		});
+		results.push(result === undefined ? options.defaultValue : result);
 	});
-	return result;
+	return results;
 };
 
 /*
