@@ -378,10 +378,22 @@ options: optional object with the following properties:
     defaultValue: value to return when no filter matches; defaults to undefined
 */
 exports.filterCascade = function(titles,filters,widget,options) {
-	let self = this;
-	widget = widget || $tw.rootWidget;
+	var self = this;
 	options = options || {};
-	let outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+	if(!titles || titles.length === 0) {
+		return [];
+	}
+	var activeFilters = [];
+	$tw.utils.each(filters,function(filter) {
+		if(filter && $tw.utils.trim(filter) !== "") {
+			activeFilters.push(filter);
+		}
+	});
+	if(activeFilters.length === 0) {
+		return new Array(titles.length).fill(options.defaultValue);
+	}
+	widget = widget || $tw.rootWidget;
+	var outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
 		compiledFilters = [],
 		results = [];
 	$tw.utils.each(titles,function(title) {
@@ -390,7 +402,7 @@ exports.filterCascade = function(titles,filters,widget,options) {
 				"..currentTiddler": outerCurrentTiddler
 			}),
 			result;
-		$tw.utils.each(filters,function(filter,index) {
+		$tw.utils.each(activeFilters,function(filter,index) {
 			if(!compiledFilters[index]) {
 				compiledFilters[index] = self.compileFilter(filter);
 			}
@@ -1284,7 +1296,8 @@ exports.makeImportVariablesParseTreeNode = function(filter,children) {
 		attributes: {
 			filter: filterAttribute
 		},
-		children: children || []
+		children: children || [],
+		isBlock: false
 	};
 };
 
@@ -1327,7 +1340,7 @@ exports.makeTranscludeWidget = function(title,options) {
 		var importFilter = options.importVariables ||
 			this.getTiddlerText("$:/core/config/GlobalImportFilter");
 		parseTreeDiv.tree[0].children.push(
-			this.makeImportVariablesParseTreeNode(importFilter,[parseTreeTransclude],true)
+			this.makeImportVariablesParseTreeNode(importFilter,[parseTreeTransclude])
 		);
 	} else {
 		parseTreeDiv.tree[0].children.push(parseTreeTransclude);

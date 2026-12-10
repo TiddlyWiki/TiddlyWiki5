@@ -194,7 +194,7 @@ WikiFolderMaker.prototype.saveTiddler = function(directory,tiddler) {
 	}
 	if(this.wiki.tiddlerExists("$:/config/FileSystemExtensions")) {
 		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n").filter(function(line) {
-			return $tw.utils.trim(line) !== "";
+			return line.trim() !== "";
 		});
 		if(extFilters.length === 0) {
 			extFilters = undefined;
