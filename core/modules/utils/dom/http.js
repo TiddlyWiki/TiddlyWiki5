@@ -216,6 +216,7 @@ HttpClientRequest.prototype.send = function(callback) {
 					lengthComputable: lengthComputable ? "yes" : "no",
 					loaded: loaded,
 					total: total,
+					// Response text received so far, allowing streamed responses to be displayed as they arrive. It cannot be read for binary responses
 					data: xhr.responseType === "text" ? xhr.responseText : ""
 				}),{parentWidget: $tw.rootWidget});
 			}
@@ -309,6 +310,7 @@ exports.httpRequest = function(options) {
 	// Handle progress
 	if(options.progress) {
 		request.onprogress = function(event) {
+			// Pass the request so that the callback can read the partial response
 			options.progress(event.lengthComputable,event.loaded,event.total,this);
 		};
 	}
