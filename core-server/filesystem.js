@@ -224,15 +224,78 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 	});
 };
 
+var GLOBALS_WIDGET_CACHE_KEY = "globalsImportWidgetToken";
+var globalsWidgetCache = new WeakMap();
+
+function hasNonEmptyFilters(filters) {
+	if(!filters || !filters.length) {
+		return false;
+	}
+	for(var i = 0; i < filters.length; i++) {
+		if(filters[i] && $tw.utils.trim(filters[i]) !== "") {
+			return true;
+		}
+	}
+	return false;
+}
+
+function snapshotChangeCounts(wiki) {
+	var counts = Object.create(null);
+	if(wiki.changeCount) {
+		for(var title in wiki.changeCount) {
+			counts[title] = wiki.changeCount[title];
+		}
+	}
+	return counts;
+}
+
+function diffChangeCounts(wiki,prevCounts) {
+	var changes = Object.create(null),
+		hasChanges = false;
+	if(wiki.changeCount) {
+		for(var title in wiki.changeCount) {
+			var count = wiki.changeCount[title];
+			if(count !== prevCounts[title]) {
+				prevCounts[title] = count;
+				changes[title] = wiki.tiddlerExists(title) ? {modified: true} : {deleted: true};
+				hasChanges = true;
+			}
+		}
+	}
+	return hasChanges ? changes : null;
+}
+
+
 /*
-Make a widget with the global macros available to it
+Return a cached widget with the global macros available to it, refreshing it
+incrementally when macro tiddlers or $:/core/config/GlobalImportFilter change
 */
-exports.makeGlobalsImportWidget= function(wiki) {
-	let widget = wiki.makeWidget({tree: [
-		wiki.makeImportVariablesParseTreeNode(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""),[{type: "widget", children: []}])
-	]},{});
-	widget.render($tw.fakeDocument.createElement("div"),null);
-	return widget.children[0].children[0];
+exports.getGlobalsImportWidget = function(wiki) {
+	var entry = globalsWidgetCache.get(wiki),
+		token = wiki.getGlobalCache ? wiki.getGlobalCache(GLOBALS_WIDGET_CACHE_KEY,function() {
+			return {};
+		}) : null;
+	if(!entry) {
+		var outerWidget = wiki.makeWidget({
+			tree: [
+				wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter","indirect",[{type: "widget", children: []}])
+			]
+		},{});
+		outerWidget.render($tw.fakeDocument.createElement("div"),null);
+		entry = {
+			outerWidget: outerWidget,
+			token: token,
+			changeCounts: snapshotChangeCounts(wiki)
+		};
+		globalsWidgetCache.set(wiki,entry);
+	} else if(!token || entry.token !== token) {
+		entry.token = token;
+		var changes = diffChangeCounts(wiki,entry.changeCounts);
+		if(changes) {
+			entry.outerWidget.refresh(changes);
+		}
+	}
+	return entry.outerWidget.children[0].children[0];
 };
 
 /*
@@ -250,19 +313,6 @@ Options include:
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-
-	function hasNonEmptyFilters(filters) {
-		if (!filters || !filters.length) {
-			return false;
-		}
-		for (const filter of filters) {
-			if (filter && filter.trim() !== "") {
-				return true;
-			}
-		}
-		return false;
-	}
-
 	var fileInfo = {}, metaExt,
 		hasExtFilters = hasNonEmptyFilters(options.extFilters),
 		hasPathFilters = hasNonEmptyFilters(options.pathFilters);
@@ -271,7 +321,7 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	var widget = options.widget;
 	function getWidget() {
 		if(!widget && options.wiki) {
-			widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+			widget = $tw.utils.getGlobalsImportWidget(options.wiki);
 		}
 		return widget;
 	}
@@ -363,9 +413,9 @@ Options include:
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
-	if(options.extFilters && options.wiki) {
+	if(options.wiki && hasNonEmptyFilters(options.extFilters)) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available
-		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.getGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -395,9 +445,9 @@ exports.generateTiddlerFilepath = function(title,options) {
 		filepath = originalpath.substring(0,originalpath.length - pinnedExt.length);
 	}
 	// Check if any of the pathFilters applies
-	if(!filepath && options.pathFilters && options.wiki) {
+	if(!filepath && options.wiki && hasNonEmptyFilters(options.pathFilters)) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
-		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.getGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension

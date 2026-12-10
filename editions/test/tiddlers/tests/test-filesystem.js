@@ -616,4 +616,74 @@ if($tw.node) {
 
 	});
 
+describe("getGlobalsImportWidget caching and synchronous refresh", function() {
+
+		it("caches the widget across unrelated tiddler changes and refreshes synchronously on macro/config changes", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "Macro1", tags: "$:/tags/Macro", text: "\\function fn1() [[.v1]]\n"}
+			]);
+			var w1 = $tw.utils.getGlobalsImportWidget(wiki);
+			expect($tw.utils.getGlobalsImportWidget(wiki)).toBe(w1);
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe(".v1");
+
+			// Unrelated tiddler change should keep the exact same widget instance
+			wiki.addTiddler({title: "Unrelated", text: "hello"});
+			expect($tw.utils.getGlobalsImportWidget(wiki)).toBe(w1);
+
+			// Modifying a macro tiddler refreshes synchronously without waiting for async change events
+			wiki.addTiddler({title: "Macro1", tags: "$:/tags/Macro", text: "\\function fn1() [[.v2]]\n"});
+			var w2 = $tw.utils.getGlobalsImportWidget(wiki);
+			expect(w2).not.toBe(w1);
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe(".v2");
+
+			// Deleting a macro tiddler removes its globals synchronously
+			wiki.deleteTiddler("Macro1");
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe("");
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]","[[.fallback]]"], wiki: wiki})).toBe(".fallback");
+
+			// Changing $:/core/config/GlobalImportFilter refreshes the import filter
+			wiki.addTiddler({title: "CustomMacro", tags: "$:/tags/Custom", text: "\\function fn2() [[.custom]]\n"});
+			wiki.addTiddler({title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Custom]]"});
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn2>]"], wiki: wiki})).toBe(".custom");
+		});
+
+		it("makes all globals available when multiple macro tiddlers and definitions exist", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "MacroA", tags: "$:/tags/Macro", text: "\\function fn-a() [[a-]]\n\\function fn-b() [[b-]]\n"},
+				{title: "MacroB", tags: "$:/tags/Macro", text: "\\function fn-c() [[c]]\n"}
+			]);
+			var ext = $tw.utils.generateTiddlerExtension("T",{
+				extFilters: ["[<fn-a>addsuffix<fn-b>addsuffix<fn-c>]"],
+				wiki: wiki
+			});
+			expect(ext).toBe("a-b-c");
+		});
+
+		it("supports custom options.widget and ..currentTiddler", function() {
+			var wiki = new $tw.Wiki(),
+				parent = $tw.rootWidget.makeFakeWidgetWithVariables({currentTiddler: "Outer"});
+			expect($tw.utils.generateTiddlerExtension("Inner",{
+				extFilters: ["[<..currentTiddler>addprefix[.]]"],
+				wiki: wiki,
+				widget: parent
+			})).toBe(".Outer");
+		});
+
+		it("skips building the globals widget when filters are empty or whitespace-only", function() {
+			var wiki = new $tw.Wiki(),
+				spy = spyOn($tw.utils,"getGlobalsImportWidget").and.callThrough();
+			$tw.utils.generateTiddlerExtension("Plain",{extFilters: [], wiki: wiki});
+			$tw.utils.generateTiddlerExtension("Plain",{extFilters: ["","   "], wiki: wiki});
+			$tw.utils.generateTiddlerFilepath("Plain",{directory: "/tmp", extFilters: [], pathFilters: ["","  "], wiki: wiki, fileInfo: {}});
+			$tw.utils.generateTiddlerFileInfo(new $tw.Tiddler({title: "Plain"}),{directory: "/tmp", pathFilters: ["","  "], extFilters: ["  "], wiki: wiki, fileInfo: {}});
+			expect(spy).not.toHaveBeenCalled();
+		});
+
+	});
+
+
 }

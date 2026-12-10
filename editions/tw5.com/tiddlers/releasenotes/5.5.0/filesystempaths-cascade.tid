@@ -11,3 +11,5 @@ type: text/vnd.tiddlywiki
 * Global macros and functions (those imported via `$:/core/config/GlobalImportFilter`) are now available to `$:/config/FileSystemPaths` and `$:/config/FileSystemExtensions` filters
 * `$tw.utils.generateTiddlerFilepath()` and `$tw.utils.generateTiddlerFileInfo()` accept an optional `widget` option to supply the parent widget used to evaluate `pathFilters` and `extFilters`; `$tw.utils.generateTiddlerExtension()` accepts it too. The existing `pathFilters` option is unchanged
 * The new wiki method `wiki.filterCascade(title,filters,widget,options)` is shared by the cascade filter run prefix and the file system path and extension generation
+* The new wiki method `wiki.makeImportVariablesParseTreeNode(filter,children,isBlock)` creates an `importvariables` parse tree node
+* The new utility `$tw.utils.getGlobalsImportWidget(wiki)` returns a cached widget with the global macros and functions imported via `$:/core/config/GlobalImportFilter`, incrementally refreshed as tiddlers change
