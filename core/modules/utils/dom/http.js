@@ -208,6 +208,7 @@ HttpClientRequest.prototype.send = function(callback) {
 				callback(hasSucceeded ? null : xhr.statusText);
 				// console.log("Back!",err,data,xhr);
 			},
+			// The xhr parameter gives access to the partial response received so far
 			progress: function(lengthComputable,loaded,total,xhr) {
 				if(lengthComputable) {
 					setBinding(self.bindProgress,"" + Math.floor((loaded/total) * 100));
@@ -310,7 +311,7 @@ exports.httpRequest = function(options) {
 	// Handle progress
 	if(options.progress) {
 		request.onprogress = function(event) {
-			// Pass the request so that the callback can read the partial response
+			// Pass the request so that the callback can read the partial response. Progress events are not logged because streamed responses generate a great many of them
 			options.progress(event.lengthComputable,event.loaded,event.total,this);
 		};
 	}
