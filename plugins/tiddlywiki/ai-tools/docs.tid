@@ -14,6 +14,7 @@ See the ''settings'' tab for set up instructions.
 # Type a prompt for the LLM in the text box
 #* If using ~OpenAI or Anthropic it is possible to attach a single image to a prompt
 # Click "Send" and wait for the output of the LLM
+#* Responses from all servers except Llamafile are displayed as they are generated
 
 !! Use utility
 

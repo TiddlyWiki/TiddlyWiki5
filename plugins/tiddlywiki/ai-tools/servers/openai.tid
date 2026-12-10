@@ -13,6 +13,7 @@ Wikified JSON text to be sent to server
 \rules only filteredtranscludeinline transcludeinline macrodef macrocallinline html conditional commentblock commentinline
 {
 	"model": "<<completionModel>>",
+	"stream": true,
 	"messages": [
 		{
 			"role": "system",
@@ -50,26 +51,82 @@ Wikified JSON text to be sent to server
 \end json-prompt
 
 <!--
+HTTP request to the chat completions API.
+The response is streamed into a placeholder message that is created before the request is sent.
+-->
+\procedure completion-request()
+<$action-createtiddler
+	$basetitle=<<resultTitlePrefix>>
+	tags=<<resultTags>>
+	type="text/markdown"
+	role="assistant"
+	text=""
+>
+	<$action-sendmessage
+		$message="tm-http-request"
+		url={{{ [<completionServer>get[url]] }}}
+		body=<<json>>
+		header-accept="text/event-stream"
+		header-content-type="application/json"
+		bearer-auth-token-from-store=<<authTokenStoreKey>>
+		method="POST"
+		onprogress=<<completion-progress>>
+		oncompletion=<<completion-callback>>
+		bind-status=<<ai-tools-status-title>>
+		var-streamTitle=<<createTiddler-title>>
+	/>
+</$action-createtiddler>
+\end completion-request
+
+<!--
+Progress handler: data contains the server-sent events received so far. Each event is a line beginning "data: " containing a chunk with the property choices[0].delta.content.
+Chunks without text have that property set to null, so it is removed before extraction rather than being returned as the text "null". Reasoning text in the reasoning_content property is ignored.
+The extraction is a single filter run so that repeated identical chunks are not deduplicated
+-->
+\procedure completion-progress()
+<$action-setfield
+	$tiddler=<<streamTitle>>
+	text={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]search-replace:g:regexp["content":\s*null],[]jsonget[choices],[0],[delta],[content]join[]] }}}
+/>
+\end completion-progress
+
+<!--
 Callback for the HTTP response from the LLM
 -->
 \procedure completion-callback()
-	<%if [<status>compare:number:gteq[200]compare:number:lteq[299]] %>
-		<!-- Success -->
-		<$action-createtiddler
-			$basetitle=<<resultTitlePrefix>>
-			tags=<<resultTags>>
-			type="text/markdown"
-			role={{{ [<data>jsonget[choices],[0],[message],[role]] }}}
-			text={{{ [<data>jsonget[choices],[0],[message],[content]] }}}
-		/>
-	<%else%>
-		<!-- Error -->
-		<$action-createtiddler
-			$basetitle=<<resultTitlePrefix>>
-			tags=<<resultTags>>
-			type="text/markdown"
-			role="error"
-			text={{{ [[Error:]] [<statusText>] [<data>jsonget[error],[message]]  +[join[]] }}}
-		/>
-	<%endif%>
+	<$let
+		streamError={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]jsonget[error],[message]join[ ]] }}}
+		finishReason={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]jsonget[choices],[0],[finish_reason]!match[null]] }}}
+	>
+		<%if [<streamError>!is[blank]] %>
+			<!-- Error chunk within the stream -->
+			<$action-setfield
+				$tiddler=<<streamTitle>>
+				role="error"
+				text={{{ [[Error: ]] [<streamError>] +[join[]] }}}
+			/>
+		<%elseif [<status>compare:number:gteq[200]compare:number:lteq[299]] %>
+			<%if [<finishReason>match[content_filter]] %>
+				<!-- Response withheld by the content filter -->
+				<$action-setfield
+					$tiddler=<<streamTitle>>
+					role="error"
+					text="Error: The response was stopped by the content filter"
+				/>
+			<%else%>
+				<!-- Success -->
+				<$action-setfield
+					$tiddler=<<streamTitle>>
+					text={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]search-replace:g:regexp["content":\s*null],[]jsonget[choices],[0],[delta],[content]join[]] }}}
+				/>
+			<%endif%>
+		<%else%>
+			<!-- HTTP error, with a JSON error response -->
+			<$action-setfield
+				$tiddler=<<streamTitle>>
+				role="error"
+				text={{{ [<statusText>] [<data>jsonget[error],[message]] +[join[: ]addprefix[Error: ]] }}}
+			/>
+		<%endif%>
+	</$let>
 \end completion-callback
