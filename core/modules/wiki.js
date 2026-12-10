@@ -1257,21 +1257,23 @@ exports.makeWidget = function(parser,options) {
 };
 
 /*
-Make an widget that has available all variables from the tiddlers matched by the filter argument
-	importFilter: filter string selecting the tiddlers to import variables from
-	parentWidget: optional parent widget
+Make an importvariables parse tree node
+filter: filter string selecting the tiddlers to import variables from
+children: optional child parse tree nodes
 */
-exports.makeImportWidget = function(importFilter,parentWidget) {
-	var widget = this.makeWidget({tree: [{
+exports.makeImportVariablesParseTreeNode = function(filter,children) {
+	let filterAttribute = {
+		name: "filter",
+		type: "string",
+		value: filter
+	};
+	return {
 		type: "importvariables",
 		attributes: {
-			filter: {type: "string", value: importFilter}
+			filter: filterAttribute
 		},
-		children: [{type: "widget", children: []}]
-	}]},{parentWidget: parentWidget});
-	widget.render($tw.fakeDocument.createElement("div"),null);
-	// return a child of the importvariables widget as a widget only sees the variables of its parents
-	return widget.children[0].children[0];
+		children: children || []
+	};
 };
 
 /*
@@ -1283,24 +1285,15 @@ options.mode: transclusion mode "inline" or "block"
 options.recursionMarker : optional flag to set a recursion marker, defaults to "yes"
 options.children: optional array of children for the transclude widget
 options.importVariables: optional importvariables filter string for macros to be included
-options.importPageMacros: optional boolean; if true, equivalent to passing "[[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]" to options.importVariables
+options.importPageMacros: optional boolean; if true, equivalent to passing the content of "$:/core/config/GlobalImportFilter" to options.importVariables
 */
 exports.makeTranscludeWidget = function(title,options) {
 	options = options || {};
 	var parseTreeDiv = {tree: [{
 			type: "element",
 			tag: "div",
-			children: []}]},
-		parseTreeImportVariables = {
-			type: "importvariables",
-			attributes: {
-				filter: {
-					name: "filter",
-					type: "string"
-				}
-			},
-			isBlock: false,
-			children: []},
+			children: []
+		}]},
 		parseTreeTransclude = {
 			type: "transclude",
 			attributes: {
@@ -1315,15 +1308,15 @@ exports.makeTranscludeWidget = function(title,options) {
 					value: title
 				}
 			},
-			isBlock: !options.parseAsInline};
+			isBlock: !options.parseAsInline
+		};
+
 	if(options.importVariables || options.importPageMacros) {
-		if(options.importVariables) {
-			parseTreeImportVariables.attributes.filter.value = options.importVariables;
-		} else if(options.importPageMacros) {
-			parseTreeImportVariables.attributes.filter.value = this.getTiddlerText("$:/core/config/GlobalImportFilter");
-		}
-		parseTreeDiv.tree[0].children.push(parseTreeImportVariables);
-		parseTreeImportVariables.children.push(parseTreeTransclude);
+		var importFilter = options.importVariables ||
+			this.getTiddlerText("$:/core/config/GlobalImportFilter");
+		parseTreeDiv.tree[0].children.push(
+			this.makeImportVariablesParseTreeNode(importFilter,[parseTreeTransclude],true)
+		);
 	} else {
 		parseTreeDiv.tree[0].children.push(parseTreeTransclude);
 	}

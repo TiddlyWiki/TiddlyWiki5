@@ -225,11 +225,15 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 };
 
 /*
-Make a widget with the global macros imported
+Make a widget with the global macros available to it
 */
-function makeGlobalImportWidget(wiki) {
-	return wiki.makeImportWidget(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""));
-}
+exports.makeGlobalsImportWidget= function(wiki) {
+	let widget = wiki.makeWidget({tree: [
+		wiki.makeImportVariablesParseTreeNode(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""),[{type: "widget", children: []}])
+	]},{});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	return widget.children[0].children[0];
+};
 
 /*
 Create a fileInfo object for saving a tiddler:
@@ -250,7 +254,7 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	// Build the widget used to evaluate the filters once, so that it is shared by the path and extension filters
 	var widget = options.widget;
 	if(!widget && options.wiki && (options.pathFilters || options.extFilters)) {
-		widget = makeGlobalImportWidget(options.wiki);
+		widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
 	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
@@ -340,7 +344,7 @@ exports.generateTiddlerExtension = function(title,options) {
 	// Check if any of the extFilters applies
 	if(options.extFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available
-		extension = options.wiki.filterCascade(title,options.extFilters,options.widget || makeGlobalImportWidget(options.wiki),{skipEmptyResults: true});
+		extension = options.wiki.filterCascade(title,options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true});
 	}
 	return extension;
 };
@@ -372,7 +376,7 @@ exports.generateTiddlerFilepath = function(title,options) {
 	// Check if any of the pathFilters applies
 	if(!filepath && options.pathFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
-		filepath = options.wiki.filterCascade(title,options.pathFilters,options.widget || makeGlobalImportWidget(options.wiki),{skipEmptyResults: true});
+		filepath = options.wiki.filterCascade(title,options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true});
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension

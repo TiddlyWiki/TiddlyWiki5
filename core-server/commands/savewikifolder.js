@@ -191,7 +191,7 @@ WikiFolderMaker.prototype.saveTiddler = function(directory,tiddler) {
 		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n");
 	}
 	if((pathFilters || extFilters) && !this.pathFiltersWidget) {
-		this.pathFiltersWidget = this.wiki.makeImportWidget(this.wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""));
+		this.pathFiltersWidget = $tw.utils.makeGlobalsImportWidget(this.wiki);
 	}
 	var fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
 		directory: path.resolve(this.wikiFolderPath,directory),
