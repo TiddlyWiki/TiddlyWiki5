@@ -1,0 +1,13 @@
+caption: version
+created: 20131228162448664
+modified: 20150221214134000
+tags: Macros [[Core Macros]]
+title: version Macro
+
+The <<.def version>> [[macro|Macros]] returns the current version number of ~TiddlyWiki.
+
+!! Parameters
+
+(none)
+
+<<.macro-examples "version">>

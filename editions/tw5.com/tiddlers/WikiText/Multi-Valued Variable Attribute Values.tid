@@ -2,7 +2,6 @@ created: 20250208120000000
 modified: 20250208120000000
 tags: WikiText [[Widget Attributes]]
 title: Multi-Valued Variable Attribute Values
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.4.0">> Multi-valued variable attribute values are indicated with double round brackets around the variable name. This passes the complete list of values of a [[multi-valued variable|Multi-Valued Variables]] to the attribute, rather than just the first value.
 

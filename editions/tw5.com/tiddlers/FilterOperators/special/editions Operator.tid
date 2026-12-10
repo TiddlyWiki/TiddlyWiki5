@@ -1,0 +1,11 @@
+caption: editions
+created: 20150111145738451
+modified: 20150203184604000
+op-input: ignored
+op-output: the name of each ~TiddlyWiki edition, in alphabetical order
+op-parameter: none
+op-purpose: select the names of all the ~TiddlyWiki editions
+tags: [[Filter Operators]] [[Special Operators]] [[Selection Constructors]]
+title: editions Operator
+
+<<.node-only-operator>>

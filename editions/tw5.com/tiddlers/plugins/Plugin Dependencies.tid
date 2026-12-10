@@ -2,7 +2,6 @@ created: 20190928081852771
 modified: 20190928082758674
 tags: PluginMechanism
 title: Plugin Dependencies
-type: text/vnd.tiddlywiki
 
 The simplest form of dependency between plugins is that one plugin can declare itself to be a sub-plugin of another plugin by specifying that plugin in the `parent-plugin` [[field|Plugin Fields]]. Sub-plugins are displayed in the control panel plugin chooser within the expandable area of their parent plugin. For example, the official plugin library includes the [[CodeMirror Plugin]] and also more than a dozen sub-plugins that extend the CodeMirror plugin with optional functionality. Note that sub-plugins cannot themselves have further sub-plugins.
 

@@ -4,6 +4,5 @@ description: marks filter buttons
 modified: 20180926171456526
 tags: SystemTags
 title: SystemTag: $:/tags/AdvancedSearch/FilterButton
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/AdvancedSearch/FilterButton` marks filter buttons

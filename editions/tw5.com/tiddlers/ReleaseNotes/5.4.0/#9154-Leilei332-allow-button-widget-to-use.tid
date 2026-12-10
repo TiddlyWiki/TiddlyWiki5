@@ -1,0 +1,8 @@
+change-category: widget
+change-type: enhancement
+description: Allow button widget to use all aria attributes
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9154
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9154

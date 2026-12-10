@@ -2,7 +2,6 @@ created: 20160107225427489
 modified: 20260907204047567
 tags: Features
 title: Modals
-type: text/vnd.tiddlywiki
 
 Modals (or "wizards") fade the main TiddlyWiki window to display an isolated tiddler that must be explicitly dismissed by the user.
 

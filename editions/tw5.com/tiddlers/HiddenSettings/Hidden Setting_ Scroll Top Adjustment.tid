@@ -2,7 +2,6 @@ created: 20180816105911495
 modified: 20180816110627713
 tags: [[Hidden Settings]]
 title: Hidden Setting: Scroll Top Adjustment
-type: text/vnd.tiddlywiki
 
 As part of navigating to a tiddler, TiddlyWiki scrolls the page so that the top of the tiddler lines up with the top of the browser window.  This means that the upper part of tiddlers can be obscured when using custom `position:fixed` toolbars at the top of the window.
 

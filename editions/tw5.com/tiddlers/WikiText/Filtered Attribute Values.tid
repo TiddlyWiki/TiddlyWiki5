@@ -2,7 +2,6 @@ created: 20230615045132842
 modified: 20230615045231048
 tags: WikiText [[Widget Attributes]]
 title: Filtered Attribute Values
-type: text/vnd.tiddlywiki
 
 Filtered attribute values are indicated with triple curly braces around a [[Filter Expression]]. The value will be the first item in the resulting list, or the empty string if the list is empty.
 

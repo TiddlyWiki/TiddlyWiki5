@@ -4,6 +4,5 @@ description: identifies the individual segments that are displayed as part of th
 modified: 20180926171456532
 tags: SystemTags
 title: SystemTag: $:/tags/ViewTemplate
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/ViewTemplate` identifies the individual segments that are displayed as part of the view template

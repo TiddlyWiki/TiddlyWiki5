@@ -4,6 +4,5 @@ description: marks actions only executed when running under Node.js
 modified: 20180926171456445
 tags: SystemTags
 title: SystemTag: $:/tags/StartupAction/Node
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/StartupAction/Node` marks actions only executed when running under Node.js

@@ -1,0 +1,10 @@
+change-category: theme
+change-type: enhancement
+description: Bidirectional improvements for core classes
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9148
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9148
+
+Make some core classes display properly when Tiddlywiki's language uses bidirectional scripts.

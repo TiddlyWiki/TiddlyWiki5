@@ -1,0 +1,8 @@
+change-category: filters
+change-type: performance
+description: Optimized tag[] and !tag[] filter operators to use Set for O(1) lookup, matching search:tags[] performance.
+github-contributors: linonetwo
+github-links: [[https://github.com/Jermolene/TiddlyWiki5/pull/9715]]
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9715

@@ -1,0 +1,10 @@
+created: 20171203233100000
+modified: 20171203233100000
+tags: [[Hidden Settings]]
+title: Hidden Setting: Tags Minimum Length
+
+<<.from-version "5.1.16">> Tag Dropdown: Controls the minimum length of an input string before results are displayed.
+
+Defaults to "0".
+
+$:/config/Tags/MinLength

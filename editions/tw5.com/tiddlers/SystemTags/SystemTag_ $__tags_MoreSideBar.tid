@@ -4,6 +4,5 @@ description: marks tabs in the 'more' sidebar
 modified: 20180926171456484
 tags: SystemTags
 title: SystemTag: $:/tags/MoreSideBar
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/MoreSideBar` marks tabs in the 'more' sidebar

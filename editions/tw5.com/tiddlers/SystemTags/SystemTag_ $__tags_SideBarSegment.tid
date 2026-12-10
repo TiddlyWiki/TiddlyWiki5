@@ -4,7 +4,6 @@ description: marks sidebar segments
 modified: 20180926171456451
 tags: SystemTags
 title: SystemTag: $:/tags/SideBarSegment
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/SideBarSegment` marks sidebar segments
 

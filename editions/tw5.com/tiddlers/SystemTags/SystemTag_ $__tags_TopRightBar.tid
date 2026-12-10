@@ -4,6 +4,5 @@ description: marks the top right bar
 modified: 20180926171456534
 tags: SystemTags
 title: SystemTag: $:/tags/TopRightBar
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TopRightBar` marks the top right bar

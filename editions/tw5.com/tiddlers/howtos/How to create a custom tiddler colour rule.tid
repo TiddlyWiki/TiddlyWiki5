@@ -2,7 +2,6 @@ created: 20211206114114698
 modified: 20211206165150302
 tags: Cascades [[Customise TiddlyWiki]] Howto
 title: How to create a custom tiddler colour rule
-type: text/vnd.tiddlywiki
 
 Here we show how to add a rule to the [[Tiddler Colour Cascade]] that causes tiddlers with the tag <<tag "TableOfContents">> to be given a bright blue colour and tiddlers with the tag <<tag "Working with TiddlyWiki">> to be given a dark purple colour.
 

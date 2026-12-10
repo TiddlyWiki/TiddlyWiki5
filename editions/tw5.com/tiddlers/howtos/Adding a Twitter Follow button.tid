@@ -2,7 +2,6 @@ created: 20140103091348509
 modified: 20140919161534259
 tags: Howto
 title: Adding a Twitter Follow button
-type: text/vnd.tiddlywiki
 
 Here's a macro that provides a Twitter Follow button for a particular username:
 

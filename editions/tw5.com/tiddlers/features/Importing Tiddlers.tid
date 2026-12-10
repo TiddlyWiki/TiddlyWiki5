@@ -2,7 +2,6 @@ created: 20130825162000000
 modified: 20170328160211362
 tags: Features
 title: Importing Tiddlers
-type: text/vnd.tiddlywiki
 
 You can import tiddlers into a ~TiddlyWiki from external files or directly from another ~TiddlyWiki.
 

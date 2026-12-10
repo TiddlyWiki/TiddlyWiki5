@@ -1,0 +1,8 @@
+change-category: translation
+change-type: enhancement
+description: Update Chinese translation
+github-contributors: BramChen
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9133
+release: 5.3.8
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.3.8/#9133

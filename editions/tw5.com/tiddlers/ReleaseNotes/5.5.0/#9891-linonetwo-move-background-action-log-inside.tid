@@ -1,0 +1,10 @@
+change-category: internal
+change-type: bugfix
+description: Move background action log inside platforms check to avoid spurious server-side logs
+github-contributors: linonetwo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9891
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9891
+
+Background actions with `platforms: browser` were logging on the server even though execution was correctly skipped. The log now only prints when the action actually runs.

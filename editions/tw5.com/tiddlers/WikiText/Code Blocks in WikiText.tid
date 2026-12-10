@@ -3,7 +3,6 @@ created: 20131205160047557
 modified: 20220513120302826
 tags: WikiText
 title: Code Blocks in WikiText
-type: text/vnd.tiddlywiki
 
 You can use triple backticks <code>&#96;&#96;&#96;</code> to mark code blocks (<<.icon $:/core/images/mono-block>>):
 

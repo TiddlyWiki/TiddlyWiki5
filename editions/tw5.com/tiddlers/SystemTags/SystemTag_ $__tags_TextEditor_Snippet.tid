@@ -4,6 +4,5 @@ description: marks text snippets
 modified: 20200828154100425
 tags: SystemTags
 title: SystemTag: $:/tags/TextEditor/Snippet
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TextEditor/Snippet` marks text snippets

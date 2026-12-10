@@ -1,0 +1,10 @@
+change-category: translation
+change-type: enhancement
+description: Update German translation
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9655
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9655
+
+Brings German UI texts up to par with English version

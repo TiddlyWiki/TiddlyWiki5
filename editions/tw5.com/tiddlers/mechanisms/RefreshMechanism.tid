@@ -2,7 +2,6 @@ created: 20191012152414236
 modified: 20191014091753894
 tags: Mechanisms
 title: RefreshMechanism
-type: text/vnd.tiddlywiki
 
 The refresh mechanism is the part of the WikificationMechanism concerned with updating a rendering when there are changes in the tiddler store.
 

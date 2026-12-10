@@ -2,7 +2,6 @@ created: 20240508093242925
 modified: 20240728134955433
 tags: [[Hidden Settings]]
 title: Hidden Setting: Tag Pill Drag Filter
-type: text/vnd.tiddlywiki
 
 The ''~$:/core/config/TagPillDragFilter'' defines the filter string, that is used to drag & drop a tap-pill eg: <<tag HelloThere>> from 1 wiki to an other wiki. 
 

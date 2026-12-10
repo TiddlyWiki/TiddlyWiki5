@@ -2,7 +2,6 @@ created: 20160424181300000
 modified: 20210803204659026
 tags: [[TiddlyWiki on Node.js]]
 title: Customising Tiddler File Naming
-type: text/vnd.tiddlywiki
 
 By default, a [[TiddlyWiki on Node.js]] instance using a [[wiki folder|TiddlyWikiFolders]] will create new tiddler files by using the sanitised and disambiguated title as filename. All filepath operations are relative to a `default-tiddler-location` which defaults to the wiki folder's `tiddlers/` directory. This can be overridden by mapping a path in the wiki's tiddlywiki.info file, by using a `default-tiddler-location` property in the `config` object.
 

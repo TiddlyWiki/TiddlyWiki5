@@ -3,7 +3,6 @@ list: [[Introduction to filter notation]] [[Filter Syntax]]
 modified: 20230710074511095
 tags: Reference Concepts TableOfContents
 title: Filters
-type: text/vnd.tiddlywiki
 
 \define openAdvancedSearch()
 <$action-setfield $tiddler="$:/state/tab--1498284803" text="$:/core/ui/AdvancedSearch/Filter"/>

@@ -1,0 +1,8 @@
+change-category: translation
+change-type: bugfix
+description: Fixed name field of fa-IR language plugin
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issue/9166
+release: 5.3.8
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.3.8/#9166

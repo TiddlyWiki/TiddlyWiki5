@@ -1,7 +1,7 @@
 created: 20150110183300000
 modified: 20150118183633000
-title: Tiddler Title Policy
 tags: [[Improving TiddlyWiki Documentation]]
+title: Tiddler Title Policy
 
 Many documentation tiddlers, especially the [[reference ones|Reference Tiddlers]], are concerned with a single concept. Their titles should be succinct noun phrases like <<.tid "List Widget">> or <<.tid "Tiddler Fields">>.
 

@@ -4,7 +4,6 @@ description: marks tiddlers included as wikified text at the top of `<body>`
 modified: 20180928145800288
 tags: SystemTags
 title: SystemTag: $:/tags/RawMarkupWikified/TopBody
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.1.18">> The [[system tag|SystemTags]] `$:/tags/RawMarkupWikified/TopBody` marks wikified tiddlers to be included as raw markup at the top of the `<body>` section in the generated HTML file.
 

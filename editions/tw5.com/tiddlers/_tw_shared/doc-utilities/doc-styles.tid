@@ -3,7 +3,6 @@ created: 20150117152612000
 modified: 20240223123123497
 tags: $:/tags/Stylesheet
 title: $:/editions/tw5.com/doc-styles
-type: text/vnd.tiddlywiki
 
 .doc-def {
 	font-style: normal;

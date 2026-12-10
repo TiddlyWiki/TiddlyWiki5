@@ -2,7 +2,6 @@ created: 20131124220600000
 modified: 20241025051111864
 tags: [[TiddlyWiki on Node.js]] Howto
 title: How to build a TiddlyWiki5 from individual tiddlers
-type: text/vnd.tiddlywiki
 
 First install TiddlyWiki as described in [[Installing TiddlyWiki on Node.js]].
 

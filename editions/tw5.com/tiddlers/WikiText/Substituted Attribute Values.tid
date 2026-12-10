@@ -3,7 +3,6 @@ created: 20230615050814821
 modified: 20251021134906488
 tags: [[Widget Attributes]] WikiText
 title: Substituted Attribute Values
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.3.0">>
 Substituted attribute values can use two different styles of quoting:

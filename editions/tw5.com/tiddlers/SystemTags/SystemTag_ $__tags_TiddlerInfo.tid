@@ -4,6 +4,5 @@ description: marks tiddler info panel tabs
 modified: 20180926171456544
 tags: SystemTags
 title: SystemTag: $:/tags/TiddlerInfo
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TiddlerInfo` marks tiddler info panel tabs

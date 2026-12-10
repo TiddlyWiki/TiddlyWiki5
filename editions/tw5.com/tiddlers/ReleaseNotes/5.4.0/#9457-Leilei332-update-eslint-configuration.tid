@@ -1,0 +1,14 @@
+change-category: developer
+change-type: enhancement
+description: Update eslint configuration
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9457 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9474
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9457
+
+* Enforce tab indentation, semicolon
+* Switch off `max-classes-per-file`
+* Switch on `no-eval` rule and disable it in [[$:/boot/boot.js]] with one comment
+* Show warning for unused variables
+* Disable `@stylistic/indent` rule in [[$:/boot/boot.js]] and [[$:/boot/bootprefix.js]]

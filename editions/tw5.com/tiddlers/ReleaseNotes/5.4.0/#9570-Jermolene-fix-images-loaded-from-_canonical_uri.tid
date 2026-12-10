@@ -1,0 +1,10 @@
+change-category: internal
+change-type: bugfix
+description: Fix images loaded from _canonical_uri tiddlers not having progress classes assigned
+github-contributors: Jermolene
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9570
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9570
+
+Fixes issue whereby transcluding a _canonical_uri tiddler with a missing image did not assign the progress classes `tc-image-loading`, `tc-image-loaded` and `tc-image-error`.

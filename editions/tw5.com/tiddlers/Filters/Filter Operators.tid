@@ -3,7 +3,6 @@ created: 20140410103123179
 modified: 20250302200615061
 tags: Filters
 title: Filter Operators
-type: text/vnd.tiddlywiki
 
 \define .operator-rows(filter)
 <$list filter="$filter$"><tr>

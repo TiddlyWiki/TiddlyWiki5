@@ -2,7 +2,6 @@ created: 20201117160302426
 modified: 20201117160443306
 tags: [[Community Plugins]]
 title: Searchwikis by Mohammad
-type: text/vnd.tiddlywiki
 url: https://kookma.github.io/TW-Searchwikis/
 
 Searchwikis plugin uses index (dataTiddler) to search multiple external Tiddlywikis. 

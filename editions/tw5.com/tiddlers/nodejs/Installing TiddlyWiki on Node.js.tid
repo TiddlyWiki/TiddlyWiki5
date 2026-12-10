@@ -7,7 +7,6 @@ method: sync
 modified: 20260712162730421
 tags: Saving [[TiddlyWiki on Node.js]] Windows Mac Linux
 title: Installing TiddlyWiki on Node.js
-type: text/vnd.tiddlywiki
 
 # Install [[Node.js]]
 #* Linux: 

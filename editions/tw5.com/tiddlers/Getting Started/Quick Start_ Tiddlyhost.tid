@@ -1,0 +1,10 @@
+background: linear-gradient(90deg,#f5f5ff, #ffffff)
+button-color: #00009a
+button-text: Create Account
+caption: Tiddlyhost
+icon: $:/core/images/globe
+link: Tiddlyhost
+tags: [[Getting Started]]
+title: Quick Start: Tiddlyhost
+
+The easiest way to get started with an online ~TiddlyWiki

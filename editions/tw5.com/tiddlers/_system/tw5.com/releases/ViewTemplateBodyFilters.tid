@@ -1,0 +1,6 @@
+list-before: 
+tags: $:/tags/ViewTemplateBodyFilter
+title: $:/tw5.com/releases/ViewTemplateBodyFilters
+
+[tag[$:/tags/ChangeNote]then[$:/tw5.com/releases/ViewTemplate/body/changenote]]
+[tag[$:/tags/ImpactNote]then[$:/tw5.com/releases/ViewTemplate/body/impactnote]]

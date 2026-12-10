@@ -4,6 +4,5 @@ description: marks saving configurations
 modified: 20180926171456510
 tags: SystemTags
 title: SystemTag: $:/tags/ControlPanel/Saving
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/ControlPanel/Saving` marks saving configurations

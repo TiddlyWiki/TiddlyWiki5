@@ -2,7 +2,6 @@ created: 20140324223413403
 modified: 20150505063713581
 tags: Howto
 title: Making curved text with SVG
-type: text/vnd.tiddlywiki
 
 \define textOnPath(text)
 $$$.svg

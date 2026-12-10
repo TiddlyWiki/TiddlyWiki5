@@ -7,7 +7,6 @@ method: save
 modified: 20221210215716269
 tags: Chrome Firefox [[Internet Explorer]] Opera Safari Saving Edge Windows Mac Linux Android iOS
 title: Saving with the HTML5 saver
-type: text/vnd.tiddlywiki
 
 This is the default method of saving if no other method is installed. It uses your browser's built-in "download a file" handler, and has the advantage of working on almost all desktop browsers, and many mobile browsers.
 

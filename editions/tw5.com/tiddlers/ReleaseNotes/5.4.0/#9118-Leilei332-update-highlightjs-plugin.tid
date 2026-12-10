@@ -1,0 +1,10 @@
+change-category: plugin
+change-type: enhancement
+description: Update HighlightJS plugin
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9118
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9118
+
+Update HighlightJS version to 11.11.1

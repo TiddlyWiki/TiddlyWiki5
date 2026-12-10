@@ -1,0 +1,12 @@
+change-category: nodejs
+change-type: bugfix
+description: Fix crash when processing large files from tiddlywiki.files
+github-contributors: cdruan
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9341
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9341
+
+* skip reading file content when `_canonical_uri` is present
+
+* skip loading file when file size is too large

@@ -7,7 +7,6 @@ method: save
 modified: 20230403183020357
 tags: Chrome Edge Opera Saving Linux Mac Windows
 title: Saving on Browser with TiddlyStow
-type: text/vnd.tiddlywiki
 url: https://github.com/btheado/tiddlystow
 
 ''Link:'' {{!!url}}

@@ -2,7 +2,6 @@ created: 20220917112233317
 modified: 20231217185535715
 tags: Pragmas
 title: Pragma: \define
-type: text/vnd.tiddlywiki
 
 The ''\define'' [[pragma|Pragmas]] is used to [[define macros|Macro Definitions]]. It is a shortcut syntax for the SetVariableWidget.
 

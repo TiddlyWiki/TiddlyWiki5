@@ -2,7 +2,6 @@ created: 20230615045327830
 modified: 20230615045353826
 tags: [[Widget Attributes]] WikiText
 title: Transcluded Attribute Values
-type: text/vnd.tiddlywiki
 
 Transcluded attribute values are indicated with double curly braces around a TextReference. For example:
 

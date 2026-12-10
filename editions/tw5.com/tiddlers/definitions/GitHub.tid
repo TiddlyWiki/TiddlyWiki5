@@ -2,7 +2,6 @@ created: 20140910212609354
 modified: 20230723074351846
 tags: Definitions
 title: GitHub
-type: text/vnd.tiddlywiki
 
 GitHub is a hosting service for distributed projects that use git as their version-control system. It allows free hosting and management of open-source projects and facilitates collaborative development on the source code. Using ~GitHub for non-open-source endeavours requires additional fees.
 

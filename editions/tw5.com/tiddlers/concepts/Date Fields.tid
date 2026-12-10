@@ -2,7 +2,6 @@ created: 20150117190213631
 modified: 20251225215015507
 tags: Concepts
 title: Date Fields
-type: text/vnd.tiddlywiki
 
 Certain [[fields|TiddlerFields]] of a tiddler are used to store dates and times. TiddlyWiki supports dates from the year -9999 to the year 9999.
 

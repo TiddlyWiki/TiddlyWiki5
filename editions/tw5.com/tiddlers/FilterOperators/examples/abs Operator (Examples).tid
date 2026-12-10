@@ -1,0 +1,7 @@
+created: 20190611174214039
+modified: 20190611174245197
+tags: [[abs Operator]] [[Operator Examples]]
+title: abs Operator (Examples)
+
+<<.operator-example 1 "[[-2000]abs[]]">>
+<<.operator-example 2 "=-1 =-2 =3 =4 =5 +[abs[]]">>

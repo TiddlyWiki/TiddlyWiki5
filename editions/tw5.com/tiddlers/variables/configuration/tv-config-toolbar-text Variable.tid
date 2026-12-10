@@ -1,0 +1,13 @@
+caption: tv-config-toolbar-text
+created: 20150228135910000
+modified: 20150228141403000
+tags: Variables [[Core Variables]] [[Configuration Variables]]
+title: tv-config-toolbar-text Variable
+
+The <<.def tv-config-toolbar-text>> [[variable|Variables]] controls whether toolbar buttons display text.
+
+<<.this-is-toolbar-config-variable $:/config/Toolbar/Text>>
+
+<<.variable-examples "tv-config-toolbar-text">>
+
+See also <<.vlink tv-config-toolbar-icons>>.

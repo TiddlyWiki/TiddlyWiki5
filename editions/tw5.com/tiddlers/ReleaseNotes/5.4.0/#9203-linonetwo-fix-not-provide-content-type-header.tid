@@ -1,0 +1,10 @@
+change-category: nodejs
+change-type: bugfix
+description: Fix not provide content-type header in GET routes
+github-contributors: linonetwo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9203
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9203
+
+Fixed an issue which prevented plugins like the sitemap plugin from setting the correct MIME types (e.g., application/xml).

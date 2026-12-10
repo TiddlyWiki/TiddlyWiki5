@@ -2,7 +2,6 @@ created: 20211127084727217
 modified: 20211204120054422
 tags: [[Customise TiddlyWiki]]
 title: Customising TiddlyWiki's user interface
-type: text/vnd.tiddlywiki
 
 TiddlyWiki’s user interface is designed to be highly extensible. Every element can be augmented, removed, or rearranged.
 

@@ -3,7 +3,6 @@ created: 20131024141900000
 modified: 20260206131722044
 tags: Widgets
 title: LinkWidget
-type: text/vnd.tiddlywiki
 
 The `link` widget generates links to tiddlers. (Use the HTML `<a>` element to generate external links).
 

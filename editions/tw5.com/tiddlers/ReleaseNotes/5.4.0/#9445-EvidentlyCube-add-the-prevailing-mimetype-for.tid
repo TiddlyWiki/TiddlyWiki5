@@ -1,0 +1,10 @@
+change-category: developer
+change-type: enhancement
+description: Add the prevailing mimetype for CSV parser
+github-contributors: EvidentlyCube
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9445
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9445
+
+CSV parser used to support only the very obscure `text/tab-delimited-values` mimetype so this change adds the more common `text/tab-separated-values`.

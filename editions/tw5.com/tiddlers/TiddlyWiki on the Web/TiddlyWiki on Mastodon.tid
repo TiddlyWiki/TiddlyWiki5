@@ -1,0 +1,7 @@
+background-color: #2b90d9
+caption: Mastodon
+icon: $:/core/images/mastodon
+tags: [[TiddlyWiki on the Web]]
+text-color: #fff
+title: TiddlyWiki on Mastodon
+url: https://fosstodon.org/@TiddlyWiki

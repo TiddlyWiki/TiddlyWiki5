@@ -2,7 +2,6 @@ created: 20240507221902644
 modified: 20240808020847667
 tags: Concepts
 title: TestCaseTiddlers
-type: text/vnd.tiddlywiki
 
 Test case tiddlers encapsulate one or more tiddlers that can be displayed as a <<.wlink TestCaseWidget>>: an independent embedded wiki that can be used for testing or learning purposes.
 

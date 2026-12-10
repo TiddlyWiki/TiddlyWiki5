@@ -3,7 +3,6 @@ created: 20170121182300000
 modified: 20230723220850135
 tags: Messages
 title: WidgetMessage: tm-open-external-window
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.1.14">>
 

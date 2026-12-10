@@ -2,7 +2,6 @@ created: 20230421020225031
 modified: 20230726145912019
 tags: Variables
 title: Variable Usage
-type: text/vnd.tiddlywiki
 
 !Ways to define variables and parameters
 |! how declared|! how parameters are defined|! accessing parameter values in the body|

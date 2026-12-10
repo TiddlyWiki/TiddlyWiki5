@@ -2,7 +2,6 @@ created: 20251209131215120
 modified: 20251209133619105
 tags: [[Customise TiddlyWiki]] Howto
 title: How to create keyboard shortcuts
-type: text/vnd.tiddlywiki
 
 \define tv-show-missing-links() no
 

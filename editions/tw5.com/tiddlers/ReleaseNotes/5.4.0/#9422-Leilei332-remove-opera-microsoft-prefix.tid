@@ -1,0 +1,10 @@
+change-category: internal
+change-type: deprecation
+description: Remove Opera & Microsoft prefix in browser.js
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9422
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9422
+
+Remove Opera & Microsoft prefix in `$:/core/modules/utils/dom/browser.js`.

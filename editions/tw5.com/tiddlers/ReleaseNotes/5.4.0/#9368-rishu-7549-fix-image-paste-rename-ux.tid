@@ -1,0 +1,10 @@
+change-category: usability
+change-type: bugfix
+description: Fix image paste rename UX
+github-contributors: rishu-7549
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9368
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9368
+
+Recognise user-entered rename input when pasting an image even if the checkmark is not clicked before pressing ''Import''

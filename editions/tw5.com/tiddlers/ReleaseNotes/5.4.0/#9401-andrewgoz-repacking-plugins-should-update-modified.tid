@@ -1,0 +1,10 @@
+change-category: developer
+change-type: enhancement
+description: Repacking plugins should update modified timestamp
+github-contributors: andrewgoz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9401
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9401
+
+This PR modifies `$tw.utils.repackPlugin()` so that it adds the standard tiddler modification fields to plugin tiddlers when they are repacked.

@@ -2,7 +2,6 @@ created: 20191022095653896
 modified: 20220617130125173
 tags: [[TiddlyWiki on Node.js]] PluginsCS
 title: Installing custom plugins on Node.js
-type: text/vnd.tiddlywiki
 
 \rules except wikilink
 

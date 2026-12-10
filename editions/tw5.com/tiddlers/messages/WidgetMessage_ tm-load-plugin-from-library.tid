@@ -3,7 +3,6 @@ created: 20160424233627001
 modified: 20160424235543975
 tags: Messages
 title: WidgetMessage: tm-load-plugin-from-library
-type: text/vnd.tiddlywiki
 
 The `tm-load-plugin-from-library` message load the specified tiddler or plugin from the specified plugin library.
 

@@ -2,7 +2,6 @@ created: 20201117155328920
 modified: 20201117155604253
 tags: [[Community Plugins]]
 title: Trashbin by Mohammad
-type: text/vnd.tiddlywiki
 url: https://kookma.github.io/TW-Trashbin/
 
 The concept behind Trashbin plugin is to have a simple mechanism to move deleted tiddlers to Trashbin and be able to restore them later if required.

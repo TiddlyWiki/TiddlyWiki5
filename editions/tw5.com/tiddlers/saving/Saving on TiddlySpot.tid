@@ -8,7 +8,6 @@ method: save
 modified: 20210423004027196
 tags: Saving
 title: Saving on TiddlySpot
-type: text/vnd.tiddlywiki
 
 ----
 <<.warning "''Please note: ~TiddlySpot is in maintenance mode and no longer allows new sites to be created. Instead of ~TiddlySpot you can now use [[TiddlyHost|Saving on TiddlyHost]], a new service from the creator of ~TiddlySpot.''">>

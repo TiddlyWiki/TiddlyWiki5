@@ -2,7 +2,6 @@ created: 20160424150551727
 modified: 20171114215846324
 tags: [[Customise TiddlyWiki]] Howto
 title: Making a custom journal button
-type: text/vnd.tiddlywiki
 
 To get your own ''//custom//'' Journal button, start by cloning the [[New Journal|$:/core/ui/Buttons/new-journal]] button.
 

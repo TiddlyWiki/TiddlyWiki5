@@ -2,7 +2,6 @@ created: 20220305183700000
 modified: 20220413165500000
 tags: Concepts
 title: Customizing EditTemplate field rendering
-type: text/vnd.tiddlywiki
 
 When editing a tiddler the [[EditTemplate|$:/core/ui/EditTemplate/fields]] normally renders fields as simple input boxes. To modify this behaviour, the [[cascade mechanism|Cascades]] can be used. Via the [[Field Editor Cascade|Field Editor Cascade]] the name of the tiddler used for rendering the field editor can be specified. The content of this tiddler is transcluded to represent the content of the field.
 

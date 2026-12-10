@@ -3,7 +3,6 @@ created: 20160424211339792
 modified: 20240909083525060
 tags: Messages
 title: WidgetMessage: tm-edit-text-operation
-type: text/vnd.tiddlywiki
 
 \define exciseDescription()
 <div>

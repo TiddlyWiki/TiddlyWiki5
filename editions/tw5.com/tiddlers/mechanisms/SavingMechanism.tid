@@ -2,7 +2,6 @@ created: 20150709150749755
 modified: 20160709112741259
 tags: Mechanisms
 title: SavingMechanism
-type: text/vnd.tiddlywiki
 
 The SavingMechanism is the mechanism by which TiddlyWiki generates a new HTML file and stores it. It is different from the sync mechanism, which is concerned with synchronising changes to individual tiddlers back to a server (see https://tiddlywiki.com/dev/#SyncAdaptorModules for more details).
 

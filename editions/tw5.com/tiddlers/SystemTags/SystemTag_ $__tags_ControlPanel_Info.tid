@@ -4,6 +4,5 @@ description: marks control panel info tabs
 modified: 20180926171456512
 tags: SystemTags
 title: SystemTag: $:/tags/ControlPanel/Info
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/ControlPanel/Info` marks control panel info tabs

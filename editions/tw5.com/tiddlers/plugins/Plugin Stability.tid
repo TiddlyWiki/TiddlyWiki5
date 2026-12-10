@@ -2,7 +2,6 @@ created: 20240520155341641
 modified: 20240520162820882
 tags: PluginMechanism
 title: Plugin Stability
-type: text/vnd.tiddlywiki
 
 Plugins are recommended to have a `stability` field that communicates the state of development of the plugin. It can contain the following values:
 

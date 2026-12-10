@@ -4,6 +4,5 @@ description: marks the editor toolbar buttons
 modified: 20180926171456505
 tags: SystemTags
 title: SystemTag: $:/tags/EditorToolbar
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/EditorToolbar` marks the editor toolbar buttons

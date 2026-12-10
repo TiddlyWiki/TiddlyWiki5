@@ -2,7 +2,6 @@ created: 20171110100048967
 modified: 20171110100146695
 tags: Definitions
 title: Quine
-type: text/vnd.tiddlywiki
 
 Wikipedia [[defines a Quine|https://en.wikipedia.org/wiki/Quine_(computing)]] as //a computer program which takes no input and produces a copy of its own source code as its only output//.
 

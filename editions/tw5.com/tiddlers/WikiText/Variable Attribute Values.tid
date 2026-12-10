@@ -2,7 +2,6 @@ created: 20230615045239825
 modified: 20230726151053593
 tags: [[Widget Attributes]] WikiText
 title: Variable Attribute Values
-type: text/vnd.tiddlywiki
 
 Variable attribute values are indicated with double angle brackets around a [[macro invocation|Macro Calls]]. For example:
 

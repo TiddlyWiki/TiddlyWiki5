@@ -2,7 +2,6 @@ created: 20190219201946994
 modified: 20210106151027439
 tags: [[Community Plugins]]
 title: Disqus comments plugin by bimlas
-type: text/vnd.tiddlywiki
 url: https://bimlas.github.io/tw5-disqus/
 
 Use this plugin to give your visitors the opportunity to comment on your tiddlers without changing the wiki itself.

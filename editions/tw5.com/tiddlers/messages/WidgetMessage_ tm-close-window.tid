@@ -3,7 +3,6 @@ created: 20220228140417116
 modified: 20230723220539648
 tags: Messages
 title: WidgetMessage: tm-close-window
-type: text/vnd.tiddlywiki
 
 <<.from-version 5.2.2>>
 The `tm-close-window` [[message|Messages]] closes an additional //browser// window that was opened with [[tm-open-window|WidgetMessage: tm-open-window]]. Specify which window to close by setting the value of <<.param param>> to the string used as <<.param windowID>> when opening the window.

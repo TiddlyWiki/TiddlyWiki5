@@ -1,0 +1,18 @@
+change-category: filters
+change-type: bugfix
+description: Modify output of some math operators for empty inputs
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9337
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9337
+
+The following math operators are changed to output an empty list when the input list is empty:
+
+* sum[]
+* product[]
+* maxall[]
+* minall[]
+* average[]
+* variance[]
+* standard-deviation[]

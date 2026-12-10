@@ -1,10 +1,10 @@
-title: HelloThumbnail - Introduction Video
-tags: HelloThumbnail
-color: red
 background-color: #fff
-icon: {{$:/core/images/video}}
 caption: Introduction to ~TiddlyWiki
-link: Introduction Video
+color: red
+icon: {{$:/core/images/video}}
 image: Introduction Video Thumbnail.jpg
+link: Introduction Video
+tags: HelloThumbnail
+title: HelloThumbnail - Introduction Video
 
 Short video introducing basic ~TiddlyWiki concepts

@@ -1,0 +1,10 @@
+change-category: plugin
+change-type: bugfix
+description: Fix crash in Markdown inline look-ahead parsing
+github-contributors: cdruan
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10007
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10007
+
+Fix improper state.pos updates in some TW inline rules during silent mode. The error was exposed by updated markdown-it.

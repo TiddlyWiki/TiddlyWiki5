@@ -1,0 +1,12 @@
+change-category: hackability
+change-type: enhancement
+created: 20260106174849522
+description: The button classes of Editor toolbar buttons can now be evaluated as filter expressions
+github-contributors: BurningTreeC
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9585
+modified: 20260106174849522
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9585
+
+This change lets you define the button-classes of Editor toolbar buttons as filters for flexible styling

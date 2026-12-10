@@ -6,7 +6,6 @@ method: save
 modified: 20200612234312631
 tags: Saving PHP
 title: Saving with TW Receiver
-type: text/vnd.tiddlywiki
 
 TW Receiver is a ~TiddlyWiki plugin and PHP script used for saving to a PHP based server.
 

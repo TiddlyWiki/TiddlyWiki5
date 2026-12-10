@@ -2,7 +2,6 @@ created: 20140617211749290
 modified: 20220613114121229
 tags: [[TiddlyWiki on Node.js]]
 title: Environment Variables on Node.js
-type: text/vnd.tiddlywiki
 
 [[TiddlyWiki on Node.js]] supports the following OS environment variables for specifying a delimited list of paths to search for plugins and editions:
 

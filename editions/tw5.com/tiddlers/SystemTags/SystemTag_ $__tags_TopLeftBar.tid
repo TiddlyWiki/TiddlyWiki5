@@ -4,6 +4,5 @@ description: marks the top left bar
 modified: 20180926171456536
 tags: SystemTags
 title: SystemTag: $:/tags/TopLeftBar
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TopLeftBar` marks the top left bar

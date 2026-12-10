@@ -1,8 +1,7 @@
 created: 20170127221457627
 modified: 20170127222646488
-title: License
-type: text/vnd.tiddlywiki
 tags: About
+title: License
 
 TiddlyWiki is published under a [[permissive BSD 3-Clause License|https://opensource.org/licenses/BSD-3-Clause]] stored in the [[shadow tiddler|ShadowTiddlers]] [[$:/core/copyright.txt]]:
 

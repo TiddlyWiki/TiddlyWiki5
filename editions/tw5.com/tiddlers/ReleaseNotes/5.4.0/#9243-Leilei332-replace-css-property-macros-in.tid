@@ -1,0 +1,8 @@
+change-category: theme
+change-type: enhancement
+description: Replace CSS property macros in Snow White theme
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9243 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9625
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9243

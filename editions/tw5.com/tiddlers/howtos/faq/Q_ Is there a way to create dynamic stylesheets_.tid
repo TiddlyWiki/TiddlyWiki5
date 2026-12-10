@@ -1,0 +1,8 @@
+created: 20180411173900000
+modified: 20180411173900000
+tags: [[Custom Styles FAQ]]
+title: Q: Is there a way to create dynamic stylesheets?
+
+''Answer:'' <<.from-version "5.1.16">>
+
+Yes, see: [[Q: How can I use a custom field to style a tiddler?]]

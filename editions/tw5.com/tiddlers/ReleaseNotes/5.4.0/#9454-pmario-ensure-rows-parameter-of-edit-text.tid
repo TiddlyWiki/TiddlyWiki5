@@ -1,0 +1,10 @@
+change-category: widget
+change-type: feature
+description: Ensure rows parameter of edit-text widget takes precedence
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9454
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9454
+
+[[Edit-text widget|EditTextWidget]] rows parameter takes precedence and ~CodeMirror editor accepts rows parameter now

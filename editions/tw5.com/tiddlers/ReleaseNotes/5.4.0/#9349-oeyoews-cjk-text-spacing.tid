@@ -1,0 +1,10 @@
+change-category: theme
+change-type: enhancement
+description: CJK text spacing
+github-contributors: oeyoews
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9349
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9349
+
+Added CSS ''text-autospace'' property to specify spacing between CJK and non-CJK characters

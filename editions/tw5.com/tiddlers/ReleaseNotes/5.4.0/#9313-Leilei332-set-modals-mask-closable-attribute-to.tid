@@ -1,0 +1,10 @@
+change-category: hackability
+change-type: enhancement
+description: Set modal's mask-closable attribute to yes by default
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9313
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9313
+
+

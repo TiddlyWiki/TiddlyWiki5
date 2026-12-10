@@ -4,6 +4,5 @@ description: marks sidebar tabs
 modified: 20180926171456454
 tags: SystemTags
 title: SystemTag: $:/tags/SideBar
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/SideBar` marks sidebar tabs

@@ -4,6 +4,5 @@ description: marks tabs under the advanced tiddler tab
 modified: 20180926171456539
 tags: SystemTags
 title: SystemTag: $:/tags/TiddlerInfo/Advanced
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TiddlerInfo/Advanced` marks tabs under the advanced tiddler tab

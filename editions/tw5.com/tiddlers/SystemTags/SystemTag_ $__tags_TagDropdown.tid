@@ -4,6 +4,5 @@ description: marks tags dropdown sorting
 modified: 20180926171456439
 tags: SystemTags
 title: SystemTag: $:/tags/TagDropdown
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/TagDropdown` marks tags dropdown sorting

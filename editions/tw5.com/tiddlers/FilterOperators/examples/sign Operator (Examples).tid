@@ -1,0 +1,8 @@
+created: 20190613085050151
+modified: 20190613085120851
+tags: [[sign Operator]] [[Operator Examples]]
+title: sign Operator (Examples)
+
+<<.operator-example 1 "[[1.6]sign[]]">>
+<<.operator-example 2 "[[-1.6]sign[]]">>
+<<.operator-example 3 "[[0]sign[]]">>

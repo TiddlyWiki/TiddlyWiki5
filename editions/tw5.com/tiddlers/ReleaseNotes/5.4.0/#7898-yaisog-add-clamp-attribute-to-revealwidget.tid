@@ -1,0 +1,11 @@
+change-category: widget
+change-type: enhancement
+description: Add clamp attribute to RevealWidget
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/7898
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#7898
+
+The attribute `clamp` is added to the RevealWidget to force the popup to be displayed inside its container without overflowing. The value can be `right`, `bottom` or `both`.
+Clamping to left and top can be accomplished via the `positionAllowNegative` attribute.

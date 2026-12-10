@@ -2,7 +2,6 @@ created: 20140214215718317
 modified: 20211127032217828
 tags: Howto
 title: Creating SubStories
-type: text/vnd.tiddlywiki
 
 This example shows how to create a sub-story within a tiddler that is independent of the main [[story|Story River]].  The NavigatorWidget and ListWidget work together to:
 

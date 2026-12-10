@@ -2,7 +2,6 @@ created: 20140720164948099
 modified: 20250819181815032
 tags: Mechanisms
 title: InfoMechanism
-type: text/vnd.tiddlywiki
 
 \procedure example(name)
 <$text text={{{ [[$:/info/url/]addsuffix<name>get[text]] }}} />

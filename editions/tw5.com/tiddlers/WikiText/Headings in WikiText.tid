@@ -3,7 +3,6 @@ created: 20131205161234909
 modified: 20220513110830487
 tags: WikiText
 title: Headings in WikiText
-type: text/vnd.tiddlywiki
 
 Headings are specified with one up to six leading `!` characters:
 

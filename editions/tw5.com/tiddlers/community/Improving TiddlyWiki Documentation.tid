@@ -2,7 +2,6 @@ created: 20140820151051019
 modified: 20251023154718268
 tags: Community
 title: Improving TiddlyWiki Documentation
-type: text/vnd.tiddlywiki
 
 Anyone can submit improvements to the TiddlyWiki documentation that appears on https://tiddlywiki.com. (For improvements to the core code a more complicated process must be used because of the need to test the changes both in the browser and under Node.js before submission).
 

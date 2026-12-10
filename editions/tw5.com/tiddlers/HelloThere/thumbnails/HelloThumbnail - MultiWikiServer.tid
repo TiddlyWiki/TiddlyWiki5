@@ -1,10 +1,9 @@
-title: HelloThumbnail - MultiWikiServer
-tags: HelloThumbnail
-color: purple
 background-color: #fff
 caption: ~MultiWikiServer
-link: MultiWikiServer
+color: purple
 image: MWS Banner
-type: text/vnd.tiddlywiki
+link: MultiWikiServer
+tags: HelloThumbnail
+title: HelloThumbnail - MultiWikiServer
 
 Find out more about the new ~MultiWikiServer plugin that turns ~TiddlyWiki into a full-fledged server system supporting multiple user accounts and tiddler sharing

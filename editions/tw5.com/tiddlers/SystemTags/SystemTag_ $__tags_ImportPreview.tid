@@ -4,6 +4,5 @@ description: marks preview types for the import listing
 modified: 20180926171456492
 tags: SystemTags
 title: SystemTag: $:/tags/ImportPreview
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/ImportPreview` marks preview types for the import listing

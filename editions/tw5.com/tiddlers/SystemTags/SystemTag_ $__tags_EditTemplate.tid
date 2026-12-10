@@ -4,6 +4,5 @@ description: marks the edit template
 modified: 20180926171456501
 tags: SystemTags
 title: SystemTag: $:/tags/EditTemplate
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/EditTemplate` marks the edit template

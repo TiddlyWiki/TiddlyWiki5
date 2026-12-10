@@ -2,7 +2,6 @@ created: 20210227212730299
 modified: 20240119151636562
 tags: [[Macro Examples]]
 title: unusedtitle Macro (Examples 1)
-type: text/vnd.tiddlywiki
 
 \define testCreate()
 <$action-createtiddler $basetitle=<<unusedtitle template:"$count:2$-new">>/>

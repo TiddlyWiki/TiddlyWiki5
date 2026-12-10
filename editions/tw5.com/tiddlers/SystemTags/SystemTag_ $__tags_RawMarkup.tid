@@ -4,7 +4,6 @@ description: marks tiddlers included as raw text at the bottom of `<head>`
 modified: 20180927084346820
 tags: SystemTags
 title: SystemTag: $:/tags/RawMarkup
-type: text/vnd.tiddlywiki
 
 The [[system tag|SystemTags]] `$:/tags/RawMarkup` marks plain text tiddlers to be included as raw markup at the bottom of the `<head>` section in the generated HTML file.
 

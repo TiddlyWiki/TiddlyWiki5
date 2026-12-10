@@ -2,7 +2,6 @@ created: 20140610213500000
 modified: 20250217154855572
 tags: Concepts Features
 title: ExternalImages
-type: text/vnd.tiddlywiki
 
 External images in TiddlyWiki are tiddlers that point to the URI of an image, rather than embedding the full image data. They can perform better than embedded images, particularly with large numbers or sizes of images. However, using them breaks the single file pattern of TiddlyWiki.
 

@@ -2,7 +2,6 @@ created: 20180305174809089
 modified: 20180306161405033
 tags: [[Customise TiddlyWiki]]
 title: Configuring startup tiddlers
-type: text/vnd.tiddlywiki
 
 You can configure ~TiddlyWiki to start up using whatever individual or group of tiddlers you want using the [[default tiddlers|DefaultTiddlers]] mechanism.
 

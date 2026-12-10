@@ -1,0 +1,8 @@
+change-category: internal
+change-type: performance
+description: Use sticky flag to improve regexp search performance
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9119
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9119

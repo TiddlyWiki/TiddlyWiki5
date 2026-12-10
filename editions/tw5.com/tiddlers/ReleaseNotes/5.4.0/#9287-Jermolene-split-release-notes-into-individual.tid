@@ -1,0 +1,10 @@
+change-category: internal
+change-type: enhancement
+description: Split release notes into individual change notes
+github-contributors: Jermolene
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9287 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9657
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9287
+
+Doing so enables us to filter and group changes. For example, we could show all the breaking changes between two releases.

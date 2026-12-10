@@ -2,7 +2,6 @@ created: 20190206140446821
 modified: 20230321133008898
 tags: Filters
 title: Mathematics Operators
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.1.20">>The mathematics filter operators allow numerical calculations to be performed within filters.
 

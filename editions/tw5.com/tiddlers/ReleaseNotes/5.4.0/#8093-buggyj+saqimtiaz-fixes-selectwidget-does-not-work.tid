@@ -1,0 +1,10 @@
+change-category: widget
+change-type: bugfix
+description: Fixes SelectWidget does not work with multiple options organised into group - issue #8092
+github-contributors: buggyj saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/8093 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9616
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#8093
+
+Fixed SelectWidget does not work with multiple options organised into group.

@@ -2,7 +2,6 @@ created: 20161209172820513
 modified: 20161220162845058
 tags: Howto
 title: Formatting List Results as Tables with CSS - Variable Column Method
-type: text/vnd.tiddlywiki
 
 Sometimes you want the results of a ``<$list>`` widget to be formatted in the form of multiple columns, instead of just one straight listing. This method uses CSS to set up listing as  columns. It is responsive, that is,  re-positioning to display fewer columns if the window is too small.
 

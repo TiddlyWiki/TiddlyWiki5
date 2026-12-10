@@ -3,7 +3,6 @@ created: 20130830092500000
 modified: 20230803052727464
 tags: Fields
 title: ListField
-type: text/vnd.tiddlywiki
 
 The `list` [[field of a tiddler|TiddlerFields]] is an optional feature that can be used to help structure your content. Its value is a [[title list|Title List]], and it can be used in several ways:
 
