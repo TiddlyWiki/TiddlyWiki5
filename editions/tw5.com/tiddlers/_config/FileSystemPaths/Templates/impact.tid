@@ -1,0 +1,4 @@
+title: $:/config/FileSystemPaths/Templates/impact
+type: text/vnd.tiddlywiki
+
+ReleaseNotes/${[<currentTiddler>split[/]nth[3]]}$/${[<currentTiddler>split[/]nth[4]]}$-++impact++-${[<currentTiddler>split[/]nth[6]split[ ]join[-]]}$-${[<currentTiddler>get[description]split[ ]first[5]join[-]slugify[]]}$

@@ -62,6 +62,6 @@
 			"--render","$:/core/templates/static.template.css","archive/static.css","text/plain"]
 	},
 	"config": {
-		"retain-original-tiddler-path": true
+		"retain-original-tiddler-path": false
 	}
 }
