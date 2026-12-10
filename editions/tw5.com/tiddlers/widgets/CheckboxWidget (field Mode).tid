@@ -2,7 +2,7 @@ caption: <<.attr field>>
 created: 20230314171223911
 description: tab
 modified: 20230317161110431
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (field Mode)
 
 !!<<.link "<<.attr field>> Mode" "CheckboxWidget (field Mode)">>

@@ -2,7 +2,7 @@ caption: <<.attr filter>>
 created: 20230314174505003
 description: tab
 modified: 20230325101447667
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (filter Mode)
 
 !!<<.link "<<.attr filter>> Mode" "CheckboxWidget (filter Mode)">>

@@ -53,11 +53,43 @@ Directory specifications in the `directories` array may take the following forms
 ** ''path'' - (required) the absolute or relative path to the directory containing the tiddler files (relative paths are interpreted relative to the path of the `tiddlywiki.files` file). Note that by default the directory is not recursively searched; sub-directories are ignored unless the //searchSubdirectories// flag is set to `true` (see below).
 ** ''filesRegExp'' - (optional) a [[regular expression|https://developer.mozilla.org/en/docs/Web/JavaScript/Guide/Regular_Expressions]] that matches the filenames of the files that should be processed within the directory
 ** ''isTiddlerFile'' - (required) if `true`, the file will be treated as a [[tiddler file|TiddlerFiles]] and deserialised to extract the tiddlers. Otherwise, the raw content of the file is assigned to the `text` field without any parsing
-** ''isEditableFile'' - <<.from-version "5.1.23">> (optional) if `true`, changes to the tiddler be saved back to the original file. The tiddler will be saved back to the original filepath as long as it does not generate a result from the $:/config/FileSystemPath filters, which will override the final filepath generated if a result is returned from a filter.
+** ''isEditableFile'' - <<.from-version "5.1.23">> (optional) if `true`, changes to the tiddler are saved back to the original file. On each save the $:/config/FileSystemPaths filters are evaluated first: if one of them returns a result, that result overrides the original filepath and the tiddler file moves to the new location. Only when no filter matches is the tiddler saved back to its original filepath
+** ''pinFilepath'' - <<.from-version "5.5.0">> (optional) if `true`, the tiddler is always saved back to its original filepath. The $:/config/FileSystemPaths filters are skipped entirely, so the file never moves. Only takes effect together with ''isEditableFile: true'' (see below)
 ** ''searchSubdirectories'' - <<.from-version "5.1.23">> (optional) if `true`, all subdirectories of the //path// are searched recursively for files that match the (optional) //filesRegExp//. If no //filesRegExp// is provided, all files in all subdirectories of the //path// are loaded. Tiddler titles generated via the //source// attribute //filename// (see above) will only include the filename, not any of the subdirectories of the path. If this results in multiple files with loaded with the same tiddler title, then only the last file loaded under that tiddler title will be in memory. In order to prevent this, you can use the //filepath// attribute instead of //filename//. Alternately, you can include multiple directory objects and customise the title field with a //prefix// or //suffix// alongside the //source// attribute.
 ** ''fields'' - (required) an object containing values that override or customise the fields provided in the tiddler file (see above)
 
 Fields can also be overridden for particular files by creating a file with the same name plus the suffix `.meta` -- see TiddlerFiles.
+
+!! isEditableFile versus pinFilepath
+
+The two flags are related but serve different purposes:
+
+* ''isEditableFile'' makes the loaded tiddlers //writable//: changes are saved back to disk, and the original filepath of each tiddler is remembered in $:/config/OriginalTiddlerPaths
+* ''pinFilepath'' makes their location //stable//: the original filepath always wins over the $:/config/FileSystemPaths filters
+
+|!Combination |!Behaviour on save |
+|''isEditableFile'' only |the tiddler is saved back to disk, but a matching $:/config/FileSystemPaths filter may move the file to a new location inside the wiki folder |
+|''pinFilepath'' only |no effect: without ''isEditableFile'' changes are never saved back to the file |
+|both `true` |the tiddler is editable and its file never moves |
+
+Setting both flags is recommended whenever a `tiddlywiki.files` file loads content from a directory //outside// the [[wiki folder|TiddlyWikiFolders]]. For example:
+
+```
+{
+	"directories": [
+		{
+			"path": "../../../shared-notes",
+			"filesRegExp": ".+\\.tid$",
+			"isTiddlerFile": true,
+			"isEditableFile": true,
+			"pinFilepath": true,
+			"fields": {}
+		}
+	]
+}
+```
+
+Without ''pinFilepath'' in this configuration, the first save of such a tiddler would relocate its file from the external directory into the wiki's own `tiddlers` folder, or wherever the $:/config/FileSystemPaths filters route it.
 
 ! Examples
 
@@ -129,7 +161,7 @@ This example retrieves all the files with the extension `.txt` from a folder spe
 }
 ```
 
-This will load all text files in the `../../externalnotes/` directory into the wiki as individual tiddlers. These can be a collection of snippets in various markup-languages. Then, the `type` field of each of these tiddlers can be changed to match their languages For example, "text/vnd.tiddlywiki" for wikitext, or "text/markdown" for markdown files. Then, using $:/config/FileSystemPaths and $:/config/FileSystemExtentions tiddlers with the following lines we can cause any changes to these tiddlers to be saved back to the directory they started from, and also as "*.txt" files with accompanying "*.txt.meta" files. These meta files will be generated as required, and will then over-ride any fields generated from the config `tiddlywiki.files` file (such as the tiddler's `type` field) when the server is restarted.
+This will load all text files in the `../../externalnotes/` directory into the wiki as individual tiddlers. These can be a collection of snippets in various markup-languages. Then, the `type` field of each of these tiddlers can be changed to match their languages For example, "text/vnd.tiddlywiki" for wikitext, or "text/markdown" for markdown files. Then, using $:/config/FileSystemPaths and $:/config/FileSystemExtensions tiddlers with the following lines we can cause any changes to these tiddlers to be saved back to the directory they started from, and also as "*.txt" files with accompanying "*.txt.meta" files. These meta files will be generated as required, and will then over-ride any fields generated from the config `tiddlywiki.files` file (such as the tiddler's `type` field) when the server is restarted.
 
 From the examples in [[Customising Tiddler File Naming]] we see that the final `[!tag[externalnote]addprefix[wiki/]]` filter in the $:/config/FileSystemPaths tiddler excludes all tiddlers tagged with `externalnotes` (that have not matched an earlier filter). These tiddlers have their filepath retrieved from the $:/config/OriginalTiddlerPaths generated upon boot startup.
 

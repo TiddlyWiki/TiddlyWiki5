@@ -1,0 +1,14 @@
+caption: backlinks
+created: 20140410103123179
+modified: 20150203183356000
+op-input: a [[selection of titles|Title Selection]]
+op-output: any non-[[system|SystemTiddlers]] titles that contain [[hard links|Hard and Soft Links]] to the input titles
+op-parameter: none
+op-purpose: find the titles that link to each input title
+tags: [[Filter Operators]] [[Common Operators]]
+title: backlinks Operator
+type: text/vnd.tiddlywiki
+
+Each input title is processed in turn. The corresponding tiddler's list of backlinks is generated, sorted alphabetically by title, and then [[dominantly appended|Dominant Append]] to the operator's overall output.
+
+<<.operator-examples "backlinks">>

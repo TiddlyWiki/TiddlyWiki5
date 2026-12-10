@@ -2,7 +2,7 @@ caption: <<.attr listIndex>>
 created: 20230314174442174
 description: tab
 modified: 20230317160929003
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (listIndex Mode)
 
 !!<<.link "<<.attr listIndex>> Mode" "CheckboxWidget (listIndex Mode)">>

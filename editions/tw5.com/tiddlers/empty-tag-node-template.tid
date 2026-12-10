@@ -3,7 +3,6 @@ list-after:
 modified: 20240719201317702
 tags: $:/tags/ViewTemplate
 title: $:/editions/tw5.com/empty-tag-node-template
-type: 
 
 <%if [<storyTiddler>!has[text]!has[tags]tagging[]] %>
 The following tiddlers are tagged with <<tag>>:

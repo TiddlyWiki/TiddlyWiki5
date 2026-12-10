@@ -1,6 +1,6 @@
 created: 20160817104110857
 modified: 20211029090145708
-tags: [[Editor toolbar]]
+tags: [[Editor toolbar]] Howto
 title: Text preview
 
 Pressing the eye icon {{$:/core/ui/EditorToolbar/preview}} will open or close a preview window showing the results of rendering the WikiText (the icon-eye will also open or close).

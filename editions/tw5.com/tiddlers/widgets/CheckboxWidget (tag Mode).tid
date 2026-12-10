@@ -2,7 +2,7 @@ caption: <<.attr tag>>
 created: 20230314171205017
 description: tab
 modified: 20230317161122617
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (tag Mode)
 
 !!<<.link "<<.attr tag>> Mode" "CheckboxWidget (tag Mode)">>

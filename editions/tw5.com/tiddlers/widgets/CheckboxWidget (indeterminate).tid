@@ -2,7 +2,7 @@ caption: <<.attr indeterminate>>
 created: 20230315173145042
 description: tab
 modified: 20230317160908743
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (indeterminate)
 
 !!<<.link "<<.attr indeterminate>> Checkboxes" "CheckboxWidget (indeterminate)">>

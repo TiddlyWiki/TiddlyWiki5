@@ -2,7 +2,7 @@ caption: <<.attr listField>>
 created: 20230314171331190
 description: tab
 modified: 20230317160948525
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (listField Mode)
 
 !!<<.link "<<.attr listField>> Mode" "CheckboxWidget (listField Mode)">>

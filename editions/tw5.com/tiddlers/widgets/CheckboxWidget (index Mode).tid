@@ -2,7 +2,7 @@ caption: <<.attr index>>
 created: 20230314171351122
 description: tab
 modified: 20230317160939333
-tags: CheckboxWidget
+tags: CheckboxWidget [[Widget Examples]]
 title: CheckboxWidget (index Mode)
 
 !!<<.link "<<.attr index>> Mode" "CheckboxWidget (index Mode)">>

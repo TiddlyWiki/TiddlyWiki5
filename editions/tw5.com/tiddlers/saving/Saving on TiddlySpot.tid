@@ -6,6 +6,7 @@ delivery: Service
 description: Online TiddlyWiki hosting. (Deprecated in favour of TiddlyHost)
 method: save
 modified: 20210423004027196
+tags: Saving
 title: Saving on TiddlySpot
 type: text/vnd.tiddlywiki
 

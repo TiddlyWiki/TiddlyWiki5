@@ -1,5 +1,5 @@
+tags: [[Macro Examples]]
 title: Improvements to Macro Calls in v5.4.0
-tags: v5.4.0
 
 <$macrocall $name='wikitext-example-without-html'
 src="""\define testmacro(one)
