@@ -15,7 +15,7 @@ type: text/vnd.tiddlywiki
 [[run|"Filter Run"]]
 """/>
 
-The [[filter expression|Filter Expression]] for this [[filter run|Filter Run]] is evaluated to return a list of filters. Each input title is then evaluated against each of the filters in turn, and the input title is replaced with the first result of the first filter that returns a non-empty list. If none of the filters return a result for an input title, it is replaced with an empty string.
+The [[filter expression|Filter Expression]] for this [[filter run|Filter Run]] is evaluated to return a list of filters. Each input title is then evaluated against each of the filters in turn, and the input title is replaced with the first result of the first filter that returns a non-empty list. A list whose first item is an empty string counts as non-empty, so in that case the input title is replaced with an empty string and the remaining filters are not evaluated. If none of the filters return a result for an input title, it is replaced with an empty string.
 
 The following variables are available within the filter run:
 
@@ -23,3 +23,5 @@ The following variables are available within the filter run:
 * <<.var ..currentTiddler>> - the value of the variable <<.var currentTiddler>> outside the filter run.
 
 [[Cascade Filter Run Prefix (Examples)]]
+
+<<.note """The same evaluation is used for the filters in [[$:/config/FileSystemPaths]] and [[$:/config/FileSystemExtensions]], with a few differences in how the results are used. See [[Customising Tiddler File Naming|Customising Tiddler File Naming#Filter Evaluation Context]] for details.""">>

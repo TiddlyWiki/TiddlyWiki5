@@ -225,6 +225,13 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 };
 
 /*
+Make a widget with the global macros imported
+*/
+function makeGlobalImportWidget(wiki) {
+	return wiki.makeImportWidget(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""));
+}
+
+/*
 Create a fileInfo object for saving a tiddler:
 	filepath: the absolute path to the file containing the tiddler
 	type: the type of the tiddler file on disk (NOT the type of the tiddler)
@@ -234,11 +241,17 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	extFilters: optional array of filters to be used to generate the base path
-	wiki: optional wiki for evaluating the pathFilters,
+	wiki: optional wiki for evaluating the pathFilters and extFilters,
+	widget: optional parent widget for evaluating the pathFilters and extFilters
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
 	var fileInfo = {}, metaExt;
+	// Build the widget used to evaluate the filters once, so that it is shared by the path and extension filters
+	var widget = options.widget;
+	if(!widget && options.wiki && (options.pathFilters || options.extFilters)) {
+		widget = makeGlobalImportWidget(options.wiki);
+	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
 		fileInfo.isEditableFile = true;
@@ -279,7 +292,8 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 			// Check for extension overrides
 			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
 				extFilters: options.extFilters,
-				wiki: options.wiki
+				wiki: options.wiki,
+				widget: widget
 			});
 			if(metaExt) {
 				if(metaExt === ".tid") {
@@ -308,6 +322,7 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 		directory: options.directory,
 		pathFilters: options.pathFilters,
 		wiki: options.wiki,
+		widget: widget,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
@@ -318,20 +333,14 @@ Generate the file extension for saving a tiddler
 Options include:
 	extFilters: optional array of filters to be used to generate the extention
 	wiki: optional wiki for evaluating the extFilters
+	widget: optional parent widget for evaluating the extFilters (defaults to a widget with the global macros imported)
 */
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
-	if(options.extFilters && options.wiki) { 
-		$tw.utils.each(options.extFilters,function(filter) {
-			if(!extension) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					extension = result[0];
-				}
-			}
-		});
+	if(options.extFilters && options.wiki) {
+		// Evaluate as a cascade so that currentTiddler and the global macros are available
+		extension = options.wiki.filterCascade(title,options.extFilters,options.widget || makeGlobalImportWidget(options.wiki),{skipEmptyResults: true});
 	}
 	return extension;
 };
@@ -343,6 +352,7 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	wiki: optional wiki for evaluating the pathFilters
+	widget: optional parent widget for evaluating the pathFilters (defaults to a widget with the global macros imported)
 	fileInfo: an existing fileInfo object to check against
 	fileInfo.overwrite: if true, turns off filename clash numbers (defaults to false)
 */
@@ -361,15 +371,8 @@ exports.generateTiddlerFilepath = function(title,options) {
 	}
 	// Check if any of the pathFilters applies
 	if(!filepath && options.pathFilters && options.wiki) {
-		$tw.utils.each(options.pathFilters,function(filter) {
-			if(!filepath) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					filepath = result[0];
-				}
-			}
-		});
+		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
+		filepath = options.wiki.filterCascade(title,options.pathFilters,options.widget || makeGlobalImportWidget(options.wiki),{skipEmptyResults: true});
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension

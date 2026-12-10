@@ -363,6 +363,39 @@ exports.makeTiddlerIterator = function(titles) {
 };
 
 /*
+Evaluate an array of filter strings as a cascade for a single title: each filter is run	
+	in turn with the title as the only input, and the first non-empty result wins
+Returns the first item of the first filter with a non-empty result, or undefined if none matched
+	title: the title of the tiddler to evaluate
+	filters: array of filter strings
+	widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
+	options: optional object with the following properties:
+		skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
+			if any subsequent filter produces a non-empty string. Otherwise the empty string is returned. 
+			This is the behaviour of the file system path and extension filters;
+			the cascade filter run prefix accepts an empty string as a match
+*/
+exports.filterCascade = function(title,filters,widget,options) {
+	var self = this;
+	widget = widget || $tw.rootWidget;
+	var	fakeWidget = widget.makeFakeWidgetWithVariables({
+			"currentTiddler": "" + title,
+			"..currentTiddler": widget.getVariable("currentTiddler",{defaultValue:""})
+		}),
+		result;
+	$tw.utils.each(filters,function(filter) {
+		var output = self.compileFilter(filter)(self.makeTiddlerIterator([title]),fakeWidget);
+		if(output.length !== 0) {
+			result = output[0];
+			if(!(options && options.skipEmptyResults && result === "")) {
+				return false;
+			}
+		}
+	});
+	return result;
+};
+
+/*
 Sort an array of tiddler titles by a specified field
 	titles: array of titles (sorted in place)
 	sortField: name of field to sort by
@@ -1221,6 +1254,24 @@ exports.makeWidget = function(parser,options) {
 		document: options.document || $tw.fakeDocument,
 		parentWidget: options.parentWidget
 	});
+};
+
+/*
+Make an widget that has available all variables from the tiddlers matched by the filter argument
+	importFilter: filter string selecting the tiddlers to import variables from
+	parentWidget: optional parent widget
+*/
+exports.makeImportWidget = function(importFilter,parentWidget) {
+	var widget = this.makeWidget({tree: [{
+		type: "importvariables",
+		attributes: {
+			filter: {type: "string", value: importFilter}
+		},
+		children: [{type: "widget", children: []}]
+	}]},{parentWidget: parentWidget});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	// return a child of the importvariables widget as a widget only sees the variables of its parents
+	return widget.children[0].children[0];
 };
 
 /*
