@@ -26,18 +26,23 @@ completionModel - Optional model to use
 		<$wikify name="json" text=<<json-prompt>>>
 			<$action-log message="ai-tools-get-llm-completion"/>
 			<$action-log/>
-			<$action-sendmessage
-				$message="tm-http-request"
-				url={{{ [<completionServer>get[url]] }}}
-				body=<<json>>
-				header-content-type="application/json"
-				bearer-auth-token-from-store=<<authTokenStoreKey>>
-				method="POST"
-				oncompletion=<<completion-callback>>
-				bind-status=<<ai-tools-status-title>>
-				var-resultTitlePrefix=<<resultTitlePrefix>>
-				var-resultTags=<<resultTags>>
-			/>
+			<!-- Servers that need different headers can define their own completion-request procedure -->
+			<%if [[completion-request]is[variable]] %>
+				<<completion-request>>
+			<%else%>
+				<$action-sendmessage
+					$message="tm-http-request"
+					url={{{ [<completionServer>get[url]] }}}
+					body=<<json>>
+					header-content-type="application/json"
+					bearer-auth-token-from-store=<<authTokenStoreKey>>
+					method="POST"
+					oncompletion=<<completion-callback>>
+					bind-status=<<ai-tools-status-title>>
+					var-resultTitlePrefix=<<resultTitlePrefix>>
+					var-resultTags=<<resultTags>>
+				/>
+			<%endif%>
 		</$wikify>
 	</$importvariables>
 </$let>

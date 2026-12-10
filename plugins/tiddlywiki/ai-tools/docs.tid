@@ -10,8 +10,9 @@ See the ''settings'' tab for set up instructions.
 # Choose the server from the dropdown:
 #* ''Locally running Llamafile server''
 #* ''~OpenAI Service'' (requires API key to be specified in ''settings'')
+#* ''Anthropic Claude'' (requires API key to be specified in ''settings'')
 # Type a prompt for the LLM in the text box
-#* If using ~OpenAI it is possible to attach a single image to a prompt
+#* If using ~OpenAI or Anthropic it is possible to attach a single image to a prompt
 # Click "Send" and wait for the output of the LLM
 
 !! Use utility
