@@ -616,7 +616,7 @@ if($tw.node) {
 
 	});
 
-describe("getGlobalsImportWidget caching and synchronous refresh", function() {
+	describe("getGlobalsImportWidget caching and synchronous refresh", function() {
 
 		it("caches the widget across unrelated tiddler changes and refreshes synchronously on macro/config changes", function() {
 			var wiki = new $tw.Wiki();
