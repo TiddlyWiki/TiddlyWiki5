@@ -6,17 +6,13 @@ module-type: library
 Conversations archive importer
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 function ConversationsArchiveImporter() {
 }
 
 ConversationsArchiveImporter.prototype.import = function(widget,conversationsTitle) {
-	var logger = new $tw.utils.Logger("ai-tools");
 	var jsonConversations = widget.wiki.getTiddlerData(conversationsTitle,[]);
 	var tiddlers = [];
 	$tw.utils.each(jsonConversations,function(jsonConversation) {
@@ -41,7 +37,7 @@ ConversationsArchiveImporter.prototype.import = function(widget,conversationsTit
 					tags: $tw.utils.stringifyList([conversationTitle]),
 					role: jsonMessage.message.author.role,
 					"message-type": jsonMessage.message.content.content_type
-				}
+				};
 				switch(jsonMessage.message.content.content_type) {
 					case "code":
 						messageFields.text = jsonMessage.message.content.text;
@@ -62,7 +58,7 @@ ConversationsArchiveImporter.prototype.import = function(widget,conversationsTit
 					default:
 						messageFields.text = JSON.stringify(jsonMessage.message,null,4);
 						messageFields.type = "text/plain";
-					break;
+						break;
 				}
 				tiddlers.push(messageFields);
 				messageIndex += 1;
@@ -84,4 +80,3 @@ function convertDate(unixTimestamp) {
 
 exports.ConversationsArchiveImporter = ConversationsArchiveImporter;
 
-})();
