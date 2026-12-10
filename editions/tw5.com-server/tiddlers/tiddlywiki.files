@@ -1,0 +1,11 @@
+{
+	"directories": [
+		{
+			"path": ".",
+			"isTiddlerFile": true,
+			"isEditableFile": true,
+			"pinFilepath": true,
+			"searchSubdirectories": true
+		}
+	]
+}
