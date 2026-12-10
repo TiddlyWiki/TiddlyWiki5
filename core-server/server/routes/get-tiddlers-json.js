@@ -8,7 +8,7 @@ GET /recipes/default/tiddlers.json?filter=<filter>
 \*/
 "use strict";
 
-var DEFAULT_FILTER = "[all[tiddlers]!is[system]sort[title]]";
+var DEFAULT_FILTER = "[all[tiddlers]sort[title]]";
 
 exports.methods = ["GET"];
 
@@ -28,7 +28,7 @@ exports.handler = function(request,response,state) {
 			return;
 		}
 	}
-	if(state.wiki.getTiddlerText("$:/config/SyncSystemTiddlersFromServer") === "no") {
+	if(state.wiki.getTiddlerText("$:/config/SyncSystemTiddlersFromServer") !== "yes") {
 		filter += "+[!is[system]]";
 	}
 	var excludeFields = (state.queryParameters.exclude || "text").split(","),
