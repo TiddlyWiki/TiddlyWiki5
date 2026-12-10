@@ -6,10 +6,7 @@ module-type: widget
 Genesis widget for dynamically creating widgets
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 var Widget = require("$:/core/modules/widgets/widget.js").widget;
@@ -28,7 +25,7 @@ GenesisWidget.prototype.computeAttributes = function(options) {
 	options.filterFn = function(name) {
 		// Only compute our own attributes which start with a single dollar
 		return name.charAt(0) === "$" && name.charAt(1) !== "$";
-	}
+	};
 	return Widget.prototype.computeAttributes.call(this,options);
 };
 
@@ -117,5 +114,3 @@ GenesisWidget.prototype.refresh = function(changedTiddlers) {
 };
 
 exports.genesis = GenesisWidget;
-
-})();

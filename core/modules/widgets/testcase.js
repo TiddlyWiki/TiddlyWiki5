@@ -6,10 +6,6 @@ module-type: widget
 Widget to display a test case
 
 \*/
-(function(){
-
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 var Widget = require("$:/core/modules/widgets/widget.js").widget;
@@ -59,7 +55,7 @@ TestCaseWidget.prototype.render = function(parent,nextSibling) {
 		if(tiddler) {
 			self.testcaseWiki.addTiddler(tiddler);
 		}
-	}
+	};
 	loadTiddler("$:/core");
 	loadTiddler("$:/plugins/tiddlywiki/codemirror");
 	// Load tiddlers from child data widgets
@@ -163,5 +159,3 @@ TestCaseWidget.prototype.refresh = function(changedTiddlers) {
 };
 
 exports["testcase"] = TestCaseWidget;
-
-})();

@@ -6,13 +6,8 @@ module-type: utils
 Various static utility functions.
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
-
-var base64utf8 = require("$:/core/modules/utils/base64-utf8/base64-utf8.module.js");
 
 /*
 Display a message, in colour if we're on a terminal
@@ -54,26 +49,13 @@ exports.warning = function(text) {
 };
 
 /*
-Log a table of name: value pairs
-*/
-exports.logTable = function(data) {
-	if(console.table) {
-		console.table(data);
-	} else {
-		$tw.utils.each(data,function(value,name) {
-			console.log(name + ": " + value);
-		});
-	}
-}
-
-/*
 Return the integer represented by the str (string).
 Return the dflt (default) parameter if str is not a base-10 number.
 */
 exports.getInt = function(str,deflt) {
 	var i = parseInt(str,10);
 	return isNaN(i) ? deflt : i;
-}
+};
 
 /*
 Repeatedly replaces a substring within a string. Like String.prototype.replace, but without any of the default special handling of $ sequences in the replace string
@@ -84,52 +66,15 @@ exports.replaceString = function(text,search,replace) {
 	});
 };
 
-/*
-Repeats a string
-*/
-exports.repeat = function(str,count) {
-	var result = "";
-	for(var t=0;t<count;t++) {
-		result += str;
-	}
-	return result;
-};
-
-/*
-Check if a string starts with another string
-*/
-exports.startsWith = function(str,search) {
-	return str.substring(0, search.length) === search;
-};
-
-/*
-Check if a string ends with another string
-*/
-exports.endsWith = function(str,search) {
-	return str.substring(str.length - search.length) === search;
-};
-
-/*
-Trim whitespace from the start and end of a string
-Thanks to Steven Levithan, http://blog.stevenlevithan.com/archives/faster-trim-javascript
-*/
-exports.trim = function(str) {
-	if(typeof str === "string") {
-		return str.replace(/^\s\s*/, '').replace(/\s\s*$/, '');
-	} else {
-		return str;
-	}
-};
-
 exports.trimPrefix = function(str,unwanted) {
 	if(typeof str === "string" && typeof unwanted === "string") {
 		if(unwanted === "") {
-			return str.replace(/^\s\s*/, '');
+			return str.replace(/^\s\s*/, "");
 		} else {
 			// Safely regexp-escape the unwanted text
-			unwanted = unwanted.replace(/[\\^$*+?.()|[\]{}]/g, '\\$&');
-			var regex = new RegExp('^(' + unwanted + ')+');
-			return str.replace(regex, '');
+			unwanted = unwanted.replace(/[\\^$*+?.()|[\]{}]/g, "\\$&");
+			var regex = new RegExp("^(" + unwanted + ")+");
+			return str.replace(regex, "");
 		}
 	} else {
 		return str;
@@ -139,12 +84,12 @@ exports.trimPrefix = function(str,unwanted) {
 exports.trimSuffix = function(str,unwanted) {
 	if(typeof str === "string" && typeof unwanted === "string") {
 		if(unwanted === "") {
-			return str.replace(/\s\s*$/, '');
+			return str.replace(/\s\s*$/, "");
 		} else {
 			// Safely regexp-escape the unwanted text
-			unwanted = unwanted.replace(/[\\^$*+?.()|[\]{}]/g, '\\$&');
-			var regex = new RegExp('(' + unwanted + ')+$');
-			return str.replace(regex, '');
+			unwanted = unwanted.replace(/[\\^$*+?.()|[\]{}]/g, "\\$&");
+			var regex = new RegExp("(" + unwanted + ")+$");
+			return str.replace(regex, "");
 		}
 	} else {
 		return str;
@@ -156,14 +101,14 @@ Convert a string to sentence case (ie capitalise first letter)
 */
 exports.toSentenceCase = function(str) {
 	return (str || "").replace(/^\S/, function(c) {return c.toUpperCase();});
-}
+};
 
 /*
 Convert a string to title case (ie capitalise each initial letter)
 */
 exports.toTitleCase = function(str) {
 	return (str || "").replace(/(^|\s)\S/g, function(c) {return c.toUpperCase();});
-}
+};
 
 /*
 Find the line break preceding a given position in a string
@@ -203,18 +148,6 @@ Return the number of keys in an object
 */
 exports.count = function(object) {
 	return Object.keys(object || {}).length;
-};
-
-/*
-Determine whether an array-item is an object-property
-*/
-exports.hopArray = function(object,array) {
-	for(var i=0; i<array.length; i++) {
-		if($tw.utils.hop(object,array[i])) {
-			return true;
-		}
-	}
-	return false;
 };
 
 /*
@@ -309,6 +242,73 @@ exports.slowInSlowOut = function(t) {
 	return (1 - ((Math.cos(t * Math.PI) + 1) / 2));
 };
 
+exports.copyObjectPropertiesSafe = function(object) {
+	const seen = new Set();
+
+	function isDOMElement(value) {
+		if(!value || typeof value !== "object") {
+			return false;
+		}
+
+		// Cross-realm DOM nodes
+		if(typeof value.nodeType === "number" &&
+				typeof value.nodeName === "string") {
+			return true;
+		}
+
+		// Cross-realm Window objects
+		if(value.window === value &&
+				value.document &&
+				value.location) {
+			return true;
+		}
+
+		return false;
+	}
+
+	function safeCopy(obj) {
+		// skip circular references
+		if(seen.has(obj)) {
+			return undefined;
+		}
+		// primitives and null are safe
+		if(typeof obj !== "object" || obj === null) {
+			return obj;
+		}
+		// copy arrays, preserving positions
+		if(Array.isArray(obj)) {
+			return obj.map((item) => {
+				const value = safeCopy(item);
+				return value === undefined ? null : value;
+			});
+		}
+		// skip DOM elements
+		if(isDOMElement(obj)) {
+			return undefined;
+		}
+		
+		seen.add(obj);
+		const copy = {};
+		let key,
+			value;
+		for(key in obj) {
+			try {
+				value = safeCopy(obj[key]);
+				if(value !== undefined) {
+					copy[key] = value;
+				}
+			} catch(e) {
+				// silently skip unserializable properties
+			}
+		}
+		return copy;
+	}
+
+	const result = safeCopy(object);
+	seen.clear();
+	return result;
+};
+
 exports.formatTitleString = function(template,options) {
 	var base = options.base || "",
 		separator = options.separator || "",
@@ -352,180 +352,216 @@ exports.formatTitleString = function(template,options) {
 	return result;
 };
 
+function toUtcFields(date) {
+	var year = date.getFullYear(),
+		fields = new Date(Date.UTC(year,date.getMonth(),date.getDate(),date.getHours(),date.getMinutes(),date.getSeconds(),date.getMilliseconds()));
+	fields.setUTCFullYear(year); // Date.UTC maps years 0 to 99 onto 1900 to 1999
+	return fields;
+}
+
+function isoThursday(fields) {
+	var thursday = new Date(fields.getTime());
+	thursday.setUTCHours(0,0,0,0);
+	thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7)); // JavaScript Sun=0, ISO Sun=7
+	return thursday;
+}
+
+function weekOfYear(fields) {
+	var thursday = isoThursday(fields),
+		yearStart = new Date(thursday.getTime());
+	yearStart.setUTCMonth(0,1);
+	return Math.floor((thursday.getTime() - yearStart.getTime()) / 604800000) + 1;
+}
+
+function dayOfYear(fields) {
+	var day = new Date(fields.getTime()),
+		yearStart = new Date(fields.getTime());
+	day.setUTCHours(0,0,0,0);
+	yearStart.setUTCHours(0,0,0,0);
+	yearStart.setUTCMonth(0,0); // day zero of January is 31 December of the year before
+	return Math.round((day.getTime() - yearStart.getTime()) / 86400000);
+}
+
+function hours12(hours) {
+	return hours > 12 ? hours - 12 : (hours > 0 ? hours : 12);
+}
+
+function amPm(hours) {
+	return $tw.language.getString("Date/Period/" + (hours >= 12 ? "pm" : "am"));
+}
+
+function padYear(year) {
+	return (year < 0 ? "-" : "") + $tw.utils.pad(Math.abs(year),4);
+}
+
 exports.formatDateString = function(date,template) {
 	var result = "",
 		t = template,
+		utc = false,
+		fields,
 		matches = [
 			[/^TIMESTAMP/, function() {
 				return date.getTime();
 			}],
 			[/^0hh12/, function() {
-				return $tw.utils.pad($tw.utils.getHours12(date));
+				return $tw.utils.pad(hours12(fields.getUTCHours()));
 			}],
 			[/^wYYYY/, function() {
-				return $tw.utils.pad($tw.utils.getYearForWeekNo(date),4);
+				return padYear(isoThursday(fields).getUTCFullYear());
 			}],
 			[/^hh12/, function() {
-				return $tw.utils.getHours12(date);
+				return hours12(fields.getUTCHours());
 			}],
 			[/^DDth/, function() {
-				return date.getDate() + $tw.utils.getDaySuffix(date);
+				return fields.getUTCDate() + $tw.language.getString("Date/DaySuffix/" + fields.getUTCDate());
 			}],
 			[/^YYYY/, function() {
-				return $tw.utils.pad(date.getFullYear(),4);
+				return padYear(fields.getUTCFullYear());
 			}],
 			[/^aYYYY/, function() {
-				return $tw.utils.pad(Math.abs(date.getFullYear()),4);
+				return $tw.utils.pad(Math.abs(fields.getUTCFullYear()),4);
 			}],
 			[/^\{era:([^,\|}]*)\|([^}\|]*)\|([^}]*)\}/, function(match) {
-				var year = date.getFullYear();
+				var year = fields.getUTCFullYear();
 				return year === 0 ? match[2] : (year < 0 ? match[1] : match[3]);
 			}],
 			[/^0hh/, function() {
-				return $tw.utils.pad(date.getHours());
+				return $tw.utils.pad(fields.getUTCHours());
 			}],
 			[/^0mm/, function() {
-				return $tw.utils.pad(date.getMinutes());
+				return $tw.utils.pad(fields.getUTCMinutes());
 			}],
 			[/^0ss/, function() {
-				return $tw.utils.pad(date.getSeconds());
+				return $tw.utils.pad(fields.getUTCSeconds());
 			}],
 			[/^0XXX/, function() {
-				return $tw.utils.pad(date.getMilliseconds(),3);
+				return $tw.utils.pad(fields.getUTCMilliseconds(),3);
 			}],
 			[/^0DD/, function() {
-				return $tw.utils.pad(date.getDate());
+				return $tw.utils.pad(fields.getUTCDate());
 			}],
 			[/^0MM/, function() {
-				return $tw.utils.pad(date.getMonth()+1);
+				return $tw.utils.pad(fields.getUTCMonth()+1);
 			}],
 			[/^0WW/, function() {
-				return $tw.utils.pad($tw.utils.getWeek(date));
+				return $tw.utils.pad(weekOfYear(fields));
 			}],
 			[/^0ddddd/, function() {
-				return $tw.utils.pad(Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24),3);
+				return $tw.utils.pad(dayOfYear(fields),3);
 			}],
 			[/^ddddd/, function() {
-				return Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+				return dayOfYear(fields);
 			}],
 			[/^dddd/, function() {
-				return [7,1,2,3,4,5,6][date.getDay()];
+				return [7,1,2,3,4,5,6][fields.getUTCDay()];
 			}],
 			[/^ddd/, function() {
-				return $tw.language.getString("Date/Short/Day/" + date.getDay());
+				return $tw.language.getString("Date/Short/Day/" + fields.getUTCDay());
 			}],
 			[/^mmm/, function() {
-				return $tw.language.getString("Date/Short/Month/" + (date.getMonth() + 1));
+				return $tw.language.getString("Date/Short/Month/" + (fields.getUTCMonth() + 1));
 			}],
 			[/^DDD/, function() {
-				return $tw.language.getString("Date/Long/Day/" + date.getDay());
+				return $tw.language.getString("Date/Long/Day/" + fields.getUTCDay());
 			}],
 			[/^MMM/, function() {
-				return $tw.language.getString("Date/Long/Month/" + (date.getMonth() + 1));
+				return $tw.language.getString("Date/Long/Month/" + (fields.getUTCMonth() + 1));
 			}],
 			[/^TZD/, function() {
-				var tz = date.getTimezoneOffset(),
-				atz = Math.abs(tz);
-				return (tz < 0 ? '+' : '-') + $tw.utils.pad(Math.floor(atz / 60)) + ':' + $tw.utils.pad(atz % 60);
+				var tz = utc ? 0 : date.getTimezoneOffset(),
+					atz = Math.abs(tz);
+				return (tz <= 0 ? "+" : "-") + $tw.utils.pad(Math.floor(atz / 60)) + ":" + $tw.utils.pad(atz % 60);
 			}],
 			[/^wYY/, function() {
-				return $tw.utils.pad($tw.utils.getYearForWeekNo(date) - 2000);
+				return $tw.utils.pad(Math.abs(isoThursday(fields).getUTCFullYear()) % 100);
 			}],
 			[/^[ap]m/, function() {
-				return $tw.utils.getAmPm(date).toLowerCase();
+				return amPm(fields.getUTCHours()).toLowerCase();
 			}],
 			[/^hh/, function() {
-				return date.getHours();
+				return fields.getUTCHours();
 			}],
 			[/^mm/, function() {
-				return date.getMinutes();
+				return fields.getUTCMinutes();
 			}],
 			[/^ss/, function() {
-				return date.getSeconds();
+				return fields.getUTCSeconds();
 			}],
 			[/^XXX/, function() {
-				return date.getMilliseconds();
+				return fields.getUTCMilliseconds();
 			}],
 			[/^[AP]M/, function() {
-				return $tw.utils.getAmPm(date).toUpperCase();
+				return amPm(fields.getUTCHours()).toUpperCase();
 			}],
 			[/^DD/, function() {
-				return date.getDate();
+				return fields.getUTCDate();
 			}],
 			[/^MM/, function() {
-				return date.getMonth() + 1;
+				return fields.getUTCMonth() + 1;
 			}],
 			[/^WW/, function() {
-				return $tw.utils.getWeek(date);
+				return weekOfYear(fields);
 			}],
 			[/^YY/, function() {
-				return $tw.utils.pad(date.getFullYear() - 2000);
+				return $tw.utils.pad(Math.abs(fields.getUTCFullYear()) % 100);
 			}]
 		];
-	// If the user wants everything in UTC, shift the datestamp
-	// Optimize for format string that essentially means
-	// 'return raw UTC (tiddlywiki style) date string.'
 	if(t.indexOf("[UTC]") == 0 ) {
+		// Optimize for format string that essentially means
+		// 'return raw UTC (tiddlywiki style) date string.'
 		if(t == "[UTC]YYYY0MM0DD0hh0mm0ssXXX")
 			return $tw.utils.stringifyDate(date || new Date());
-		var offset = date.getTimezoneOffset() ; // in minutes
-		date = new Date(date.getTime()+offset*60*1000) ;
+		utc = true;
 		t = t.substr(5) ;
 	}
+	fields =utc ? date : toUtcFields(date);
 	while(t.length){
-		var matchString = "";
+		if(t.charAt(0) === "\\" && t.length > 1) {
+			result += t.charAt(1);
+			t = t.substr(2);
+			continue;
+		}
+		var matchString = null;
 		$tw.utils.each(matches, function(m) {
 			var match = m[0].exec(t);
 			if(match) {
-				matchString = m[1].call(null,match);
+				matchString = "" + m[1].call(null,match);
 				t = t.substr(match[0].length);
 				return false;
 			}
 		});
-		if(matchString) {
+		if(matchString !== null) {
 			result += matchString;
 		} else {
 			result += t.charAt(0);
 			t = t.substr(1);
 		}
 	}
-	result = result.replace(/\\(.)/g,"$1");
 	return result;
 };
 
 exports.getAmPm = function(date) {
-	return $tw.language.getString("Date/Period/" + (date.getHours() >= 12 ? "pm" : "am"));
+	return amPm(date.getHours());
 };
 
 exports.getDaySuffix = function(date) {
 	return $tw.language.getString("Date/DaySuffix/" + date.getDate());
 };
 
+exports.getDayOfYear = function(date) {
+	return dayOfYear(toUtcFields(date));
+};
+
 exports.getWeek = function(date) {
-	var dt = new Date(date.getTime());
-	var d = dt.getDay();
-	if(d === 0) {
-		d = 7; // JavaScript Sun=0, ISO Sun=7
-	}
-	dt.setTime(dt.getTime() + (4 - d) * 86400000);// shift day to Thurs of same week to calculate weekNo
-	var x = new Date(dt.getFullYear(),0,1);
-	var n = Math.floor((dt.getTime() - x.getTime()) / 86400000);
-	return Math.floor(n / 7) + 1;
+	return weekOfYear(toUtcFields(date));
 };
 
 exports.getYearForWeekNo = function(date) {
-	var dt = new Date(date.getTime());
-	var d = dt.getDay();
-	if(d === 0) {
-		d = 7; // JavaScript Sun=0, ISO Sun=7
-	}
-	dt.setTime(dt.getTime() + (4 - d) * 86400000);// shift day to Thurs of same week
-	return dt.getFullYear();
+	return isoThursday(toUtcFields(date)).getUTCFullYear();
 };
 
 exports.getHours12 = function(date) {
-	var h = date.getHours();
-	return h > 12 ? h-12 : ( h > 0 ? h : 12 );
+	return hours12(date.getHours());
 };
 
 /*
@@ -635,9 +671,9 @@ exports.unescapeLineBreaks = function(s) {
 exports.escape = function(ch) {
 	var charCode = ch.charCodeAt(0);
 	if(charCode <= 0xFF) {
-		return '\\x' + $tw.utils.pad(charCode.toString(16).toUpperCase());
+		return "\\x" + $tw.utils.pad(charCode.toString(16).toUpperCase());
 	} else {
-		return '\\u' + $tw.utils.pad(charCode.toString(16).toUpperCase(),4);
+		return "\\u" + $tw.utils.pad(charCode.toString(16).toUpperCase(),4);
 	}
 };
 
@@ -654,11 +690,11 @@ exports.stringify = function(s, rawUnicode) {
 	*/
 	var regex = rawUnicode ? /[\x00-\x1f]/g : /[\x00-\x1f\x80-\uFFFF]/g;
 	return (s || "")
-		.replace(/\\/g, '\\\\')            // backslash
+		.replace(/\\/g, "\\\\")            // backslash
 		.replace(/"/g, '\\"')              // double quote character
 		.replace(/'/g, "\\'")              // single quote character
-		.replace(/\r/g, '\\r')             // carriage return
-		.replace(/\n/g, '\\n')             // line feed
+		.replace(/\r/g, "\\r")             // carriage return
+		.replace(/\n/g, "\\n")             // line feed
 		.replace(regex, exports.escape);   // non-ASCII characters
 };
 
@@ -668,15 +704,15 @@ exports.jsonStringify = function(s, rawUnicode) {
 	// See http://www.json.org/
 	var regex = rawUnicode ? /[\x00-\x1f]/g : /[\x00-\x1f\x80-\uFFFF]/g;
 	return (s || "")
-		.replace(/\\/g, '\\\\')            // backslash
+		.replace(/\\/g, "\\\\")            // backslash
 		.replace(/"/g, '\\"')              // double quote character
-		.replace(/\r/g, '\\r')             // carriage return
-		.replace(/\n/g, '\\n')             // line feed
-		.replace(/\x08/g, '\\b')           // backspace
-		.replace(/\x0c/g, '\\f')           // formfeed
-		.replace(/\t/g, '\\t')             // tab
+		.replace(/\r/g, "\\r")             // carriage return
+		.replace(/\n/g, "\\n")             // line feed
+		.replace(/\x08/g, "\\b")           // backspace
+		.replace(/\x0c/g, "\\f")           // formfeed
+		.replace(/\t/g, "\\t")             // tab
 		.replace(regex,function(s) {
-			return '\\u' + $tw.utils.pad(s.charCodeAt(0).toString(16).toUpperCase(),4);
+			return "\\u" + $tw.utils.pad(s.charCodeAt(0).toString(16).toUpperCase(),4);
 		}); // non-ASCII characters
 };
 
@@ -684,7 +720,7 @@ exports.jsonStringify = function(s, rawUnicode) {
 Escape the RegExp special characters with a preceding backslash
 */
 exports.escapeRegExp = function(s) {
-    return s.replace(/[\-\/\\\^\$\*\+\?\.\(\)\|\[\]\{\}]/g, '\\$&');
+	return s.replace(/[\-\/\\\^\$\*\+\?\.\(\)\|\[\]\{\}]/g, "\\$&");
 };
 
 /*
@@ -767,7 +803,7 @@ exports.parseTextReference = function(textRef) {
 		}
 	} else {
 		// If we couldn't parse it
-		result.title = textRef
+		result.title = textRef;
 	}
 	return result;
 };
@@ -826,43 +862,28 @@ Cryptographic hash function as used by sha256 filter operator
 options.length .. number of characters returned defaults to 64
 */
 exports.sha256 = function(str, options) {
-	options = options || {}
+	options = options || {};
 	return $tw.sjcl.codec.hex.fromBits($tw.sjcl.hash.sha256.hash(str)).substr(0,options.length || 64);
-}
-
-/*
-Base64 utility functions that work in either browser or Node.js
-*/
-if(typeof window !== 'undefined') {
-	exports.btoa = function(binstr) { return window.btoa(binstr); }
-	exports.atob = function(b64) { return window.atob(b64); }
-} else {
-	exports.btoa = function(binstr) {
-		return Buffer.from(binstr, 'binary').toString('base64');
-	}
-	exports.atob = function(b64) {
-		return Buffer.from(b64, 'base64').toString('binary');
-	}
-}
+};
 
 /*
 Decode a base64 string
 */
 exports.base64Decode = function(string64,binary,urlsafe) {
-	var encoded = urlsafe ? string64.replace(/_/g,'/').replace(/-/g,'+') : string64;
-	if(binary) return exports.atob(encoded)
-	else return base64utf8.base64.decode.call(base64utf8,encoded);
+	const encoded = urlsafe ? string64.replace(/_/g,"/").replace(/-/g,"+") : string64;
+	if(binary) return $tw.utils.atob(encoded);
+	else return $tw.utils.base64DecodeUtf8(encoded);
 };
 
 /*
 Encode a string to base64
 */
 exports.base64Encode = function(string64,binary,urlsafe) {
-	var encoded;
-	if(binary) encoded = exports.btoa(string64);
-	else encoded = base64utf8.base64.encode.call(base64utf8,string64);
+	let encoded;
+	if(binary) encoded = $tw.utils.btoa(string64);
+	else encoded = $tw.utils.base64EncodeUtf8(string64);
 	if(urlsafe) {
-		encoded = encoded.replace(/\+/g,'-').replace(/\//g,'_');
+		encoded = encoded.replace(/\+/g,"-").replace(/\//g,"_");
 	}
 	return encoded;
 };
@@ -918,44 +939,6 @@ exports.makeDataUri = function(text,type,_canonical_uri) {
 };
 
 /*
-Useful for finding out the fully escaped CSS selector equivalent to a given tag. For example:
-
-$tw.utils.tagToCssSelector("$:/tags/Stylesheet") --> tc-tagged-\%24\%3A\%2Ftags\%2FStylesheet
-*/
-exports.tagToCssSelector = function(tagName) {
-	return "tc-tagged-" + encodeURIComponent(tagName).replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^`{\|}~,]/mg,function(c) {
-		return "\\" + c;
-	});
-};
-
-/*
-IE does not have sign function
-*/
-exports.sign = Math.sign || function(x) {
-	x = +x; // convert to a number
-	if(x === 0 || isNaN(x)) {
-		return x;
-	}
-	return x > 0 ? 1 : -1;
-};
-
-/*
-IE does not have an endsWith function
-*/
-exports.strEndsWith = function(str,ending,position) {
-	if(str.endsWith) {
-		return str.endsWith(ending,position);
-	} else {
-		if(typeof position !== 'number' || !isFinite(position) || Math.floor(position) !== position || position > str.length) {
-			position = str.length;
-		}
-		position -= ending.length;
-		var lastIndex = str.indexOf(ending, position);
-		return lastIndex !== -1 && lastIndex === position;
-	}
-};
-
-/*
 Return system information useful for debugging
 */
 exports.getSystemInfo = function(str,ending,position) {
@@ -979,10 +962,6 @@ exports.parseNumber = function(str) {
 
 exports.parseInt = function(str) {
 	return parseInt(str,10) || 0;
-};
-
-exports.stringifyNumber = function(num) {
-	return num + "";
 };
 
 exports.makeCompareFunction = function(type,options) {
@@ -1026,7 +1005,7 @@ exports.makeCompareFunction = function(type,options) {
 				return compare(dateA,dateB);
 			},
 			"version": function(a,b) {
-				return $tw.utils.compareVersions(a,b);
+				return compare($tw.utils.compareVersions(a,b),0);
 			},
 			"alphanumeric": function(a,b) {
 				if(!isCaseSensitive) {
@@ -1039,4 +1018,55 @@ exports.makeCompareFunction = function(type,options) {
 	return (types[type] || types[options.defaultType] || types.number);
 };
 
-})();
+/*
+Split text into parts (lines or words) for diff operations
+Adapted from https://github.com/google/diff-match-patch/wiki/Line-or-Word-Diffs
+*/
+exports.diffPartsToChars = function(text1,text2,mode) {
+	const lineArray = [""],
+		lineHash = Object.create(null);
+
+	function diff_linesToPartsMunge_(text,mode) {
+		let chars = "",
+			lineStart = 0,
+			lineEnd = -1,
+			lineArrayLength = lineArray.length,
+			regexpResult;
+		const searchRegexp = /\W+/g;
+		while(lineEnd < text.length - 1) {
+			if(mode === "words") {
+				regexpResult = searchRegexp.exec(text);
+				lineEnd = searchRegexp.lastIndex;
+				if(regexpResult === null) {
+					lineEnd = text.length;
+				}
+				lineEnd = --lineEnd;
+			} else {
+				lineEnd = text.indexOf("\n", lineStart);
+				if(lineEnd === -1) {
+					lineEnd = text.length - 1;
+				}
+			}
+			let line = text.substring(lineStart, lineEnd + 1);
+
+			if(line in lineHash) {
+				chars += String.fromCharCode(lineHash[line]);
+			} else {
+				if(lineArrayLength === maxLines) {
+					line = text.substring(lineStart);
+					lineEnd = text.length;
+				}
+				chars += String.fromCharCode(lineArrayLength);
+				lineHash[line] = lineArrayLength;
+				lineArray[lineArrayLength++] = line;
+			}
+			lineStart = lineEnd + 1;
+		}
+		return chars;
+	}
+	let maxLines = 40000;
+	const chars1 = diff_linesToPartsMunge_(text1,mode);
+	maxLines = 65535;
+	const chars2 = diff_linesToPartsMunge_(text2,mode);
+	return {chars1, chars2, lineArray};
+};

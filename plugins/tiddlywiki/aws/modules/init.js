@@ -6,8 +6,7 @@ module-type: startup
 AWS initialisation
 
 \*/
-/*jslint node: true, browser: true */
-/*global $tw: false */
+
 "use strict";
 
 // Export name and synchronous status
@@ -17,7 +16,7 @@ exports.synchronous = true;
 
 exports.startup = function() {
 	var logger = new $tw.utils.Logger("aws");
-		if($tw.node) {
+	if($tw.node) {
 		try {
 			require("aws-sdk");
 		} catch(e) {
