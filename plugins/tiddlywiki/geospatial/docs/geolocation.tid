@@ -29,6 +29,32 @@ The following variables are made available to the action strings passed in the '
 
 Note that Safari appears to provide obfuscated values for some items for privacy reasons.
 
+!!! Limiting the number of decimal places
+
+The values are passed to the action strings exactly as the browser provides them. Depending on the browser, ''latitude'' and ''longitude'' can have 14 or more decimal places, although 7 decimal places are enough to locate a position to within a centimetre. The extra digits can look untidy when displayed, and can make two readings of what is effectively the same location appear to be different.
+
+The value can be rounded for display or comparison by using the [[fixed Operator]] to round it to 7 decimal places and the [[multiply Operator]] to remove any trailing zeros:
+
+```
+[<val>fixed[7]multiply[1]]
+```
+
+For example, defining a procedure that applies this filter to its parameter:
+
+```
+\procedure out(val) {{{ [<val>fixed[7]multiply[1]] }}}
+```
+
+gives these results:
+
+|!Input |!Output |
+|`123` |`123` |
+|`123.456000` |`123.456` |
+|`.123` |`0.123` |
+|`0.123456789` |`0.1234568` |
+
+The same technique can be used for coordinates obtained from other sources, such as the Google Places API via the `tm-http-request` message.
+
 The following variables are made available to the action strings passed in the ''actionsError'' parameter:
 
 |!Name |!Description |
