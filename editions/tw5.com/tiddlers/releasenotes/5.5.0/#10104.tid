@@ -1,0 +1,12 @@
+change-category: plugin
+change-type: enhancement
+created: 20261211081500000
+description: The geospatial plugin's geolocation message now limits coordinates to 7 decimal places
+github-contributors: Abdullah-5603
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10104
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10104
+type: text/vnd.tiddlywiki
+
+The ''latitude'' and ''longitude'' variables passed to the actions of the `tm-request-geolocation` message of the geospatial plugin are now rounded to at most 7 decimal places (about 1cm), instead of the 14 or more digits some browsers return.
