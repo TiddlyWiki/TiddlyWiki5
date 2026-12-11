@@ -238,7 +238,7 @@ Options include:
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-	var fileInfo = {}, metaExt;
+	var fileInfo = {};
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
 		fileInfo.isEditableFile = true;
@@ -249,91 +249,24 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	if(options.fileInfo && !!options.fileInfo.pinFilepath) {
 		fileInfo.pinFilepath = true;
 	}
-	// Check if the tiddler has any unsafe fields that can't be expressed in a .tid or .meta file: containing control characters, or leading/trailing whitespace
-	var hasUnsafeFields = false;
-	$tw.utils.each(tiddler.getFieldStrings(),function(value,fieldName) {
-		if(fieldName !== "text") {
-			hasUnsafeFields = hasUnsafeFields || /[\x00-\x1F]/mg.test(value);
-			hasUnsafeFields = hasUnsafeFields || ($tw.utils.trim(value) !== value);
-		}
-		hasUnsafeFields = hasUnsafeFields || /:|#/mg.test(fieldName);
+	var fileType = $tw.utils.getTiddlerFileType(tiddler,{
+		extFilters: options.extFilters,
+		wiki: options.wiki
 	});
-	// Check for field values 
-	if(hasUnsafeFields) {
-		// Save as a JSON file
-		fileInfo.type = "application/json";
-		fileInfo.hasMetaFile = false;
-	} else {
-		// Save as a .tid or a text/binary file plus a .meta file
-		var tiddlerType = tiddler.fields.type || "text/vnd.tiddlywiki";
-		if(tiddlerType === "text/vnd.tiddlywiki" || tiddlerType === "text/vnd.tiddlywiki-multiple" || tiddler.hasField("_canonical_uri")) {
-			// Save as a .tid file
-			fileInfo.type = "application/x-tiddler";
-			fileInfo.hasMetaFile = false;
-		} else {
-			// Save as a text/binary file and a .meta file
-			fileInfo.type = tiddlerType;
-			fileInfo.hasMetaFile = true;
-		}
-		if(options.extFilters) {
-			// Check for extension overrides
-			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
-				extFilters: options.extFilters,
-				wiki: options.wiki
-			});
-			if(metaExt) {
-				if(metaExt === ".tid") {
-					// Overriding to the .tid extension needs special handling
-					fileInfo.type = "application/x-tiddler";
-					fileInfo.hasMetaFile = false;
-				} else if(metaExt === ".json") {
-					// Overriding to the .json extension needs special handling
-					fileInfo.type = "application/json";
-					fileInfo.hasMetaFile = false;
-				} else {
-					//If the new type matches a known extention, use that MIME type's encoding
-					var extInfo = $tw.utils.getFileExtensionInfo(metaExt);
-					fileInfo.type = extInfo ? extInfo.type : null;
-					fileInfo.encoding = $tw.utils.getTypeEncoding(metaExt);
-					fileInfo.hasMetaFile = true;
-				}
-			}
-		}
+	fileInfo.type = fileType.type;
+	fileInfo.hasMetaFile = fileType.hasMetaFile;
+	if(fileType.encoding !== undefined) {
+		fileInfo.encoding = fileType.encoding;
 	}
-	// Take the file extension from the tiddler content type or metaExt
-	var contentTypeInfo = $tw.config.contentTypeInfo[fileInfo.type] || {extension: ""};
 	// Generate the filepath
 	fileInfo.filepath = $tw.utils.generateTiddlerFilepath(tiddler.fields.title,{
-		extension: metaExt || contentTypeInfo.extension,
+		extension: fileType.extension,
 		directory: options.directory,
 		pathFilters: options.pathFilters,
 		wiki: options.wiki,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
-};
-
-/*
-Generate the file extension for saving a tiddler
-Options include:
-	extFilters: optional array of filters to be used to generate the extention
-	wiki: optional wiki for evaluating the extFilters
-*/
-exports.generateTiddlerExtension = function(title,options) {
-	var extension;
-	// Check if any of the extFilters applies
-	if(options.extFilters && options.wiki) { 
-		$tw.utils.each(options.extFilters,function(filter) {
-			if(!extension) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					extension = result[0];
-				}
-			}
-		});
-	}
-	return extension;
 };
 
 /*
@@ -359,17 +292,8 @@ exports.generateTiddlerFilepath = function(title,options) {
 		var pinnedExt = path.extname(originalpath);
 		filepath = originalpath.substring(0,originalpath.length - pinnedExt.length);
 	}
-	// Check if any of the pathFilters applies
-	if(!filepath && options.pathFilters && options.wiki) {
-		$tw.utils.each(options.pathFilters,function(filter) {
-			if(!filepath) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					filepath = result[0];
-				}
-			}
-		});
+	if(!filepath) {
+		filepath = $tw.utils.generateTiddlerPathFromFilters(title,options);
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension
@@ -383,57 +307,13 @@ exports.generateTiddlerFilepath = function(title,options) {
 		// Remove any forward or backward slashes so we don't create directories
 		filepath = filepath.replace(/\/|\\/g,"_");
 	}
-	// Replace any leading spaces with the same number of underscores
-	filepath = filepath.replace(/^ +/,function (u) { return u.replace(/ /g, "_");});
-	//If the path does not start with "." or ".." && a path seperator, then
-	if(!/^\.{1,2}[/\\]/g.test(filepath)) {
-		// Don't let the filename start with any dots because such files are invisible on *nix
-		filepath = filepath.replace(/^\.+/g,function (u) { return u.replace(/\./g, "_");});
-	}
-	// Replace any Unicode control codes
-	filepath = filepath.replace(/[\x00-\x1f\x80-\x9f]/g,"_");
-	// Replace any characters that can't be used in cross-platform filenames.
-	if(!pinFilepath) {
-		filepath = $tw.utils.transliterate(filepath.replace(/<|>|~|\:|\"|\||\?|\*|\^|\\/g,"_"));
-	}
-	// Per segment (catches "sub/CON"), MUST be after transliterate which can create a
-	// reserved name. Reserved names are wrapped on every path incl pinned;
-	// trailing dots/spaces (Windows strips) fixed for generated names, not pinned.
-	filepath = filepath.split("/").map(function(segment) {
-		if(segment === "" || segment === "." || segment === "..") {
-			return segment;
-		}
-		segment = segment.replace(/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i,"_$1_");
-		if(!pinFilepath) {
-			segment = segment.replace(/[. ]+$/,function(u) { return u.replace(/[. ]/g,"_"); });
-		}
-		return segment;
-	}).join("/");
-	// Replace any dots or spaces at the end of the extension with the same number of underscores
-	extension = extension.replace(/[\. ]+$/, function (u) { return u.replace(/[\. ]/g, "_");});
-	// Truncate the extension if it is too long
-	if(extension.length > 32) {
-		extension = extension.substr(0,32);
-	}
-	// If the filepath already ends in the extension then remove it
-	if(filepath.substring(filepath.length - extension.length) === extension) {
-		filepath = filepath.substring(0,filepath.length - extension.length);
-	}
-	// Truncate the filename if it is too long
-	if(filepath.length > 200) {
-		filepath = filepath.substr(0,200);
-	}
-	// If the resulting filename is blank (eg because the title is just punctuation)
-	if(!filepath || /^_+$/g.test(filepath)) {
-		// ...then just use the character codes of the title
-		filepath = "";
-		$tw.utils.each(title.split(""),function(char) {
-			if(filepath) {
-				filepath += "-";
-			}
-			filepath += char.charCodeAt(0).toString();
-		});
-	}
+	var sanitized = $tw.utils.sanitizeTiddlerFilepath(filepath,{
+		title: title,
+		extension: extension,
+		pinFilepath: pinFilepath
+	});
+	filepath = sanitized.filepath;
+	extension = sanitized.extension;
 	// Add a uniquifier if the file already exists (default)
 	var fullPath = path.resolve(directory, filepath + extension);
 	if(!overwrite) {
