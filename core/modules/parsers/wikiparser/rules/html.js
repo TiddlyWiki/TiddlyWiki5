@@ -17,8 +17,6 @@ This is a widget invocation
 }}}
 
 HTML elements and widgets can be switched off individually using the names "html.element" and "html.widget"
-
-
 \*/
 
 "use strict";
