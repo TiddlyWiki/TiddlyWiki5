@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "tiddlywiki": {
+      "type": "stdio",
+      "command": "tiddlywiki",
+      "args": [
+        "./editions/tw5.com-server",
+        "--mcp",
+        "readwrite",
+        "label=toc-rewrite"
+      ]
+    }
+  }
+}
