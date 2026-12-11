@@ -1226,14 +1226,15 @@ exports.makeWidget = function(parser,options) {
 /*
 Make an importvariables parse tree node
 filter: filter string (or text reference when filterType is "indirect") selecting the tiddlers to import variables from
-filterType: attribute type, either "string" (default) or "indirect"
-children: optional child parse tree nodes
+options: includes:
+	filterType: optional attribute type, either "string" (default) or "indirect"
+	children: optional child parse tree nodes
 */
-exports.makeImportVariablesParseTreeNode = function(filter,filterType,children) {
+exports.makeImportVariablesParseTreeNode = function(filter,options) {
 	return {
 		type: "importvariables",
 		attributes: {
-			filter: filterType === "indirect" ? {
+			filter: options && options.filterType === "indirect" ? {
 				name: "filter",
 				type: "indirect",
 				textReference: filter
@@ -1243,7 +1244,7 @@ exports.makeImportVariablesParseTreeNode = function(filter,filterType,children) 
 				value: filter
 			}
 		},
-		children: children || [],
+		children: options.children || [],
 		isBlock: false
 	};
 };
@@ -1288,9 +1289,7 @@ exports.makeTranscludeWidget = function(title,options) {
 	}
 	let rootChild = (options.importVariables || options.importPageMacros) ?
 		this.makeImportVariablesParseTreeNode(
-			options.importVariables || "$:/core/config/GlobalImportFilter",
-			options.importVariables ? "string" : "indirect",
-			[parseTreeTransclude]
+			options.importVariables || "$:/core/config/GlobalImportFilter",{filterType: options.importVariables ? "string" : "indirect", children: [parseTreeTransclude]}
 		) :
 		parseTreeTransclude;
 	return this.makeWidget({tree: [{
