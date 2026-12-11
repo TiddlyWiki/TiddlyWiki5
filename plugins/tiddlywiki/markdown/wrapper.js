@@ -54,6 +54,17 @@ function setupWikiRules(pluginOptions) {
 		return rulesInfo;
 	}
 
+	// A rule narrowed by the pragma needs a class of its own to carry its toggle settings into later parses
+	// The original class is shared with the wikitext parser so it must not be changed
+	function getRuleClass(rule) {
+		if(!Object.prototype.hasOwnProperty.call(rule,"disabledToggles")) {
+			return rule.class;
+		}
+		const NarrowedClass = class extends rule.class {};
+		NarrowedClass.prototype.disabledToggles = rule.disabledToggles;
+		return NarrowedClass;
+	}
+
 	var WikiParser = require("$:/core/modules/parsers/wikiparser/wikiparser.js")["text/vnd.tiddlywiki"];
 
 	// first pass: get all rule classes
@@ -83,11 +94,11 @@ function setupWikiRules(pluginOptions) {
 	// save the rule sets for future markdown parsing
 	wikiParser.blockRules.forEach(function(ruleinfo) {
 		results.blockRules[ruleinfo.rule.name] = ruleinfo;
-		results.blockRuleClasses[ruleinfo.rule.name] = ruleinfo.rule.class;
+		results.blockRuleClasses[ruleinfo.rule.name] = getRuleClass(ruleinfo.rule);
 	});
 	wikiParser.inlineRules.forEach(function(ruleinfo) {
 		results.inlineRules[ruleinfo.rule.name] = ruleinfo;
-		results.inlineRuleClasses[ruleinfo.rule.name] = ruleinfo.rule.class;
+		results.inlineRuleClasses[ruleinfo.rule.name] = getRuleClass(ruleinfo.rule);
 	});
 	return results;
 }
