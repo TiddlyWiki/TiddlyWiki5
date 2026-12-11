@@ -37,7 +37,7 @@ tags: $:/tags/Macro
             <$list filter="[all[current]toc-link[no]]" >
               <$list-empty>
                 <!-- link to target-field or currentTiddler -->
-                <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}}>
+                <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}} class="tc-toc-link">
                   <<toc-level-indicator>>
                   <<toc-caption>>
                 </$link>
@@ -71,26 +71,31 @@ tags: $:/tags/Macro
 
 \define toc-linked-expandable-body(tag,sort:"",itemClassFilter,exclude,path)
 \whitespace trim
+\procedure toc-chevron()
+\whitespace trim
+<!-- named by the caption the link renders, so wikitext captions need no wikify -->
+<$button
+  actions="<$action-setfield $tiddler=<<toc-state>> text={{{ [<toc-state>get[text]match[open]then[close]else[open]] }}}/>"
+  class="tc-btn-invisible tc-popup-keep tc-toc-chevron"
+  aria-expanded={{{ [<toc-state>get[text]match[open]then[true]else[false]] }}}
+  aria-labelledby={{{ [<toc-state>encodeuricomponent[]] }}}
+>
+  <$transclude $tiddler={{{ [<toc-state>get[text]match[open]then<toc-open-icon>else<toc-closed-icon>] }}}/>
+</$button>
+\end toc-chevron
 <!-- helper function -->
 <$qualify name="toc-state" title={{{ [[$:/state/toc]addsuffix<__path__>addsuffix[-]addsuffix<currentTiddler>] }}}>
   <$set name="toc-item-class" filter=<<__itemClassFilter__>> emptyValue="toc-item-selected" value="toc-item">
     <li class=<<toc-item-class>>>
-    <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}}>
-      <$reveal type="nomatch" stateTitle=<<toc-state>> text="open">
-        <$button setTitle=<<toc-state>> setTo="open" class="tc-btn-invisible tc-popup-keep">
-          <$transclude tiddler=<<toc-closed-icon>> />
-        </$button>
-      </$reveal>
-      <$reveal type="match" stateTitle=<<toc-state>> text="open">
-        <$button setTitle=<<toc-state>> setTo="close" class="tc-btn-invisible tc-popup-keep">
-          <$transclude tiddler=<<toc-open-icon>> />
-        </$button>
-      </$reveal>
-      <<toc-caption>>
-    </$link>
-    <$reveal type="match" stateTitle=<<toc-state>> text="open">
-      <$macrocall $name="toc-expandable" tag=<<currentTiddler>> sort=<<__sort__>> itemClassFilter=<<__itemClassFilter__>> exclude=<<__exclude__>> path=<<__path__>>/>
-    </$reveal>
+      <div class="tc-toc-item-row">
+        <<toc-chevron>>
+        <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}} class="tc-toc-link">
+          <span id={{{ [<toc-state>encodeuricomponent[]] }}}><<toc-caption>></span>
+        </$link>
+      </div>
+      <%if [<toc-state>get[text]match[open]]%>
+        <$macrocall $name="toc-expandable" tag=<<currentTiddler>> sort=<<__sort__>> itemClassFilter=<<__itemClassFilter__>> exclude=<<__exclude__>> path=<<__path__>>/>
+      <%endif%>
     </li>
   </$set>
 </$qualify>
@@ -98,25 +103,26 @@ tags: $:/tags/Macro
 
 \define toc-unlinked-expandable-body(tag,sort:"",itemClassFilter,exclude,path)
 \whitespace trim
+\procedure toc-chevron-caption()
+\whitespace trim
+<!-- the caption inside the button is its accessible name -->
+<$button
+  actions="<$action-setfield $tiddler=<<toc-state>> text={{{ [<toc-state>get[text]match[open]then[close]else[open]] }}}/>"
+  class="tc-btn-invisible tc-popup-keep tc-toc-chevron"
+  aria-expanded={{{ [<toc-state>get[text]match[open]then[true]else[false]] }}}
+>
+  <$transclude $tiddler={{{ [<toc-state>get[text]match[open]then<toc-open-icon>else<toc-closed-icon>] }}}/>
+  <<toc-caption>>
+</$button>
+\end toc-chevron-caption
 <!-- helper function -->
 <$qualify name="toc-state" title={{{ [[$:/state/toc]addsuffix<__path__>addsuffix[-]addsuffix<currentTiddler>] }}}>
   <$set name="toc-item-class" filter=<<__itemClassFilter__>> emptyValue="toc-item-selected" value="toc-item">
     <li class=<<toc-item-class>>>
-      <$reveal type="nomatch" stateTitle=<<toc-state>> text="open">
-        <$button setTitle=<<toc-state>> setTo="open" class="tc-btn-invisible tc-popup-keep">
-        <$transclude tiddler=<<toc-closed-icon>> />
-          <<toc-caption>>
-        </$button>
-      </$reveal>
-      <$reveal type="match" stateTitle=<<toc-state>> text="open">
-        <$button setTitle=<<toc-state>> setTo="close" class="tc-btn-invisible tc-popup-keep">
-          <$transclude tiddler=<<toc-open-icon>> />
-          <<toc-caption>>
-        </$button>
-      </$reveal>
-      <$reveal type="match" stateTitle=<<toc-state>> text="open">
+      <<toc-chevron-caption>>
+      <%if [<toc-state>get[text]match[open]]%>
         <$macrocall $name="toc-expandable" tag=<<currentTiddler>> sort=<<__sort__>> itemClassFilter=<<__itemClassFilter__>> exclude=<<__exclude__>> path=<<__path__>>/>
-      </$reveal>
+      <%endif%>
     </li>
   </$set>
 </$qualify>
@@ -143,27 +149,33 @@ tags: $:/tags/Macro
 
 \define toc-linked-selective-expandable-body(tag,sort:"",itemClassFilter,exclude,path)
 \whitespace trim
+\procedure toc-chevron-blank() <span class="tc-toc-chevron tc-toc-chevron-blank" aria-hidden="true">{{$:/core/images/blank}}</span>
+\procedure toc-chevron()
+\whitespace trim
+<!-- named by the caption the link renders, so wikitext captions need no wikify -->
+<$button
+  actions="<$action-setfield $tiddler=<<toc-state>> text={{{ [<toc-state>get[text]match[open]then[close]else[open]] }}}/>"
+  class="tc-btn-invisible tc-popup-keep tc-toc-chevron"
+  aria-expanded={{{ [<toc-state>get[text]match[open]then[true]else[false]] }}}
+  aria-labelledby={{{ [<toc-state>encodeuricomponent[]] }}}
+>
+  <$transclude $tiddler={{{ [<toc-state>get[text]match[open]then<toc-open-icon>else<toc-closed-icon>] }}}/>
+</$button>
+\end toc-chevron
 <$qualify name="toc-state" title={{{ [[$:/state/toc]addsuffix<__path__>addsuffix[-]addsuffix<currentTiddler>] }}}>
   <$set name="toc-item-class" filter=<<__itemClassFilter__>> emptyValue="toc-item-selected" value="toc-item" >
     <li class=<<toc-item-class>>>
-      <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}}>
-          <$list filter="[all[current]tagging[]$sort$]  -[subfilter<__exclude__>] +[limit[1]]" variable="ignore" emptyMessage="<$button class='tc-btn-invisible'>{{$:/core/images/blank}}</$button>">
-          <$reveal type="nomatch" stateTitle=<<toc-state>> text="open">
-            <$button setTitle=<<toc-state>> setTo="open" class="tc-btn-invisible tc-popup-keep">
-            <$transclude tiddler=<<toc-closed-icon>> />
-            </$button>
-          </$reveal>
-          <$reveal type="match" stateTitle=<<toc-state>> text="open">
-            <$button setTitle=<<toc-state>> setTo="close" class="tc-btn-invisible tc-popup-keep">
-              <$transclude tiddler=<<toc-open-icon>> />
-            </$button>
-          </$reveal>
+      <div class="tc-toc-item-row">
+        <$list filter="[all[current]tagging[]$sort$]  -[subfilter<__exclude__>] +[limit[1]]" variable="ignore" emptyMessage="<<toc-chevron-blank>>">
+          <<toc-chevron>>
         </$list>
-        <<toc-caption>>
-      </$link>
-      <$reveal type="match" stateTitle=<<toc-state>> text="open">
+        <$link to={{{ [<currentTiddler>get[target]else<currentTiddler>] }}} class="tc-toc-link">
+          <span id={{{ [<toc-state>encodeuricomponent[]] }}}><<toc-caption>></span>
+        </$link>
+      </div>
+      <%if [<toc-state>get[text]match[open]]%>
         <$macrocall $name="toc-selective-expandable" tag=<<currentTiddler>> sort=<<__sort__>> itemClassFilter=<<__itemClassFilter__>> exclude=<<__exclude__>> path=<<__path__>>/>
-      </$reveal>
+      <%endif%>
     </li>
   </$set>
 </$qualify>
@@ -171,26 +183,28 @@ tags: $:/tags/Macro
 
 \define toc-unlinked-selective-expandable-body(tag,sort:"",itemClassFilter,exclude,path)
 \whitespace trim
+\procedure toc-chevron-blank() <span class="tc-toc-chevron tc-toc-chevron-blank" aria-hidden="true">{{$:/core/images/blank}}</span>
+\procedure toc-chevron-caption()
+\whitespace trim
+<!-- the caption inside the button is its accessible name -->
+<$button
+  actions="<$action-setfield $tiddler=<<toc-state>> text={{{ [<toc-state>get[text]match[open]then[close]else[open]] }}}/>"
+  class="tc-btn-invisible tc-popup-keep tc-toc-chevron"
+  aria-expanded={{{ [<toc-state>get[text]match[open]then[true]else[false]] }}}
+>
+  <$transclude $tiddler={{{ [<toc-state>get[text]match[open]then<toc-open-icon>else<toc-closed-icon>] }}}/>
+  <<toc-caption>>
+</$button>
+\end toc-chevron-caption
 <$qualify name="toc-state" title={{{ [[$:/state/toc]addsuffix<__path__>addsuffix[-]addsuffix<currentTiddler>] }}}>
   <$set name="toc-item-class" filter=<<__itemClassFilter__>> emptyValue="toc-item-selected" value="toc-item">
     <li class=<<toc-item-class>>>
-      <$list filter="[all[current]tagging[]$sort$] -[subfilter<__exclude__>] +[limit[1]]" variable="ignore" emptyMessage="""<$button class="tc-btn-invisible">{{$:/core/images/blank}}</$button><span class="toc-item-muted"><<toc-caption>></span>""">
-        <$reveal type="nomatch" stateTitle=<<toc-state>> text="open">
-          <$button setTitle=<<toc-state>> setTo="open" class="tc-btn-invisible tc-popup-keep">
-            <$transclude tiddler=<<toc-closed-icon>> />
-            <<toc-caption>>
-          </$button>
-        </$reveal>
-        <$reveal type="match" stateTitle=<<toc-state>> text="open">
-          <$button setTitle=<<toc-state>> setTo="close" class="tc-btn-invisible tc-popup-keep">
-            <$transclude tiddler=<<toc-open-icon>> />
-            <<toc-caption>>
-          </$button>
-        </$reveal>
+      <$list filter="[all[current]tagging[]$sort$] -[subfilter<__exclude__>] +[limit[1]]" variable="ignore" emptyMessage="""<<toc-chevron-blank>><span class="toc-item-muted"><<toc-caption>></span>""">
+        <<toc-chevron-caption>>
       </$list>
-      <$reveal type="match" stateTitle=<<toc-state>> text="open">
+      <%if [<toc-state>get[text]match[open]]%>
         <$macrocall $name="toc-selective-expandable" tag=<<currentTiddler>> sort=<<__sort__>> itemClassFilter=<<__itemClassFilter__>> exclude=<<__exclude__>> path=<<__path__>>/>
-      </$reveal>
+      <%endif%>
     </li>
   </$set>
 </$qualify>
