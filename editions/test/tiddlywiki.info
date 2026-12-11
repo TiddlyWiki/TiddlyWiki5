@@ -4,6 +4,8 @@
 		"tiddlywiki/jasmine",
 		"tiddlywiki/wikitext-serialize",
 		"tiddlywiki/geospatial",
+		"tiddlywiki/bibtex",
+		"tiddlywiki/markdown",
 		"tiddlywiki/freelinks"
 	],
 	"themes": [
@@ -12,7 +14,11 @@
 	],
 	"build": {
 		"index": [
-			"--rendertiddler","$:/core/save/all","test.html","text/plain",
-			"--test"]
+			"--rendertiddler",
+			"$:/core/save/all",
+			"test.html",
+			"text/plain",
+			"--test"
+		]
 	}
 }
