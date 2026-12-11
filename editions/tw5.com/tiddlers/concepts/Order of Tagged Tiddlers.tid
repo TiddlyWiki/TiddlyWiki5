@@ -6,15 +6,22 @@ type: text/vnd.tiddlywiki
 
 When ~TiddlyWiki generates a list of the tiddlers that have a particular tag (e.g. the dropdown list of a tag pill), it orders the tiddlers using the following rules:
 
-# Start with any that are [[declared|Title List]] in the <<.field list>> field of the tag tiddler, in the order given there.
+# Start with the tagged tiddlers that are [[declared|Title List]] in the <<.field list>> field of the tag tiddler, in the order given there.
 
-# In each remaining tiddler <<.place T>>, look for a <<.field list-before>> field. If this has a tiddler title as its value, place <<.place T>> just <<.em before>> that one.
-#* As a special case, if the field exists but its value is empty, place <<.place T>> at the very start of the list.
+# Add all the remaining tagged tiddlers after them, in ascending alphabetical order of title. The difference between capital and lowercase letters is ignored.
 
-# In each remaining tiddler <<.place T>>, look for a <<.field list-after>> field. If this has a tiddler title as its value, place tiddler <<.place T>> just <<.em after>> that one.
+# Go through the tiddlers in the order they now have. For each tiddler <<.place T>>, whether or not it was declared in the <<.field list>> field, look at its <<.field list-before>> and <<.field list-after>> fields and apply the first of these rules that matches:
+#* If <<.field list-before>> exists but its value is empty, place <<.place T>> at the very start of the list.
+#* Otherwise, if <<.field list-after>> exists but its value is empty, place <<.place T>> at the very end of the list.
+#* Otherwise, if <<.field list-before>> has a tiddler title as its value, place <<.place T>> just <<.em before>> that tiddler.
+#* Otherwise, if <<.field list-after>> has a tiddler title as its value, place <<.place T>> just <<.em after>> that tiddler.
 
-#* As a special case, if the field exists but its value is empty, place <<.place T>> at the very end of the list.
+Some consequences of these rules:
 
-# If any tiddlers still remain, place them at the end of the list in ascending alphabetical order of title. The difference between capital and lowercase letters is ignored.
+* The <<.field list-before>> and <<.field list-after>> fields take precedence over the order given in the <<.field list>> field
+* An empty value takes precedence over a title, and an empty <<.field list-before>> takes precedence over an empty <<.field list-after>>
+* If both fields have a title as their value, only <<.field list-before>> is used
+* If the title in <<.field list-before>> or <<.field list-after>> is not one of the tagged tiddlers, the tiddler is left where it is, and the other field is not used
+* Before a tiddler is placed next to another tiddler, that other tiddler is placed according to its own <<.field list-before>> and <<.field list-after>> fields. This allows chains of tiddlers to be arranged, and each tiddler is placed only once so circular references do no harm
 
 The ordering of tiddlers with a particular tag can be directly modified using drag and drop within a tag pill dropdown. The underlying [[list-tagged-draggable Macro]] can also be used elsewhere.
