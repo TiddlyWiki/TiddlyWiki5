@@ -1230,19 +1230,18 @@ filterType: attribute type, either "string" (default) or "indirect"
 children: optional child parse tree nodes
 */
 exports.makeImportVariablesParseTreeNode = function(filter,filterType,children) {
-	var filterAttribute = filterType === "indirect" ? {
-		name: "filter",
-		type: "indirect",
-		textReference: filter
-	} : {
-		name: "filter",
-		type: "string",
-		value: filter
-	};
 	return {
 		type: "importvariables",
 		attributes: {
-			filter: filterAttribute
+			filter: filterType === "indirect" ? {
+				name: "filter",
+				type: "indirect",
+				textReference: filter
+			} : {
+				name: "filter",
+				type: "string",
+				value: filter
+			}
 		},
 		children: children || [],
 		isBlock: false
