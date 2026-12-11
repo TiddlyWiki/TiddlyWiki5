@@ -1,0 +1,10 @@
+created: 20261129221341000
+modified: 20261129221341000
+tags: [[Community Plugins]]
+title: RUBB by mMerlin
+type: text/vnd.tiddlywiki
+url: https://github.com/mMerlin/tw5-rpol-rubb
+
+Live-renders rPol.net RUBB-formatted forum post content as its own TiddlyWiki content type — colours, quote blocks, spoilers, Easy Tables, private lines, and more.
+
+{{!!url}}
