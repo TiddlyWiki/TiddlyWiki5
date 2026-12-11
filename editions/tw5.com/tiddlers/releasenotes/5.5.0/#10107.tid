@@ -1,0 +1,15 @@
+change-category: widget
+change-type: bugfix
+description: The button widget applies selectedClass when the state is addressed with setTitle
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10107
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10107
+
+Transclude widgets created via `makeTranscludeWidget()` with `options.importPageMacros` as `true` do not refresh when the tiddler `$:/core/config/GlobalImportFilter` is modified. 
+
+This issue impacts the page title, as well as style nodes in new windows.
+
+This is because the transclude widget was created with a `string` filter attribute, the value of which was assigned to the content of `$:/core/config/GlobalImportFilter`.
+This PR switches to assigning the filter attribute as a `textReference` so that any change to the tiddler refreshes the widget, and extends `makeTranscludeWidget` to support that usage.
