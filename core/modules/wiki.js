@@ -1224,58 +1224,60 @@ exports.makeWidget = function(parser,options) {
 };
 
 /*
+Make an importvariables parse tree node
+filter: filter string (or text reference when filterType is "indirect") selecting the tiddlers to import variables from
+filterType: attribute type, either "string" (default) or "indirect"
+children: optional child parse tree nodes
+*/
+exports.makeImportVariablesParseTreeNode = function(filter,filterType,children) {
+	var filterAttribute = filterType === "indirect" ? {
+		name: "filter",
+		type: "indirect",
+		textReference: filter
+	} : {
+		name: "filter",
+		type: "string",
+		value: filter
+	};
+	return {
+		type: "importvariables",
+		attributes: {
+			filter: filterAttribute
+		},
+		children: children || [],
+		isBlock: false
+	};
+};
+
+/*
 Make a widget tree for transclusion
 title: target tiddler title
-options: as for wiki.makeWidget() plus:
-options.field: optional field to transclude (defaults to "text")
-options.mode: transclusion mode "inline" or "block"
-options.recursionMarker : optional flag to set a recursion marker, defaults to "yes"
-options.children: optional array of children for the transclude widget
-options.importVariables: optional importvariables filter string for macros to be included
-options.importPageMacros: optional boolean; if true, equivalent to passing "[[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]" to options.importVariables
+options: as for wiki.makeWidget() plus includes:
+	field: optional field to transclude (defaults to "text")
+	mode: transclusion mode "inline" or "block"
+	recursionMarker : optional flag to set a recursion marker, defaults to "yes"
+	children: optional array of children for the transclude widget
+	importVariables: optional importvariables filter string for macros to be included
+	importPageMacros: optional boolean; if true, imports the tiddlers specified by "$:/core/config/GlobalImportFilter"
 */
 exports.makeTranscludeWidget = function(title,options) {
 	options = options || {};
-	var parseTreeDiv = {tree: [{
-			type: "element",
-			tag: "div",
-			children: []}]},
-		parseTreeImportVariables = {
-			type: "importvariables",
-			attributes: {
-				filter: {
-					name: "filter",
-					type: "string"
-				}
+	let parseTreeTransclude = {
+		type: "transclude",
+		attributes: {
+			recursionMarker: {
+				name: "recursionMarker",
+				type: "string",
+				value: options.recursionMarker || "yes"
 			},
-			isBlock: false,
-			children: []},
-		parseTreeTransclude = {
-			type: "transclude",
-			attributes: {
-				recursionMarker: {
-					name: "recursionMarker",
-					type: "string",
-					value: options.recursionMarker || "yes"
-				},
-				tiddler: {
-					name: "tiddler",
-					type: "string",
-					value: title
-				}
-			},
-			isBlock: !options.parseAsInline};
-	if(options.importVariables || options.importPageMacros) {
-		if(options.importVariables) {
-			parseTreeImportVariables.attributes.filter.value = options.importVariables;
-		} else if(options.importPageMacros) {
-			parseTreeImportVariables.attributes.filter.value = this.getTiddlerText("$:/core/config/GlobalImportFilter");
-		}
-		parseTreeDiv.tree[0].children.push(parseTreeImportVariables);
-		parseTreeImportVariables.children.push(parseTreeTransclude);
-	} else {
-		parseTreeDiv.tree[0].children.push(parseTreeTransclude);
-	}
+			tiddler: {
+				name: "tiddler",
+				type: "string",
+				value: title
+			}
+		},
+		isBlock: !options.parseAsInline
+	};
 	if(options.field) {
 		parseTreeTransclude.attributes.field = {type: "string", value: options.field};
 	}
@@ -1285,7 +1287,18 @@ exports.makeTranscludeWidget = function(title,options) {
 	if(options.children) {
 		parseTreeTransclude.children = options.children;
 	}
-	return this.makeWidget(parseTreeDiv,options);
+	let rootChild = (options.importVariables || options.importPageMacros) ?
+		this.makeImportVariablesParseTreeNode(
+			options.importVariables || "$:/core/config/GlobalImportFilter",
+			options.importVariables ? "string" : "indirect",
+			[parseTreeTransclude]
+		) :
+		parseTreeTransclude;
+	return this.makeWidget({tree: [{
+		type: "element",
+		tag: "div",
+		children: [rootChild]
+	}]},options);
 };
 
 /*
