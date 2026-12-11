@@ -1,0 +1,43 @@
+title: $:/plugins/tiddlywiki/filesystempaths/ui/like-this
+tags: $:/tags/ViewTemplate
+list-before: $:/core/ui/ViewTemplate/title
+
+\function like.rules() [{$:/config/FileSystemPaths}splitregexp[\n]!is[blank]]
+\function like.rule() [like.rules[]] :filter[<like-src>filter<currentTiddler>] +[first[]]
+\function like.srcandtags() [<like-src>] [<like-src>tags[]]
+\function like.keytags() [like.rule[]splitregexp[tag\x5B]rest[]] :map[splitregexp[\x5D]first[]] :intersection[like.srcandtags[]] ~[<like-src>tags[]first[]]
+\function like.fields() [<like-src>fields[]] -title -tags -text -created -modified -creator -modifier -revision -bag -list +[!prefix[draft.]] [[tags]] [[draft.of]] [[draft.title]]
+\function like.title()
+[<like-src>prefix[SystemTag: ]then[SystemTag: $:/tags/]]
+~[<like-src>prefix[$:/changenotes/]search:title[/impacts/]splitregexp[/impacts/]first[]addsuffix[/impacts/]]
+~[<like-src>prefix[$:/changenotes/]split[/]first[3]join[/]addsuffix[/#]]
+~[[New Tiddler]]
+\end
+\function like.keep() [enlist[release changenote type]match<currentTiddler>] :map[<like-src>get<currentTiddler>]
+\function like.value() [<currentTiddler>match[tags]then<_tags>] ~[<currentTiddler>prefix[draft.]then<_title>] ~[like.keep[]]
+\function like.base() [{$:/config/FileSystemPaths/Base}]
+\function like.folder() [<_title>tiddlerfilepath:new<like.base>,<_tags>] :map[split[/]butlast[]join[/]addsuffix[/]]
+\function like.taken() [all[tiddlers]] [has[draft.of]get[draft.title]]
+\function like.candidates() [like.title[]] [range[1],[99]addprefix[ ]addprefix<like.title>]
+\function like.newtitle() [like.candidates[]] -[like.taken[]] +[first[]]
+
+<%if [{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :then[<currentTiddler>!is[system]!has[draft.of]] [<currentTiddler>prefix[$:/changenotes/]!has[draft.of]] +[is[tiddler]] %>
+<$let
+	like-src=<<currentTiddler>>
+	_tags={{{ [like.keytags[]format:titlelist[]join[ ]] }}}
+	_title={{{ [like.newtitle[]] }}}
+	_draft={{{ [<_title>addprefix[Draft of ']addsuffix[']] }}}
+>
+<div class="tc-filesystempaths-like">
+<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.folder[]addprefix[Saved in: ]] }}}>
+	<!-- Builds the draft directly: tm-new-tiddler drops blank fields and reuses an open draft of the same title -->
+	<$action-setmultiplefields $tiddler=<<_draft>>
+		$fields="[like.fields[]]"
+		$values="[like.fields[]] :map[like.value[]]"
+	/>
+	<$action-navigate $to=<<_draft>>/>
+	+ New tiddler like this one
+</$button>
+</div>
+</$let>
+<%endif%>

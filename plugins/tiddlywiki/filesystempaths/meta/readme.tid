@@ -1,0 +1,31 @@
+title: $:/plugins/tiddlywiki/filesystempaths/readme
+
+This plugin computes the file a Node.js save gives a tiddler, using [[$:/config/FileSystemPaths]], without needing Node.js. A wiki edited in the browser, such as the Docs PR Maker, can thus put new and changed tiddlers where the server would.
+
+!! Filter operator
+
+|!Filter |!Result |
+|`[<title>tiddlerfilepath[editions/tw5.com/tiddlers]]` |file path, with the operand as base folder |
+|`[<title>tiddlerfilepath:new[editions/tw5.com/tiddlers],<tags>]` |path of a tiddler not yet created |
+|`[<title>tiddlerfilepath:conflict[]]` |existing folder that differs from the computed one only in letter case |
+|`[<title>tiddlerfilepath:rule[]]` |what places the file: `pinned`, `collection`, `default` or `<line>: <rule>` |
+
+A tiddler listed in [[$:/config/OriginalTiddlerPaths]] keeps that path. A new tiddler whose tag only has pinned members goes to their folder.
+
+Folders that differ only in letter case are one folder on Windows and two on Linux, so they are reported as conflicts.
+
+!! Command
+
+```
+tiddlywiki editions/tw5.com --checkfilesystempaths
+```
+
+Fails if a tiddler file is not where a save would put it, if two folders differ only in case, or if the browser computation differs from the server's.
+
+!! Settings
+
+|!Tiddler |!Meaning |
+|[[$:/config/FileSystemPaths/Base]] |base folder of paths shown in the UI, e.g. `editions/tw5.com/tiddlers` |
+|[[$:/config/FileSystemPaths/LikeThisButton]] |`yes` shows a "New tiddler like this one" button on each tiddler |
+
+The template [[$:/plugins/tiddlywiki/filesystempaths/ui/file-info]] shows the file and the placing rule of the current tiddler.
