@@ -1,6 +1,6 @@
 change-category: widget
 change-type: bugfix
-description: The button widget applies selectedClass when the state is addressed with setTitle
+description: Fixes refresh of transclusions created via makeTranscludeWidget
 github-contributors: saqimtiaz
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10107
 release: 5.5.0
