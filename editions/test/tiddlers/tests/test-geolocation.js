@@ -13,12 +13,27 @@ Tests the tm-request-geolocation message of the geospatial plugin.
 
 describe("Geolocation message tests", function() {
 
-	// The geospatial startup task only runs in the browser, so install its message handler by hand
+	// The fake navigator goes into the Node.js plugin sandbox, which doesn't exist in the browser
+	var skipInBrowser = function() {
+		if($tw.browser) {
+			pending("Node.js only: needs the plugin sandbox - the browser has the real handler and navigator");
+			return true;
+		}
+		return false;
+	};
+
+	// The geospatial startup task never runs in Node.js, so install its message handler by hand
 	beforeEach(function() {
+		if($tw.browser) {
+			return;
+		}
 		require("$:/plugins/tiddlywiki/geospatial/startup.js").startup();
 	});
 
 	afterEach(function() {
+		if($tw.browser) {
+			return;
+		}
 		delete $tw.rootWidget.eventListeners["tm-request-geolocation"];
 		delete $tw.utils.sandbox.navigator;
 	});
@@ -48,6 +63,7 @@ describe("Geolocation message tests", function() {
 	}
 
 	it("should limit latitude and longitude to 7 decimal places", function() {
+		if(skipInBrowser()) { return; }
 		var result = requestLocation({
 			latitude: 51.50735091234567,
 			longitude: -0.12775829876543,
@@ -61,6 +77,7 @@ describe("Geolocation message tests", function() {
 	});
 
 	it("should not pad coordinates that have fewer than 7 decimal places", function() {
+		if(skipInBrowser()) { return; }
 		var result = requestLocation({
 			latitude: 51.5,
 			longitude: -3,
