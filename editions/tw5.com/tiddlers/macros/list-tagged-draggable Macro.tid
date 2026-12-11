@@ -34,7 +34,7 @@ The <<.def list-tagged-draggable>> [[macro|Macros]] renders the tiddlers with a 
 
 ; class <<.from-version "5.5.0">>
 : Optional space separated classes to add to the wrapper element
-: Add `tc-horizontal-draggable` to lay the list out as a row instead of a column. The markup is unchanged, so dragging behaves the same
+: Add `tc-horizontal-list` to lay the list out as a row instead of a column. The markup is unchanged, so dragging behaves the same
 
 Note that the [[ordering|Order of Tagged Tiddlers]] is accomplished by assigning a new list to the `list` field of the tag tiddler. Any `list-before` or `list-after` fields on any of the other tiddlers carrying the tag are also removed to ensure the `list` field is respected
 

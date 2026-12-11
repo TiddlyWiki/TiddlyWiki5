@@ -7,7 +7,7 @@ type: text/vnd.tiddlywiki-multiple
 
 title: Narrative
 
-Passing `class:"tc-horizontal-draggable"` lays the list out as a row. The markup is the same as the vertical list, so dragging behaves identically.
+Passing `class:"tc-horizontal-list"` lays the list out as a row. The markup is the same as the vertical list, so dragging behaves identically.
 +
 title: Alpha
 tags: Subject
@@ -25,8 +25,8 @@ title: Output
 
 \import [[$:/core/macros/list]]
 
-<<list-tagged-draggable tag:"Subject" class:"tc-horizontal-draggable">>
+<<list-tagged-draggable tag:"Subject" class:"tc-horizontal-list">>
 +
 title: ExpectedResult
 
-<p><span class="tc-tagged-draggable-list tc-horizontal-draggable"><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Alpha">Alpha</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Beta">Beta</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Delta">Delta</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Gamma">Gamma</a></div></span></div><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div style="height:0.5em;"></div></span></span></p>
+<p><span class="tc-tagged-draggable-list tc-horizontal-list"><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Alpha">Alpha</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Beta">Beta</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Delta">Delta</a></div></span></div><div class="tc-menu-list-item"><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div><a class="tc-tiddlylink tc-tiddlylink-resolves" href="#Gamma">Gamma</a></div></span></div><span class="tc-droppable"><div class="tc-droppable-placeholder"></div><div style="height:0.5em;"></div></span></span></p>
