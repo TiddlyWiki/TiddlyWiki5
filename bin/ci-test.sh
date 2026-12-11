@@ -10,6 +10,9 @@ node ./tiddlywiki.js \
 	--test \
 	|| exit 1
 
+# every tw5.com tiddler file must sit where FileSystemPaths puts it
+node ./tiddlywiki.js ./editions/tw5.com --checkfilesystempaths || exit 1
+
 npm install playwright @playwright/test
 npx playwright install chromium firefox --with-deps
 

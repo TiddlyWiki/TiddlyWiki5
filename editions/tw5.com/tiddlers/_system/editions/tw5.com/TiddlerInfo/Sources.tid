@@ -1,14 +1,14 @@
 caption: Sources
 code-body: yes
 created: 20240313090915565
-modified: 20240313115026563
+modified: 20261211033753000
 tags: $:/tags/TiddlerInfo
 title: $:/editions/tw5.com/TiddlerInfo/Sources
 
 \function static-link-base() [[https://tiddlywiki.com/static/$(title)$.html]substitute[]]
 
 \function github-link-base()
-[[https://github.com/TiddlyWiki/TiddlyWiki5/blob/tiddlywiki-com/editions/tw5.com/tiddlers/$(title)$]substitute[]]
+[[https://github.com/TiddlyWiki/TiddlyWiki5/blob/tiddlywiki-com/$(title)$]substitute[]]
 \end
 
 \procedure make-static-link()
@@ -25,8 +25,8 @@ title: $:/editions/tw5.com/TiddlerInfo/Sources
 \end
 
 \procedure make-github-link()
-<$set name="title" value={{{ [[$:/config/OriginalTiddlerPaths]getindex<currentTiddler>] }}}>
-	<$set name="title" filter="[<title>encodeuricomponent[]]" select="0">
+<$set name="title" value={{{ [<currentTiddler>tiddlerfilepath{$:/config/FileSystemPaths/Base}] }}}>
+	<$set name="title" filter="[<title>split[/]encodeuricomponent[]join[/]]" select="0">
 		<a href=<<github-link-base>>
 			class="tc-tiddlylink-external"
 			target="_blank"
@@ -54,5 +54,7 @@ Help us to [[improve the documentation|Improving TiddlyWiki Documentation]] by s
 
 * <<make-pr-maker-link>>
 * <<make-github-link>>
+
+{{||$:/plugins/tiddlywiki/filesystempaths/ui/file-info}}
 
 </$list>
