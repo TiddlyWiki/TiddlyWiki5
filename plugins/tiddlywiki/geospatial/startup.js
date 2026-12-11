@@ -24,6 +24,10 @@ exports.startup = function() {
 		// Add Leaflet Marker Cluster Plugin
 		require("$:/plugins/tiddlywiki/geospatial/leaflet.markercluster.js");	
 	}
+	// Limit a coordinate to 7 decimal places (about 1cm), since browsers can return 14 or more
+	var roundCoordinate = function(value) {
+		return "" + parseFloat(value.toFixed(7));
+	};
 	// Install geolocation message handler
 	$tw.rootWidget.addEventListener("tm-request-geolocation",function(event) {
 		var widget = event.widget,
@@ -49,8 +53,8 @@ exports.startup = function() {
 				// Invoke the success actions
 				wiki.invokeActionString(actionsSuccess,undefined,{
 					timestamp: $tw.utils.stringifyDate(new Date(pos.timestamp)),
-					latitude:  "" + pos.coords.latitude,
-					longitude:  "" + pos.coords.longitude,
+					latitude: roundCoordinate(pos.coords.latitude),
+					longitude: roundCoordinate(pos.coords.longitude),
 					altitude:  "" + pos.coords.altitude,
 					accuracy:  "" + pos.coords.accuracy,
 					altitudeAccuracy:  "" + pos.coords.altitudeAccuracy,
