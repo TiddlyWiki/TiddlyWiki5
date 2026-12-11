@@ -1,0 +1,13 @@
+change-category: filters
+change-type: bugfix
+created: 20261211193952000
+description: days operator counts calendar days across a summer time transition
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10109
+modified: 20261211193952000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10109
+type: text/vnd.tiddlywiki
+
+The [[days Operator]] counted a day as 24 hours, so once its range crossed a summer time transition the boundary day was selected wrongly. For example `[days[-5]]` missed the oldest day.
