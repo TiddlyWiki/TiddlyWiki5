@@ -12,4 +12,4 @@ The tags were added in this order: `zulu`, `Alpha`, `.private`, `mike`.
 * With ''Sort alphabetically'' they appear as `.private`, `Alpha`, `mike`, `zulu`
 * With the custom filter `[!prefix[.]]` the `.private` tag disappears here, but stays visible when you edit this tiddler
 
-See [[Customising tag order]].
+See [[Customising tag order]]
