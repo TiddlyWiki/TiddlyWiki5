@@ -224,9 +224,6 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 	});
 };
 
-var GLOBALS_WIDGET_CACHE_KEY = "globalsImportWidgetToken";
-var globalsWidgetCache = new WeakMap();
-
 function hasNonEmptyFilters(filters) {
 	if(!filters || !filters.length) {
 		return false;
@@ -239,63 +236,27 @@ function hasNonEmptyFilters(filters) {
 	return false;
 }
 
-function snapshotChangeCounts(wiki) {
-	var counts = Object.create(null);
-	if(wiki.changeCount) {
-		for(var title in wiki.changeCount) {
-			counts[title] = wiki.changeCount[title];
-		}
-	}
-	return counts;
-}
-
-function diffChangeCounts(wiki,prevCounts) {
-	var changes = Object.create(null),
-		hasChanges = false;
-	if(wiki.changeCount) {
-		for(var title in wiki.changeCount) {
-			var count = wiki.changeCount[title];
-			if(count !== prevCounts[title]) {
-				prevCounts[title] = count;
-				changes[title] = wiki.tiddlerExists(title) ? {modified: true} : {deleted: true};
-				hasChanges = true;
-			}
-		}
-	}
-	return hasChanges ? changes : null;
-}
-
-
 /*
-Return a cached widget with the global macros available to it, refreshing it
-incrementally when macro tiddlers or $:/core/config/GlobalImportFilter change
+Return a widget with the global macros available to it. The widget is kept in wiki.globalsImportWidget
+and only rebuilt when the tiddlers that define the globals change
 */
 exports.getGlobalsImportWidget = function(wiki) {
-	var entry = globalsWidgetCache.get(wiki),
-		token = wiki.getGlobalCache ? wiki.getGlobalCache(GLOBALS_WIDGET_CACHE_KEY,function() {
-			return {};
-		}) : null;
-	if(!entry) {
-		var outerWidget = wiki.makeWidget({
-			tree: [
+	// The global cache is cleared on every change to the store, so the check below runs once per change
+	return wiki.getGlobalCache("globalsImportWidget",function() {
+		// A tiddler object is replaced whenever the tiddler changes, so comparing objects detects any change
+		var tiddlers = wiki.filterTiddlers(wiki.getTiddlerText("$:/core/config/GlobalImportFilter","")).map(function(title) {
+				return wiki.getTiddler(title);
+			}),
+			cached = wiki.globalsImportWidget;
+		if(!cached || !$tw.utils.isArrayEqual(cached.tiddlers,tiddlers)) {
+			var widget = wiki.makeWidget({tree: [
 				wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter","indirect",[{type: "widget", children: []}])
-			]
-		},{});
-		outerWidget.render($tw.fakeDocument.createElement("div"),null);
-		entry = {
-			outerWidget: outerWidget,
-			token: token,
-			changeCounts: snapshotChangeCounts(wiki)
-		};
-		globalsWidgetCache.set(wiki,entry);
-	} else if(!token || entry.token !== token) {
-		entry.token = token;
-		var changes = diffChangeCounts(wiki,entry.changeCounts);
-		if(changes) {
-			entry.outerWidget.refresh(changes);
+			]});
+			widget.render($tw.fakeDocument.createElement("div"),null);
+			cached = wiki.globalsImportWidget = {tiddlers: tiddlers, widget: widget.children[0].children[0]};
 		}
-	}
-	return entry.outerWidget.children[0].children[0];
+		return cached.widget;
+	});
 };
 
 /*

@@ -200,15 +200,11 @@ WikiFolderMaker.prototype.saveTiddler = function(directory,tiddler) {
 			extFilters = undefined;
 		}
 	}
-	if((pathFilters || extFilters) && !this.pathFiltersWidget) {
-		this.pathFiltersWidget = $tw.utils.getGlobalsImportWidget(this.wiki);
-	}
 	var fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
 		directory: path.resolve(this.wikiFolderPath,directory),
 		pathFilters: pathFilters,
 		extFilters: extFilters,
 		wiki: this.wiki,
-		widget: this.pathFiltersWidget,
 		fileInfo: {}
 	});
 	try {
