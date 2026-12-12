@@ -104,6 +104,33 @@ exports.removeTrailingSeparator = function(dirPath) {
 };
 
 /*
+Check whether an untrusted filename resolves to a location inside a base directory.
+Call it before any fs call: a NUL byte makes fs.stat throw synchronously. Windows
+forms such as \\?\C:\... and C:Windows\... escape without ever being ..-prefixed.
+A leading .. is refused even when it resolves inside, such as "..notes.txt"
+See: security/advisories/GHSA-734v-6v4f-8p5j and GHSA-7xfh-jqjg-2pvv
+*/
+exports.isInsideDirectory = function(baseFilename,suppliedFilename) {
+	if(suppliedFilename.includes("\x00")) {
+		return false;
+	}
+	// Windows rules are applied on every platform so a wiki behaves the same
+	// everywhere. The drive prefix is tested separately because the drive relative
+	// C:Windows\... is not absolute, yet still reaches another drive on Windows
+	if(path.isAbsolute(suppliedFilename) || path.win32.isAbsolute(suppliedFilename) ||
+			(/^[A-Za-z]:/).test(suppliedFilename)) {
+		return false;
+	}
+	if(suppliedFilename.startsWith("..")) {
+		return false;
+	}
+	// The separator matters: without it "<base>-backup" would count as inside "<base>"
+	var resolvedFilename = path.resolve(baseFilename,suppliedFilename);
+	return resolvedFilename === baseFilename ||
+		resolvedFilename.startsWith(baseFilename + path.sep);
+};
+
+/*
 Recursively create a directory
 */
 exports.createDirectory = function(dirPath) {
