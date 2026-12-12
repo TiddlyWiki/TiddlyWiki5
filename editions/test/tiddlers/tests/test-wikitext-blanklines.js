@@ -131,4 +131,128 @@ describe("Wikitext blank line preservation", function() {
 		expect(rules("\n\nA")).toEqual(["blankline", "parseblock"]);
 		expect(rules("\n\n\nA")).toEqual(["blankline", "blankline", "parseblock"]);
 	});
+
+	// These specs run with LF and with CRLF line ends; the replay values are for LF
+	["\n", "\r\n"].forEach(function(lineEnd) {
+		describe(lineEnd === "\n" ? "LF" : "CRLF", function() {
+			function source(text) {
+				return text.replace(/\n/g,lineEnd);
+			}
+
+			function blankLineStarts(tree) {
+				return tree.filter(function(node) { return node.rule === "blankline"; }).map(function(node) { return node.start; });
+			}
+
+			//	var starts = function(tree) { return tree.filter(function(n) { return n.rule === "blankline"; }).map(function(n) { return n.start; }); };
+			//	starts(parse("\n\n\nA")) -> [1,2]
+			//	starts(parse("A\n\n\n\nB")) -> [3,4]
+			//	starts(parse("|a|\n \t\n\t\nB")) -> [8]
+			it("anchors separate blank lines to their own source lines", function() {
+				[
+					["\n\n\nA", [1,2]],
+					["A\n\n\n\nB", [3,4]],
+					["A\n\n\n\n", [3,4]],
+					["\n\n\n", [1,2]],
+					["|a|\n \t\n\t\nB", [8]],
+					["|a|\n\n\n\nB", [5,6]]
+				].forEach(function(testCase) {
+					var blanks = parse(source(testCase[0])).filter(function(node) { return node.rule === "blankline"; }),
+						expected = testCase[1].map(function(offset) { return source(testCase[0].slice(0,offset)).length; });
+					expect(blanks.map(function(node) { return node.start; })).toEqual(expected);
+					expect(blanks.map(function(node) { return node.end; })).toEqual(expected);
+				});
+			});
+
+			//	starts(parse("<div>\n\n\n\nInside\n</div>")[0].children) -> [7,8]
+			//	starts(parse("<<<\n\n\nInside\n<<<")[0].children) -> [4,5]
+			it("keeps nested blank line anchors inside their own block body", function() {
+				[
+					["<div>\n\n\n\nInside\n</div>", [7,8]],
+					["<<<\n\n\nInside\n<<<", [4,5]]
+				].forEach(function(testCase) {
+					var expected = testCase[1].map(function(offset) { return source(testCase[0].slice(0,offset)).length; });
+					expect(blankLineStarts(parse(source(testCase[0]))[0].children)).toEqual(expected);
+				});
+			});
+
+			//	rules("* one\n\n\nB") -> ["list","blankline","parseblock"]
+			//	rules("|a|\n \t\n\t\nB") -> ["table","blankline","parseblock"]
+			it("counts the entire whitespace run after a block only once", function() {
+				["|a|", "---", "{{X}}", "* one", "<<now YYYY>>"].forEach(function(block) {
+					var tree = parse(source(block + "\n\n\nB"));
+					expect(tree.length).toBe(3);
+					expect(tree[1].rule).toBe("blankline");
+					expect(tree[2].rule).toBe("parseblock");
+				});
+				expect(rules(source("|a|\n \t\n\t\nB"))).toEqual(["table", "blankline", "parseblock"]);
+			});
+
+			//	parse("<div>\n\n\nfoo\n</div>")[0].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
+			it("excludes the HTML opening tag's line end from the body blank lines", function() {
+				var body = parse(source("<div>\n\nfoo\n</div>"))[0].children;
+				expect(body.map(function(node) { return node.rule; })).toEqual(["parseblock"]);
+				body = parse(source("<div>\n\n\nfoo\n</div>"))[0].children;
+				expect(body.map(function(node) { return node.rule; })).toEqual(["blankline", "parseblock"]);
+			});
+
+			//	var c = parse("<%if [[x]]%>\n\n\nyes\n<%elseif [[y]]%>\n\n\nmaybe\n<%else%>\n\n\nno\n<%endif%>")[0];
+			//	c.children[0].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
+			//	c.children[1].children[0].children[1].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
+			it("excludes if, elseif and else marker line ends from body blank lines", function() {
+				["\n\n", "\n\n\n"].forEach(function(gap) {
+					var text = "<%if [[x]]%>" + gap + "yes\n<%elseif [[y]]%>" + gap + "maybe\n<%else%>" + gap + "no\n<%endif%>",
+						condition = parse(source(text))[0],
+						elseif = condition.children[1].children[0],
+						expected = gap.length === 2 ? ["parseblock"] : ["blankline", "parseblock"];
+					expect(condition.children[0].children.map(function(node) { return node.rule; })).toEqual(expected);
+					expect(elseif.children[0].children.map(function(node) { return node.rule; })).toEqual(expected);
+					expect(elseif.children[1].children.map(function(node) { return node.rule; })).toEqual(expected);
+				});
+			});
+
+			//	parse("\n\n\nA")[1].isLeadingBlankLine -> false
+			//	parse("<%if [[x]]%>\n\n\nfoo\n<%endif%>")[0].children[0].children[0].isLeadingBlankLine -> false
+			it("marks a leading blank line only at the root", function() {
+				var tree = parse(source("\n\n\nA"));
+				expect(tree[0].isLeadingBlankLine).toBe(true);
+				expect(tree[1].isLeadingBlankLine).toBe(false);
+				["<<<\n\nfoo\n<<<", "<div>\n\n\nfoo\n</div>"].forEach(function(text) {
+					expect(parse(source(text))[0].children[0].isLeadingBlankLine).toBe(false);
+				});
+				expect(parse(source("<%if [[x]]%>\n\n\nfoo\n<%endif%>"))[0].children[0].children[0].isLeadingBlankLine).toBe(false);
+			});
+
+			//	rules("\n") -> []
+			//	rules("\n\n") -> ["blankline"]
+			//	rules("|a|\n\n\n") -> ["table","blankline"]
+			it("handles whitespace-only input and trailing blank lines", function() {
+				expect(rules(source("\n"))).toEqual([]);
+				expect(rules(source("\n\n"))).toEqual(["blankline"]);
+				expect(rules(source("A\n\n\n"))).toEqual(["parseblock", "blankline"]);
+				expect(rules(source("|a|\n\n\n"))).toEqual(["table", "blankline"]);
+			});
+		});
+	});
+
+	// Set $:/config/Parser/PreserveBlankLines to "yes", and delete it afterwards:
+	//	parse("<div>\n\nA\n\n\nB\n</div>",{preserveBlankLines: false})[0].children.map(function(n) { return n.rule; }) -> ["parseblock","parseblock"]
+	it("lets an explicit false override the wiki configuration in nested blocks", function() {
+		var previousTiddler = $tw.wiki.getTiddler(PRESERVE_BLANK_LINES_CONFIG);
+		try {
+			$tw.wiki.addTiddler({title: PRESERVE_BLANK_LINES_CONFIG, text: "yes"});
+			var tree = parse("<div>\n\nA\n\n\nB\n</div>", { preserveBlankLines: false });
+			expect(tree[0].children.map(function(node) { return node.rule; })).toEqual(["parseblock", "parseblock"]);
+		} finally{
+			if(previousTiddler) {
+				$tw.wiki.addTiddler(previousTiddler);
+			} else {
+				$tw.wiki.deleteTiddler(PRESERVE_BLANK_LINES_CONFIG);
+			}
+		}
+	});
+
+	//	parse("\n\n",{parseAsInline: true, preserveBlankLines: true}) -> []
+	it("keeps whitespace-only inline parsing unchanged", function() {
+		expect(parse("\n\n", { parseAsInline: true, preserveBlankLines: true })).toEqual([]);
+	});
 });

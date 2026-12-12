@@ -205,6 +205,10 @@ WikiParser.prototype.parsePragmas = function() {
 		this.skipWhitespace();
 		// Check for the end of the text
 		if(this.pos >= this.sourceLength) {
+			// Leave a whitespace-only body for the opt-in block parser
+			if(this.preserveBlankLines && !this.parseAsInline) {
+				this.pos = savedPos;
+			}
 			break;
 		}
 		// Check if we've arrived at a pragma rule match
@@ -273,24 +277,32 @@ Return <br> parse tree nodes for the extra blank lines in a whitespace run
 */
 WikiParser.prototype.makeBlankLineBlocks = function(start,whitespace,options) {
 	options = options || {};
-	var newlineMatches = whitespace.match(/\r?\n/g),
-		newlineCount = newlineMatches ? newlineMatches.length : 0,
+	var blankLineBlocks = [],
 		// Between blocks the first blank line is the separator, eg: "A\n\n\nB" has one extra; a leading run has no separator
-		blankLineCount = options.leading ? Math.max(0,newlineCount - 1) : Math.max(0,newlineCount - 2),
-		blankLineBlocks = [];
-	for(var index = 0; index < blankLineCount; index++) {
+		separatorLines = options.leading ? 1 : 2,
+		newlineCount = 0,
+		lineEnd = whitespace.indexOf("\n");
+	while(lineEnd !== -1) {
+		newlineCount++;
+		if(newlineCount <= separatorLines) {
+			lineEnd = whitespace.indexOf("\n",lineEnd + 1);
+			continue;
+		}
+		// The node owns no source bytes, so anchor it before its own LF or CRLF to keep positions distinct
+		var anchor = start + lineEnd - (whitespace.charAt(lineEnd - 1) === "\r" ? 1 : 0);
 		blankLineBlocks.push({
 			type: "element",
 			tag: "br",
 			attributes: {},
 			orderedAttributes: [],
 			children: [],
-			start: start,
-			end: start,
+			start: anchor,
+			end: anchor,
 			rule: "blankline",
 			// A serializer must write the first blank line of the whole text as two newlines
-			isLeadingBlankLine: !!options.root && index === 0
+			isLeadingBlankLine: !!options.root && blankLineBlocks.length === 0
 		});
+		lineEnd = whitespace.indexOf("\n",lineEnd + 1);
 	}
 	return blankLineBlocks;
 };
