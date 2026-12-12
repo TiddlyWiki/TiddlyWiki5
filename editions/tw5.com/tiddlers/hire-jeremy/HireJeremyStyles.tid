@@ -97,7 +97,7 @@ type: text/vnd.tiddlywiki
 	max-width: 8.5em;
 }
 
-/* Viewed as a tiddler, the space of the paragraph the segment used to sit in */
+/* Viewed as a tiddler, keep the note clear of the tags above and the bottom of the frame */
 .tc-tiddler-body > .yellow-note-sidebar-wrapper {
 	margin-top: 1em;
 	margin-bottom: 1em;
