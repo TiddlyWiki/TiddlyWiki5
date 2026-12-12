@@ -156,6 +156,12 @@ h1, h2, h3, h4, h5, h6 {
 	font-weight: normal;
 }
 
+/* A full line of space on both sides of a rule, also next to blocks without margins of their own */
+hr {
+	margin-top: 1em;
+	margin-bottom: 1em;
+}
+
 pre {
 	display: block;
 	margin-top: 1em;
@@ -977,7 +983,14 @@ button.tc-btn-invisible.tc-remove-tag-button {
 	font-weight: normal;
 }
 
+/* Separate a transcluded search box from the content around it; on the container, so the dropdown stays below the input */
+.tc-sidebar-search {
+	margin-top: 1em;
+	margin-bottom: 1em;
+}
+
 .tc-sidebar-header .tc-sidebar-lists p,
+.tc-sidebar-header .tc-sidebar-search,
 .tc-sidebar-tools-item {
 	margin-top: 3px;
 	margin-bottom: 3px;
@@ -2329,6 +2342,16 @@ html body.tc-body.tc-single-tiddler-window {
 	margin-top: 14px;
 }
 
+/* Separate a tab set that ends a tiddler from the bottom of the frame */
+.tc-tiddler-body > .tc-tab-set:last-child {
+	margin-bottom: 1em;
+}
+
+/* Vertical tab buttons inherit the tab set's bottom margin, which would add that space inside the set too */
+.tc-tiddler-body > .tc-tab-set:last-child > .tc-tab-buttons.tc-vertical {
+	margin-bottom: 0;
+}
+
 .tc-tab-content.tc-vertical  {
 	display: inline-block;
 	vertical-align: top;
@@ -2637,6 +2660,27 @@ html body.tc-body.tc-single-tiddler-window {
 ** Control panel
 */
 
+/* Separate the control panel from the tags above it and the bottom of the frame */
+.tc-tiddler-body > .tc-control-panel:first-child {
+	margin-top: 1em;
+}
+
+.tc-tiddler-body > .tc-control-panel:last-child {
+	margin-bottom: 1em;
+}
+
+/* A control panel nested in a tab, eg: Settings, likewise */
+.tc-control-panel .tc-control-panel {
+	margin-top: 1em;
+	margin-bottom: 1em;
+}
+
+/* A draggable list ending a tab, eg: the toolbar orders, is a span of blocks: make it a block, clear of the end of the tab */
+.tc-control-panel .tc-tab-content .tc-tagged-draggable-list:last-child {
+	display: block;
+	margin-bottom: 1em;
+}
+
 .tc-control-panel td {
 	padding: 4px;
 }
@@ -2923,6 +2967,9 @@ a.tc-tiddlylink.tc-plugin-info:hover > .tc-plugin-info-chunk .tc-plugin-info-sta
 .tc-chooser {
 	border-right: 1px solid <<colour table-header-background>>;
 	border-left: 1px solid <<colour table-header-background>>;
+	/* Separate the theme and palette choosers from the text around them */
+	margin-top: 1em;
+	margin-bottom: 1em;
 }
 
 
@@ -3458,6 +3505,12 @@ span.tc-translink > a:first-child {
 ** Test Cases
 */
 
+/* Keep neighbouring test cases from touching */
+.tc-test-case {
+	margin-top: 1em;
+	margin-bottom: 1em;
+}
+
 .tc-test-case-wrapper {
 	border: 1px solid <<colour foreground>>;
 	background-color: <<colour muted-foreground>>;
@@ -3620,6 +3673,28 @@ span.tc-translink > a:first-child {
 	flex: 1 0 49%;
 	min-width: 250px;
 	padding: 0.25em 1em;
+}
+
+/* Inset the output from the test case frame at its outer edges only; stacked children keep their own spacing */
+.tc-test-case-output > :first-child,
+.tc-test-case-output > style:first-child + * {
+	margin-top: 1em;
+}
+
+.tc-test-case-output > :last-child {
+	margin-bottom: 1em;
+}
+
+/* The draggable lists are spans holding blocks; as inline boxes they would ignore the margin above. A horizontal list is already a flex row */
+.tc-test-case-output > .tc-links-draggable-list:not(.tc-horizontal-list),
+.tc-test-case-output > .tc-tagged-draggable-list:not(.tc-horizontal-list) {
+	display: block;
+}
+
+/* Page controls are set at 1.5em, so the output's 1em is 1em / 1.5 of theirs */
+.tc-test-case-output > .tc-page-controls {
+	margin-top: calc(1em / 1.5);
+	margin-bottom: calc(1em / 1.5);
 }
 
 /*

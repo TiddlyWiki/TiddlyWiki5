@@ -12,26 +12,28 @@ tags: $:/tags/Global
 \end github-release-changes-link
 
 \procedure banner-credits()
-<%if [<banner-credit-user-name>!match[]] %>
-	<img src=<<banner-credit-permalink>> width="140" style="float:left;margin-right:0.5em;"/>
-	Congratulations to
-	<a
-		class="tc-tiddlylink-external"
-		href=<<banner-credit-user-link>>
-		rel="noopener noreferrer"
-		target="_blank"
-	><$text text=<<banner-credit-user-name>>/></a>
-	for their winning design for the banner for this release (here is the
-	<a
-		class="tc-tiddlylink-external"
-		href=<<banner-credit-discussion-link>>
-		rel="noopener noreferrer"
-		target="_blank"
-	>discussion</a>).
-<%else%>
-	<$image source="New Release Banner" width="140"/>
-<%endif%>
-<div style="clear:both;"/>
+<p>
+	<%if [<banner-credit-user-name>!match[]] %>
+		<img class="doc-banner-image" src=<<banner-credit-permalink>> width="140"/>
+		Congratulations to
+		<a
+			class="tc-tiddlylink-external"
+			href=<<banner-credit-user-link>>
+			rel="noopener noreferrer"
+			target="_blank"
+		><$text text=<<banner-credit-user-name>>/></a>
+		for their winning design for the banner for this release (here is the
+		<a
+			class="tc-tiddlylink-external"
+			href=<<banner-credit-discussion-link>>
+			rel="noopener noreferrer"
+			target="_blank"
+		>discussion</a>).
+	<%else%>
+		<$image source="New Release Banner" width="140"/>
+	<%endif%>
+</p>
+<div class="doc-banner-clear"/>
 \end banner-credits
 
 \procedure impact-pill(impact-type)
