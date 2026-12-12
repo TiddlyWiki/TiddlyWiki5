@@ -15,6 +15,62 @@ var widgetClass = require("$:/core/modules/widgets/widget.js").widget;
 var MAX_FILTER_DEPTH = 300;
 
 /*
+Group suffix parts into the array of arrays passed to filter operators
+*/
+function splitSuffixes(parts) {
+	var suffixes = [];
+	$tw.utils.each(parts,function(part) {
+		if(part.separator === ":") {
+			suffixes.push([]);
+		}
+		var entry = $tw.utils.trim(part.text);
+		if(entry) {
+			suffixes[suffixes.length - 1].push(entry);
+		}
+	});
+	return suffixes;
+}
+
+/*
+Find the bracket that opens the first operand, starting at position p.
+A <variable> immediately preceded by ":" or "," is part of the suffix, but only if
+it is a whole suffix or subsuffix and an operand still follows the suffix. Otherwise
+the legacy reading applies, and the first such <variable> is itself the operand.
+Returns -1 if there is no bracket
+*/
+function findOperandStart(filterString,p) {
+	var firstVariablePos = -1;
+	for(var pos = p; pos < filterString.length; pos++) {
+		var ch = filterString.charAt(pos),
+			afterSeparator = pos > p && /[:,]/.test(filterString.charAt(pos - 1));
+		if(ch === "<" && afterSeparator) {
+			var end = filterString.indexOf(">",pos);
+			if(end !== -1) {
+				if(firstVariablePos === -1) {
+					firstVariablePos = pos;
+				}
+				// The variable must be followed by more suffix or by an operand
+				if(!/[:,\[\{<\/\(]/.test(filterString.charAt(end + 1))) {
+					break;
+				}
+				// Skip the variable, which may itself contain brackets
+				pos = end;
+				continue;
+			}
+		}
+		if(/[\[\{<\/\(]/.test(ch)) {
+			// A suffix containing a variable can't end with ":" or ","
+			return firstVariablePos !== -1 && afterSeparator ? firstVariablePos : pos;
+		}
+		// Don't run past the end of the filter run while looking for the operand
+		if(firstVariablePos !== -1 && /[\]\}>]/.test(ch)) {
+			break;
+		}
+	}
+	return firstVariablePos;
+}
+
+/*
 Parses an operation (i.e. a run) within a filter string
 	operators: Array of array of operator nodes into which results should be inserted
 	filterString: filter string
@@ -35,11 +91,10 @@ function parseFilterOperation(operators,filterString,p) {
 			operator.prefix = filterString.charAt(p++);
 		}
 		// Get the operator name
-		nextBracketPos = filterString.substring(p).search(/[\[\{<\/\(]/);
+		nextBracketPos = findOperandStart(filterString,p);
 		if(nextBracketPos === -1) {
 			throw "Missing [ in filter expression";
 		}
-		nextBracketPos += p;
 		var bracket = filterString.charAt(nextBracketPos);
 		operator.operator = filterString.substring(p,nextBracketPos);
 		// Any suffix?
@@ -49,16 +104,17 @@ function parseFilterOperation(operators,filterString,p) {
 			operator.suffix = operator.operator.substring(colon + 1);
 			operator.operator = operator.operator.substring(0,colon) || "field";
 			// The processed suffix for newer filters
-			operator.suffixes = [];
-			$tw.utils.each(operator.suffix.split(":"),function(subsuffix) {
-				operator.suffixes.push([]);
-				$tw.utils.each(subsuffix.split(","),function(entry) {
-					entry = $tw.utils.trim(entry);
-					if(entry) {
-						operator.suffixes[operator.suffixes.length - 1].push(entry); 
-					}
-				});
+			var parts = [];
+			(":" + operator.suffix).replace(/([:,])(<[^>]*>|[^:,]*)/g,function(match,separator,text) {
+				var isVariable = text.charAt(0) === "<";
+				parts.push({separator: separator, variable: isVariable, text: isVariable ? text.slice(1,-1) : text});
 			});
+			if(parts.some(function(part) {return part.variable;})) {
+				// Resolved each time the filter runs
+				operator.suffixParts = parts;
+			} else {
+				operator.suffixes = splitSuffixes(parts);
+			}
 		}
 		// Empty operator means: title
 		else if(operator.operator === "") {
@@ -312,6 +368,21 @@ exports.compileFilter = function(filterString) {
 					isMultiValueOperand.push(!!operand.isMultiValueOperand);
 				});
 
+				// Resolve any variables in the suffix without modifying the cached parse tree
+				var suffix = operator.suffix,
+					suffixes = operator.suffixes;
+				if(operator.suffixParts) {
+					var parts = operator.suffixParts.map(function(part) {
+						if(!part.variable) {
+							return part;
+						}
+						var varTree = $tw.utils.parseFilterVariable(part.text);
+						return {separator: part.separator, text: widgetClass.evaluateVariable(widget,varTree.name,{params: varTree.params, source: source})[0] || ""};
+					});
+					suffix = parts.map(function(part) {return part.separator + part.text;}).join("").substring(1);
+					suffixes = splitSuffixes(parts);
+				}
+
 				// Invoke the appropriate filteroperator module
 				results = operatorFunction(accumulator,{
 					operator: operator.operator,
@@ -320,8 +391,8 @@ exports.compileFilter = function(filterString) {
 					multiValueOperands: multiValueOperands,
 					isMultiValueOperand: isMultiValueOperand,
 					prefix: operator.prefix,
-					suffix: operator.suffix,
-					suffixes: operator.suffixes,
+					suffix: suffix,
+					suffixes: suffixes,
 					regexp: operator.regexp
 				},{
 					wiki: self,
