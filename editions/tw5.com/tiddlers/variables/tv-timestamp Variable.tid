@@ -1,0 +1,49 @@
+caption: tv-timestamp
+created: 20261217104500000
+modified: 20261217104500000
+tags: Variables [[Core Variables]] [[Configuration Variables]]
+title: tv-timestamp Variable
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.def tv-timestamp>> [[variable|Variables]] controls whether widgets update the timestamps of the tiddlers that they write. These are the <<.field modified>> and <<.field modifier>> fields, plus <<.field created>> and <<.field creator>> where a tiddler is created.
+
+Timestamps are updated unless the variable has the value <<.value no>>.
+
+! Setting the variable
+
+Set it with the LetWidget or SetWidget around the widgets concerned:
+
+```
+<$let tv-timestamp="no">
+	<$checkbox tiddler="HelloThere" field="done" checked="yes" unchecked="no"> Done</$checkbox>
+</$let>
+```
+
+The `$timestamp` attribute of a widget takes precedence over the variable. Unlike the variable, the attribute only updates timestamps when its value is <<.value yes>>.
+
+The following widgets also set the variable from their `$timestamp` attribute, so that it applies to the widgets that they contain:
+
+* ActionConfirmWidget
+* ActionCreateTiddlerWidget
+* ButtonWidget
+* KeyboardWidget
+
+For example, the ActionSetFieldWidget below does not update timestamps:
+
+```
+<$button $timestamp="no">
+	<$action-setfield $tiddler="HelloThere" color="red"/>
+	Make it red
+</$button>
+```
+
+Action strings receive the setting of the widget that invokes them.
+
+! What is not affected
+
+* Writes made in response to [[messages|Messages]], such as <<.value tm-new-tiddler>>
+* Widgets without support for the setting, including the FieldManglerWidget, the bitmap editor and the keyboard shortcut editor
+
+! Disabling timestamps everywhere
+
+If the tiddler [[$:/config/TimestampDisable]] has the value <<.value yes>>, timestamps are never updated regardless of the value of the variable or the attributes.

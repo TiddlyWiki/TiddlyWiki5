@@ -104,6 +104,33 @@ exports.removeTrailingSeparator = function(dirPath) {
 };
 
 /*
+Check whether an untrusted filename resolves to a location inside a base directory.
+Call it before any fs call: a NUL byte makes fs.stat throw synchronously. Windows
+forms such as \\?\C:\... and C:Windows\... escape without ever being ..-prefixed.
+A leading .. is refused even when it resolves inside, such as "..notes.txt"
+See: security/advisories/GHSA-734v-6v4f-8p5j and GHSA-7xfh-jqjg-2pvv
+*/
+exports.isInsideDirectory = function(baseFilename,suppliedFilename) {
+	if(suppliedFilename.includes("\x00")) {
+		return false;
+	}
+	// Windows rules are applied on every platform so a wiki behaves the same
+	// everywhere. The drive prefix is tested separately because the drive relative
+	// C:Windows\... is not absolute, yet still reaches another drive on Windows
+	if(path.isAbsolute(suppliedFilename) || path.win32.isAbsolute(suppliedFilename) ||
+			(/^[A-Za-z]:/).test(suppliedFilename)) {
+		return false;
+	}
+	if(suppliedFilename.startsWith("..")) {
+		return false;
+	}
+	// The separator matters: without it "<base>-backup" would count as inside "<base>"
+	var resolvedFilename = path.resolve(baseFilename,suppliedFilename);
+	return resolvedFilename === baseFilename ||
+		resolvedFilename.startsWith(baseFilename + path.sep);
+};
+
+/*
 Recursively create a directory
 */
 exports.createDirectory = function(dirPath) {
@@ -198,6 +225,17 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 };
 
 /*
+Make a widget with the global macros available to it
+*/
+exports.makeGlobalsImportWidget= function(wiki) {
+	let widget = wiki.makeWidget({tree: [
+		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+	]});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	return widget.children[0].children[0];
+};
+
+/*
 Create a fileInfo object for saving a tiddler:
 	filepath: the absolute path to the file containing the tiddler
 	type: the type of the tiddler file on disk (NOT the type of the tiddler)
@@ -207,11 +245,36 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	extFilters: optional array of filters to be used to generate the base path
-	wiki: optional wiki for evaluating the pathFilters,
+	wiki: optional wiki for evaluating the pathFilters and extFilters,
+	widget: optional parent widget for evaluating the pathFilters and extFilters
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-	var fileInfo = {}, metaExt;
+
+	function hasNonEmptyFilters(filters) {
+		if(!filters || !filters.length) {
+			return false;
+		}
+		for(const filter of filters) {
+			if(filter && filter.trim() !== "") {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	var fileInfo = {}, metaExt,
+		hasExtFilters = hasNonEmptyFilters(options.extFilters),
+		hasPathFilters = hasNonEmptyFilters(options.pathFilters);
+	// Build the widget lazily. It is shared by the path and extension filters
+	// and skipped altogether when no filters will be evaluated
+	var widget = options.widget;
+	function getWidget() {
+		if(!widget && options.wiki) {
+			widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+		}
+		return widget;
+	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
 		fileInfo.isEditableFile = true;
@@ -248,11 +311,12 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 			fileInfo.type = tiddlerType;
 			fileInfo.hasMetaFile = true;
 		}
-		if(options.extFilters) {
+		if(hasExtFilters) {
 			// Check for extension overrides
 			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
 				extFilters: options.extFilters,
-				wiki: options.wiki
+				wiki: options.wiki,
+				widget: getWidget()
 			});
 			if(metaExt) {
 				if(metaExt === ".tid") {
@@ -275,12 +339,15 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	}
 	// Take the file extension from the tiddler content type or metaExt
 	var contentTypeInfo = $tw.config.contentTypeInfo[fileInfo.type] || {extension: ""};
+	// Only build the widget for pathFilters if they can actually be evaluated
+	var isPinnedPath = options.fileInfo && options.fileInfo.pinFilepath && options.fileInfo.originalpath;
 	// Generate the filepath
 	fileInfo.filepath = $tw.utils.generateTiddlerFilepath(tiddler.fields.title,{
 		extension: metaExt || contentTypeInfo.extension,
 		directory: options.directory,
-		pathFilters: options.pathFilters,
+		pathFilters: hasPathFilters ? options.pathFilters : undefined,
 		wiki: options.wiki,
+		widget: (hasPathFilters && !isPinnedPath) ? getWidget() : widget,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
@@ -291,20 +358,14 @@ Generate the file extension for saving a tiddler
 Options include:
 	extFilters: optional array of filters to be used to generate the extention
 	wiki: optional wiki for evaluating the extFilters
+	widget: optional parent widget for evaluating the extFilters (defaults to a widget with the global macros imported)
 */
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
-	if(options.extFilters && options.wiki) { 
-		$tw.utils.each(options.extFilters,function(filter) {
-			if(!extension) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					extension = result[0];
-				}
-			}
-		});
+	if(options.extFilters && options.wiki) {
+		// Evaluate as a cascade so that currentTiddler and the global macros are available
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -316,6 +377,7 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	wiki: optional wiki for evaluating the pathFilters
+	widget: optional parent widget for evaluating the pathFilters (defaults to a widget with the global macros imported)
 	fileInfo: an existing fileInfo object to check against
 	fileInfo.overwrite: if true, turns off filename clash numbers (defaults to false)
 */
@@ -334,15 +396,8 @@ exports.generateTiddlerFilepath = function(title,options) {
 	}
 	// Check if any of the pathFilters applies
 	if(!filepath && options.pathFilters && options.wiki) {
-		$tw.utils.each(options.pathFilters,function(filter) {
-			if(!filepath) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					filepath = result[0];
-				}
-			}
-		});
+		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension

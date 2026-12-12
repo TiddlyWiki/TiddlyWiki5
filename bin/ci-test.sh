@@ -10,8 +10,10 @@ node ./tiddlywiki.js \
 	--test \
 	|| exit 1
 
-npm install playwright @playwright/test
-npx playwright install chromium firefox --with-deps
+if [ ! -x node_modules/.bin/playwright ]; then
+	npm install --no-save playwright @playwright/test || exit 1
+fi
+npx playwright install chromium firefox --with-deps || exit 1
 
 # Run the full Jasmine page alone: it contains thousands of specs and should
 # not compete with other wiki pages for a shared runner's CPU and memory.

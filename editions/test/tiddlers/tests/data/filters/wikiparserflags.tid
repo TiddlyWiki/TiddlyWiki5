@@ -1,0 +1,34 @@
+title: Filters/wikiparserflags
+description: wikiparserrules lists rule names and wikiparserflags lists their flags
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+{{RuleNamesIncludeHtml}}
+
+{{RuleNamesExcludeFlags}}
+
+{{HtmlFlags}}
+
+{{NoFlags}}
++
+title: RuleNamesIncludeHtml
+
+<$text text={{{ [wikiparserrules[block]match[html]] +[join[ ]] }}}/>
++
+title: RuleNamesExcludeFlags
+
+<$text text={{{ [wikiparserrules[block]prefix[html/]] [wikiparserrules[inline]prefix[html/]] +[join[ ]] }}}/>
++
+title: HtmlFlags
+
+<$text text={{{ [[html]] [[wikilink]] +[wikiparserflags[]] +[join[ ]] }}}/>
++
+title: NoFlags
+
+<$text text={{{ [[wikilink]] +[wikiparserflags[]] +[join[ ]] }}}/>
++
+title: ExpectedResult
+
+<p>html</p><p></p><p>html/element html/widget</p><p></p>
