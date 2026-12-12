@@ -30,6 +30,7 @@ options: see below:
 	wiki: reference to wiki to use
 	_canonical_uri: optional URI of content if text is missing or empty
 	configTrimWhiteSpace: true to trim whitespace
+	preserveBlankLines: true to keep extra blank lines as <br> blocks, false to drop them; defaults to $:/config/Parser/PreserveBlankLines
 */
 var WikiParser = function(type,text,options) {
 	this.wiki = options.wiki;
@@ -47,6 +48,9 @@ var WikiParser = function(type,text,options) {
 	this.configTrimWhiteSpace = options.configTrimWhiteSpace !== undefined ? options.configTrimWhiteSpace : false;
 	// Parser mode
 	this.parseAsInline = options.parseAsInline;
+	// Flag for keeping extra blank lines
+	this.preserveBlankLines = options.preserveBlankLines === true ||
+		(options.preserveBlankLines !== false && this.wiki && this.wiki.getTiddlerText("$:/config/Parser/PreserveBlankLines","no") === "yes");
 	// Set current parse position
 	this.pos = 0;
 	// Start with empty output
@@ -201,6 +205,10 @@ WikiParser.prototype.parsePragmas = function() {
 		this.skipWhitespace();
 		// Check for the end of the text
 		if(this.pos >= this.sourceLength) {
+			// Leave a whitespace-only body for the opt-in block parser
+			if(this.preserveBlankLines && !this.parseAsInline) {
+				this.pos = savedPos;
+			}
 			break;
 		}
 		// Check if we've arrived at a pragma rule match
@@ -248,8 +256,40 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 		if(subTree.length > 0) {
 			if(subTree[0].start === undefined) subTree[0].start = start;
 			if(subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
+			// A block rule must consume its terminating line end to parse,
+			// but the separator belongs to the gap between blocks, not to
+			// the block's span. Never trim into a child's span, e.g. an
+			// unterminated quote whose last text node keeps its newline
+			var lastNode = subTree[subTree.length - 1];
+			if(typeof lastNode.start === "number" && typeof lastNode.end === "number") {
+				var floor = lastNode.start,
+					probe = lastNode;
+				while(probe.children && probe.children.length) {
+					probe = probe.children[probe.children.length - 1];
+					if(typeof probe.end === "number" && probe.end > floor) {
+						floor = probe.end;
+					}
+				}
+				var end = lastNode.end;
+				if(end > floor && this.source.charAt(end - 1) === "\n") {
+					end -= 1;
+					if(end > floor && this.source.charAt(end - 1) === "\r") {
+						end -= 1;
+					}
+					while(end > floor && (this.source.charAt(end - 1) === " " || this.source.charAt(end - 1) === "\t")) {
+						end -= 1;
+					}
+					lastNode.end = end;
+				}
+			}
 		}
-		$tw.utils.each(subTree, function (node) { node.rule = nextMatch.rule.name; });
+		$tw.utils.each(subTree, function (node) {
+			node.rule = nextMatch.rule.name;
+			// The parse position is not recoverable from the tree: a rule
+			// like macrocallblock produces the same node shape as its inline
+			// twin, but block position decides the separators around it
+			node.blockPosition = true;
+		});
 		return subTree;
 	}
 	// Treat it as a paragraph if we didn't find a block rule
@@ -257,6 +297,78 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 	var children = this.parseInlineRun(terminatorRegExp);
 	var end = this.pos;
 	return [{type: "element", tag: "p", children: children, start: start, end: end, rule: "parseblock" }];
+};
+
+/*
+Return <br> parse tree nodes for the extra blank lines in a whitespace run
+	start: source position of the run
+	whitespace: the whitespace run
+	options: see below:
+		leading: true if the run opens a block list
+		root: true if the run opens the whole text
+*/
+WikiParser.prototype.makeBlankLineBlocks = function(start,whitespace,options) {
+	options = options || {};
+	var blankLineBlocks = [],
+		// Between blocks the first blank line is the separator, eg: "A\n\n\nB" has one extra; a leading run has no separator
+		separatorLines = options.leading ? 1 : 2,
+		newlineCount = 0,
+		lineEnd = whitespace.indexOf("\n");
+	while(lineEnd !== -1) {
+		newlineCount++;
+		if(newlineCount <= separatorLines) {
+			lineEnd = whitespace.indexOf("\n",lineEnd + 1);
+			continue;
+		}
+		// The node owns no source bytes, so anchor it before its own LF or CRLF to keep positions distinct
+		var anchor = start + lineEnd - (whitespace.charAt(lineEnd - 1) === "\r" ? 1 : 0);
+		blankLineBlocks.push({
+			type: "element",
+			tag: "br",
+			attributes: {},
+			orderedAttributes: [],
+			children: [],
+			start: anchor,
+			end: anchor,
+			rule: "blankline",
+			// A serializer must write the first blank line of the whole text as two newlines
+			isLeadingBlankLine: !!options.root && blankLineBlocks.length === 0
+		});
+		lineEnd = whitespace.indexOf("\n",lineEnd + 1);
+	}
+	return blankLineBlocks;
+};
+
+/*
+Skip the whitespace run at the current position and return <br> parse tree nodes for its extra blank lines
+	options: see makeBlankLineBlocks
+*/
+WikiParser.prototype.parseBlankLineBlocks = function(options) {
+	options = options || {};
+	var start = this.pos;
+	// Block rules consume their own line end, so measure the run from the last visible character
+	while(!options.leading && start > 0 && /\s/.test(this.source.charAt(start - 1))) {
+		start--;
+	}
+	var whitespaceRegExp = /\s+/y;
+	whitespaceRegExp.lastIndex = start;
+	var whitespaceMatch = whitespaceRegExp.exec(this.source);
+	if(!whitespaceMatch) {
+		return [];
+	}
+	this.pos = whitespaceRegExp.lastIndex;
+	return this.makeBlankLineBlocks(start,whitespaceMatch[0],options);
+};
+
+/*
+Skip the line end at the current position, if any
+*/
+WikiParser.prototype.skipLineEnd = function() {
+	var lineEndRegExp = /[^\S\n\r]*\r?\n/y;
+	lineEndRegExp.lastIndex = this.pos;
+	if(lineEndRegExp.test(this.source)) {
+		this.pos = lineEndRegExp.lastIndex;
+	}
 };
 
 /*
@@ -275,9 +387,17 @@ WikiParser.prototype.parseBlocks = function(terminatorRegExpString) {
 Parse a block from the current position to the end of the text
 */
 WikiParser.prototype.parseBlocksUnterminated = function() {
-	var tree = [];
+	if(!this.preserveBlankLines) {
+		var defaultTree = [];
+		while(this.pos < this.sourceLength) {
+			defaultTree.push.apply(defaultTree,this.parseBlock());
+		}
+		return defaultTree;
+	}
+	var tree = this.parseBlankLineBlocks({leading: true, root: true});
 	while(this.pos < this.sourceLength) {
 		tree.push.apply(tree,this.parseBlock());
+		tree.push.apply(tree,this.parseBlankLineBlocks());
 	}
 	return tree;
 };
@@ -299,7 +419,11 @@ WikiParser.prototype.parseBlocksTerminatedExtended = function(terminatorRegExpSt
 			tree: []
 		};
 	// Skip any whitespace
-	this.skipWhitespace();
+	if(this.preserveBlankLines) {
+		result.tree.push.apply(result.tree,this.parseBlankLineBlocks({leading: true}));
+	} else {
+		this.skipWhitespace();
+	}
 	//  Check if we've got the end marker
 	terminatorRegExp.lastIndex = this.pos;
 	var match = terminatorRegExp.exec(this.source);
@@ -308,7 +432,11 @@ WikiParser.prototype.parseBlocksTerminatedExtended = function(terminatorRegExpSt
 		var blocks = this.parseBlock(terminatorRegExpString);
 		result.tree.push.apply(result.tree,blocks);
 		// Skip any whitespace
-		this.skipWhitespace();
+		if(this.preserveBlankLines) {
+			result.tree.push.apply(result.tree,this.parseBlankLineBlocks());
+		} else {
+			this.skipWhitespace();
+		}
 		//  Check if we've got the end marker
 		terminatorRegExp.lastIndex = this.pos;
 		match = terminatorRegExp.exec(this.source);
