@@ -1,0 +1,132 @@
+title: $:/plugins/tiddlywiki/ai-tools/servers/openai
+tags: $:/tags/AI/CompletionServer
+url: https://api.openai.com/v1/chat/completions
+auth-token-store-key: openai-secret-key
+caption: OpenAI Service
+models: gpt-6-luna gpt-6.1-terra gpt-6.2-sol gpt-6.2-astra
+settings: $:/plugins/tiddlywiki/ai-tools/settings/openai
+
+<!--
+Wikified JSON text to be sent to server
+-->
+\procedure json-prompt()
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline html conditional commentblock commentinline
+{
+	"model": "<<completionModel>>",
+	"stream": true,
+	"messages": [
+		{
+			"role": "system",
+			"content": "<$text text={{{ [<conversationTitle>get[system-prompt]jsonstringify[]] }}}/>"
+		}
+		<!--
+		Loop through the tiddlers tagged with this one to pick up all the messages in the conversation.
+		Exclude 'error' to limit role in 'system', 'user', 'assistant', 'tool'.
+		-->
+		<$list filter="[all[shadows+tiddlers]tag<conversationTitle>!is[draft]!role[error]sort[created]]">
+			,
+			{
+				<!-- We use JSON stringify to escape the characters that can't be used directly in JSON -->
+				"role": "<$text text={{{ [<currentTiddler>get[role]jsonstringify[]] }}}/>",
+				"content": [
+					{
+						"type": "text",
+						"text": "<<ai-tools-get-message>>"
+					}
+					<%if [<currentTiddler>get[image]else[]!match[]] %>
+						,
+						{
+							"type": "image_url",
+							"image_url": {
+								"url": "<$text text={{{ [[data:]] [<currentTiddler>get[image]get[type]] [[;base64,]] [<currentTiddler>get[image]get[text]jsonstringify[]] +[join[]] }}}/>"
+							}
+						}
+					<%endif%>
+				]
+				
+			}
+		</$list>
+	]
+}
+\end json-prompt
+
+<!--
+HTTP request to the chat completions API.
+The response is streamed into a placeholder message that is created before the request is sent.
+-->
+\procedure completion-request()
+<$action-createtiddler
+	$basetitle=<<resultTitlePrefix>>
+	tags=<<resultTags>>
+	type="text/markdown"
+	role="assistant"
+	text=""
+>
+	<$action-sendmessage
+		$message="tm-http-request"
+		url={{{ [<completionServer>get[url]] }}}
+		body=<<json>>
+		header-accept="text/event-stream"
+		header-content-type="application/json"
+		bearer-auth-token-from-store=<<authTokenStoreKey>>
+		method="POST"
+		onprogress=<<completion-progress>>
+		oncompletion=<<completion-callback>>
+		bind-status=<<ai-tools-status-title>>
+		var-streamTitle=<<createTiddler-title>>
+	/>
+</$action-createtiddler>
+\end completion-request
+
+<!--
+Progress handler: data contains the server-sent events received so far. Each event is a line beginning "data: " containing a chunk with the property choices[0].delta.content.
+Chunks without text have that property set to null, so it is removed before extraction rather than being returned as the text "null". Reasoning text in the reasoning_content property is ignored.
+The extraction is a single filter run so that repeated identical chunks are not deduplicated
+-->
+\procedure completion-progress()
+<$action-setfield
+	$tiddler=<<streamTitle>>
+	text={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]search-replace:g:regexp["content":\s*null],[]jsonget[choices],[0],[delta],[content]join[]] }}}
+/>
+\end completion-progress
+
+<!--
+Callback for the HTTP response from the LLM
+-->
+\procedure completion-callback()
+	<$let
+		streamError={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]jsonget[error],[message]join[ ]] }}}
+		finishReason={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]jsonget[choices],[0],[finish_reason]!match[null]] }}}
+	>
+		<%if [<streamError>!is[blank]] %>
+			<!-- Error chunk within the stream -->
+			<$action-setfield
+				$tiddler=<<streamTitle>>
+				role="error"
+				text={{{ [[Error: ]] [<streamError>] +[join[]] }}}
+			/>
+		<%elseif [<status>compare:number:gteq[200]compare:number:lteq[299]] %>
+			<%if [<finishReason>match[content_filter]] %>
+				<!-- Response withheld by the content filter -->
+				<$action-setfield
+					$tiddler=<<streamTitle>>
+					role="error"
+					text="Error: The response was stopped by the content filter"
+				/>
+			<%else%>
+				<!-- Success -->
+				<$action-setfield
+					$tiddler=<<streamTitle>>
+					text={{{ [<data>splitregexp[\r?\n]removeprefix[data: ]search-replace:g:regexp["content":\s*null],[]jsonget[choices],[0],[delta],[content]join[]] }}}
+				/>
+			<%endif%>
+		<%else%>
+			<!-- HTTP error, with a JSON error response -->
+			<$action-setfield
+				$tiddler=<<streamTitle>>
+				role="error"
+				text={{{ [<statusText>] [<data>jsonget[error],[message]] +[join[: ]addprefix[Error: ]] }}}
+			/>
+		<%endif%>
+	</$let>
+\end completion-callback

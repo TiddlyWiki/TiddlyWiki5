@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#8365/http-progress-data
+description: Pass partial response text to tm-http-request progress handlers
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/8365
+github-contributors: Jermolene
+
+The progress handler of the [[WidgetMessage: tm-http-request]] now receives a variable ''data'' containing the text of the response received so far. This allows streamed responses to be displayed as they arrive.
