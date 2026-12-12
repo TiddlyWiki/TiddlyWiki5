@@ -88,7 +88,10 @@ ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 		nodes = Array.prototype.slice.call(domNode.childNodes),
 		// Moving an iframe reloads it and loses what its widget wrote into it, eg: a framed editor
 		kept = iframeStretch(nodes),
-		before = domNode;
+		before = domNode,
+		// Moving a node out of the document blurs it, so an input that took focus while rendering, eg: the search box, has to get it back
+		focused = this.document.activeElement,
+		hadFocus = !!focused && focused !== domNode && domNode.contains(focused);
 	// A stretch holding nothing but whitespace is not worth a paragraph of its own. This
 	// runs for every stretch, not only the last one, or the gaps between block elements
 	// would each acquire an empty paragraph
@@ -143,6 +146,9 @@ ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 	// the sidebar search dropdown stopped opening: no error, just invisible output
 	reparent(this,domNode,parent,null);
 	this.wrappedInParagraph = false;
+	if(hadFocus && focused.isConnected && this.document.activeElement !== focused) {
+		focused.focus();
+	}
 };
 
 /*
