@@ -1,0 +1,15 @@
+change-category: widget
+change-type: bugfix
+description: Widgets keep dynamically added DOM classes when their class attribute changes
+github-contributors: saqimtiaz
+github-links:
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#XXXX
+
+
+Changing the `class` attribute of a widget now preserves classes that were added to its DOM node at runtime.
+
+* Adds `Widget.prototype.applyDomNodeClasses()`, shared by the button, draggable, droppable, reveal, eventcatcher, keyboard and edit-text widgets
+* The droppable, reveal, eventcatcher and keyboard widgets no longer discard classes such as `tc-popup` or `tc-dragover` on refresh
+* The existing `updateDomNodeClasses()` and `assignDomNodeClasses()` methods remain as wrappers

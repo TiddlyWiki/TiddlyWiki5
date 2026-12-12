@@ -285,9 +285,10 @@ EventWidget.prototype.toggleListeners = function() {
 Assign DOM node classes
 */
 EventWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-eventcatcher");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-eventcatcher"
+	});
 };
 
 /*
