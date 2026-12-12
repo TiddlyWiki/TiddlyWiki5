@@ -120,6 +120,13 @@ FramedEngine.prototype.copyStyles = function() {
 };
 
 /*
+Get the nodes that carry the class attribute; fixHeight() copies their styles to the textarea
+*/
+FramedEngine.prototype.getClassNodes = function() {
+	return [this.dummyTextArea,this.iframeNode];
+};
+
+/*
 Set the text of the engine if it doesn't currently have focus
 */
 FramedEngine.prototype.setText = function(text,type) {
