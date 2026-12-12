@@ -767,7 +767,8 @@ html body.tc-body .tc-btn-rounded:hover svg {
 	color: <<colour foreground>>;
 }
 
-button svg.tc-image-button, button .tc-image-button img {
+button svg.tc-image-button, button .tc-image-button img,
+.tc-toc-chevron-blank svg.tc-image-button {
 	height: 1em;
 	width: 1em;
 }
@@ -1941,6 +1942,28 @@ html body.tc-body.tc-single-tiddler-window {
 	line-height: 1.4;
 }
 
+/* Matches the padding the placeholder had as a button */
+.tc-drop-down .tc-toc-chevron-blank {
+	padding: 0 14px;
+}
+
+/* A toc row looks and hovers like the single link it used to be */
+.tc-drop-down .tc-toc-item-row {
+	<<padding-start 14px>>
+}
+
+.tc-drop-down .tc-toc-item-row > .tc-toc-link {
+	<<padding-start 0>>
+}
+
+.tc-drop-down .tc-toc-item-row:hover {
+	background-color: <<colour tiddler-link-foreground>>;
+}
+
+.tc-drop-down .tc-toc-item-row:hover > .tc-toc-link {
+	color: <<colour tiddler-link-background>>;
+}
+
 .tc-drop-down .tc-tab-set .tc-tab-buttons button {
 	display: inline-block;
 	width: auto;
@@ -3022,6 +3045,16 @@ input.tc-palette-manager-colour-input {
 	font-weight: bold;
 }
 
+.tc-toc-item-row {
+	display: flex;
+	align-items: baseline;
+}
+
+/* Drop-down links take the full width, which would otherwise squeeze the chevron */
+.tc-toc-item-row > .tc-toc-chevron {
+	flex-shrink: 0;
+}
+
 .tc-table-of-contents li li {
 	font-size: 0.95em;
 	font-weight: normal;
@@ -3061,36 +3094,55 @@ input.tc-palette-manager-colour-input {
 	border-bottom: 1px solid <<colour tab-border>>;
 }
 
+/* The "> a" selectors keep wikis that override $:/core/macros/toc with the pre-5.5.0 markup styled */
 .tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > a,
 .tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > a {
 	display: block;
+}
+
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > a,
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > a {
 	padding: 0.12em 1em 0.12em 0.25em;
 }
 
+.tc-tabbed-table-of-contents .tc-table-of-contents .tc-toc-item-row {
+	padding-left: 0.25em;
+}
+
+/* The link fills the tab and carries its padding, so the whole tab stays clickable */
+.tc-tabbed-table-of-contents .tc-table-of-contents .tc-toc-item-row > .tc-toc-link {
+	flex-grow: 1;
+	padding: 0.12em 1em 0.12em 0;
+}
+
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > .tc-toc-item-row,
 .tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > a {
 	border-top: 1px solid <<colour tab-background>>;
 	border-left: 1px solid <<colour tab-background>>;
 	border-bottom: 1px solid <<colour tab-background>>;
 }
 
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > .tc-toc-item-row:hover,
 .tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > a:hover {
-	text-decoration: none;
 	border-top: 1px solid <<colour tab-border>>;
 	border-left: 1px solid <<colour tab-border>>;
 	border-bottom: 1px solid <<colour tab-border>>;
 	background: <<colour tab-border>>;
 }
 
+.tc-tabbed-table-of-contents .tc-table-of-contents .tc-toc-link:hover,
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item > a:hover,
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > a:hover {
+	text-decoration: none;
+}
+
+.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > .tc-toc-item-row,
 .tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > a {
 	border-top: 1px solid <<colour tab-border>>;
 	border-left: 1px solid <<colour tab-border>>;
 	border-bottom: 1px solid <<colour tab-border>>;
 	background: <<colour background>>;
 	margin-right: -1px;
-}
-
-.tc-tabbed-table-of-contents .tc-table-of-contents .toc-item-selected > a:hover {
-	text-decoration: none;
 }
 
 .tc-tabbed-table-of-contents .tc-tabbed-table-of-contents-content {
