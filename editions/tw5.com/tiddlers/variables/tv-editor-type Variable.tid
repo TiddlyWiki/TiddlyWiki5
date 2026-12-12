@@ -1,0 +1,12 @@
+caption: tv-editor-type
+created: 20261212143934000
+modified: 20261212143934000
+tags: Variables [[Core Variables]]
+title: tv-editor-type Variable
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.def tv-editor-type>> [[variable|Variables]] holds the name of the editor that the EditWidget chose, such as `text`, `bitmap` or the name of an editor provided by a plugin.
+
+It is set inside the EditWidget, including its editor toolbar, and undefined elsewhere. The preview pane is outside the EditWidget, so it does not see this variable.
+
+The editor name is not the content type. A tiddler of type `text/custom` uses the `text` editor unless `$:/config/EditorTypeMappings/text/custom` names a different editor.
