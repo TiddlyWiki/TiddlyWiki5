@@ -3,10 +3,10 @@ modified: 20260201043953311
 title: Writing stylesheets in vanilla CSS
 type: text/vnd.tiddlywiki
 
-<<.from-version 5.4.0>> Before v5.4.0, theme developers have to mix wikitext syntax with CSS syntax when writing stylesheets to intergrate Tiddlywiki color palettes and theme settings. With the introduction of [[Core CSS Variables]] in v5.4.0, theme developers can intergrate most Tiddlywiki palettes with vanilla CSS.
+<<.from-version 5.4.0>> Before v5.4.0, theme developers had to mix wikitext syntax with CSS syntax when writing stylesheets to integrate ~TiddlyWiki color palettes and theme settings. With the introduction of [[Core CSS Variables]] in v5.4.0, theme developers can integrate most ~TiddlyWiki palettes with vanilla CSS.
 
 ! Getting Tiddlywiki palette colors
-Tiddlywiki's custom properties for colors are prefixed `--tpc-`. Before v5.4.0, theme developers have to use the following wikitext to get a color value of a palette:
+Before v5.4.0, theme developers have to use the following wikitext to get a color value of a palette:
 
 ```
 .tag {
@@ -14,11 +14,11 @@ Tiddlywiki's custom properties for colors are prefixed `--tpc-`. Before v5.4.0, 
 }
 ```
 
-Since v5.4.0, theme developers can use the following CSS to get the palette color:
+Since v5.4.0, ~TiddlyWiki's custom properties for colors are prefixed `--tpc-`. Theme developers can use the following CSS to get the palette color:
 
 ```css
 .tag {
-	background: var(--tp-color-tag-background);
+	background: var(--tpc-tag-background);
 }
 ```
 
@@ -60,7 +60,7 @@ Old way of using wikitext in media query definitions:
 }
 ```
 
-While using CSS variables in media quert definitions doesn't work at all:
+While using CSS variables in media query definitions doesn't work at all:
 
 ```css
 @media (min-width: var(--tp-sidebar-breakpoint)) {
