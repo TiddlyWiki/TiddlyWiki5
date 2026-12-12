@@ -183,12 +183,22 @@ WikiFolderMaker.prototype.saveCustomPlugin = function(pluginTiddler) {
 };
 
 WikiFolderMaker.prototype.saveTiddler = function(directory,tiddler) {
-	var fileInfo, pathFilters, extFilters;
+	var pathFilters, extFilters;
 	if(this.wiki.tiddlerExists("$:/config/FileSystemPaths")) {
-		pathFilters = this.wiki.getTiddlerText("$:/config/FileSystemPaths","").split("\n");
+		pathFilters = this.wiki.getTiddlerText("$:/config/FileSystemPaths","").split("\n").filter(function(line) {
+			return $tw.utils.trim(line) !== "";
+		});
+		if(pathFilters.length === 0) {
+			pathFilters = undefined;
+		}
 	}
 	if(this.wiki.tiddlerExists("$:/config/FileSystemExtensions")) {
-		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n");
+		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n").filter(function(line) {
+			return line.trim() !== "";
+		});
+		if(extFilters.length === 0) {
+			extFilters = undefined;
+		}
 	}
 	var fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
 		directory: path.resolve(this.wikiFolderPath,directory),

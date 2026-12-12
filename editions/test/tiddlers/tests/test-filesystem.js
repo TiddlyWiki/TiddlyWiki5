@@ -220,6 +220,27 @@ if($tw.node) {
 			expect(path.basename(result)).toBe("Popup.tid");
 		});
 
+		it("makes currentTiddler available to FileSystemPaths filters", function() {
+			var result = filepathFromPathFilter("MyTitle","[<currentTiddler>addprefix[cur-]]");
+			expect(path.basename(result)).toBe("cur-MyTitle.tid");
+		});
+
+		it("makes global macros available to FileSystemPaths filters", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "TestGlobals", tags: "$:/tags/Macro", text: "\\function test-path-prefix() [[globals-]]\n"}
+			]);
+			var result = $tw.utils.generateTiddlerFilepath("Foo",{
+				extension: ".tid",
+				directory: directory,
+				wiki: wiki,
+				pathFilters: ["[<test-path-prefix>addsuffix<currentTiddler>]"],
+				fileInfo: {}
+			});
+			expect(path.basename(result)).toBe("globals-Foo.tid");
+		});
+
 		it("replaces leading spaces in a title with underscores", function() {
 			expect(path.basename(filepathFromTitle("  foo"))).toBe("__foo.tid");
 		});
@@ -358,5 +379,332 @@ if($tw.node) {
 		});
 
 	});
+
+	// Backwards-compatibility tests for $:/config/FileSystemExtensions
+	describe("generateTiddlerExtension backwards compatibility", function() {
+
+		var wiki;
+
+		beforeEach(function() {
+			wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "Tagged", tags: "special"},
+				{title: "Plain"}
+			]);
+		});
+
+		function extFor(title,extFilters,extra) {
+			return $tw.utils.generateTiddlerExtension(title,$tw.utils.extend({
+				extFilters: extFilters,
+				wiki: wiki
+			},extra));
+		}
+
+		it("uses the first filter that produces a result and ignores later ones", function() {
+			expect(extFor("Plain",["[[.a]]","[[.b]]"])).toBe(".a");
+		});
+
+		it("skips filters that produce no result", function() {
+			expect(extFor("Plain",["[tag[__no_such_tag__]]","[[.b]]"])).toBe(".b");
+		});
+
+		it("skips empty filter strings", function() {
+			expect(extFor("Plain",["","","[[.c]]",""])).toBe(".c");
+		});
+
+		it("takes only the first item when a filter returns several", function() {
+			expect(extFor("Plain",["[[.one]] [[.two]]"])).toBe(".one");
+		});
+
+		it("evaluates each filter with the tiddler title as its input", function() {
+			var filters = ["[tag[special]then[.special]]","[[.other]]"];
+			expect(extFor("Tagged",filters)).toBe(".special");
+			expect(extFor("Plain",filters)).toBe(".other");
+		});
+
+		it("continues to the next filter when a filter's result is an empty string", function() {
+			expect(extFor("Plain",["[[]]","[[.second]]"])).toBe(".second");
+		});
+
+		it("continues to the next filter when a filter's first result is an empty string", function() {
+			expect(extFor("Plain",["[[]] [[.ignored]]","[[.second]]"])).toBe(".second");
+		});
+
+		it("returns an empty string when the only filter result is an empty string", function() {
+			expect(extFor("Plain",["[[]]"])).toBe("");
+		});
+
+		it("keeps an empty string result when later filters produce no result", function() {
+			expect(extFor("Plain",["[[]]","[tag[__no_such_tag__]]"])).toBe("");
+		});
+
+		it("returns undefined when there are no filters or they all produce nothing", function() {
+			expect(extFor("Plain",[])).toBeUndefined();
+			expect(extFor("Plain",["","[tag[__no_such_tag__]]"])).toBeUndefined();
+		});
+
+		it("returns undefined when no wiki or no extFilters are supplied", function() {
+			expect(extFor("Plain",["[[.a]]"],{wiki: undefined})).toBeUndefined();
+			expect(extFor("Plain",undefined)).toBeUndefined();
+		});
+
+	});
+
+	// New behaviour: extension filters are evaluated as a cascade, so they see the title
+	// being saved as currentTiddler and the global macros
+	describe("generateTiddlerExtension evaluation context", function() {
+
+		it("makes currentTiddler available to FileSystemExtensions filters", function() {
+			var ext = $tw.utils.generateTiddlerExtension("MyTitle",{
+				extFilters: ["[<currentTiddler>addprefix[.]]"],
+				wiki: new $tw.Wiki()
+			});
+			expect(ext).toBe(".MyTitle");
+		});
+
+		it("makes global macros available to FileSystemExtensions filters", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "TestGlobals", tags: "$:/tags/Macro", text: "\\function test-ext() [[.globals]]\n"}
+			]);
+			var ext = $tw.utils.generateTiddlerExtension("Foo",{
+				extFilters: ["[<test-ext>]"],
+				wiki: wiki
+			});
+			expect(ext).toBe(".globals");
+		});
+
+	});
+
+	// Backwards-compatibility tests for $:/config/FileSystemPaths
+	//  These pin down the behaviour that existing wikis expect
+	describe("generateTiddlerFilepath pathFilters backwards compatibility", function() {
+
+		var directory = path.resolve("/tmp/tw5-test-filesystem-compat"),
+			wiki;
+
+		beforeEach(function() {
+			fs.rmSync(directory,{recursive: true, force: true});
+			fs.mkdirSync(directory,{recursive: true});
+			wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "Tagged", tags: "special"},
+				{title: "Categorised", category: "docs"},
+				{title: "Plain"}
+			]);
+		});
+		afterAll(function() {
+			fs.rmSync(directory,{recursive: true, force: true});
+		});
+
+		function filepathFor(title,pathFilters,extra) {
+			return $tw.utils.generateTiddlerFilepath(title,$tw.utils.extend({
+				extension: ".tid",
+				directory: directory,
+				wiki: wiki,
+				pathFilters: pathFilters,
+				fileInfo: {}
+			},extra));
+		}
+
+		it("uses the first filter that produces a result and ignores later ones", function() {
+			var result = filepathFor("Plain",["[[first]]","[[second]]"]);
+			expect(path.basename(result)).toBe("first.tid");
+		});
+
+		it("skips filters that produce no result", function() {
+			var result = filepathFor("Plain",["[tag[__no_such_tag__]]","[[second]]"]);
+			expect(path.basename(result)).toBe("second.tid");
+		});
+
+		it("continues to the next filter when a filter's result is an empty string", function() {
+			var result = filepathFor("Plain",["[[]]","[[second]]"]);
+			expect(path.basename(result)).toBe("second.tid");
+		});
+
+		it("continues to the next filter when a filter's first result is an empty string", function() {
+			var result = filepathFor("Plain",["[[]] [[ignored]]","[[second]]"]);
+			expect(path.basename(result)).toBe("second.tid");
+		});
+
+		it("falls back to the title when the only filter result is an empty string", function() {
+			expect(path.basename(filepathFor("Plain",["[[]]"]))).toBe("Plain.tid");
+		});
+
+		it("skips empty filter strings, as produced by splitting FileSystemPaths on newlines", function() {
+			var result = filepathFor("Plain",["","","[[third]]",""]);
+			expect(path.basename(result)).toBe("third.tid");
+		});
+
+		it("takes only the first item when a filter returns several", function() {
+			var result = filepathFor("Plain",["[[one]] [[two]]"]);
+			expect(path.basename(result)).toBe("one.tid");
+		});
+
+		it("evaluates each filter with the tiddler title as its input (tag test)", function() {
+			var filters = ["[tag[special]addprefix[special-]]","[[other]addsuffix[-plain]]"];
+			expect(path.basename(filepathFor("Tagged",filters))).toBe("special-Tagged.tid");
+			expect(path.basename(filepathFor("Plain",filters))).toBe("other-plain.tid");
+		});
+
+		it("evaluates each filter with the tiddler title as its input (field lookup)", function() {
+			var filters = ["[get[category]addsuffix[/]addsuffix[x]]"];
+			var result = filepathFor("Categorised",filters);
+			expect(path.dirname(result)).toBe(path.resolve(directory,"docs"));
+			expect(path.basename(result)).toBe("x.tid");
+		});
+
+		it("allows a filter to put the tiddler in a subdirectory", function() {
+			var result = filepathFor("Tagged",["[tag[special]addprefix[folder/]]"]);
+			expect(path.dirname(result)).toBe(path.resolve(directory,"folder"));
+			expect(path.basename(result)).toBe("Tagged.tid");
+		});
+
+		it("falls back to the sanitised title when no filter matches", function() {
+			var result = filepathFor("a/b",["[tag[__no_such_tag__]]"]);
+			expect(path.dirname(result)).toBe(directory);
+			expect(path.basename(result)).toBe("a_b.tid");
+		});
+
+		it("falls back to the title when pathFilters is an empty array", function() {
+			expect(path.basename(filepathFor("Plain",[]))).toBe("Plain.tid");
+		});
+
+		it("ignores pathFilters when no wiki is supplied", function() {
+			var result = filepathFor("Plain",["[[filtered]]"],{wiki: undefined});
+			expect(path.basename(result)).toBe("Plain.tid");
+		});
+
+		it("sanitises forbidden characters in a filter result", function() {
+			var result = filepathFor("Plain",["[[a:b?c]]"]);
+			expect(path.basename(result)).toBe("a_b_c.tid");
+		});
+
+		it("applies the filename clash uniquifier to a filter result", function() {
+			var first = filepathFor("Plain",["[[same]]"]);
+			fs.writeFileSync(first,"");
+			var second = filepathFor("Plain",["[[same]]"]);
+			expect(path.basename(second)).toBe("same_1.tid");
+		});
+
+		it("lets a pinned tiddlywiki.files path win over the filters", function() {
+			var result = filepathFor("Plain",["[[filtered]]"],{
+				fileInfo: {originalpath: "pinned/orig.tid", pinFilepath: true}
+			});
+			expect(path.dirname(result)).toBe(path.resolve(directory,"pinned"));
+			expect(path.basename(result)).toBe("orig.tid");
+		});
+
+		it("lets a filter win over a non-pinned originalpath", function() {
+			var result = filepathFor("Plain",["[[filtered]]"],{
+				fileInfo: {originalpath: "orig/orig.tid"}
+			});
+			expect(path.dirname(result)).toBe(directory);
+			expect(path.basename(result)).toBe("filtered.tid");
+		});
+
+		it("is applied by generateTiddlerFileInfo when pathFilters is passed", function() {
+			var fi = $tw.utils.generateTiddlerFileInfo(new $tw.Tiddler({title: "Tagged", tags: "special", text: "x"}),{
+				directory: directory,
+				wiki: wiki,
+				pathFilters: ["[tag[special]addprefix[special-]]"],
+				fileInfo: {}
+			});
+			expect(path.basename(fi.filepath)).toBe("special-Tagged.tid");
+		});
+
+	});
+
+	describe("getGlobalsImportWidget caching", function() {
+
+		it("caches the widget across unrelated tiddler changes and rebuilds synchronously on macro/config changes", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "Macro1", tags: "$:/tags/Macro", text: "\\function fn1() [[.v1]]\n"}
+			]);
+			var w1 = $tw.utils.getGlobalsImportWidget(wiki);
+			expect($tw.utils.getGlobalsImportWidget(wiki)).toBe(w1);
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe(".v1");
+
+			// Unrelated tiddler change should keep the exact same widget instance
+			wiki.addTiddler({title: "Unrelated", text: "hello"});
+			expect($tw.utils.getGlobalsImportWidget(wiki)).toBe(w1);
+
+			// Modifying a macro tiddler rebuilds synchronously without waiting for async change events
+			wiki.addTiddler({title: "Macro1", tags: "$:/tags/Macro", text: "\\function fn1() [[.v2]]\n"});
+			var w2 = $tw.utils.getGlobalsImportWidget(wiki);
+			expect(w2).not.toBe(w1);
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe(".v2");
+
+			// Deleting a macro tiddler removes its globals synchronously
+			wiki.deleteTiddler("Macro1");
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki})).toBe("");
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]","[[.fallback]]"], wiki: wiki})).toBe(".fallback");
+
+			// Changing $:/core/config/GlobalImportFilter changes what is imported
+			wiki.addTiddler({title: "CustomMacro", tags: "$:/tags/Custom", text: "\\function fn2() [[.custom]]\n"});
+			wiki.addTiddler({title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Custom]]"});
+			expect($tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn2>]"], wiki: wiki})).toBe(".custom");
+		});
+
+		it("picks up changes made before or after the tiddler event queue is cleared", function() {
+			var wiki = new $tw.Wiki(),
+				define = function(value) {
+					wiki.addTiddler({title: "Macro1", tags: "$:/tags/Macro", text: "\\function fn1() [[" + value + "]]\n"});
+				},
+				ext = function() {
+					return $tw.utils.generateTiddlerExtension("T",{extFilters: ["[<fn1>]"], wiki: wiki});
+				};
+			wiki.addTiddler({title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"});
+			define(".v1");
+			expect(ext()).toBe(".v1");
+			// The new change count matches the one recorded before clearing
+			wiki.clearTiddlerEventQueue();
+			define(".v2");
+			expect(ext()).toBe(".v2");
+			// The change is followed by clearing, which leaves no change count to compare
+			define(".v3");
+			wiki.clearTiddlerEventQueue();
+			expect(ext()).toBe(".v3");
+		});
+
+		it("makes all globals available when multiple macro tiddlers and definitions exist", function() {
+			var wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{title: "$:/core/config/GlobalImportFilter", text: "[all[tiddlers]tag[$:/tags/Macro]]"},
+				{title: "MacroA", tags: "$:/tags/Macro", text: "\\function fn-a() [[a-]]\n\\function fn-b() [[b-]]\n"},
+				{title: "MacroB", tags: "$:/tags/Macro", text: "\\function fn-c() [[c]]\n"}
+			]);
+			var ext = $tw.utils.generateTiddlerExtension("T",{
+				extFilters: ["[<fn-a>addsuffix<fn-b>addsuffix<fn-c>]"],
+				wiki: wiki
+			});
+			expect(ext).toBe("a-b-c");
+		});
+
+		it("supports custom options.widget and ..currentTiddler", function() {
+			var wiki = new $tw.Wiki(),
+				parent = $tw.rootWidget.makeFakeWidgetWithVariables({currentTiddler: "Outer"});
+			expect($tw.utils.generateTiddlerExtension("Inner",{
+				extFilters: ["[<..currentTiddler>addprefix[.]]"],
+				wiki: wiki,
+				widget: parent
+			})).toBe(".Outer");
+		});
+
+		it("skips building the globals widget when filters are empty or whitespace-only", function() {
+			var wiki = new $tw.Wiki(),
+				spy = spyOn($tw.utils,"getGlobalsImportWidget").and.callThrough();
+			$tw.utils.generateTiddlerExtension("Plain",{extFilters: [], wiki: wiki});
+			$tw.utils.generateTiddlerExtension("Plain",{extFilters: ["","   "], wiki: wiki});
+			$tw.utils.generateTiddlerFilepath("Plain",{directory: "/tmp", extFilters: [], pathFilters: ["","  "], wiki: wiki, fileInfo: {}});
+			$tw.utils.generateTiddlerFileInfo(new $tw.Tiddler({title: "Plain"}),{directory: "/tmp", pathFilters: ["","  "], extFilters: ["  "], wiki: wiki, fileInfo: {}});
+			expect(spy).not.toHaveBeenCalled();
+		});
+
+	});
+
 
 }
