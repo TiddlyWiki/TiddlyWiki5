@@ -240,11 +240,13 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
 		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+		let editClass;
 		domNodes.forEach((domNode) => {
-			this.editClass = this.applyDomNodeClasses(domNode,{
+			editClass = this.applyDomNodeClasses(domNode,{
 				oldClassString: this.editClass || ""
 			});
 		});
+		this.editClass = editClass;
 	};
 
 	/*
