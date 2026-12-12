@@ -239,8 +239,11 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 	
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
-		this.editClass = this.applyDomNodeClasses(this.engine.domNode,{
-			oldClassString: this.editClass || ""
+		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+		domNodes.forEach((domNode) => {
+		this.editClass = this.applyDomNodeClasses(domNode,{
+				oldClassString: this.editClass || ""
+			});
 		});
 	};
 
