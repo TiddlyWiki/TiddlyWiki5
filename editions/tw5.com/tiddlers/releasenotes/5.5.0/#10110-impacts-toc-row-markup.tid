@@ -1,0 +1,42 @@
+title: $:/changenotes/5.5.0/#10110/impacts/toc-row-markup
+changenote: $:/changenotes/5.5.0/#10110
+created: 20260728204719154
+modified: 20261211232813000
+tags: $:/tags/ImpactNote
+description: Expandable table of contents entries render different markup
+impact-type: compatibility-break
+
+The expandable `toc` macros no longer put the chevron button inside the entry link. A button inside a link is invalid HTML and is hard to reach with a screen reader.
+
+Before:
+
+```
+<li class="toc-item">
+	<a class="tc-tiddlylink">
+		<span class="tc-reveal"><button class="tc-btn-invisible tc-popup-keep">...</button></span>
+		<span class="tc-reveal" hidden="true"></span>
+		<span class="tc-toc-caption">...</span>
+	</a>
+	<span class="tc-reveal" hidden="true"></span>
+</li>
+```
+
+After:
+
+```
+<li class="toc-item">
+	<div class="tc-toc-item-row">
+		<button class="tc-btn-invisible tc-popup-keep tc-toc-chevron" aria-expanded="false">...</button>
+		<a class="tc-tiddlylink tc-toc-link"><span id="..."><span class="tc-toc-caption">...</span></span></a>
+	</div>
+</li>
+```
+
+Custom CSS that targets `.toc-item > a`, `.tc-reveal` or the blank placeholder `button` no longer matches. Use these classes instead:
+
+* `tc-toc-item-row` for the row holding the chevron and the link
+* `tc-toc-link` for the entry link
+* `tc-toc-chevron` for the expand/collapse button
+* `tc-toc-chevron-blank` for the placeholder of an entry without children, now a `span`
+
+The core theme and the menubar plugin render as before. A wiki that overrides `$:/core/macros/toc` with the old markup keeps its tabbed table of contents styling.
