@@ -354,5 +354,33 @@ describe("Edit-text widget (attribute propagation and value handling)", function
 			var fresh = findEditTextWidget(w.root);
 			expect(fresh.engine.domNode.className).toBe("second-class");
 		});
+
+		// manual: render <$edit-text tiddler="T" class={{ClassSrc}}/> with the
+		// editor toolbar shown and change ClassSrc's text. The <iframe> should get the new class.
+		it("updates the class of the framed engine's iframe", function() {
+			if(!$tw.browser) { pending("browser-only: requires a real iframe - run in browser"); return; }
+			var Widget = require("$:/core/modules/widgets/widget.js").widget;
+			var wiki = makeWiki([
+				{title: "T", text: "body"},
+				{title: "ClassSrc", text: "first-class"}
+			]);
+			// A child widget shows the toolbar, which selects the framed engine
+			var parser = wiki.parseText("text/vnd.tiddlywiki",'<$edit-text tiddler="T" class={{ClassSrc}}><$text text="toolbar"/></$edit-text>');
+			var root = new Widget({type: "widget", children: parser.tree},{wiki: wiki, document: document});
+			// The iframe only gets a contentWindow inside the document
+			var wrapper = document.createElement("div");
+			document.body.appendChild(wrapper);
+			try {
+				root.render(wrapper,null);
+				var iframe = findEditTextWidget(root).engine.iframeNode;
+				expect(iframe).toBeDefined();
+				expect(iframe.className).toBe("first-class");
+				wiki.addTiddler({title: "ClassSrc", text: "second-class"});
+				refresh(root,wrapper,["ClassSrc"]);
+				expect(iframe.className).toBe("second-class");
+			} finally{
+				wrapper.remove();
+			}
+		});
 	});
 });
