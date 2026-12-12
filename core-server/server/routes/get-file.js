@@ -24,12 +24,12 @@ exports.handler = function(request,response,state) {
 		filename = path.resolve(baseFilename,suppliedFilename),
 		extension = path.extname(filename);
 	// Check that the filename is inside the wiki files folder
-	if(path.relative(baseFilename,filename).indexOf("..") === 0) {
-		return state.sendResponse(404,{"Content-Type": "text/plain"},"File '" + suppliedFilename + "' not found");
+	if(!$tw.utils.isInsideDirectory(baseFilename,suppliedFilename)) {
+		return state.sendResponse(404,{"Content-Type": "text/plain"},"File not found");
 	}
 	fs.stat(filename, function(err, stats) {
 		if(err) {
-			return state.sendResponse(404,{"Content-Type": "text/plain"},"File '" + suppliedFilename + "' not found");
+			return state.sendResponse(404,{"Content-Type": "text/plain"},"File not found");
 		} else {
 			var type = ($tw.config.fileExtensionInfo[extension] ? $tw.config.fileExtensionInfo[extension].type : "application/octet-stream"),
 				responseHeaders = {
