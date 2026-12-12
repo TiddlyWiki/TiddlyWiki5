@@ -241,7 +241,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
 		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
 		domNodes.forEach((domNode) => {
-		this.editClass = this.applyDomNodeClasses(domNode,{
+			this.editClass = this.applyDomNodeClasses(domNode,{
 				oldClassString: this.editClass || ""
 			});
 		});
