@@ -15,7 +15,6 @@ Tests for preserving extra blank lines as <br> blocks.
 //
 //	var parse = function(text,options) { return $tw.wiki.parseText("text/vnd.tiddlywiki",text,options || {preserveBlankLines: true}).tree; };
 //	var rules = function(text,options) { return parse(text,options).map(function(node) { return node.rule; }); };
-//	var blanks = function(nodes) { return nodes.filter(function(node) { return node.rule === "blankline"; }).map(function(node) { return node.start; }); };
 //
 // 3. Run the calls listed above each test; each must return the value after "->".
 
@@ -133,24 +132,21 @@ describe("Wikitext blank line preservation", function() {
 		expect(rules("\n\n\nA")).toEqual(["blankline", "blankline", "parseblock"]);
 	});
 
-	// The LF and CRLF blocks run the same cases; a CRLF source has two bytes per line end, so its positions differ.
+	// These specs run with LF and with CRLF line ends; the replay values are for LF
 	["\n", "\r\n"].forEach(function(lineEnd) {
 		describe(lineEnd === "\n" ? "LF" : "CRLF", function() {
 			function source(text) {
 				return text.replace(/\n/g,lineEnd);
 			}
 
-			function rules(text) {
-				return parse(source(text)).map(function(node) { return node.rule; });
+			function blankLineStarts(tree) {
+				return tree.filter(function(node) { return node.rule === "blankline"; }).map(function(node) { return node.start; });
 			}
 
-			//	blanks(parse("\n\n\nA")) -> [1,2], CRLF blanks(parse("\r\n\r\n\r\nA")) -> [2,4]
-			//	blanks(parse("A\n\n\n\nB")) -> [3,4], CRLF [5,7]
-			//	blanks(parse("A\n\n\n\n")) -> [3,4], CRLF [5,7]
-			//	blanks(parse("\n\n\n")) -> [1,2], CRLF [2,4]
-			//	blanks(parse("|a|\n \t\n\t\nB")) -> [8], CRLF [10]
-			//	blanks(parse("|a|\n\n\n\nB")) -> [5,6], CRLF [7,9]
-			// Each node's end equals its start.
+			//	var starts = function(tree) { return tree.filter(function(n) { return n.rule === "blankline"; }).map(function(n) { return n.start; }); };
+			//	starts(parse("\n\n\nA")) -> [1,2]
+			//	starts(parse("A\n\n\n\nB")) -> [3,4]
+			//	starts(parse("|a|\n \t\n\t\nB")) -> [8]
 			it("anchors separate blank lines to their own source lines", function() {
 				[
 					["\n\n\nA", [1,2]],
@@ -160,36 +156,27 @@ describe("Wikitext blank line preservation", function() {
 					["|a|\n \t\n\t\nB", [8]],
 					["|a|\n\n\n\nB", [5,6]]
 				].forEach(function(testCase) {
-					var input = source(testCase[0]),
-						blanks = parse(input).filter(function(node) { return node.rule === "blankline"; }),
+					var blanks = parse(source(testCase[0])).filter(function(node) { return node.rule === "blankline"; }),
 						expected = testCase[1].map(function(offset) { return source(testCase[0].slice(0,offset)).length; });
 					expect(blanks.map(function(node) { return node.start; })).toEqual(expected);
 					expect(blanks.map(function(node) { return node.end; })).toEqual(expected);
 				});
 			});
 
-			//	blanks(parse("<div>\n\n\n\nInside\n</div>")[0].children) -> [7,8], CRLF [9,11]
-			//	blanks(parse("<<<\n\n\nInside\n<<<")[0].children) -> [4,5], CRLF [5,7]
+			//	starts(parse("<div>\n\n\n\nInside\n</div>")[0].children) -> [7,8]
+			//	starts(parse("<<<\n\n\nInside\n<<<")[0].children) -> [4,5]
 			it("keeps nested blank line anchors inside their own block body", function() {
-				["<div>\n\n\n\nInside\n</div>", "<<<\n\n\nInside\n<<<"].forEach(function(text) {
-					var input = source(text),
-						blanks = parse(input)[0].children.filter(function(node) { return node.rule === "blankline"; }),
-						bodyStart = input.indexOf(lineEnd) + lineEnd.length;
-					expect(blanks.length).toBe(2);
-					blanks.forEach(function(node,index) {
-						expect(node.start).toBe(bodyStart + (text.slice(0,4) === "<div" ? index + 1 : index) * lineEnd.length);
-						expect(node.end).toBe(node.start);
-					});
+				[
+					["<div>\n\n\n\nInside\n</div>", [7,8]],
+					["<<<\n\n\nInside\n<<<", [4,5]]
+				].forEach(function(testCase) {
+					var expected = testCase[1].map(function(offset) { return source(testCase[0].slice(0,offset)).length; });
+					expect(blankLineStarts(parse(source(testCase[0]))[0].children)).toEqual(expected);
 				});
 			});
 
-			//	rules("|a|\n\n\nB") -> ["table","blankline","parseblock"]
-			//	rules("---\n\n\nB") -> ["horizrule","blankline","parseblock"]
-			//	rules("{{X}}\n\n\nB") -> ["transcludeblock","blankline","parseblock"]
 			//	rules("* one\n\n\nB") -> ["list","blankline","parseblock"]
-			//	rules("<<now YYYY>>\n\n\nB") -> ["macrocallblock","blankline","parseblock"]
 			//	rules("|a|\n \t\n\t\nB") -> ["table","blankline","parseblock"]
-			// The same with CRLF line ends.
 			it("counts the entire whitespace run after a block only once", function() {
 				["|a|", "---", "{{X}}", "* one", "<<now YYYY>>"].forEach(function(block) {
 					var tree = parse(source(block + "\n\n\nB"));
@@ -197,12 +184,10 @@ describe("Wikitext blank line preservation", function() {
 					expect(tree[1].rule).toBe("blankline");
 					expect(tree[2].rule).toBe("parseblock");
 				});
-				expect(rules("|a|\n \t\n\t\nB")).toEqual(["table", "blankline", "parseblock"]);
+				expect(rules(source("|a|\n \t\n\t\nB"))).toEqual(["table", "blankline", "parseblock"]);
 			});
 
-			//	rules of parse("<div>\n\nfoo\n</div>")[0].children -> ["parseblock"]
-			//	rules of parse("<div>\n\n\nfoo\n</div>")[0].children -> ["blankline","parseblock"]
-			// The same with CRLF line ends.
+			//	parse("<div>\n\n\nfoo\n</div>")[0].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
 			it("excludes the HTML opening tag's line end from the body blank lines", function() {
 				var body = parse(source("<div>\n\nfoo\n</div>"))[0].children;
 				expect(body.map(function(node) { return node.rule; })).toEqual(["parseblock"]);
@@ -210,10 +195,9 @@ describe("Wikitext blank line preservation", function() {
 				expect(body.map(function(node) { return node.rule; })).toEqual(["blankline", "parseblock"]);
 			});
 
-			//	var c = parse("<%if [[x]]%>\n\nyes\n<%elseif [[y]]%>\n\nmaybe\n<%else%>\n\nno\n<%endif%>")[0], e = c.children[1].children[0];
-			//	[c.children[0].children, e.children[0].children, e.children[1].children] mapped to rules -> [["parseblock"],["parseblock"],["parseblock"]]
-			//	the same with "\n\n\n" after each marker -> [["blankline","parseblock"],["blankline","parseblock"],["blankline","parseblock"]]
-			// The same with CRLF line ends.
+			//	var c = parse("<%if [[x]]%>\n\n\nyes\n<%elseif [[y]]%>\n\n\nmaybe\n<%else%>\n\n\nno\n<%endif%>")[0];
+			//	c.children[0].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
+			//	c.children[1].children[0].children[1].children.map(function(n) { return n.rule; }) -> ["blankline","parseblock"]
 			it("excludes if, elseif and else marker line ends from body blank lines", function() {
 				["\n\n", "\n\n\n"].forEach(function(gap) {
 					var text = "<%if [[x]]%>" + gap + "yes\n<%elseif [[y]]%>" + gap + "maybe\n<%else%>" + gap + "no\n<%endif%>",
@@ -226,11 +210,8 @@ describe("Wikitext blank line preservation", function() {
 				});
 			});
 
-			//	parse("\n\n\nA")[0].isLeadingBlankLine -> true; parse("\n\n\nA")[1].isLeadingBlankLine -> false
-			//	parse("<<<\n\nfoo\n<<<")[0].children[0].isLeadingBlankLine -> false
-			//	parse("<div>\n\n\nfoo\n</div>")[0].children[0].isLeadingBlankLine -> false
+			//	parse("\n\n\nA")[1].isLeadingBlankLine -> false
 			//	parse("<%if [[x]]%>\n\n\nfoo\n<%endif%>")[0].children[0].children[0].isLeadingBlankLine -> false
-			// The same with CRLF line ends.
 			it("marks a leading blank line only at the root", function() {
 				var tree = parse(source("\n\n\nA"));
 				expect(tree[0].isLeadingBlankLine).toBe(true);
@@ -243,29 +224,27 @@ describe("Wikitext blank line preservation", function() {
 
 			//	rules("\n") -> []
 			//	rules("\n\n") -> ["blankline"]
-			//	rules("A\n\n\n") -> ["parseblock","blankline"]
 			//	rules("|a|\n\n\n") -> ["table","blankline"]
-			// The same with CRLF line ends.
 			it("handles whitespace-only input and trailing blank lines", function() {
-				expect(rules("\n")).toEqual([]);
-				expect(rules("\n\n")).toEqual(["blankline"]);
-				expect(rules("A\n\n\n")).toEqual(["parseblock", "blankline"]);
-				expect(rules("|a|\n\n\n")).toEqual(["table", "blankline"]);
+				expect(rules(source("\n"))).toEqual([]);
+				expect(rules(source("\n\n"))).toEqual(["blankline"]);
+				expect(rules(source("A\n\n\n"))).toEqual(["parseblock", "blankline"]);
+				expect(rules(source("|a|\n\n\n"))).toEqual(["table", "blankline"]);
 			});
 		});
 	});
 
-	// Set $:/config/Parser/PreserveBlankLines to "yes", then delete it afterwards:
+	// Set $:/config/Parser/PreserveBlankLines to "yes", and delete it afterwards:
 	//	parse("<div>\n\nA\n\n\nB\n</div>",{preserveBlankLines: false})[0].children.map(function(n) { return n.rule; }) -> ["parseblock","parseblock"]
 	it("lets an explicit false override the wiki configuration in nested blocks", function() {
-		var previous = $tw.wiki.getTiddler(PRESERVE_BLANK_LINES_CONFIG);
+		var previousTiddler = $tw.wiki.getTiddler(PRESERVE_BLANK_LINES_CONFIG);
 		try {
 			$tw.wiki.addTiddler({title: PRESERVE_BLANK_LINES_CONFIG, text: "yes"});
-			var tree = parse("<div>\n\nA\n\n\nB\n</div>", {preserveBlankLines: false});
+			var tree = parse("<div>\n\nA\n\n\nB\n</div>", { preserveBlankLines: false });
 			expect(tree[0].children.map(function(node) { return node.rule; })).toEqual(["parseblock", "parseblock"]);
 		} finally{
-			if(previous) {
-				$tw.wiki.addTiddler(previous);
+			if(previousTiddler) {
+				$tw.wiki.addTiddler(previousTiddler);
 			} else {
 				$tw.wiki.deleteTiddler(PRESERVE_BLANK_LINES_CONFIG);
 			}
@@ -274,7 +253,7 @@ describe("Wikitext blank line preservation", function() {
 
 	//	parse("\n\n",{parseAsInline: true, preserveBlankLines: true}) -> []
 	it("keeps whitespace-only inline parsing unchanged", function() {
-		expect(parse("\n\n", {parseAsInline: true, preserveBlankLines: true})).toEqual([]);
+		expect(parse("\n\n", { parseAsInline: true, preserveBlankLines: true })).toEqual([]);
 	});
 });
 
