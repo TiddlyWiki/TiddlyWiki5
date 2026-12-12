@@ -292,13 +292,36 @@ html button.doc-link-badge:hover, html a.doc-link-badge:hover {
 	}
 }
 
+/* Separate example output that ends in a macro or widget block from the text after it; wikitext lists, without a class attribute, keep their own margin */
+.doc-example > ul[class]:last-child,
+.doc-example > .tc-tagged-draggable-list:last-child,
+.doc-example > .tc-scrollable-demo:last-child,
+.doc-example > input:last-child {
+	margin-bottom: 1em;
+}
+
+/* The draggable list is a span holding blocks; as an inline box it would ignore the margin above */
+.doc-example > .tc-tagged-draggable-list:last-child {
+	display: block;
+}
+
+/* A checklist with sublists: no bullets, categories at the left edge */
+.doc-checkbox-tree,
+.doc-checkbox-tree ul {
+	list-style: none;
+}
+
+.doc-checkbox-tree {
+	padding-left: 0;
+}
+
 /* A release banner floats beside its credit text */
 .doc-banner-image {
 	float: left;
 	margin-right: 0.5em;
 }
 
-/* Below a banner paragraph whose credit is shorter than the image, start under the image */
+/* When the credit is shorter than the banner image, start the text after it under the image */
 .doc-banner-clear {
 	clear: both;
 }
