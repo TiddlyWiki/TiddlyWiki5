@@ -291,6 +291,18 @@ html button.doc-link-badge:hover, html a.doc-link-badge:hover {
 		<<box-shadow "1px 1px 6px rgba(0, 0, 0, 0.6)">>
 	}
 }
+
+/* A release banner floats beside its credit text */
+.doc-banner-image {
+	float: left;
+	margin-right: 0.5em;
+}
+
+/* Below a banner paragraph whose credit is shorter than the image, start under the image */
+.doc-banner-clear {
+	clear: both;
+}
+
 .doc-github-contributors {
 	list-style: none;
 	display: flex;
