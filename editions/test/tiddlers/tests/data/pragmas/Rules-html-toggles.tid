@@ -1,0 +1,73 @@
+title: Pragmas/Rules-html-toggles
+description: rules pragma toggles html elements and widgets separately
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+{{ExceptElement}}
+
+{{ExceptWidget}}
+
+{{OnlyElement}}
+
+{{OnlyWidget}}
+
+{{ExceptHtml}}
+
+{{ExceptElementBlock}}
+
+{{ExceptWidgetBlock}}
+
+{{NoPragma}}
++
+title: ExceptElement
+
+\rules except html.element
+<span>element</span> <$text text="widget"/>
++
+title: ExceptWidget
+
+\rules except html.widget
+<span>element</span> <$text text="widget"/>
++
+title: OnlyElement
+
+\rules only html.element
+<span>element</span> <$text text="widget"/>
++
+title: OnlyWidget
+
+\rules only html.widget
+<span>element</span> <$text text="widget"/>
++
+title: ExceptHtml
+
+\rules except html
+<span>element</span> <$text text="widget"/>
++
+title: ExceptElementBlock
+
+\rules except html.element
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: ExceptWidgetBlock
+
+\rules except html.widget
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: NoPragma
+
+<span>element</span> <$text text="widget"/>
++
+title: ExpectedResult
+
+<p>&lt;span&gt;element&lt;/span&gt; widget</p><p><span>element</span> &lt;$text text="widget"/&gt;</p><p><span>element</span> &lt;$text text="widget"/&gt;</p><p>&lt;span&gt;element&lt;/span&gt; widget</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p>&lt;div&gt;</p>widget<p>&lt;/div&gt;</p><div><p>&lt;$text text="widget"/&gt;</p></div><p><span>element</span> widget</p>

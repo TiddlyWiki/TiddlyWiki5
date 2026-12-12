@@ -19,7 +19,16 @@ default="enable">
 \define rules(type,Type)
 \whitespace trim
 <$list filter="[wikiparserrules[$type$]]" variable="rule">
+<dd>
+<<toggle $Type$>>
+<% if [<rule>wikiparsertoggles[]] %>
+<dl>
+<$list filter="[<rule>wikiparsertoggles[]]" variable="rule">
 <dd><<toggle $Type$>></dd>
+</$list>
+</dl>
+<% endif %>
+</dd>
 </$list>
 \end
 \whitespace trim

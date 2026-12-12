@@ -1,0 +1,8 @@
+title: $:/changenotes/5.5.0/html-element-widget-toggles
+description: HTML elements and widgets can be switched off individually
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+
+The names `html.element` and `html.widget` can be used in the `\rules` pragma and in the `$:/config/WikiParserRules/` settings to switch off plain HTML elements or widgets without affecting the other. The name `html` continues to mean both.
