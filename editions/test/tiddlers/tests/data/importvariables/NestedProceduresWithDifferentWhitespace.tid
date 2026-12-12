@@ -1,0 +1,37 @@
+title: ImportVariables/Procedures/NestedWithDifferentWhitespace
+description: Import nested procedures defined with different whitespace settings
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import OuterDefinitions
+\import InnerDefinitions
+<<outer>>
++
+title: OuterDefinitions
+
+\whitespace trim
+
+\procedure outer()
+Outer first line
+<<inner>>
+Outer last line
+\end
++
+title: InnerDefinitions
+
+\whitespace notrim
+
+\procedure inner()
+  Inner first line
+
+    Inner second line
+\end
++
+title: ExpectedResult
+
+<p>Outer first line  Inner first line
+
+    Inner second lineOuter last line</p>

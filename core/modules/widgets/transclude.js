@@ -291,7 +291,7 @@ TranscludeWidget.prototype.parseTransclusionTarget = function(parseAsInline) {
 					if(variableInfo.isCacheable && srcVariable[cacheKey]) {
 						parser = srcVariable[cacheKey];
 					} else {
-						parser = this.wiki.parseText(this.transcludeType,variableInfo.text || "",{parseAsInline: parseAsInline, configTrimWhiteSpace: srcVariable && srcVariable.configTrimWhiteSpace});
+						parser = this.wiki.parseText(this.transcludeType,variableInfo.text || "",{parseAsInline: parseAsInline, configTrimWhiteSpace: srcVariable && srcVariable.configTrimWhiteSpace, hasExplicitWhitespaceSetting: srcVariable && srcVariable.hasExplicitWhitespaceSetting});
 						if(variableInfo.isCacheable) {
 							srcVariable[cacheKey] = parser;
 						}

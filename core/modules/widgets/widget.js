@@ -99,7 +99,8 @@ Widget.prototype.setVariable = function(name,value,params,isMacroDefinition,opti
 		isFunctionDefinition: !!options.isFunctionDefinition,
 		isProcedureDefinition: !!options.isProcedureDefinition,
 		isWidgetDefinition: !!options.isWidgetDefinition,
-		configTrimWhiteSpace: !!options.configTrimWhiteSpace
+		configTrimWhiteSpace: !!options.configTrimWhiteSpace,
+		hasExplicitWhitespaceSetting: !!options.hasExplicitWhitespaceSetting
 	};
 };
 

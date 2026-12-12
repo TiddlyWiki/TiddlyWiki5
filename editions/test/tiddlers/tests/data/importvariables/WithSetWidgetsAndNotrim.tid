@@ -1,0 +1,23 @@
+title: ImportVariables/WithSetWidgetsAndNotrim
+description: Import set widgets from a tiddler with explicit whitespace notrim
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Definitions
+<$text text=<<one>>/>,<$text text=<<two>>/>,<$text text=<<three>>/>
++
+title: Definitions
+
+\whitespace notrim
+<$set name="one" value="elephant">
+  <$set name="two" value="giraffe">
+    <$set name="three" value="rhinoceros">
+    </$set>
+  </$set>
+</$set>
++
+title: ExpectedResult
+
+<p>elephant,giraffe,rhinoceros</p>
