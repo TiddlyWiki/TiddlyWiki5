@@ -570,7 +570,20 @@ describe("Checkbox widget", function() {
 			}
 		});
 	});
-    
+
+	// Browser repro: <$checkbox tiddler="TiddlerOne" tag="Done"/> on a tiddler without tags, then edit its text
+	it("tag mode stays unchecked, not indeterminate, when a tiddler without tags changes", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "TiddlerOne", text: "before"});
+		var widgetNode = createWidgetNode(parseText('<$checkbox tiddler="TiddlerOne" tag="Done"/>',wiki),wiki);
+		renderWidgetNode(widgetNode);
+		var widget = findNodeOfType("checkbox",widgetNode);
+		wiki.addTiddler({title: "TiddlerOne", text: "after"});
+		widgetNode.refresh({TiddlerOne: {modified: true}});
+		expect(widget.getValue()).toBe(false);
+		expect(widget.inputDomNode.indeterminate).toBe(false);
+	});
+
 });
     
     
