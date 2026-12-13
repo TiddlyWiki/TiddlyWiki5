@@ -4,12 +4,11 @@ created: 20261213180004000
 modified: 20261213180004000
 tags: $:/tags/ImpactNote
 impact-type: compatibility-break
-description: Imports now pick up definitions that were silently skipped before, so they can override definitions of the same name.
+description: Imports now pick up `$set` widgets that were silently skipped before, so they can override definitions of the same name.
 
-Up to 5.4.x an import stopped at the first whitespace, inline comment or `\import` between definitions, and dropped everything after it without an error. From 5.5.0 those definitions are imported.
+Up to 5.4.x an import stopped at the first whitespace or inline comment between `$set` widgets, and dropped everything after it without an error. From 5.5.0 those widgets are imported.
 
 A wiki can therefore see a different value for a name defined more than once:
 
-* A `$set` widget after indentation, or a definition after an `\import`, now overrides an earlier definition of the same name
-* A tiddler tagged <<tag "$:/tags/Global">> or <<tag "$:/tags/Macro">> that contains `\import` now contributes its definitions, and the names it imports, to every tiddler
+* A `$set` widget after indentation now overrides an earlier definition of the same name
 * A `\define`, `\procedure`, `\function` or `\widget` imported after a `$set` widget of the same name now wins over the `$set` widget
