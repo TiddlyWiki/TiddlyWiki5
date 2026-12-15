@@ -1,0 +1,10 @@
+change-category: widget
+change-type: enhancement
+description: Extend tm-full-screen widget message to support a selector parameter
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#XXX - Extend tm-full-screen widget message
+
+The `tm-full-screen` message now supports an optional `selector` parameter to specify which DOM element should be displayed in fullscreen mode. If omitted, the document element is used as before.
