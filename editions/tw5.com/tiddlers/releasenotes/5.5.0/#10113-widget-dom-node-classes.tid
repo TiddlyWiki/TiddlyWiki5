@@ -2,11 +2,10 @@ change-category: widget
 change-type: bugfix
 description: Widgets keep dynamically added DOM classes when their class attribute changes
 github-contributors: saqimtiaz
-github-links:
+github-links:https://github.com/TiddlyWiki/TiddlyWiki5/issues/10113
 release: 5.5.0
 tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/#XXXX
-
 
 Changing the `class` attribute of a widget now preserves classes that were added to its DOM node at runtime.
 
