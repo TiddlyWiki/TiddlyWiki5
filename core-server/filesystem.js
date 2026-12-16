@@ -229,8 +229,8 @@ Make a widget with the global macros available to it
 */
 exports.makeGlobalsImportWidget= function(wiki) {
 	let widget = wiki.makeWidget({tree: [
-		wiki.makeImportVariablesParseTreeNode(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""),[{type: "widget", children: []}])
-	]},{});
+				wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+			]});
 	widget.render($tw.fakeDocument.createElement("div"),null);
 	return widget.children[0].children[0];
 };

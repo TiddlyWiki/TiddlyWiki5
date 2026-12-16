@@ -10,7 +10,7 @@ Extension methods for the $tw.Tiddler object (constructor and methods required a
 "use strict";
 
 exports.hasTag = function(tag) {
-	return this.fields.tags && this.fields.tags.indexOf(tag) !== -1;
+	return !!this.fields.tags && this.fields.tags.includes(tag);
 };
 
 exports.isPlugin = function() {

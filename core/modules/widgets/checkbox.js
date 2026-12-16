@@ -323,7 +323,7 @@ CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 		if(changedTiddlers[this.checkboxTitle]) {
 			var isChecked = this.getValue();
 			this.inputDomNode.checked = !!isChecked;
-			this.inputDomNode.indeterminate = (isChecked === undefined);
+			this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
 			refreshed = true;
 			if(isChecked) {
 				$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
