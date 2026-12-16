@@ -85,7 +85,9 @@ SelectWidget.prototype.handleChangeEvent = function(event) {
 		var value = this.getSelectValues();
 		value = $tw.utils.stringifyList(value);
 	}
-	this.wiki.setText(this.selectTitle,this.selectField,this.selectIndex,value);
+	this.wiki.setText(this.selectTitle,this.selectField,this.selectIndex,value,{
+		suppressTimestamp: this.selectTimestamp === "no"
+	});
 	// Trigger actions
 	if(this.selectActions) {
 		this.invokeActionString(this.selectActions,this,event);
@@ -181,6 +183,7 @@ SelectWidget.prototype.execute = function() {
 	this.selectTooltip = this.getAttribute("tooltip");
 	this.selectFocus = this.getAttribute("focus");
 	this.isDisabled = this.getAttribute("disabled","no");
+	this.selectTimestamp = this.getAttribute("timestamp","yes");
 	// Make the child widgets
 	this.makeChildWidgets();
 };
@@ -198,6 +201,9 @@ SelectWidget.prototype.refresh = function(changedTiddlers) {
 		if(changedAttributes.class) {
 			this.selectClass = this.getAttribute("class");
 			this.getSelectDomNode().setAttribute("class",this.selectClass); 
+		}
+		if(changedAttributes.timestamp) {
+			this.selectTimestamp = this.getAttribute("timestamp","yes");
 		}
 		this.assignAttributes(this.getSelectDomNode(),{
 			changedAttributes: changedAttributes,

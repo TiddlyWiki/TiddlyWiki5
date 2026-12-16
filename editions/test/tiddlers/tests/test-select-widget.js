@@ -59,6 +59,19 @@ describe("Select widget", function() {
 		return null;
 	}
 
+	// Find the widget instance (as opposed to its DOM node), so tests can call
+	// handleChangeEvent the same way the change listener registered in render() does.
+	function findSelectWidget(node) {
+		if(node.parseTreeNode && node.parseTreeNode.type === "select") return node;
+		if(node.children) {
+			for(var i = 0; i < node.children.length; i++) {
+				var found = findSelectWidget(node.children[i]);
+				if(found) return found;
+			}
+		}
+		return null;
+	}
+
 	function selectedFlags(parent) {
 		var result = [];
 		for(var i = 0; i < parent.children.length; i++) {
@@ -139,6 +152,85 @@ describe("Select widget", function() {
 		refreshWidgetNode(widgetNode,wrapper,["Picks"]);
 		expect(selectedFlags(select.children[0])).toEqual([false,true]);
 		expect(selectedFlags(select.children[1])).toEqual([true,false]);
+	});
+
+	// https://github.com/TiddlyWiki/TiddlyWiki5/issues/10101
+	describe("timestamp attribute",function() {
+
+		var MODIFIED = "20240101000000000";
+
+		// Render a select bound to the given field, point the <select> at the new
+		// value and fire the change handler that render() registers as listener.
+		function selectValue(wiki,widgetText,value) {
+			var widgetNode = createWidgetNode(parseText(widgetText,wiki),wiki);
+			var wrapper = renderWidgetNode(widgetNode);
+			findSelectDom(wrapper).value = value;
+			findSelectWidget(widgetNode).handleChangeEvent({});
+			return widgetNode;
+		}
+
+		it("updates modified when the attribute is absent",function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddlers([{title: "Status", myfield: "old", modified: MODIFIED}]);
+			var before = wiki.getTiddler("Status").fields.modified;
+			selectValue(wiki,"<$select tiddler='Status' field='myfield'><option value='new'>new</option></$select>","new");
+			var tiddler = wiki.getTiddler("Status");
+			expect(tiddler.fields.myfield).toBe("new");
+			// The default is "yes", so the modification timestamp is refreshed.
+			expect(tiddler.fields.modified).not.toEqual(before);
+		});
+
+		it("preserves modified when the attribute is no",function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddlers([{title: "Status", myfield: "old", modified: MODIFIED}]);
+			var before = wiki.getTiddler("Status").fields.modified;
+			selectValue(wiki,"<$select tiddler='Status' field='myfield' timestamp='no'><option value='new'>new</option></$select>","new");
+			var tiddler = wiki.getTiddler("Status");
+			expect(tiddler.fields.myfield).toBe("new");
+			expect(tiddler.fields.modified).toEqual(before);
+		});
+
+		it("leaves creator and created untouched for a new tiddler when the attribute is no",function() {
+			var wiki = $tw.test.wiki();
+			selectValue(wiki,"<$select tiddler='Fresh' field='myfield' timestamp='no'><option value='new'>new</option></$select>","new");
+			var tiddler = wiki.getTiddler("Fresh");
+			expect(tiddler.fields.myfield).toBe("new");
+			expect(tiddler.fields.created).toBeUndefined();
+			expect(tiddler.fields.creator).toBeUndefined();
+		});
+
+		it("still fires the actions attribute when the attribute is no",function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddlers([{title: "Status", myfield: "old"}]);
+			selectValue(wiki,
+				"<$select tiddler='Status' field='myfield' timestamp='no' actions='<$action-setfield $tiddler=\"Log\" $field=\"text\" $value=\"fired\"/>'>" +
+				"<option value='new'>new</option></$select>","new");
+			expect(wiki.getTiddler("Log").fields.text).toBe("fired");
+		});
+
+		it("switches behaviour when the attribute changes on refresh",function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddlers([
+				{title: "Status", myfield: "old", modified: MODIFIED},
+				{title: "Toggle", text: "no"}
+			]);
+			var before = wiki.getTiddler("Status").fields.modified;
+			var widgetNode = selectValue(wiki,
+				"<$select tiddler='Status' field='myfield' timestamp={{Toggle!!text}}>" +
+				"<option value='a'>a</option><option value='b'>b</option></$select>","a");
+			expect(wiki.getTiddler("Status").fields.modified).toEqual(before);
+			// Flip the tiddler that drives the attribute, then refresh and select again.
+			wiki.addTiddler({title: "Toggle", text: "yes"});
+			wiki.addTiddlers([{title: "Status", myfield: "a", modified: MODIFIED}]);
+			refreshWidgetNode(widgetNode,null,["Status","Toggle"]);
+			var widget = findSelectWidget(widgetNode);
+			widget.getSelectDomNode().value = "b";
+			widget.handleChangeEvent({});
+			var tiddler = wiki.getTiddler("Status");
+			expect(tiddler.fields.myfield).toBe("b");
+			expect(tiddler.fields.modified).not.toEqual(before);
+		});
+
 	});
 
 });
