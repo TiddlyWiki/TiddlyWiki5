@@ -224,39 +224,15 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 	});
 };
 
-function hasNonEmptyFilters(filters) {
-	if(!filters || !filters.length) {
-		return false;
-	}
-	for(var i = 0; i < filters.length; i++) {
-		if(filters[i] && $tw.utils.trim(filters[i]) !== "") {
-			return true;
-		}
-	}
-	return false;
-}
-
 /*
-Return a widget with the global macros available to it. The widget is kept in wiki.globalsImportWidget
-and only rebuilt when the tiddlers that define the globals change
+Make a widget with the global macros available to it
 */
-exports.getGlobalsImportWidget = function(wiki) {
-	// The global cache is cleared on every change to the store, so the check below runs once per change
-	return wiki.getGlobalCache("globalsImportWidget",function() {
-		// A tiddler object is replaced whenever the tiddler changes, so comparing objects detects any change
-		var tiddlers = wiki.filterTiddlers(wiki.getTiddlerText("$:/core/config/GlobalImportFilter","")).map(function(title) {
-				return wiki.getTiddler(title);
-			}),
-			cached = wiki.globalsImportWidget;
-		if(!cached || !$tw.utils.isArrayEqual(cached.tiddlers,tiddlers)) {
-			var widget = wiki.makeWidget({tree: [
-				wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter","indirect",[{type: "widget", children: []}])
-			]});
-			widget.render($tw.fakeDocument.createElement("div"),null);
-			cached = wiki.globalsImportWidget = {tiddlers: tiddlers, widget: widget.children[0].children[0]};
-		}
-		return cached.widget;
-	});
+exports.makeGlobalsImportWidget= function(wiki) {
+	let widget = wiki.makeWidget({tree: [
+		wiki.makeImportVariablesParseTreeNode(wiki.getTiddlerText("$:/core/config/GlobalImportFilter",""),[{type: "widget", children: []}])
+	]},{});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	return widget.children[0].children[0];
 };
 
 /*
@@ -274,6 +250,19 @@ Options include:
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
+
+	function hasNonEmptyFilters(filters) {
+		if (!filters || !filters.length) {
+			return false;
+		}
+		for (const filter of filters) {
+			if (filter && filter.trim() !== "") {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	var fileInfo = {}, metaExt,
 		hasExtFilters = hasNonEmptyFilters(options.extFilters),
 		hasPathFilters = hasNonEmptyFilters(options.pathFilters);
@@ -282,7 +271,7 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	var widget = options.widget;
 	function getWidget() {
 		if(!widget && options.wiki) {
-			widget = $tw.utils.getGlobalsImportWidget(options.wiki);
+			widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
 		}
 		return widget;
 	}
@@ -374,9 +363,9 @@ Options include:
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
-	if(options.wiki && hasNonEmptyFilters(options.extFilters)) {
+	if(options.extFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available
-		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.getGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -406,9 +395,9 @@ exports.generateTiddlerFilepath = function(title,options) {
 		filepath = originalpath.substring(0,originalpath.length - pinnedExt.length);
 	}
 	// Check if any of the pathFilters applies
-	if(!filepath && options.wiki && hasNonEmptyFilters(options.pathFilters)) {
+	if(!filepath && options.pathFilters && options.wiki) {
 		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
-		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.getGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension
