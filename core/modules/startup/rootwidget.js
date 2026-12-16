@@ -127,4 +127,5 @@ exports.startup = function() {
 			}
 		});
 	}
+	$tw.rootWidget.setVariable("tv-timestamp","yes");
 };

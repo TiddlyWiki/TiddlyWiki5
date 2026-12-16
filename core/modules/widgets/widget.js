@@ -890,6 +890,34 @@ Widget.prototype.removeLocalDomNodes = function() {
 };
 
 /*
+Return the timestamp options for writes made by this widget. An explicit $timestamp attribute takes priority over the tv-timestamp variable: any attribute value other than "yes" suppresses timestamps, while the variable only does so when it is "no"
+*/
+Widget.prototype.getTimestampOptions = function() {
+	var attribute = this.getAttribute("$timestamp"),
+		suppress = attribute === undefined ? this.getVariable("tv-timestamp") === "no" : attribute !== "yes";
+	return {
+		suppressTimestamp: this.wiki.isTimestampDisabled() || suppress
+	};
+};
+
+/*
+Pass an explicit $timestamp attribute on to child widgets as the tv-timestamp variable. Must be called before making the child widgets
+*/
+Widget.prototype.setTimestampVariable = function() {
+	if(this.hasParseTreeNodeAttribute("$timestamp")) {
+		this.setVariable("tv-timestamp",this.getAttribute("$timestamp") === "yes" ? "yes" : "no");
+	}
+};
+
+Widget.prototype.getTimestampFields = function() {
+	var options = this.getTimestampOptions();
+	return {
+		creationFields: this.wiki.getCreationFields(options),
+		modificationFields: this.wiki.getModificationFields(options)
+	};
+};
+
+/*
 Invoke the action widgets that are descendents of the current widget.
 */
 Widget.prototype.invokeActions = function(triggeringWidget,event) {
@@ -929,7 +957,7 @@ Widget.prototype.invokeActionString = function(actions,triggeringWidget,event,va
 		widgetNode = this.wiki.makeWidget(parser,{
 			parentWidget: this,
 			document: this.document,
-			variables: variables
+			variables: $tw.utils.extend({},variables,{"tv-timestamp": this.getTimestampOptions().suppressTimestamp ? "no" : "yes"})
 		});
 	var container = this.document.createElement("div");
 	widgetNode.render(container,null);
