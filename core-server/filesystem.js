@@ -229,8 +229,8 @@ Make a widget with the global macros available to it
 */
 exports.makeGlobalsImportWidget= function(wiki) {
 	let widget = wiki.makeWidget({tree: [
-				wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
-			]});
+		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+	]});
 	widget.render($tw.fakeDocument.createElement("div"),null);
 	return widget.children[0].children[0];
 };
@@ -252,11 +252,11 @@ Options include:
 exports.generateTiddlerFileInfo = function(tiddler,options) {
 
 	function hasNonEmptyFilters(filters) {
-		if (!filters || !filters.length) {
+		if(!filters || !filters.length) {
 			return false;
 		}
-		for (const filter of filters) {
-			if (filter && filter.trim() !== "") {
+		for(const filter of filters) {
+			if(filter && filter.trim() !== "") {
 				return true;
 			}
 		}
