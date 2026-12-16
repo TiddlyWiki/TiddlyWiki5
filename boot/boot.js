@@ -48,6 +48,13 @@ $tw.utils.hop = function(object,property) {
 $tw.utils.isArray = (value) => Array.isArray(value);
 
 /*
+Determine if a value is a date, even across VM boundaries
+*/
+$tw.utils.isDate = function(value) {
+	return Object.prototype.toString.call(value) === "[object Date]";
+};
+
+/*
 Check if an array is equal by value and by reference.
 */
 $tw.utils.isArrayEqual = function(array1,array2) {
@@ -123,9 +130,6 @@ $tw.utils.pushTop = function(array,value) {
 	}
 	return array;
 };
-
-/** @deprecated Use instanceof Date instead */
-$tw.utils.isDate = (value) => value instanceof Date;
 
 /** @deprecated Use array iterative methods instead */
 $tw.utils.each = function(object,callback) {
@@ -342,7 +346,8 @@ $tw.utils.pad = function(value,length = 2) {
 
 // Convert a date into UTC YYYYMMDDHHMMSSmmm format
 $tw.utils.stringifyDate = function(value) {
-	return value.getUTCFullYear() +
+	var year = value.getUTCFullYear();
+	return (year < 0 ? "-" : "") + $tw.utils.pad(Math.abs(year),4) +
 			$tw.utils.pad(value.getUTCMonth() + 1) +
 			$tw.utils.pad(value.getUTCDate()) +
 			$tw.utils.pad(value.getUTCHours()) +
@@ -361,8 +366,8 @@ $tw.utils.parseDate = function(value) {
 		}
 		var year = parseInt(value.substr(0,4),10) * negative,
 			d = new Date(Date.UTC(year,
-				parseInt(value.substr(4,2),10)-1,
-				parseInt(value.substr(6,2),10),
+				parseInt(value.substr(4,2)||"01",10)-1,
+				parseInt(value.substr(6,2)||"01",10),
 				parseInt(value.substr(8,2)||"00",10),
 				parseInt(value.substr(10,2)||"00",10),
 				parseInt(value.substr(12,2)||"00",10),
@@ -1105,6 +1110,29 @@ $tw.Tiddler.prototype.isEqual = function(tiddler,excludeFields) {
 	return differences.length === 0;
 };
 
+$tw.Tiddler.prototype.getFieldString = function(field,defaultValue) {
+	var value = this.fields[field];
+	// Check for a missing field
+	if(value === undefined || value === null) {
+		return defaultValue || "";
+	}
+	// Stringify the field with the associated tiddler field module (if any)
+	var fieldModule = $tw.Tiddler.fieldModules[field];
+	if(fieldModule && fieldModule.stringify) {
+		return fieldModule.stringify.call(this,value);
+	} else {
+		return value.toString();
+	}
+};
+
+$tw.Tiddler.prototype.toJSON = function() {
+	let fields = new Object(null);
+	for(const field in this.fields) {
+		fields[field] = this.getFieldString(field);
+	}
+	return fields;
+};
+
 /*
 Register and install the built in tiddler field modules
 */
@@ -1485,6 +1513,63 @@ $tw.Wiki = function(options) {
 		$tw.utils.each(indexers,function(indexer) {
 			indexer.rebuild();
 		});
+	};
+
+	this.updatePluginTiddlers = function(pluginTitle,additions,removals) {
+		var self = this,
+			info = pluginInfo[pluginTitle],
+			hasChanged = false,
+			applyChange = function(title,fields) {
+				var updateDescriptor = {
+					old: {
+						tiddler: self.getTiddler(title),
+						shadow: self.isShadowTiddler(title),
+						exists: self.tiddlerExists(title)
+					}
+				};
+				hasChanged = true;
+				if(fields) {
+					if(!shadowTiddlers[title]) {
+						shadowTiddlerTitles = null;
+					}
+					info.tiddlers[title] = fields;
+					shadowTiddlers[title] = {
+						source: pluginTitle,
+						tiddler: new $tw.Tiddler(fields,{title: title})
+					};
+				} else {
+					delete info.tiddlers[title];
+					delete shadowTiddlers[title];
+					shadowTiddlerTitles = null;
+				}
+				updateDescriptor["new"] = {
+					tiddler: self.getTiddler(title),
+					shadow: self.isShadowTiddler(title),
+					exists: self.tiddlerExists(title)
+				};
+				self.clearCache(title);
+				self.clearGlobalCache();
+				// This is the point of the whole code
+				$tw.utils.each(indexers,function(indexer) {
+					indexer.update(updateDescriptor);
+				});
+				self.enqueueTiddlerEvent(title,!fields,true);
+			};
+		$tw.utils.each(removals,function(title) {
+			if($tw.utils.hop(info.tiddlers,title)) {
+				applyChange(title);
+			}
+		});
+		$tw.utils.each(additions,function(fields) {
+			if(fields && fields.title && JSON.stringify(info.tiddlers[fields.title]) !== JSON.stringify(fields)) {
+				applyChange(fields.title,fields);
+			}
+		});
+		// The plugin tiddler stays current without a change event, which would make startup/plugins.js reload the plugin
+		if(hasChanged && tiddlers[pluginTitle]) {
+			tiddlers[pluginTitle] = new $tw.Tiddler(tiddlers[pluginTitle],{text: JSON.stringify(info,null,$tw.config.preferences.jsonSpaces)});
+			this.clearCache(pluginTitle);
+		}
 	};
 
 	if(this.addIndexersToWiki) {

@@ -8,8 +8,8 @@
 		"tiddlywiki/menubar",
 		"tiddlywiki/railroad",
 		"tiddlywiki/tour",
-		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/markdown"
+		"tiddlywiki/dom-to-image",
+		"tiddlywiki/highlight"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
