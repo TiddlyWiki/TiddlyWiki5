@@ -1964,7 +1964,6 @@ html body.tc-body.tc-single-tiddler-window {
 	color: <<colour tiddler-link-background>>;
 }
 
-/* The checkmark column already indents the caption, so the entry needs less start padding */
 .tc-drop-down a.tc-preview-type-button {
 	<<padding-start 9px>>
 }
@@ -2018,7 +2017,6 @@ html body.tc-body.tc-single-tiddler-window {
 	width: 0.5em;
 }
 
-/* Fixed width column, so entries without a checkmark start at the same x position */
 .tc-drop-down-checkmark {
 	display: inline-block;
 	width: 1.1em;
