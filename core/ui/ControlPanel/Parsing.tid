@@ -4,27 +4,27 @@ caption: {{$:/language/ControlPanel/Parsing/Caption}}
 
 \define lingo-base() $:/language/ControlPanel/Parsing/
 
-\define toggle(Type)
+\procedure flag(Type)
 \whitespace trim
 <$checkbox
-tiddler="""$:/config/WikiParserRules/$Type$/$(rule)$"""
+tiddler=`$:/config/WikiParserRules/$(Type)$/$(rule)$`
 field="text"
 checked="enable"
 unchecked="disable"
 default="enable">
-<span class="tc-small-gap-left"><<rule>></span>
+<span class="tc-small-gap-left"><$text text=<<rule>>/></span>
 </$checkbox>
 \end
 
-\define rules(type,Type)
+\procedure rules(type,Type)
 \whitespace trim
-<$list filter="[wikiparserrules[$type$]]" variable="rule">
+<$list filter="[wikiparserrules<type>]" variable="rule">
 <dd>
-<<toggle $Type$>>
-<% if [<rule>wikiparsertoggles[]] %>
+<<flag Type=<<Type>> >>
+<% if [<rule>wikiparserflags[]] %>
 <dl>
-<$list filter="[<rule>wikiparsertoggles[]]" variable="rule">
-<dd><<toggle $Type$>></dd>
+<$list filter="[<rule>wikiparserflags[]]" variable="rule">
+<dd><<flag Type=<<Type>> >></dd>
 </$list>
 </dl>
 <% endif %>

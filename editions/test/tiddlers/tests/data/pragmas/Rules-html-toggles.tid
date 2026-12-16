@@ -1,5 +1,5 @@
-title: Pragmas/Rules-html-toggles
-description: rules pragma toggles html elements and widgets separately
+title: Pragmas/Rules-html-flags
+description: rules pragma flags html elements and widgets separately
 type: text/vnd.tiddlywiki-multiple
 tags: [[$:/tags/wiki-test-spec]]
 
@@ -23,22 +23,22 @@ title: Output
 +
 title: ExceptElement
 
-\rules except html.element
+\rules except html/element
 <span>element</span> <$text text="widget"/>
 +
 title: ExceptWidget
 
-\rules except html.widget
+\rules except html/widget
 <span>element</span> <$text text="widget"/>
 +
 title: OnlyElement
 
-\rules only html.element
+\rules only html/element
 <span>element</span> <$text text="widget"/>
 +
 title: OnlyWidget
 
-\rules only html.widget
+\rules only html/widget
 <span>element</span> <$text text="widget"/>
 +
 title: ExceptHtml
@@ -48,7 +48,7 @@ title: ExceptHtml
 +
 title: ExceptElementBlock
 
-\rules except html.element
+\rules except html/element
 <div>
 
 <$text text="widget"/>
@@ -57,7 +57,7 @@ title: ExceptElementBlock
 +
 title: ExceptWidgetBlock
 
-\rules except html.widget
+\rules except html/widget
 <div>
 
 <$text text="widget"/>

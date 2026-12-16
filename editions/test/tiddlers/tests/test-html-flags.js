@@ -1,15 +1,15 @@
 /*\
-title: test-html-toggles.js
+title: test-html-flags.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests for switching off HTML elements and widgets individually with "html.element" and "html.widget"
+Tests for switching off HTML elements and widgets individually with "html/element" and "html/widget"
 
 \*/
 
 "use strict";
 
-describe("HTML element and widget toggles", () => {
+describe("HTML element and widget flags", () => {
 
 	const WikiParser = $tw.Wiki.parsers["text/vnd.tiddlywiki"];
 
@@ -64,49 +64,49 @@ describe("HTML element and widget toggles", () => {
 	});
 
 	it("should honour the config tiddlers", () => {
-		expect(tags(source,off("html.element"))).toEqual(["$text"]);
-		expect(tags(source,off("html.widget"))).toEqual(["aside"]);
-		expect(tags(blocks,off("html.element"))).toEqual(["$reveal"]);
+		expect(tags(source,off("html/element"))).toEqual(["$text"]);
+		expect(tags(source,off("html/widget"))).toEqual(["aside"]);
+		expect(tags(blocks,off("html/element"))).toEqual(["$reveal"]);
 		expect(tags(source,off("html"))).toEqual([]);
-		expect(tags(source,off("html.element","html.widget"))).toEqual([]);
+		expect(tags(source,off("html/element","html/widget"))).toEqual([]);
 	});
 
 	it("should keep the block and inline config separate", () => {
-		const config = {"Block/html.element": "disable"};
+		const config = {"Block/html/element": "disable"};
 		expect(tags("<aside>\n\ntext\n\n</aside>",config)).toEqual(["aside"]);
 		expect(tags("<aside>text</aside>",config,{parseAsInline: true})).toEqual(["aside"]);
-		expect(tags("<aside>text</aside>",{"Inline/html.element": "disable"},{parseAsInline: true})).toEqual([]);
+		expect(tags("<aside>text</aside>",{"Inline/html/element": "disable"},{parseAsInline: true})).toEqual([]);
 	});
 
 	it("should keep html meaning both in the rules pragma", () => {
 		expect(tags("\\rules only html\n" + source)).toEqual(["aside","$text"]);
 		expect(tags("\\rules except html\n" + source)).toEqual([]);
-		expect(tags("\\rules only html html.widget\n" + source)).toEqual(["aside","$text"]);
+		expect(tags("\\rules only html html/widget\n" + source)).toEqual(["aside","$text"]);
 	});
 
-	it("should select toggles in the rules pragma, whichever tag comes first", () => {
+	it("should select flags in the rules pragma, whichever tag comes first", () => {
 		for(const text of[source,reversed]) {
-			expect(tags("\\rules only html.widget\n" + text)).toEqual(["$text"]);
-			expect(tags("\\rules only html.element\n" + text)).toEqual(["aside"]);
-			expect(tags("\\rules except html.widget\n" + text)).toEqual(["aside"]);
-			expect(tags("\\rules except html.element\n" + text)).toEqual(["$text"]);
-			expect(tags("\\rules except html.element html.widget\n" + text)).toEqual([]);
+			expect(tags("\\rules only html/widget\n" + text)).toEqual(["$text"]);
+			expect(tags("\\rules only html/element\n" + text)).toEqual(["aside"]);
+			expect(tags("\\rules except html/widget\n" + text)).toEqual(["aside"]);
+			expect(tags("\\rules except html/element\n" + text)).toEqual(["$text"]);
+			expect(tags("\\rules except html/element html/widget\n" + text)).toEqual([]);
 		}
-		expect(tags("\\rules except html.element\n" + blocks)).toEqual(["$reveal"]);
+		expect(tags("\\rules except html/element\n" + blocks)).toEqual(["$reveal"]);
 	});
 
 	it("should combine successive pragmas and config", () => {
-		expect(tags("\\rules except html.element\n\\rules except html.widget\n" + source)).toEqual([]);
-		expect(tags("\\rules only html.element\n\\rules only html\n" + source)).toEqual(["aside"]);
-		expect(tags("\\rules only html.widget\n" + source,off("html.widget"))).toEqual([]);
-		expect(tags("\\rules only html\n" + source,off("html.widget"))).toEqual(["aside"]);
+		expect(tags("\\rules except html/element\n\\rules except html/widget\n" + source)).toEqual([]);
+		expect(tags("\\rules only html/element\n\\rules only html\n" + source)).toEqual(["aside"]);
+		expect(tags("\\rules only html/widget\n" + source,off("html/widget"))).toEqual([]);
+		expect(tags("\\rules only html\n" + source,off("html/widget"))).toEqual(["aside"]);
 	});
 
-	it("should list the toggles of a rule separately from the rule names", () => {
+	it("should list the flags of a rule separately from the rule names", () => {
 		const rules = $tw.wiki.filterTiddlers("[wikiparserrules[block]]");
 		expect(rules).toContain("html");
-		expect(rules).not.toContain("html.element");
-		expect($tw.wiki.filterTiddlers("html [[wikilink]] +[wikiparsertoggles[]]")).toEqual(["html.element","html.widget"]);
+		expect(rules).not.toContain("html/element");
+		expect($tw.wiki.filterTiddlers("html [[wikilink]] +[wikiparserflags[]]")).toEqual(["html/element","html/widget"]);
 	});
 
 	it("should limit a pragma to the parser that reads it", () => {
@@ -119,7 +119,7 @@ describe("HTML element and widget toggles", () => {
 			expect(render(text)).toBe(both);
 			// Keep the same rule classes throughout, so that a change made to them would be seen
 			const classes = WikiParser.prototype.inlineRuleClasses;
-			expect(render("\\rules except html.widget\n" + text)).toBe("<p><aside>a</aside> &lt;$text text='W'/&gt;</p>");
+			expect(render("\\rules except html/widget\n" + text)).toBe("<p><aside>a</aside> &lt;$text text='W'/&gt;</p>");
 			expect(render(text)).toBe(both);
 			expect(WikiParser.prototype.inlineRuleClasses).toBe(classes);
 		} finally{

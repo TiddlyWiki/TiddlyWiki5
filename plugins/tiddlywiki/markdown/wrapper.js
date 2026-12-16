@@ -54,14 +54,14 @@ function setupWikiRules(pluginOptions) {
 		return rulesInfo;
 	}
 
-	// A rule narrowed by the pragma needs a class of its own to carry its toggle settings into later parses
+	// A rule narrowed by the pragma needs a class of its own to carry its flag settings into later parses
 	// The original class is shared with the wikitext parser so it must not be changed
 	function getRuleClass(rule) {
-		if(!Object.prototype.hasOwnProperty.call(rule,"disabledToggles")) {
+		if(!Object.prototype.hasOwnProperty.call(rule,"disabledFlags")) {
 			return rule.class;
 		}
 		const NarrowedClass = class extends rule.class {};
-		NarrowedClass.prototype.disabledToggles = rule.disabledToggles;
+		NarrowedClass.prototype.disabledFlags = rule.disabledFlags;
 		return NarrowedClass;
 	}
 
