@@ -10,6 +10,23 @@ tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/#10117
 type: text/vnd.tiddlywiki
 
-* An `\import` pragma inside an imported tiddler now passes on its definitions, and tiddlers that import each other are processed once
-* The filter of a nested `\import` can use variables defined earlier in the same tiddler
-* Each imported tiddler keeps its own `\whitespace` setting for its procedures
+A tiddler that is imported, for example a global tiddler, can now use `\import` itself. The definitions it imports are passed on, together with its own definitions:
+
+```
+title: $:/my/helpers
+
+\procedure greet() Hello
+```
+
+```
+title: $:/my/globals
+tags: $:/tags/Global
+
+\import $:/my/helpers
+\procedure welcome() <<greet>> and welcome
+```
+
+Both `greet` and `welcome` are now available in every tiddler. Previously `$:/my/globals` contributed nothing at all.
+
+* Tiddlers that import each other are imported only once
+* The filter of a nested `\import` can use variables defined earlier in the same tiddler, as in `\import [<source>]`
