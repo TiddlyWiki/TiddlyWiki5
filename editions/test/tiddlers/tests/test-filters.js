@@ -388,6 +388,19 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[!is[shadow]tag[two]sort[title]]").join(",")).toBe("$:/TiddlerTwo,Tiddler Three");
 			expect(wiki.filterTiddlers("[all[shadows]tag[two]sort[title]]").join(",")).toBe("$:/TiddlerFive");
 		});
+
+		it("should check the tags of a tiddler that overrides a shadow", function() {
+			// Browser console: $tw.wiki.addTiddler({title: "$:/core/ui/PageTemplate", tags: "one"});
+			// $tw.wiki.filterTiddlers("[all[shadows]!tag[one]]").includes("$:/core/ui/PageTemplate") is false
+			wiki.addTiddler({title: "$:/TiddlerFive", tags: "one"});
+			try {
+				expect(wiki.filterTiddlers("[[$:/TiddlerFive]tag[one]]").join(",")).toBe("$:/TiddlerFive");
+				expect(wiki.filterTiddlers("[[$:/TiddlerFive]tag[two]]").join(",")).toBe("");
+				expect(wiki.filterTiddlers("[all[shadows]!tag[one]]")).not.toContain("$:/TiddlerFive");
+			} finally{
+				wiki.deleteTiddler("$:/TiddlerFive");
+			}
+		});
 	
 		it("should handle the all operator with field, has and tag operators", function() {
 			expect(wiki.filterTiddlers("[all[shadows]tag[two]]").join(",")).toBe("$:/TiddlerFive");
