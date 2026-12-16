@@ -208,14 +208,17 @@ HttpClientRequest.prototype.send = function(callback) {
 				callback(hasSucceeded ? null : xhr.statusText);
 				// console.log("Back!",err,data,xhr);
 			},
-			progress: function(lengthComputable,loaded,total) {
+			// The xhr parameter gives access to the partial response received so far
+			progress: function(lengthComputable,loaded,total,xhr) {
 				if(lengthComputable) {
 					setBinding(self.bindProgress,"" + Math.floor((loaded/total) * 100));
 				}
 				self.wiki.invokeActionString(self.progressActions,undefined,$tw.utils.extend({},self.variables,{
 					lengthComputable: lengthComputable ? "yes" : "no",
 					loaded: loaded,
-					total: total
+					total: total,
+					// Response text received so far, allowing streamed responses to be displayed as they arrive. It cannot be read for binary responses
+					data: xhr.responseType === "text" ? xhr.responseText : ""
 				}),{parentWidget: $tw.rootWidget});
 			}
 		});
@@ -236,7 +239,7 @@ Make an HTTP request. Options are:
 	headers: hashmap of headers to send
 	type: GET, PUT, POST etc
 	callback: function invoked with (err,data,xhr)
-	progress: optional function invoked with (lengthComputable,loaded,total)
+	progress: optional function invoked with (lengthComputable,loaded,total,xhr)
 	returnProp: string name of the property to return as first argument of callback
 	responseType: "text" or "arraybuffer"
 */
@@ -308,8 +311,8 @@ exports.httpRequest = function(options) {
 	// Handle progress
 	if(options.progress) {
 		request.onprogress = function(event) {
-			console.log("Progress event",event);
-			options.progress(event.lengthComputable,event.loaded,event.total);
+			// Pass the request so that the callback can read the partial response. Progress events are not logged because streamed responses generate a great many of them
+			options.progress(event.lengthComputable,event.loaded,event.total,this);
 		};
 	}
 	// Make the request

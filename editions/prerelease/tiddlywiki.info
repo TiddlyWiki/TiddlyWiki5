@@ -13,7 +13,10 @@
 		"tiddlywiki/menubar",
 		"tiddlywiki/jszip",
 		"tiddlywiki/confetti",
+		"tiddlywiki/dynannotate",
 		"tiddlywiki/tour",
+		"tiddlywiki/markdown",
+		"tiddlywiki/ai-tools",
 		"tiddlywiki/dom-to-image"
 	],
 	"themes": [

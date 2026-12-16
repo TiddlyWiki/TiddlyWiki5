@@ -1,0 +1,14 @@
+title: $:/plugins/tiddlywiki/ai-tools/settings/anthropic
+tags: $:/tags/AI/ServerSetting
+caption: Anthropic
+
+!! Anthropic API key
+
+This plugin runs entirely in the browser, so the API key is sent directly from the browser to Anthropic. The key is stored in the browser and only needs to be set up once.
+
+# Register for an account at https://platform.claude.com/
+#* API usage is billed separately from Claude.ai subscriptions
+# Visit https://platform.claude.com/settings/keys to create a new API key
+# Copy and paste the value into the box below
+
+Anthropic API Key: <$password name={{$:/plugins/tiddlywiki/ai-tools/servers/anthropic!!auth-token-store-key}}/>

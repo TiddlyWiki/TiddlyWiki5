@@ -101,7 +101,8 @@ CreateTiddlerWidget.prototype.invokeAction = function(triggeringWidget,event) {
 	}
 	this.setVariable("createTiddler-title",title);
 	this.setVariable("createTiddler-draftTitle",draftTitle);
-	this.refreshChildren();
+	// Children such as importvariables expect a changedTiddlers hashmap, even when nothing has changed
+	this.refreshChildren({});
 	return true; // Action was invoked
 };
 
