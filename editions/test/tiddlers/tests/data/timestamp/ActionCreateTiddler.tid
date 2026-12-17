@@ -1,0 +1,271 @@
+title: Timestamp/ActionCreateTiddler
+description: $action-createtiddler respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: save/default
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/default
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/attr-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/attr-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/attr-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/attr-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/attr-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/attr-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/attr-other
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/attr-other
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/var-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/var-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/var-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/var-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/var-no-attr-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/var-no-attr-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: save/var-yes-attr-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: draft/var-yes-attr-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="create/default create/attr-yes create/attr-no create/attr-empty create/attr-other create/var-no create/var-empty create/var-no-attr-yes create/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="save/default save/attr-yes save/attr-no save/attr-empty save/attr-other save/var-no save/var-empty save/var-no-attr-yes save/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="draft/default draft/attr-yes draft/attr-no draft/attr-empty draft/attr-other draft/var-no draft/var-empty draft/var-no-attr-yes draft/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]split[ by]first[]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$action-createtiddler $basetitle="create/default" $savetitle="save/default" $savedrafttitle="draft/default" text="new"/>
+<$action-createtiddler $basetitle="create/attr-yes" $timestamp="yes" $savetitle="save/attr-yes" $savedrafttitle="draft/attr-yes" text="new"/>
+<$action-createtiddler $basetitle="create/attr-no" $timestamp="no" $savetitle="save/attr-no" $savedrafttitle="draft/attr-no" text="new"/>
+<$action-createtiddler $basetitle="create/attr-empty" $timestamp="" $savetitle="save/attr-empty" $savedrafttitle="draft/attr-empty" text="new"/>
+<$action-createtiddler $basetitle="create/attr-other" $timestamp="Yes" $savetitle="save/attr-other" $savedrafttitle="draft/attr-other" text="new"/>
+<$let tv-timestamp="no">
+<$action-createtiddler $basetitle="create/var-no" $savetitle="save/var-no" $savedrafttitle="draft/var-no" text="new"/>
+</$let>
+<$let tv-timestamp="">
+<$action-createtiddler $basetitle="create/var-empty" $savetitle="save/var-empty" $savedrafttitle="draft/var-empty" text="new"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-createtiddler $basetitle="create/var-no-attr-yes" $timestamp="yes" $savetitle="save/var-no-attr-yes" $savedrafttitle="draft/var-no-attr-yes" text="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-createtiddler $basetitle="create/var-yes-attr-no" $timestamp="no" $savetitle="save/var-yes-attr-no" $savedrafttitle="draft/var-yes-attr-no" text="new"/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>create/default: new | created=new creator=Tester modified=new modifier=Tester
+create/attr-yes: new | created=new creator=Tester modified=new modifier=Tester
+create/attr-no: new | created=- creator=- modified=- modifier=-
+create/attr-empty: new | created=- creator=- modified=- modifier=-
+create/attr-other: new | created=- creator=- modified=- modifier=-
+create/var-no: new | created=- creator=- modified=- modifier=-
+create/var-empty: new | created=new creator=Tester modified=new modifier=Tester
+create/var-no-attr-yes: new | created=new creator=Tester modified=new modifier=Tester
+create/var-yes-attr-no: new | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>save/default: create/default | created=old creator=Old modified=new modifier=Tester
+save/attr-yes: create/attr-yes | created=old creator=Old modified=new modifier=Tester
+save/attr-no: create/attr-no | created=old creator=Old modified=old modifier=Old
+save/attr-empty: create/attr-empty | created=old creator=Old modified=old modifier=Old
+save/attr-other: create/attr-other | created=old creator=Old modified=old modifier=Old
+save/var-no: create/var-no | created=old creator=Old modified=old modifier=Old
+save/var-empty: create/var-empty | created=old creator=Old modified=new modifier=Tester
+save/var-no-attr-yes: create/var-no-attr-yes | created=old creator=Old modified=new modifier=Tester
+save/var-yes-attr-no: create/var-yes-attr-no | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>draft/default: Draft of 'create/default' | created=old creator=Old modified=new modifier=Tester
+draft/attr-yes: Draft of 'create/attr-yes' | created=old creator=Old modified=new modifier=Tester
+draft/attr-no: Draft of 'create/attr-no' | created=old creator=Old modified=old modifier=Old
+draft/attr-empty: Draft of 'create/attr-empty' | created=old creator=Old modified=old modifier=Old
+draft/attr-other: Draft of 'create/attr-other' | created=old creator=Old modified=old modifier=Old
+draft/var-no: Draft of 'create/var-no' | created=old creator=Old modified=old modifier=Old
+draft/var-empty: Draft of 'create/var-empty' | created=old creator=Old modified=new modifier=Tester
+draft/var-no-attr-yes: Draft of 'create/var-no-attr-yes' | created=old creator=Old modified=new modifier=Tester
+draft/var-yes-attr-no: Draft of 'create/var-yes-attr-no' | created=old creator=Old modified=old modifier=Old
+</pre></p>

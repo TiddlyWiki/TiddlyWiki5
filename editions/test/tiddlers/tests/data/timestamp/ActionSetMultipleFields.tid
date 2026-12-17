@@ -1,0 +1,311 @@
+title: Timestamp/ActionSetMultipleFields
+description: $action-setmultiplefields respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: fields/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: fields/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: indexes/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="fields/default/existing fields/default/new fields/attr-yes/existing fields/attr-yes/new fields/attr-no/existing fields/attr-no/new fields/attr-empty/existing fields/attr-empty/new fields/attr-other/existing fields/attr-other/new fields/var-no/existing fields/var-no/new fields/var-empty/existing fields/var-empty/new fields/var-no-attr-yes/existing fields/var-no-attr-yes/new fields/var-yes-attr-no/existing fields/var-yes-attr-no/new" variable="t"><$transclude $variable="row" value="[<t>get[color]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="indexes/default/existing indexes/default/new indexes/attr-yes/existing indexes/attr-yes/new indexes/attr-no/existing indexes/attr-no/new indexes/attr-empty/existing indexes/attr-empty/new indexes/attr-other/existing indexes/attr-other/new indexes/var-no/existing indexes/var-no/new indexes/var-empty/existing indexes/var-empty/new indexes/var-no-attr-yes/existing indexes/var-no-attr-yes/new indexes/var-yes-attr-no/existing indexes/var-yes-attr-no/new" variable="t"><$transclude $variable="row" value="[<t>getindex[key]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$action-setmultiplefields $tiddler="fields/default/existing" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/default/new" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-yes/existing" $timestamp="yes" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-yes/new" $timestamp="yes" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-no/existing" $timestamp="no" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-no/new" $timestamp="no" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-empty/existing" $timestamp="" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-empty/new" $timestamp="" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-other/existing" $timestamp="Yes" $fields="color" $values="blue"/>
+<$action-setmultiplefields $tiddler="fields/attr-other/new" $timestamp="Yes" $fields="color" $values="blue"/>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no/existing" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no/new" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="fields/var-empty/existing" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="fields/var-empty/new" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no-attr-yes/existing" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no-attr-yes/new" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="fields/var-yes-attr-no/existing" $timestamp="no" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="fields/var-yes-attr-no/new" $timestamp="no" $fields="color" $values="blue"/>
+</$let>
+<$action-setmultiplefields $tiddler="indexes/default/existing" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/default/new" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-yes/existing" $timestamp="yes" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-yes/new" $timestamp="yes" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-no/existing" $timestamp="no" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-no/new" $timestamp="no" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-empty/existing" $timestamp="" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-empty/new" $timestamp="" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-other/existing" $timestamp="Yes" $indexes="key" $values="new"/>
+<$action-setmultiplefields $tiddler="indexes/attr-other/new" $timestamp="Yes" $indexes="key" $values="new"/>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no/existing" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no/new" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="indexes/var-empty/existing" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="indexes/var-empty/new" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no-attr-yes/existing" $timestamp="yes" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no-attr-yes/new" $timestamp="yes" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="indexes/var-yes-attr-no/existing" $timestamp="no" $indexes="key" $values="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="indexes/var-yes-attr-no/new" $timestamp="no" $indexes="key" $values="new"/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>fields/default/existing: blue | created=old creator=Old modified=new modifier=Tester
+fields/default/new: blue | created=new creator=Tester modified=new modifier=Tester
+fields/attr-yes/existing: blue | created=old creator=Old modified=new modifier=Tester
+fields/attr-yes/new: blue | created=new creator=Tester modified=new modifier=Tester
+fields/attr-no/existing: blue | created=old creator=Old modified=old modifier=Old
+fields/attr-no/new: blue | created=- creator=- modified=- modifier=-
+fields/attr-empty/existing: blue | created=old creator=Old modified=old modifier=Old
+fields/attr-empty/new: blue | created=- creator=- modified=- modifier=-
+fields/attr-other/existing: blue | created=old creator=Old modified=old modifier=Old
+fields/attr-other/new: blue | created=- creator=- modified=- modifier=-
+fields/var-no/existing: blue | created=old creator=Old modified=old modifier=Old
+fields/var-no/new: blue | created=- creator=- modified=- modifier=-
+fields/var-empty/existing: blue | created=old creator=Old modified=new modifier=Tester
+fields/var-empty/new: blue | created=new creator=Tester modified=new modifier=Tester
+fields/var-no-attr-yes/existing: blue | created=old creator=Old modified=new modifier=Tester
+fields/var-no-attr-yes/new: blue | created=new creator=Tester modified=new modifier=Tester
+fields/var-yes-attr-no/existing: blue | created=old creator=Old modified=old modifier=Old
+fields/var-yes-attr-no/new: blue | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>indexes/default/existing: new | created=old creator=Old modified=new modifier=Tester
+indexes/default/new: new | created=new creator=Tester modified=new modifier=Tester
+indexes/attr-yes/existing: new | created=old creator=Old modified=new modifier=Tester
+indexes/attr-yes/new: new | created=new creator=Tester modified=new modifier=Tester
+indexes/attr-no/existing: new | created=old creator=Old modified=old modifier=Old
+indexes/attr-no/new: new | created=- creator=- modified=- modifier=-
+indexes/attr-empty/existing: new | created=old creator=Old modified=old modifier=Old
+indexes/attr-empty/new: new | created=- creator=- modified=- modifier=-
+indexes/attr-other/existing: new | created=old creator=Old modified=old modifier=Old
+indexes/attr-other/new: new | created=- creator=- modified=- modifier=-
+indexes/var-no/existing: new | created=old creator=Old modified=old modifier=Old
+indexes/var-no/new: new | created=- creator=- modified=- modifier=-
+indexes/var-empty/existing: new | created=old creator=Old modified=new modifier=Tester
+indexes/var-empty/new: new | created=new creator=Tester modified=new modifier=Tester
+indexes/var-no-attr-yes/existing: new | created=old creator=Old modified=new modifier=Tester
+indexes/var-no-attr-yes/new: new | created=new creator=Tester modified=new modifier=Tester
+indexes/var-yes-attr-no/existing: new | created=old creator=Old modified=old modifier=Old
+indexes/var-yes-attr-no/new: new | created=- creator=- modified=- modifier=-
+</pre></p>

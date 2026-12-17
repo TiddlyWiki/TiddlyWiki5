@@ -1,0 +1,138 @@
+title: Timestamp/TimestampDisable
+description: The global setting overrides $timestamp and tv-timestamp in action widgets
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: $:/config/TimestampDisable
+
+yes
++
+title: setfield/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: setmultiplefields/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: deletefield/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: listops/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: confirm/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="setfield/existing setfield/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="setmultiplefields/existing setmultiplefields/new" variable="t"><$transclude $variable="row" value="[<t>get[color]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="deletefield/existing" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="listops/existing listops/new" variable="t"><$transclude $variable="row" value="[<t>get[tags]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="createtiddler/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="confirm/existing confirm/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$let tv-timestamp="yes">
+<$action-setfield $tiddler="setfield/existing" $timestamp="yes" text="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setfield $tiddler="setfield/new" $timestamp="yes" text="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="setmultiplefields/existing" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="setmultiplefields/new" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-deletefield $tiddler="deletefield/existing" $timestamp="yes" $field="color"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="listops/existing" $timestamp="yes" $tags="y"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="listops/new" $timestamp="yes" $tags="y"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-createtiddler $basetitle="createtiddler/new" $timestamp="yes" text="new"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-confirm $prompt="no" $timestamp="yes">
+<$action-setfield $tiddler="confirm/existing" text="new"/>
+</$action-confirm>
+</$let>
+<$let tv-timestamp="yes">
+<$action-confirm $prompt="no" $timestamp="yes">
+<$action-setfield $tiddler="confirm/new" text="new"/>
+</$action-confirm>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>setfield/existing: new | created=old creator=Old modified=old modifier=Old
+setfield/new: new | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>setmultiplefields/existing: blue | created=old creator=Old modified=old modifier=Old
+setmultiplefields/new: blue | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>deletefield/existing: deleted | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>listops/existing: x y | created=old creator=Old modified=old modifier=Old
+listops/new: y | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>createtiddler/new: new | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>confirm/existing: new | created=old creator=Old modified=old modifier=Old
+confirm/new: new | created=- creator=- modified=- modifier=-
+</pre></p>

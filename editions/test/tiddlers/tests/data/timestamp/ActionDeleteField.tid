@@ -1,0 +1,277 @@
+title: Timestamp/ActionDeleteField
+description: $action-deletefield respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: field/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: field/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: attribute/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="field/default/existing field/attr-yes/existing field/attr-no/existing field/attr-empty/existing field/attr-other/existing field/var-no/existing field/var-empty/existing field/var-no-attr-yes/existing field/var-yes-attr-no/existing" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="attribute/default/existing attribute/attr-yes/existing attribute/attr-no/existing attribute/attr-empty/existing attribute/attr-other/existing attribute/var-no/existing attribute/var-empty/existing attribute/var-no-attr-yes/existing attribute/var-yes-attr-no/existing" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$action-deletefield $tiddler="field/default/existing" $field="color"/>
+<$action-deletefield $tiddler="field/attr-yes/existing" $timestamp="yes" $field="color"/>
+<$action-deletefield $tiddler="field/attr-no/existing" $timestamp="no" $field="color"/>
+<$action-deletefield $tiddler="field/attr-empty/existing" $timestamp="" $field="color"/>
+<$action-deletefield $tiddler="field/attr-other/existing" $timestamp="Yes" $field="color"/>
+<$let tv-timestamp="no">
+<$action-deletefield $tiddler="field/var-no/existing" $field="color"/>
+</$let>
+<$let tv-timestamp="">
+<$action-deletefield $tiddler="field/var-empty/existing" $field="color"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-deletefield $tiddler="field/var-no-attr-yes/existing" $timestamp="yes" $field="color"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-deletefield $tiddler="field/var-yes-attr-no/existing" $timestamp="no" $field="color"/>
+</$let>
+<$action-deletefield $tiddler="attribute/default/existing" color/>
+<$action-deletefield $tiddler="attribute/attr-yes/existing" $timestamp="yes" color/>
+<$action-deletefield $tiddler="attribute/attr-no/existing" $timestamp="no" color/>
+<$action-deletefield $tiddler="attribute/attr-empty/existing" $timestamp="" color/>
+<$action-deletefield $tiddler="attribute/attr-other/existing" $timestamp="Yes" color/>
+<$let tv-timestamp="no">
+<$action-deletefield $tiddler="attribute/var-no/existing" color/>
+</$let>
+<$let tv-timestamp="">
+<$action-deletefield $tiddler="attribute/var-empty/existing" color/>
+</$let>
+<$let tv-timestamp="no">
+<$action-deletefield $tiddler="attribute/var-no-attr-yes/existing" $timestamp="yes" color/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-deletefield $tiddler="attribute/var-yes-attr-no/existing" $timestamp="no" color/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>field/default/existing: deleted | created=old creator=Old modified=new modifier=Tester
+field/attr-yes/existing: deleted | created=old creator=Old modified=new modifier=Tester
+field/attr-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+field/attr-empty/existing: deleted | created=old creator=Old modified=old modifier=Old
+field/attr-other/existing: deleted | created=old creator=Old modified=old modifier=Old
+field/var-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+field/var-empty/existing: deleted | created=old creator=Old modified=new modifier=Tester
+field/var-no-attr-yes/existing: deleted | created=old creator=Old modified=new modifier=Tester
+field/var-yes-attr-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>attribute/default/existing: deleted | created=old creator=Old modified=new modifier=Tester
+attribute/attr-yes/existing: deleted | created=old creator=Old modified=new modifier=Tester
+attribute/attr-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+attribute/attr-empty/existing: deleted | created=old creator=Old modified=old modifier=Old
+attribute/attr-other/existing: deleted | created=old creator=Old modified=old modifier=Old
+attribute/var-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+attribute/var-empty/existing: deleted | created=old creator=Old modified=new modifier=Tester
+attribute/var-no-attr-yes/existing: deleted | created=old creator=Old modified=new modifier=Tester
+attribute/var-yes-attr-no/existing: deleted | created=old creator=Old modified=old modifier=Old
+</pre></p>

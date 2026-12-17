@@ -56,9 +56,9 @@ Invoke the action associated with this widget
 */
 ConfirmWidget.prototype.invokeAction = function(triggeringWidget,event) {
 	var invokeActions = true,
-		handled = true,
-		win = event && event.event && event.event.view ? event.event.view : window;
+		handled = true;
 	if(this.prompt) {
+		var win = event && event.event && event.event.view ? event.event.view : window;
 		invokeActions = win.confirm(this.message);
 	}
 	if(invokeActions) {

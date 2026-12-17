@@ -1,0 +1,482 @@
+title: Timestamp/ActionListops
+description: $action-listops respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: filter/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: filter/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: subfilter/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: tags/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="filter/default/existing filter/default/new filter/attr-yes/existing filter/attr-yes/new filter/attr-no/existing filter/attr-no/new filter/attr-empty/existing filter/attr-empty/new filter/attr-other/existing filter/attr-other/new filter/var-no/existing filter/var-no/new filter/var-empty/existing filter/var-empty/new filter/var-no-attr-yes/existing filter/var-no-attr-yes/new filter/var-yes-attr-no/existing filter/var-yes-attr-no/new" variable="t"><$transclude $variable="row" value="[<t>get[list]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="subfilter/default/existing subfilter/default/new subfilter/attr-yes/existing subfilter/attr-yes/new subfilter/attr-no/existing subfilter/attr-no/new subfilter/attr-empty/existing subfilter/attr-empty/new subfilter/attr-other/existing subfilter/attr-other/new subfilter/var-no/existing subfilter/var-no/new subfilter/var-empty/existing subfilter/var-empty/new subfilter/var-no-attr-yes/existing subfilter/var-no-attr-yes/new subfilter/var-yes-attr-no/existing subfilter/var-yes-attr-no/new" variable="t"><$transclude $variable="row" value="[<t>get[list]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="tags/default/existing tags/default/new tags/attr-yes/existing tags/attr-yes/new tags/attr-no/existing tags/attr-no/new tags/attr-empty/existing tags/attr-empty/new tags/attr-other/existing tags/attr-other/new tags/var-no/existing tags/var-no/new tags/var-empty/existing tags/var-empty/new tags/var-no-attr-yes/existing tags/var-no-attr-yes/new tags/var-yes-attr-no/existing tags/var-yes-attr-no/new" variable="t"><$transclude $variable="row" value="[<t>get[tags]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$action-listops $tiddler="filter/default/existing" $filter="c"/>
+<$action-listops $tiddler="filter/default/new" $filter="c"/>
+<$action-listops $tiddler="filter/attr-yes/existing" $timestamp="yes" $filter="c"/>
+<$action-listops $tiddler="filter/attr-yes/new" $timestamp="yes" $filter="c"/>
+<$action-listops $tiddler="filter/attr-no/existing" $timestamp="no" $filter="c"/>
+<$action-listops $tiddler="filter/attr-no/new" $timestamp="no" $filter="c"/>
+<$action-listops $tiddler="filter/attr-empty/existing" $timestamp="" $filter="c"/>
+<$action-listops $tiddler="filter/attr-empty/new" $timestamp="" $filter="c"/>
+<$action-listops $tiddler="filter/attr-other/existing" $timestamp="Yes" $filter="c"/>
+<$action-listops $tiddler="filter/attr-other/new" $timestamp="Yes" $filter="c"/>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no/existing" $filter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no/new" $filter="c"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="filter/var-empty/existing" $filter="c"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="filter/var-empty/new" $filter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no-attr-yes/existing" $timestamp="yes" $filter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no-attr-yes/new" $timestamp="yes" $filter="c"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="filter/var-yes-attr-no/existing" $timestamp="no" $filter="c"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="filter/var-yes-attr-no/new" $timestamp="no" $filter="c"/>
+</$let>
+<$action-listops $tiddler="subfilter/default/existing" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/default/new" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-yes/existing" $timestamp="yes" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-yes/new" $timestamp="yes" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-no/existing" $timestamp="no" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-no/new" $timestamp="no" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-empty/existing" $timestamp="" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-empty/new" $timestamp="" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-other/existing" $timestamp="Yes" $subfilter="c"/>
+<$action-listops $tiddler="subfilter/attr-other/new" $timestamp="Yes" $subfilter="c"/>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no/existing" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no/new" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="subfilter/var-empty/existing" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="subfilter/var-empty/new" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no-attr-yes/existing" $timestamp="yes" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no-attr-yes/new" $timestamp="yes" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="subfilter/var-yes-attr-no/existing" $timestamp="no" $subfilter="c"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="subfilter/var-yes-attr-no/new" $timestamp="no" $subfilter="c"/>
+</$let>
+<$action-listops $tiddler="tags/default/existing" $tags="y"/>
+<$action-listops $tiddler="tags/default/new" $tags="y"/>
+<$action-listops $tiddler="tags/attr-yes/existing" $timestamp="yes" $tags="y"/>
+<$action-listops $tiddler="tags/attr-yes/new" $timestamp="yes" $tags="y"/>
+<$action-listops $tiddler="tags/attr-no/existing" $timestamp="no" $tags="y"/>
+<$action-listops $tiddler="tags/attr-no/new" $timestamp="no" $tags="y"/>
+<$action-listops $tiddler="tags/attr-empty/existing" $timestamp="" $tags="y"/>
+<$action-listops $tiddler="tags/attr-empty/new" $timestamp="" $tags="y"/>
+<$action-listops $tiddler="tags/attr-other/existing" $timestamp="Yes" $tags="y"/>
+<$action-listops $tiddler="tags/attr-other/new" $timestamp="Yes" $tags="y"/>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no/existing" $tags="y"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no/new" $tags="y"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="tags/var-empty/existing" $tags="y"/>
+</$let>
+<$let tv-timestamp="">
+<$action-listops $tiddler="tags/var-empty/new" $tags="y"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no-attr-yes/existing" $timestamp="yes" $tags="y"/>
+</$let>
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no-attr-yes/new" $timestamp="yes" $tags="y"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="tags/var-yes-attr-no/existing" $timestamp="no" $tags="y"/>
+</$let>
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="tags/var-yes-attr-no/new" $timestamp="no" $tags="y"/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>filter/default/existing: c | created=old creator=Old modified=new modifier=Tester
+filter/default/new: c | created=new creator=Tester modified=new modifier=Tester
+filter/attr-yes/existing: c | created=old creator=Old modified=new modifier=Tester
+filter/attr-yes/new: c | created=new creator=Tester modified=new modifier=Tester
+filter/attr-no/existing: c | created=old creator=Old modified=old modifier=Old
+filter/attr-no/new: c | created=- creator=- modified=- modifier=-
+filter/attr-empty/existing: c | created=old creator=Old modified=old modifier=Old
+filter/attr-empty/new: c | created=- creator=- modified=- modifier=-
+filter/attr-other/existing: c | created=old creator=Old modified=old modifier=Old
+filter/attr-other/new: c | created=- creator=- modified=- modifier=-
+filter/var-no/existing: c | created=old creator=Old modified=old modifier=Old
+filter/var-no/new: c | created=- creator=- modified=- modifier=-
+filter/var-empty/existing: c | created=old creator=Old modified=new modifier=Tester
+filter/var-empty/new: c | created=new creator=Tester modified=new modifier=Tester
+filter/var-no-attr-yes/existing: c | created=old creator=Old modified=new modifier=Tester
+filter/var-no-attr-yes/new: c | created=new creator=Tester modified=new modifier=Tester
+filter/var-yes-attr-no/existing: c | created=old creator=Old modified=old modifier=Old
+filter/var-yes-attr-no/new: c | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>subfilter/default/existing: a b c | created=old creator=Old modified=new modifier=Tester
+subfilter/default/new: c | created=new creator=Tester modified=new modifier=Tester
+subfilter/attr-yes/existing: a b c | created=old creator=Old modified=new modifier=Tester
+subfilter/attr-yes/new: c | created=new creator=Tester modified=new modifier=Tester
+subfilter/attr-no/existing: a b c | created=old creator=Old modified=old modifier=Old
+subfilter/attr-no/new: c | created=- creator=- modified=- modifier=-
+subfilter/attr-empty/existing: a b c | created=old creator=Old modified=old modifier=Old
+subfilter/attr-empty/new: c | created=- creator=- modified=- modifier=-
+subfilter/attr-other/existing: a b c | created=old creator=Old modified=old modifier=Old
+subfilter/attr-other/new: c | created=- creator=- modified=- modifier=-
+subfilter/var-no/existing: a b c | created=old creator=Old modified=old modifier=Old
+subfilter/var-no/new: c | created=- creator=- modified=- modifier=-
+subfilter/var-empty/existing: a b c | created=old creator=Old modified=new modifier=Tester
+subfilter/var-empty/new: c | created=new creator=Tester modified=new modifier=Tester
+subfilter/var-no-attr-yes/existing: a b c | created=old creator=Old modified=new modifier=Tester
+subfilter/var-no-attr-yes/new: c | created=new creator=Tester modified=new modifier=Tester
+subfilter/var-yes-attr-no/existing: a b c | created=old creator=Old modified=old modifier=Old
+subfilter/var-yes-attr-no/new: c | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>tags/default/existing: x y | created=old creator=Old modified=new modifier=Tester
+tags/default/new: y | created=new creator=Tester modified=new modifier=Tester
+tags/attr-yes/existing: x y | created=old creator=Old modified=new modifier=Tester
+tags/attr-yes/new: y | created=new creator=Tester modified=new modifier=Tester
+tags/attr-no/existing: x y | created=old creator=Old modified=old modifier=Old
+tags/attr-no/new: y | created=- creator=- modified=- modifier=-
+tags/attr-empty/existing: x y | created=old creator=Old modified=old modifier=Old
+tags/attr-empty/new: y | created=- creator=- modified=- modifier=-
+tags/attr-other/existing: x y | created=old creator=Old modified=old modifier=Old
+tags/attr-other/new: y | created=- creator=- modified=- modifier=-
+tags/var-no/existing: x y | created=old creator=Old modified=old modifier=Old
+tags/var-no/new: y | created=- creator=- modified=- modifier=-
+tags/var-empty/existing: x y | created=old creator=Old modified=new modifier=Tester
+tags/var-empty/new: y | created=new creator=Tester modified=new modifier=Tester
+tags/var-no-attr-yes/existing: x y | created=old creator=Old modified=new modifier=Tester
+tags/var-no-attr-yes/new: y | created=new creator=Tester modified=new modifier=Tester
+tags/var-yes-attr-no/existing: x y | created=old creator=Old modified=old modifier=Old
+tags/var-yes-attr-no/new: y | created=- creator=- modified=- modifier=-
+</pre></p>

@@ -1,0 +1,230 @@
+title: Timestamp/ActionCreateTiddlerChildren
+description: $action-createtiddler passes $timestamp on to the actions it contains
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: child/default
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/inherit-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/inherit-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/inherit-yes-over-var
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/var-passes-through
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/child-yes-over-outer-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: child/child-no-over-outer-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: nested
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: sibling
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: inherit/setmultiplefields
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: inherit/deletefield
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: inherit/listops
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+tags: x
+color: red
+
+old
++
+title: Output
+
+\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+
+\procedure row(value)
+<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
+\end
+
+<pre><$list filter="child/default child/inherit-no child/inherit-empty child/inherit-yes-over-var child/var-passes-through child/child-yes-over-outer-no child/child-no-over-outer-yes nested sibling" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="inherit/setmultiplefields" variable="t"><$transclude $variable="row" value="[<t>get[color]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="inherit/deletefield" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="inherit/listops" variable="t"><$transclude $variable="row" value="[<t>get[tags]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="inherit/createtiddler" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+
+<pre><$list filter="wrapper/default wrapper/inherit-no wrapper/inherit-empty wrapper/inherit-yes-over-var wrapper/var-passes-through wrapper/child-yes-over-outer-no wrapper/child-no-over-outer-yes" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
++
+title: Actions
+
+<$action-createtiddler $basetitle="wrapper/default">
+<$action-setfield $tiddler="child/default" text="new"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/inherit-no" $timestamp="no">
+<$action-setfield $tiddler="child/inherit-no" text="new"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/inherit-empty" $timestamp="">
+<$action-setfield $tiddler="child/inherit-empty" text="new"/>
+</$action-createtiddler>
+<$let tv-timestamp="no">
+<$action-createtiddler $basetitle="wrapper/inherit-yes-over-var" $timestamp="yes">
+<$action-setfield $tiddler="child/inherit-yes-over-var" text="new"/>
+</$action-createtiddler>
+</$let>
+<$let tv-timestamp="no">
+<$action-createtiddler $basetitle="wrapper/var-passes-through">
+<$action-setfield $tiddler="child/var-passes-through" text="new"/>
+</$action-createtiddler>
+</$let>
+<$action-createtiddler $basetitle="wrapper/child-yes-over-outer-no" $timestamp="no">
+<$action-setfield $tiddler="child/child-yes-over-outer-no" $timestamp="yes" text="new"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/child-no-over-outer-yes" $timestamp="yes">
+<$action-setfield $tiddler="child/child-no-over-outer-yes" $timestamp="no" text="new"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/nested" $timestamp="no">
+<$action-confirm $prompt="no">
+<$action-setfield $tiddler="nested" text="new"/>
+</$action-confirm>
+</$action-createtiddler>
+<$action-setfield $tiddler="sibling" text="new"/>
+<$action-createtiddler $basetitle="wrapper/setmultiplefields" $timestamp="no">
+<$action-setmultiplefields $tiddler="inherit/setmultiplefields" $fields="color" $values="blue"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/deletefield" $timestamp="no">
+<$action-deletefield $tiddler="inherit/deletefield" $field="color"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/listops" $timestamp="no">
+<$action-listops $tiddler="inherit/listops" $tags="y"/>
+</$action-createtiddler>
+<$action-createtiddler $basetitle="wrapper/createtiddler" $timestamp="no">
+<$action-createtiddler $basetitle="inherit/createtiddler" text="new"/>
+</$action-createtiddler>
++
+title: ExpectedResult
+
+<p><pre>child/default: new | created=old creator=Old modified=new modifier=Tester
+child/inherit-no: new | created=old creator=Old modified=old modifier=Old
+child/inherit-empty: new | created=old creator=Old modified=old modifier=Old
+child/inherit-yes-over-var: new | created=old creator=Old modified=new modifier=Tester
+child/var-passes-through: new | created=old creator=Old modified=old modifier=Old
+child/child-yes-over-outer-no: new | created=old creator=Old modified=new modifier=Tester
+child/child-no-over-outer-yes: new | created=old creator=Old modified=old modifier=Old
+nested: new | created=old creator=Old modified=old modifier=Old
+sibling: new | created=old creator=Old modified=new modifier=Tester
+</pre></p><p><pre>inherit/setmultiplefields: blue | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>inherit/deletefield: deleted | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>inherit/listops: x y | created=old creator=Old modified=old modifier=Old
+</pre></p><p><pre>inherit/createtiddler: new | created=- creator=- modified=- modifier=-
+</pre></p><p><pre>wrapper/default:  | created=new creator=Tester modified=new modifier=Tester
+wrapper/inherit-no:  | created=- creator=- modified=- modifier=-
+wrapper/inherit-empty:  | created=- creator=- modified=- modifier=-
+wrapper/inherit-yes-over-var:  | created=new creator=Tester modified=new modifier=Tester
+wrapper/var-passes-through:  | created=- creator=- modified=- modifier=-
+wrapper/child-yes-over-outer-no:  | created=- creator=- modified=- modifier=-
+wrapper/child-no-over-outer-yes:  | created=new creator=Tester modified=new modifier=Tester
+</pre></p>
