@@ -85,7 +85,7 @@ describe("BibTeX search results", function() {
 			return null;
 		}
 		var checkbox = findTabCheckbox(root);
-		// The stub's empty tags field keeps this false, not undefined, which a refresh shows as partly selected
+		// False, not undefined, on a stub without tags, which a refresh would show as partly selected (#10119)
 		expect(checkbox.getValue()).toBe(false);
 		checkbox.inputDomNode.checked = true;
 		checkbox.handleChangeEvent(null);

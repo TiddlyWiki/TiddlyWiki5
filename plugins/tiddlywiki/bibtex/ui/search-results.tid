@@ -1,6 +1,5 @@
 title: $:/plugins/tiddlywiki/bibtex/ui/search-results
 caption: BibTeX
 first-search-filter: [subfilter{$:/plugins/tiddlywiki/bibtex/ui/search-filter}]
-tags:
 
 <$transclude $tiddler="$:/plugins/tiddlywiki/bibtex/ui/search-results/body" $mode="block"/>
