@@ -21,7 +21,7 @@ list-before: $:/core/ui/ViewTemplate/title
 \function like.candidates() [like.title[]] [range[1],[99]addprefix[ ]addprefix<like.title>]
 \function like.newtitle() [like.candidates[]] -[like.taken[]] +[first[]]
 
-<%if [{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :then[<currentTiddler>!is[system]!has[draft.of]] [<currentTiddler>prefix[$:/changenotes/]!has[draft.of]] +[is[tiddler]] %>
+<%if [<currentTiddler>!is[system]] [<currentTiddler>prefix[$:/changenotes/]] +[is[tiddler]!has[draft.of]!is[image]] :filter[{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :filter[tiddlerfilepath[]suffix[.tid]] %>
 <$let
 	like-src=<<currentTiddler>>
 	_tags={{{ [like.keytags[]format:titlelist[]join[ ]] }}}

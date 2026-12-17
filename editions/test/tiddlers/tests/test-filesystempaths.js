@@ -4,9 +4,10 @@ type: application/javascript
 tags: [[$:/tags/test-spec]]
 
 Tests the folder map behind [<title>tiddlerfilepath:conflict[]], which reports an
-existing folder that differs from the computed one only in letter case.
+existing folder that differs from the computed one only in letter case, and where
+the button "New tiddler like this one" shows.
 
-Reproduce it by hand in the F12 console of a wiki that has the filesystempaths
+Reproduce the folder map by hand in the F12 console of a wiki that has the filesystempaths
 plugin, such as editions/test. A new $tw.Wiki() leaves the open wiki untouched:
 
 	var wiki = new $tw.Wiki();
@@ -67,5 +68,45 @@ describe("tiddlerfilepath:conflict", function() {
 			// Only the path of B itself
 			expect(computed.calls.count()).toBe(1);
 		});
+	});
+});
+
+// The button creates a draft with the tags and field names of the current tiddler.
+// By hand: in tw5.com, run the line below and open HelloThere, $:/changenotes/5.5.0/#10063, Motovun Jack.jpg
+// and $:/SiteTitle. Expected: the button at the top right of the first two, none on the other two.
+//   $tw.wiki.addTiddler({title: "$:/config/FileSystemPaths/LikeThisButton", text: "yes"});
+describe("New tiddler like this one",function() {
+
+	var TEMPLATE = "$:/plugins/tiddlywiki/filesystempaths/ui/like-this",
+		wiki;
+
+	function titlesWithButton(setting) {
+		wiki.addTiddler({title: "$:/config/FileSystemPaths/LikeThisButton", text: setting});
+		return ["Text","Image.jpg","External.jpg","$:/changenotes/5.5.0/#1","$:/SiteTitle","Draft of 'Text'","Missing"].filter(function(title) {
+			var html = wiki.renderText("text/html","text/vnd.tiddlywiki",'<$tiddler tiddler="' + title + '">{{||' + TEMPLATE + "}}</$tiddler>");
+			return html.includes("tc-filesystempaths-like-chip");
+		});
+	}
+
+	beforeEach(function() {
+		wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			$tw.wiki.getTiddler(TEMPLATE),
+			{title: "Text", tags: "Howto"},
+			{title: "Image.jpg", tags: "picture", type: "image/jpeg"},
+			// Saved as a .tid file, because the image itself is elsewhere
+			{title: "External.jpg", tags: "picture", type: "image/jpeg", _canonical_uri: "./images/External.jpg"},
+			{title: "$:/changenotes/5.5.0/#1"},
+			{title: "$:/SiteTitle"},
+			{title: "Draft of 'Text'", "draft.of": "Text", "draft.title": "Text"}
+		]);
+	});
+
+	it("should show on text tiddlers and change notes",function() {
+		expect(titlesWithButton("yes")).toEqual(["Text","$:/changenotes/5.5.0/#1"]);
+	});
+
+	it("should never show while it is switched off",function() {
+		expect(titlesWithButton("no")).toEqual([]);
 	});
 });
