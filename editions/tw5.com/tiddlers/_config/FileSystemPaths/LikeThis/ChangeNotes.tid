@@ -1,10 +1,16 @@
 created: 20261217194612389
-modified: 20261217200222668
+modified: 20261217205827000
 tags: $:/tags/FileSystemPaths/LikeThis
 title: $:/config/FileSystemPaths/LikeThis/ChangeNotes
 type: application/x-tiddler-dictionary
 
-# The title needs the number of the pull request after the #
+# The version and the number of the pull request complete the title, the release and the link. A pull request has only one change note
 filter: [prefix[$:/changenotes/]!search:title[/impacts/]]
-new-title: ${ [<currentTiddler>split[/]first[3]join[/]] }$/#
-keep-fields: release
+ask: GitHub PR number or URL
+accept: [trim[]search-replace::regexp[^.*/pull/(\d+).*$],[$1]trim[#]regexp[^\d+$]]
+choose: Version
+choices: [tag[ReleaseNotes]removeprefix[Release ]regexp[^\d+\.\d+\.\d+$]!sortan[]limit[5]]
+new-title: $:/changenotes/$(choice)$/#$(answer)$
+exists: [tag[$:/tags/ChangeNote]] :filter[split[/]last[]removeprefix[#]match<answer>]
+set-release: $(choice)$
+set-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/$(answer)$

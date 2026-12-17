@@ -30,6 +30,25 @@ tags: $:/tags/Stylesheet
 	cursor: pointer;
 }
 
+.tc-filesystempaths-like-ask {
+	margin-top: 0.25em;
+	padding: 0.5em 1em;
+	border: 1px solid #9fd5ae;
+	border-radius: 0.5em;
+	background: <<colour tiddler-background>>;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+	text-align: start;
+}
+
+.tc-filesystempaths-like-ask ul {
+	margin: 0.25em 0 0 1em;
+	padding: 0;
+}
+
+.tc-filesystempaths-like-ask label {
+	margin-inline-end: 0.5em;
+}
+
 .tc-filesystempaths-file-info th {
 	text-align: start;
 }

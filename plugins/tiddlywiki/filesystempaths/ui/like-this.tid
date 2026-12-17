@@ -11,37 +11,141 @@ list-before: $:/core/ui/ViewTemplate/title
 \function like.srcfolder() [<like-src>tiddlerfilepath[]split[/]butlast[]join[/]]
 \function like.fits(title,tags) [<title>tiddlerfilepath:new[],<tags>split[/]butlast[]join[/]match<_folder>then[yes]]
 \function like.prefixed() [<like-src>split[/]butlast[]join[/]!is[blank]addsuffix[/New Tiddler]] :filter[like.fits<currentTiddler>,<_tags>]
-\function like.fields() [<like-src>fields[]] -title -tags -text -created -modified -creator -modifier -revision -bag -list +[!prefix[draft.]] [[tags]] [[draft.of]] [[draft.title]]
+\function like.fields() [<like-src>fields[]] -title -tags -text -created -modified -creator -modifier -revision -bag -list +[!prefix[draft.]] [<_entry>indexes[]removeprefix[set-]] [[tags]] [[draft.of]] [[draft.title]]
 \function like.keep() [[type]] [<_entry>getindex[keep-fields]enlist-input[]] +[match<currentTiddler>] :map[<like-src>get<currentTiddler>]
-\function like.value() [<currentTiddler>match[tags]then<_tags>] ~[<currentTiddler>prefix[draft.]then<_title>] ~[like.keep[]]
+\function like.set() [<currentTiddler>addprefix[set-]] :map[<_entry>getindex<currentTiddler>substitute[]]
+\function like.value() [<currentTiddler>match[tags]then<_tags>] ~[<currentTiddler>prefix[draft.]then<_title>] ~[like.set[]!is[blank]] ~[like.keep[]]
 \function like.base() [{$:/config/FileSystemPaths/Base}]
 \function like.folder() [<_title>tiddlerfilepath:new<like.base>,<_tags>] :map[split[/]butlast[]join[/]addsuffix[/]]
 \function like.taken() [all[tiddlers]] [has[draft.of]get[draft.title]]
 \function like.candidates() [<_stem>] [range[1],[99]addprefix[ ]addprefix<_stem>]
 \function like.newtitle() [like.candidates[]] -[like.taken[]] +[first[]]
 
-<%if [<currentTiddler>!is[system]] ~[like.entry<currentTiddler>then<currentTiddler>] +[is[tiddler]!has[draft.of]!is[image]] :filter[{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :filter[tiddlerfilepath[]suffix[.tid]] %>
+\function like.accept() [like.entry<currentTiddler>getindex[accept]]
+\function like.answer() [<_input>get[text]subfilter<like.accept>] ~[<like.accept>is[blank]then<_input>get[text]trim[]]
+\function like.choices(source) [like.entry<source>getindex[choices]]
+\function like.existsfilter() [like.entry<currentTiddler>getindex[exists]]
+\function like.targetfilter() [like.entry<currentTiddler>getindex[target]]
+\function like.missingfilter() [like.entry<currentTiddler>getindex[missing-like]]
+\function like.missing(answer) [all[tiddlers]!has[draft.of]subfilter<like.targetfilter>] [<answer>is[blank]] +[limit[1]then[found]] ~[all[tiddlers]!has[draft.of]subfilter<like.missingfilter>] +[first[]!match[found]]
+\function like.choosefrom() [like.choices<currentTiddler>then<currentTiddler>] ~[like.missing<like.answer>] :filter[like.choices<currentTiddler>]
+\function like.newtitleof(source) [<source>] :map[like.entry<currentTiddler>getindex[new-title]substitute[]]
+
+<!-- Wraps its content in the variables of a new tiddler like the source -->
+\procedure like.with(source,answer)
 <$let
-	like-src=<<currentTiddler>>
-	_entry={{{ [like.entry<currentTiddler>] }}}
+	currentTiddler=<<source>>
+	like-src=<<source>>
+	_entry={{{ [like.entry<source>] }}}
+	_existing={{{ [all[tiddlers]!has[draft.of]subfilter<like.existsfilter>] }}}
+	_found={{{ [all[tiddlers]!has[draft.of]subfilter<like.targetfilter>] }}}
+	_missing={{{ [like.missing<answer>] }}}
+	_choices={{{ [like.choices<source>] ~[like.choices<_missing>] }}}
+	choice={{{ [<_choice>get[text]!is[blank]] ~[all[tiddlers]subfilter<_choices>] }}}
+	target={{{ [<_found>!is[blank]] ~[like.newtitleof<_missing>] }}}
 	_folder={{{ [like.srcfolder[]] }}}
 	_keytags={{{ [like.keytags[]format:titlelist[]join[ ]] }}}
 	_ruletags={{{ [like.ruletags[]format:titlelist[]join[ ]] }}}
 	_tags={{{ [<_entry>getindex[new-tags]] ~[like.fits[New Tiddler],<_keytags>then<_keytags>] ~[like.fits[New Tiddler],<_ruletags>then<_ruletags>] ~[<_keytags>] }}}
-	_stem={{{ [<_entry>getindex[new-title]substitute[]] ~[like.fits[New Tiddler],<_tags>then[New Tiddler]] ~[like.prefixed[]] ~[[New Tiddler]] }}}
-	_title={{{ [like.newtitle[]] }}}
+	_stem={{{ [like.newtitleof<source>!is[blank]] ~[like.fits[New Tiddler],<_tags>then[New Tiddler]] ~[like.prefixed[]] ~[[New Tiddler]] }}}
+	_title={{{ [<_entry>getindex[ask]!is[blank]then<_stem>] ~[like.newtitle[]] }}}
 	_draft={{{ [<_title>addprefix[Draft of ']addsuffix[']] }}}
 >
-<div class="tc-filesystempaths-like">
-<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.folder[]addprefix[Saved in: ]] }}}>
-	<!-- Builds the draft directly: tm-new-tiddler drops blank fields and reuses an open draft of the same title -->
-	<$action-setmultiplefields $tiddler=<<_draft>>
-		$fields="[like.fields[]]"
-		$values="[like.fields[]] :map[like.value[]]"
-	/>
-	<$action-navigate $to=<<_draft>>/>
+	<$slot $name="ts-raw"/>
+</$let>
+\end
+
+<!-- Builds the draft directly: tm-new-tiddler drops blank fields and reuses an open draft of the same title -->
+\procedure like.draft()
+<$action-setmultiplefields $tiddler=<<_draft>>
+	$fields="[like.fields[]]"
+	$values="[like.fields[]] :map[like.value[]]"
+/>
+<$action-navigate $to=<<_draft>>/>
+\end
+
+\function like.free() [<_existing>is[blank]then<answer>!is[blank]then<_title>] -[like.taken[]]
+
+\procedure like.submit()
+<$transclude $variable="like.with" source=<<currentTiddler>> answer={{{ [like.answer[]] }}}>
+	<$list filter="[like.free[]]" variable="null">
+		<$list filter="[<_missing>!is[blank]]" variable="missing">
+			<$transclude $variable="like.with" source=<<missing>> answer=<<answer>>>
+				<$list filter="[like.free[]]" variable="null">
+					<<like.draft>>
+				</$list>
+			</$transclude>
+		</$list>
+		<<like.draft>>
+		<$action-deletetiddler $filter="[<_input>] [<_choice>] [<_state>]"/>
+	</$list>
+</$transclude>
+\end
+
+<!-- The input and the dropdown stay outside of like.with, which is drawn again after each change -->
+\procedure like.ask()
+<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.entry<currentTiddler>getindex[ask]] }}}>
+	<$action-setfield $tiddler=<<_state>> text={{{ [<_state>get[text]match[open]then[closed]else[open]] }}}/>
+	<$action-deletetiddler $filter="[<_input>] [<_choice>]"/>
 	+ New tiddler like this one
 </$button>
-</div>
-</$let>
+<%if [<_state>get[text]match[open]] %>
+	<div class="tc-filesystempaths-like-ask">
+		<label>
+			<$text text={{{ [like.entry<currentTiddler>getindex[ask]] }}}/>
+			<$keyboard key="enter" actions=<<like.submit>>>
+				<$edit-text tiddler=<<_input>> tag="input" type="text" default="" focus="yes"/>
+			</$keyboard>
+		</label>
+		<$list filter="[like.choosefrom[]]" variable="choosefrom">
+			<$let _choices={{{ [like.choices<choosefrom>] }}}>
+				<label>
+					<$text text={{{ [like.entry<choosefrom>getindex[choose]] }}}/>
+					<$select tiddler=<<_choice>> default={{{ [all[tiddlers]subfilter<_choices>] }}}>
+						<$list filter="[all[tiddlers]subfilter<_choices>]" variable="option">
+							<option><$text text=<<option>>/></option>
+						</$list>
+					</$select>
+				</label>
+			</$let>
+		</$list>
+		<$transclude $variable="like.with" source=<<currentTiddler>> answer={{{ [like.answer[]] }}}>
+			<$button actions=<<like.submit>> disabled={{{ [like.free[]then[no]else[yes]] }}}>Create</$button>
+			<%if [<answer>!is[blank]] %>
+				<div>
+					<%if [like.free[]] %>
+						<ul>
+							<$list filter="[<_missing>!is[blank]then<target>] [<_title>]" variable="newtitle">
+								<li><$text text=<<newtitle>>/></li>
+							</$list>
+						</ul>
+					<%else%>
+						<$link to={{{ [<_existing>!is[blank]] ~[<_title>is[tiddler]] ~[all[tiddlers]field:draft.title<_title>] }}}><$text text={{{ [<_existing>!is[blank]] ~[<_title>] }}}/></$link> exists already
+					<%endif%>
+				</div>
+			<%endif%>
+		</$transclude>
+	</div>
+<%endif%>
+\end
+
+<%if [<currentTiddler>!is[system]] ~[like.entry<currentTiddler>then<currentTiddler>] +[is[tiddler]!has[draft.of]!is[image]] :filter[{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :filter[tiddlerfilepath[]suffix[.tid]] %>
+	<$let
+		_state=`$:/state/filesystempaths/like-this/$(currentTiddler)$`
+		_input="$:/temp/filesystempaths/like-this"
+		_choice="$:/temp/filesystempaths/like-this/choice"
+	>
+		<div class="tc-filesystempaths-like">
+			<%if [like.entry<currentTiddler>getindex[ask]!is[blank]] %>
+				<<like.ask>>
+			<%else%>
+				<$transclude $variable="like.with" source=<<currentTiddler>>>
+					<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.folder[]addprefix[Saved in: ]] }}}>
+						<<like.draft>>
+						+ New tiddler like this one
+					</$button>
+				</$transclude>
+			<%endif%>
+		</div>
+	</$let>
 <%endif%>

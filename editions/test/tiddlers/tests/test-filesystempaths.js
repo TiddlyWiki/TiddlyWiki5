@@ -228,3 +228,97 @@ describe("A new tiddler like this one",function() {
 		expect(like("Special: One")).toEqual(jasmine.objectContaining({"draft.title": "Special: 5/", tags: "Extra", version: "5", other: ""}));
 	});
 });
+
+// An entry can ask for a value first, eg the number of the pull request for change and impact notes.
+// By hand: in tw5.com, switch the button on as above, open $:/changenotes/5.4.0/#8972/impacts/parenthesised-field-names,
+// click the button, type a number and press Enter. Expected:
+//   10063  one draft, title $:/changenotes/5.5.0/#10063/impacts/
+//   99999  a dropdown for the version, then two drafts, the change note $:/changenotes/5.5.0/#99999 and its impact note
+//   no number, or a title that exists already: nothing happens
+describe("A new tiddler like this one that asks first",function() {
+
+	var TEMPLATE = "$:/plugins/tiddlywiki/filesystempaths/ui/like-this",
+		wiki,hasDropdown,links;
+
+	// Opens the box on a tiddler, types the answer, optionally chooses from the dropdown and clicks "Create".
+	// Returns the titles and the pr, parent and version fields of the drafts
+	function answer(title,text,choice) {
+		var widget = wiki.makeTranscludeWidget(TEMPLATE,{document: $tw.fakeDocument, variables: {currentTiddler: title}}),
+			container = $tw.fakeDocument.createElement("div"),
+			buttons = [];
+		function collect(w) {
+			if(w.parseTreeNode && w.parseTreeNode.type === "button") {
+				// The fake DOM has no layout, which $action-navigate asks for
+				w.getBoundingClientRect = function() { return {}; };
+				buttons.push(w);
+			}
+			w.children.forEach(collect);
+		}
+		wiki.addTiddler({title: "$:/state/filesystempaths/like-this/" + title, text: "open"});
+		wiki.addTiddler({title: "$:/temp/filesystempaths/like-this", text: text});
+		if(choice) {
+			wiki.addTiddler({title: "$:/temp/filesystempaths/like-this/choice", text: choice});
+		}
+		widget.render(container,null);
+		hasDropdown = container.innerHTML.includes("<select");
+		links = container.innerHTML.match(/href="[^"]*"/g);
+		collect(widget);
+		buttons[1].invokeActionString(buttons[1].actions,buttons[1],null,{});
+		return wiki.filterTiddlers("[has[draft.of]sort[]]").map(function(draft) {
+			var fields = wiki.getTiddler(draft).fields;
+			return [fields["draft.title"],fields.pr,fields.parent,fields.version];
+		});
+	}
+
+	function entry(title,lines) {
+		return {title: title, type: "application/x-tiddler-dictionary", tags: "$:/tags/FileSystemPaths/LikeThis", text: lines.join("\n")};
+	}
+
+	beforeEach(function() {
+		wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			$tw.wiki.getTiddler(TEMPLATE),
+			{title: "$:/config/FileSystemPaths/LikeThisButton", text: "yes"},
+			entry("Note entry",["filter: [prefix[Note ]!suffix[/Impact]]","ask: Number","accept: [trim[#]regexp[^\\d+$]]","new-title: Note $(answer)$","exists: [tag[Note]pr<answer>]","set-pr: $(answer)$","choose: Version","choices: v2 v1","set-version: $(choice)$"]),
+			entry("Impact entry",["filter: [suffix[/Impact]]","ask: Number","accept: [trim[#]regexp[^\\d+$]]","target: [tag[Note]pr<answer>]",
+				"missing-like: [prefix[Note ]!suffix[/Impact]]","new-title: $(target)$/Impact","set-parent: $(target)$"]),
+			{title: "Note 1", tags: "Note", pr: "1", version: "v1"},
+			{title: "Note 2", tags: "Note", pr: "2"},
+			// Its title does not follow the entry
+			{title: "Old note", tags: "Note", pr: "3"},
+			{title: "Note 1/Impact", tags: "Impact", parent: "Note 1"}
+		]);
+	});
+
+	it("should use the answer for the title and the fields",function() {
+		expect(answer("Note 1","#7")).toEqual([["Note 7","7",undefined,"v2"]]);
+	});
+
+	it("should use the choice from the dropdown, also for the missing tiddler",function() {
+		expect(answer("Note 1/Impact","7","v1")).toEqual([["Note 7","7",undefined,"v1"],["Note 7/Impact",undefined,"Note 7",undefined]]);
+		expect(hasDropdown).toBe(true);
+	});
+
+	it("should find the tiddler that the new one belongs to",function() {
+		expect(answer("Note 1/Impact","3")).toEqual([["Old note/Impact",undefined,"Old note",undefined]]);
+		// The existing tiddler has its version already
+		expect(hasDropdown).toBe(false);
+	});
+
+	it("should also create the tiddler that the new one belongs to if it is missing",function() {
+		expect(answer("Note 1/Impact","7")).toEqual([["Note 7","7",undefined,"v2"],["Note 7/Impact",undefined,"Note 7",undefined]]);
+	});
+
+	it("should not open the missing tiddler twice",function() {
+		answer("Note 1","7");
+		expect(answer("Note 1/Impact","7")).toEqual([["Note 7","7",undefined,"v2"],["Note 7/Impact",undefined,"Note 7",undefined]]);
+	});
+
+	it("should create nothing for an invalid answer, an existing title or an existing tiddler for that answer",function() {
+		expect(answer("Note 1","x")).toEqual([]);
+		expect(answer("Note 1","2")).toEqual([]);
+		// Old note has pr 3, under another title
+		expect(answer("Note 1","3")).toEqual([]);
+		expect(links).toEqual(['href="#Old%20note"']);
+	});
+});
