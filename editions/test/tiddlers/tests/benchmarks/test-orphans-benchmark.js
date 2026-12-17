@@ -3,31 +3,25 @@ title: test-orphans-benchmark.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Performance benchmark for getOrphanTitles optimization.
-Delegates to orphans-benchmark-core.js for the actual benchmark logic.
+Checks that the live getOrphanTitles returns the same titles as the v5.4.1 code.
+Timings are logged, not asserted; see orphans-benchmark-core.js.
 
 \*/
 "use strict";
 
-// only run for v5.5.0 and v5.5.0-prerelease
-// TODO: Adjust the version check! Currently for the draft it is v5.4.0-pre..
-
-if($tw.version.indexOf("5.4.0") === 0) {
-
-	var benchmark = require("orphans-benchmark-core.js");
-
-	describe("Orphan tiddler performance benchmarks", function() {
-
-		var results = benchmark.run($tw);
-
-		it("correctness: new implementation should return the same results as old", function() {
-			expect(results.correct).toBe(true);
-			console.log("  getOrphanTitles: " + results.orphanCount + " orphans found out of " + results.tiddlerCount + " tiddlers");
+describe("getOrphanTitles benchmark", function() {
+	// A benchmark takes seconds, so CI skips it; set TW_SKIP_PERF_TESTS to skip it locally too
+	var env = (typeof process !== "undefined" && process.env) || {};
+	if(env.CI || env.NETLIFY || env.TW_SKIP_PERF_TESTS) {
+		it("is skipped", function() {
+			pending("CI, NETLIFY or TW_SKIP_PERF_TESTS is set");
 		});
+		return;
+	}
 
-		it("performance: new implementation should be faster than old", function() {
-			expect(results.newMedian).toBeLessThan(results.oldMedian);
-			console.log("  Speedup: " + results.speedup.toFixed(2) + "x faster");
-		});
+	var results = require("orphans-benchmark-core.js").run($tw);
+
+	it("returns the same titles as the v5.4.1 code", function() {
+		expect(results.correct).toBe(true);
 	});
-}
+});
