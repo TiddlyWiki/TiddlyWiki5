@@ -1,0 +1,13 @@
+change-category: internal
+change-type: performance
+created: 20261217035427000
+description: Large filter results are collected up to 1.8x faster
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10133
+modified: 20261217035427000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10133
+type: text/vnd.tiddlywiki
+
+* `LinkedList.pushTop()` links an array into an empty list in one pass, which is how `filterTiddlers()` collects the first run of every filter. A filter that returns 10,000 titles is collected up to 1.8x faster; lists with duplicate titles take the previous path
