@@ -67,6 +67,18 @@ describe("TagIndexer invalidation", function() {
 		expect(env.rebuilds.count).toBeGreaterThan(0);
 	});
 
+	it("updates ordering when a member's list-before or list-after changes", function() {
+		var env = setup();
+		env.wiki.addTiddler({title: "D", tags: ["other"]});
+		expect(env.wiki.getTiddlersWithTag("other").join(",")).toBe("C,D");
+		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("D"), {"list-before": "C"}));
+		expect(env.wiki.getTiddlersWithTag("other").join(",")).toBe("D,C");
+		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("D"), {"list-before": undefined}));
+		expect(env.wiki.getTiddlersWithTag("other").join(",")).toBe("C,D");
+		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("C"), {"list-after": "D"}));
+		expect(env.wiki.getTiddlersWithTag("other").join(",")).toBe("D,C");
+	});
+
 	it("updates membership when a tagged tiddler is deleted", function() {
 		var env = setup();
 		env.wiki.deleteTiddler("A");

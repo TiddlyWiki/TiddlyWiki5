@@ -31,17 +31,22 @@ TagIndexer.prototype.rebuild = function() {
 	});
 };
 
+// Fields that decide tag membership and the member order that sortByList gives
+var INDEXED_FIELDS = ["tags","list","list-before","list-after"];
+
 TagIndexer.prototype.update = function(updateDescriptor) {
 	var newFields = updateDescriptor.new.tiddler && updateDescriptor.new.tiddler.fields,
-		oldFields = updateDescriptor.old.tiddler && updateDescriptor.old.tiddler.fields,
-		tagsChanged = !$tw.utils.isArrayEqual(newFields && newFields.tags,oldFields && oldFields.tags),
-		listChanged = !$tw.utils.isArrayEqual(newFields && newFields.list,oldFields && oldFields.list);
-	// The tag index depends only on each tiddler's `tags` field (which tag
-	// buckets it belongs to) and the `list` field of tag tiddlers (the order of
-	// their tagged members). If neither changed, the index is unaffected, so we
-	// skip invalidation. This avoids a full index rebuild on every keystroke
-	// while editing a tagged tiddler.
-	if(!tagsChanged && !listChanged) {
+		oldFields = updateDescriptor.old.tiddler && updateDescriptor.old.tiddler.fields;
+	// Edits to any other field keep the index valid, which avoids a rebuild on every keystroke
+	var changed = INDEXED_FIELDS.some(function(field) {
+		var newValue = newFields && newFields[field],
+			oldValue = oldFields && oldFields[field];
+		if($tw.utils.isArray(newValue) || $tw.utils.isArray(oldValue)) {
+			return !$tw.utils.isArrayEqual(newValue,oldValue);
+		}
+		return newValue !== oldValue;
+	});
+	if(!changed) {
 		return;
 	}
 	$tw.utils.each(this.subIndexers,function(subIndexer) {
