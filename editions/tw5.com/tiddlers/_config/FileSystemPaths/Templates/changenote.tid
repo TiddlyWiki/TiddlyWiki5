@@ -1,3 +1,3 @@
 title: $:/config/FileSystemPaths/Templates/changenote
 
-ReleaseNotes/${[<currentTiddler>split[/]nth[3]]}$/${[<currentTiddler>split[/]nth[4]]}$-${[<currentTiddler>get[github-contributors]split[ ]join[+]]}$-${[<currentTiddler>get[description]split[ ]first[5]join[-]slugify[]]}$
+releasenotes/${[<currentTiddler>split[/]nth[3]]}$/${[<currentTiddler>split[/]nth[4]]}$-${[<currentTiddler>get[github-contributors]split[ ]join[+]]}$-${[<currentTiddler>get[description]split[ ]first[5]join[-]slugify[]]}$

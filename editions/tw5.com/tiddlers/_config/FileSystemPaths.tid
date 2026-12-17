@@ -56,9 +56,9 @@ title: $:/config/FileSystemPaths
 [tag[Macro Examples]addprefix[macros/examples/]]
 [tag[Macros]addprefix[macros/]]
 
-[tag[ReleaseNotes]addprefix[ReleaseNotes/]]
-[tag[BetaReleaseNotes]addprefix[ReleaseNotes/beta/]]
-[tag[AlphaReleaseNotes]addprefix[ReleaseNotes/alpha/]]
+[tag[ReleaseNotes]addprefix[releasenotes/]]
+[tag[BetaReleaseNotes]addprefix[releasenotes/beta/]]
+[tag[AlphaReleaseNotes]addprefix[releasenotes/alpha/]]
 
 [tag[Community Plugins]] [match[Community Plugins]] +[addprefix[community/plugins/]]
 [tag[Community Editions]] [match[Community Editions]] +[addprefix[community/editions/]]
