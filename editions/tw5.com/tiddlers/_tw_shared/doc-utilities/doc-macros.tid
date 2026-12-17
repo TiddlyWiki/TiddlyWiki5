@@ -247,9 +247,10 @@ This is an example tiddler. See [[Table-of-Contents Macros (Examples)]].
 \procedure .link-badge-updated(link,colour:#91ba66)  <$macrocall $name=".link-badge" text="updated"  link=<<link>> colour=<<colour>>/>
 
 \procedure .banner-credits(credit,url)
-<img src=<<url>> width="140" style="float:left;margin-right:0.5em;"/>
-<<credit>>
-<div style="clear:both;"/>
+<p class="tc-clearfix">
+	<img class="doc-banner-image" src=<<url>> width="140"/>
+	<<credit>>
+</p>
 \end
 
 \procedure .contributors(usernames)

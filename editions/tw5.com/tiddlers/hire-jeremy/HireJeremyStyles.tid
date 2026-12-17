@@ -97,6 +97,12 @@ type: text/vnd.tiddlywiki
 	max-width: 8.5em;
 }
 
+/* Viewed as a tiddler, keep the note clear of the tags above and the bottom of the frame */
+.tc-tiddler-body > .yellow-note-sidebar-wrapper {
+	margin-top: 1em;
+	margin-bottom: 1em;
+}
+
 .yellow-note-sidebar .yellow-note {
 	padding: 0.5em;
 	margin: 1em 0;
