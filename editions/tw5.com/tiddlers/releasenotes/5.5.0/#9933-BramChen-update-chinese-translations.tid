@@ -2,9 +2,11 @@ change-category: translation
 change-type: enhancement
 description: Update Chinese translations
 github-contributors: BramChen
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9933
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9933 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10121
 release: 5.5.0
 tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/#9933
 
 * Add `WikiInformation/Generate/Caption` in `ControlPanel.multids`
+* update Help/default
+* add help text for test comand

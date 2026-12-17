@@ -3,7 +3,7 @@ change-type: enhancement
 created: 20260812171534862
 description: Change of the class attribute of editors does no more completely refresh the widget
 github-contributors: BurningTreeC
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9965
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9965 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10114
 modified: 20260812171534862
 release: 5.5.0
 tags: $:/tags/ChangeNote

@@ -543,7 +543,11 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 
 	if(!backlinks) {
 		backlinks = [];
-		this.forEachTiddler(function(title,tiddler) {
+		this.each(function(_tiddler,title) {
+			// Skip system tiddlers to match the back-indexer, which never records them as sources
+			if(self.isSystemTiddler(title)) {
+				return;
+			}
 			var links = self.getTiddlerLinks(title);
 			if(links.indexOf(targetTitle) !== -1) {
 				backlinks.push(title);
@@ -638,32 +642,39 @@ Return a hashmap of tiddler titles that are referenced but not defined. Each val
 */
 exports.getMissingTitles = function() {
 	var self = this,
-		missing = [];
-	// We should cache the missing tiddler list, even if we recreate it every time any tiddler is modified
-	this.forEachTiddler(function(title,tiddler) {
+		// A Set keeps the order links were found in, where Object.keys would move titles like "2026" to the front
+		missing = new Set();
+	this.each(function(tiddler,title) {
+		// Skip system tiddlers as link sources, matching the forEachTiddler scan this replaced
+		if(self.isSystemTiddler(title)) {
+			return;
+		}
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			if((!self.tiddlerExists(link) && !self.isShadowTiddler(link)) && missing.indexOf(link) === -1) {
-				missing.push(link);
+			if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
+				missing.add(link);
 			}
 		});
 	});
-	return missing;
+	return Array.from(missing);
 };
 
 exports.getOrphanTitles = function() {
 	var self = this,
-		orphans = this.getTiddlers();
+		linkedTitles = Object.create(null);
 	this.forEachTiddler(function(title,tiddler) {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			var p = orphans.indexOf(link);
-			if(p !== -1) {
-				orphans.splice(p,1);
-			}
+			linkedTitles[link] = true;
 		});
 	});
-	return orphans; // Todo
+	var orphans = [];
+	this.forEachTiddler(function(title,tiddler) {
+		if(!linkedTitles[title]) {
+			orphans.push(title);
+		}
+	});
+	return orphans;
 };
 
 /*
@@ -1224,58 +1235,60 @@ exports.makeWidget = function(parser,options) {
 };
 
 /*
+Make an importvariables parse tree node
+filter: filter string (or text reference when filterType is "indirect") selecting the tiddlers to import variables from
+options: includes:
+	filterType: optional attribute type, either "string" (default) or "indirect"
+	children: optional child parse tree nodes
+*/
+exports.makeImportVariablesParseTreeNode = function(filter,options) {
+	return {
+		type: "importvariables",
+		attributes: {
+			filter: options && options.filterType === "indirect" ? {
+				name: "filter",
+				type: "indirect",
+				textReference: filter
+			} : {
+				name: "filter",
+				type: "string",
+				value: filter
+			}
+		},
+		children: options.children || [],
+		isBlock: false
+	};
+};
+
+/*
 Make a widget tree for transclusion
 title: target tiddler title
-options: as for wiki.makeWidget() plus:
-options.field: optional field to transclude (defaults to "text")
-options.mode: transclusion mode "inline" or "block"
-options.recursionMarker : optional flag to set a recursion marker, defaults to "yes"
-options.children: optional array of children for the transclude widget
-options.importVariables: optional importvariables filter string for macros to be included
-options.importPageMacros: optional boolean; if true, equivalent to passing "[[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]" to options.importVariables
+options: as for wiki.makeWidget() plus includes:
+	field: optional field to transclude (defaults to "text")
+	mode: transclusion mode "inline" or "block"
+	recursionMarker : optional flag to set a recursion marker, defaults to "yes"
+	children: optional array of children for the transclude widget
+	importVariables: optional importvariables filter string for macros to be included
+	importPageMacros: optional boolean; if true, imports the tiddlers specified by "$:/core/config/GlobalImportFilter"
 */
 exports.makeTranscludeWidget = function(title,options) {
 	options = options || {};
-	var parseTreeDiv = {tree: [{
-			type: "element",
-			tag: "div",
-			children: []}]},
-		parseTreeImportVariables = {
-			type: "importvariables",
-			attributes: {
-				filter: {
-					name: "filter",
-					type: "string"
-				}
+	let parseTreeTransclude = {
+		type: "transclude",
+		attributes: {
+			recursionMarker: {
+				name: "recursionMarker",
+				type: "string",
+				value: options.recursionMarker || "yes"
 			},
-			isBlock: false,
-			children: []},
-		parseTreeTransclude = {
-			type: "transclude",
-			attributes: {
-				recursionMarker: {
-					name: "recursionMarker",
-					type: "string",
-					value: options.recursionMarker || "yes"
-				},
-				tiddler: {
-					name: "tiddler",
-					type: "string",
-					value: title
-				}
-			},
-			isBlock: !options.parseAsInline};
-	if(options.importVariables || options.importPageMacros) {
-		if(options.importVariables) {
-			parseTreeImportVariables.attributes.filter.value = options.importVariables;
-		} else if(options.importPageMacros) {
-			parseTreeImportVariables.attributes.filter.value = this.getTiddlerText("$:/core/config/GlobalImportFilter");
-		}
-		parseTreeDiv.tree[0].children.push(parseTreeImportVariables);
-		parseTreeImportVariables.children.push(parseTreeTransclude);
-	} else {
-		parseTreeDiv.tree[0].children.push(parseTreeTransclude);
-	}
+			tiddler: {
+				name: "tiddler",
+				type: "string",
+				value: title
+			}
+		},
+		isBlock: !options.parseAsInline
+	};
 	if(options.field) {
 		parseTreeTransclude.attributes.field = {type: "string", value: options.field};
 	}
@@ -1285,7 +1298,16 @@ exports.makeTranscludeWidget = function(title,options) {
 	if(options.children) {
 		parseTreeTransclude.children = options.children;
 	}
-	return this.makeWidget(parseTreeDiv,options);
+	let rootChild = (options.importVariables || options.importPageMacros) ?
+		this.makeImportVariablesParseTreeNode(
+			options.importVariables || "$:/core/config/GlobalImportFilter",{filterType: options.importVariables ? "string" : "indirect", children: [parseTreeTransclude]}
+		) :
+		parseTreeTransclude;
+	return this.makeWidget({tree: [{
+		type: "element",
+		tag: "div",
+		children: [rootChild]
+	}]},options);
 };
 
 /*
@@ -1650,7 +1672,7 @@ Find any existing draft of a specified tiddler
 */
 exports.findDraft = function(targetTitle) {
 	var draftTitle = undefined;
-	this.forEachTiddler({includeSystem: true},function(title,tiddler) {
+	this.each(function(tiddler,title) {
 		if(tiddler.fields["draft.title"] && tiddler.fields["draft.of"] === targetTitle) {
 			draftTitle = title;
 		}

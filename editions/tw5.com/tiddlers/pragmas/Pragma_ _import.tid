@@ -14,3 +14,5 @@ For example:
 ```
 \import [all[shadows+tiddlers]tag[$:/tags/Global]]
 ```
+
+<<.from-version "5.5.0">> An imported tiddler can itself use `\import`, see [[Nested Imports|ImportVariablesWidget]].

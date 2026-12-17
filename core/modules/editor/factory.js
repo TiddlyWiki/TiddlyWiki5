@@ -239,26 +239,31 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 	
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
-		var domNodeClasses = this.engine.domNode.className.split(/\s+/).filter(Boolean),
-			oldClasses = this.editClass.split(/\s+/).filter(Boolean),
-			newClasses;
-	
+		var oldClasses = this.editClass.split(/\s+/).filter(Boolean),
+			newClasses,
+			// Engines that put the class on nodes other than domNode list them
+			domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+
 		this.editClass = this.getAttribute("class","");
 		newClasses = this.editClass.split(/\s+/).filter(Boolean);
-	
-		// Remove classes assigned from the old value of the class attribute
-		domNodeClasses = domNodeClasses.filter(function(className) {
-			return !oldClasses.includes(className);
+
+		domNodes.forEach(function(domNode) {
+			var domNodeClasses = domNode.className.split(/\s+/).filter(Boolean);
+
+			// Remove classes assigned from the old value of the class attribute
+			domNodeClasses = domNodeClasses.filter(function(className) {
+				return !oldClasses.includes(className);
+			});
+
+			// Add new classes from the updated class attribute
+			domNodeClasses = domNodeClasses.concat(
+				newClasses.filter(function(className) {
+					return !domNodeClasses.includes(className);
+				})
+			);
+
+			domNode.className = domNodeClasses.join(" ");
 		});
-	
-		// Add new classes from the updated class attribute
-		domNodeClasses = domNodeClasses.concat(
-			newClasses.filter(function(className) {
-				return !domNodeClasses.includes(className);
-			})
-		);
-	
-		this.engine.domNode.className = domNodeClasses.join(" ");
 	};
 
 	/*
