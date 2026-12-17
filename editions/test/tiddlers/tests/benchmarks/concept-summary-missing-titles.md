@@ -6,7 +6,7 @@ This document captures the context for the `getMissingTitles` optimization in `c
 
 ## 1. The Optimization
 
-### Change: Replace `forEachTiddler()` with `each()` and `indexOf` dedup with hashmap
+### Change: Replace `forEachTiddler()` with `each()` and `indexOf` dedup with a `Set`
 
 **Before:**
 ```javascript
@@ -31,6 +31,10 @@ exports.getMissingTitles = function() {
     var self = this,
         missing = new Set();
     this.each(function(tiddler, title) {
+        // Skip system tiddlers as link sources, matching the forEachTiddler scan this replaced
+        if(self.isSystemTiddler(title)) {
+            return;
+        }
         var links = self.getTiddlerLinks(title);
         $tw.utils.each(links, function(link) {
             if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
@@ -48,28 +52,28 @@ exports.getMissingTitles = function() {
 
 ### Performance: `forEachTiddler()` sorts on every call
 
-`forEachTiddler()` (`core/modules/wiki.js`, line ~488) calls `this.getTiddlers(options)` internally, which:
+`forEachTiddler()` (`core/modules/wiki.js`, line ~484) calls `this.getTiddlers(options)` (line ~312) on every call, which:
 
-1. Collects all non-system tiddler titles
-2. **Sorts them alphabetically** via `sortTiddlers()` — O(n log n)
-3. Returns a new array
+1. Builds a new array of all non-system tiddlers
+2. **Sorts it alphabetically** by lower-case title — O(n log n)
+3. Looks every tiddler up again by title
 
-This sort happens on **every call** to `getMissingTitles`. For a wiki with 10,000 tiddlers, that's an expensive sort each time — completely wasted work since missing-title scanning doesn't need any particular order.
+`each()` (`boot/boot.js`, line ~1284) iterates `getTiddlerTitles()` (line ~1148). That list is sorted too, with `localeCompare`, but only once: it is cached until the store changes. `getMissingTitles` saves the sort and the array on every call where the store has not changed since the last one.
 
-`each()` (`boot/boot.js`, line ~1284) simply iterates the internal tiddler hash directly via `getTiddlerTitles()`. No sorting, no filtering, no new array allocation.
+### Order: both walk the titles alphabetically
 
-### Correctness: `forEachTiddler()` skips system tiddlers
+Because both lists are sorted, the sources are scanned in the same order as before, so `[all[missing]]` returns the same titles in the same order. The two sorts differ only where `localeCompare` and a lower-case comparison disagree.
 
-`forEachTiddler()` excludes system tiddlers (`$:/...` prefix) by default. This means links originating from system tiddlers were not scanned — if a system tiddler links to a non-existent tiddler, it would not appear in the missing list.
+### System tiddlers: still skipped
 
-Using `each()` includes system tiddlers as link sources, making the result more complete and consistent.
+`forEachTiddler()` excludes system tiddlers (`$:/...` prefix) by default, and `each()` does not. The new code skips them explicitly, so links from system tiddlers still do not count, as before.
 
 ### Summary
 
 | Aspect | `forEachTiddler()` | `each()` |
 |---|---|---|
-| Sorting | Sorts alphabetically every call — O(n log n) | No sort — direct iteration |
-| System tiddlers | Excluded by default | Included |
+| Sorting | Sorts on every call — O(n log n) | Sorted list, cached until the store changes |
+| System tiddlers | Excluded by default | Included; `getMissingTitles` skips them itself |
 | Callback signature | `function(title, tiddler)` | `function(tiddler, title)` |
 
 Note the **swapped callback parameter order**: `each()` passes `(tiddler, title)` while `forEachTiddler()` passes `(title, tiddler)`.
@@ -88,21 +92,21 @@ This is the same pattern used in the `getOrphanTitles` optimization.
 
 ---
 
-## 4. Initial Prediction vs Actual Results
+## 4. Benchmark Results
 
-The `getOrphanTitles` concept summary predicted a modest ~1.2-1.4x speedup for `getMissingTitles` because the missing list is typically small. However, the actual benchmark showed a much larger speedup because the `each()` vs `forEachTiddler()` swap contributes significantly — the unnecessary O(n log n) sort was the dominant cost.
+The real `getMissingTitles` of `wiki.js` on master and on this branch, loaded as modules, in a wiki where every tiddler has 5 links and 2 % of them point to missing titles. Median of 5 runs:
+
+| Tiddlers | Missing | master | this branch | Change |
+|--:|--:|--:|--:|---|
+| 1,000 | 63 | 0.65 ms | 0.44 ms | 1.5x faster |
+| 10,000 | 633 | 14.76 ms | 8.25 ms | 1.8x faster |
+| 20,000 | 1,278 | 34.32 ms | 14.12 ms | 2.4x faster |
+
+Both return the same titles in the same order.
 
 ---
 
-## 5. Benchmark Results
-
-| Metric | Old (`forEachTiddler` + `indexOf`) | New (`each` + hashmap) | Speedup |
-|---|---|---|---|
-| Median (10k tiddlers) | ~7.08ms | ~1.44ms | **~5x faster** |
-
----
-
-## 6. Benchmark Architecture
+## 5. Benchmark Architecture
 
 Uses the same three-file architecture as the `getOrphanTitles` benchmark:
 
@@ -136,17 +140,17 @@ See `concept-summary.md` (from the `getOrphanTitles-performance-improvement` bra
 
 ---
 
-## 7. Design Rules
+## 6. Design Rules
 
 1. **Keep test tiddlers identical across environments** — Do not add tags, prefixes, extra fields, or any data that the isolated wiki mode doesn't add. Any difference changes test conditions (e.g., tags affect link parsing, prefixes change titles), making results non-comparable. Both modes must produce the exact same tiddlers.
 
 ---
 
-## 8. File Locations
+## 7. File Locations
 
-- **Optimized source:** `core/modules/wiki.js` — `getMissingTitles` (line ~645)
-- **`each()` definition:** `boot/boot.js` (line ~1284)
-- **`forEachTiddler()` definition:** `core/modules/wiki.js` (line ~488)
+- **Optimized source:** `core/modules/wiki.js` — `getMissingTitles` (line ~641)
+- **`each()` definition:** `boot/boot.js` (line ~1284), title list at line ~1148
+- **`forEachTiddler()` definition:** `core/modules/wiki.js` (line ~484)
 - **Benchmark core:** `editions/test/tiddlers/tests/benchmarks/missing-benchmark-core.js`
 - **Jasmine wrapper:** `editions/test/tiddlers/tests/benchmarks/test-missing-benchmark.js`
 - **Standalone runner:** `editions/test/tiddlers/tests/benchmarks/run-benchmark.js`
