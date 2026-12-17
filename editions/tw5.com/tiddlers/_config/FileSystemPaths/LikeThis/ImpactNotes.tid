@@ -1,0 +1,10 @@
+created: 20261217194612389
+modified: 20261217200222668
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/ImpactNotes
+type: application/x-tiddler-dictionary
+
+# An impact note belongs to a change note
+filter: [prefix[$:/changenotes/]search:title[/impacts/]]
+new-title: ${ [<currentTiddler>splitregexp[/impacts/]first[]] }$/impacts/
+keep-fields: changenote

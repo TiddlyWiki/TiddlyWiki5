@@ -33,4 +33,20 @@ The optional filter selects tiddlers whose file name is free, so only their fold
 |[[$:/config/FileSystemPaths/Base]] |base folder of paths shown in the UI, e.g. `editions/tw5.com/tiddlers` |
 |[[$:/config/FileSystemPaths/LikeThisButton]] |`yes` shows a "New tiddler like this one" button on each tiddler |
 
+!! New tiddler like this one
+
+The button creates a draft with the tags and the empty fields of the current tiddler. It takes the first of these options that puts the new tiddler into the same folder:
+
+# the tags that placed the current tiddler, or its first tag
+# all tags named in the rule that placed it
+# its title up to the last `/`, with the tags from above
+
+If none does, the first option is used. A [[dictionary tiddler|DictionaryTiddlers]] tagged <<tag $:/tags/FileSystemPaths/LikeThis>> configures an exception. The first one whose filter matches is used, and system tiddlers only have the button if one does:
+
+|!Name |!Meaning |
+|`filter` |selects current tiddlers, written like a rule in [[$:/config/FileSystemPaths]], e.g. `[prefix[SystemTag: ]]` |
+|`new-title` |title of the new tiddler, with [[substitution|substitute Operator]], where `currentTiddler` is the current tiddler |
+|`new-tags` |tags of the new tiddler |
+|`keep-fields` |fields that keep their value, in addition to `type` |
+
 The template [[$:/plugins/tiddlywiki/filesystempaths/ui/file-info]] shows the file and the placing rule of the current tiddler.

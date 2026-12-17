@@ -149,11 +149,82 @@ describe("New tiddler like this one",function() {
 		]);
 	});
 
-	it("should show on text tiddlers and change notes",function() {
+	it("should show on text tiddlers and on system tiddlers with an entry",function() {
+		wiki.addTiddler({title: "Entry", type: "application/x-tiddler-dictionary", tags: "$:/tags/FileSystemPaths/LikeThis", text: "filter: [prefix[$:/changenotes/]]"});
 		expect(titlesWithButton("yes")).toEqual(["Text","$:/changenotes/5.5.0/#1"]);
 	});
 
 	it("should never show while it is switched off",function() {
 		expect(titlesWithButton("no")).toEqual([]);
+	});
+});
+
+// A click must create a tiddler that is saved in the folder of the original, if its tags or its title allow that.
+// By hand: in tw5.com, switch the button on as above and click it on the tiddlers below. Expected in the new draft:
+//   Core Macros                         tags Macros and Core Macros
+//   ButtonWidget/Example/Accessibility  title ButtonWidget/Example/New Tiddler
+//   HelloThere                          tag Welcome, the tag of HelloThere itself
+//   SystemTag: $:/tags/Macro            title SystemTag: $:/tags/
+describe("A new tiddler like this one",function() {
+
+	var TEMPLATE = "$:/plugins/tiddlywiki/filesystempaths/ui/like-this",
+		wiki;
+
+	function findButton(widget) {
+		return widget.parseTreeNode && widget.parseTreeNode.type === "button" ? widget : widget.children.map(findButton).find(Boolean);
+	}
+
+	// Clicks the button on a tiddler and returns the fields of the draft
+	function like(title) {
+		var widget = wiki.makeTranscludeWidget(TEMPLATE,{document: $tw.fakeDocument, variables: {currentTiddler: title}});
+		widget.render($tw.fakeDocument.createElement("div"),null);
+		var button = findButton(widget);
+		// The fake DOM has no layout, which $action-navigate asks for
+		button.getBoundingClientRect = function() { return {}; };
+		button.invokeActions(button,{});
+		return wiki.getTiddler(wiki.filterTiddlers("[has[draft.of]]")[0]).getFieldStrings();
+	}
+
+	beforeEach(function() {
+		wiki = new $tw.Wiki();
+		wiki.addTiddlers([
+			$tw.wiki.getTiddler(TEMPLATE),
+			{title: "$:/config/FileSystemPaths/LikeThisButton", text: "yes"},
+			{title: "$:/config/FileSystemPaths", text: [
+				"[tag[Macros]tag[Core Macros]] [match[Core Macros]] +[addprefix[macros/core/]]",
+				"[tag[Test]addprefix[testcases/]]",
+				"[!is[system]] :filter[tagging[]] :map[addsuffix[/]addsuffix<currentTiddler>]",
+				"[has[tags]] :map[tags[]first[]addsuffix[/]addsuffix<currentTiddler>]"
+			].join("\n")}
+		]);
+	});
+
+	it("should get all tags that the rule of the original needs",function() {
+		wiki.addTiddler({title: "Core Macros", tags: "Reference"});
+		expect(like("Core Macros").tags).toBe("Macros [[Core Macros]]");
+	});
+
+	it("should keep the title up to the last slash if that makes the folder",function() {
+		wiki.addTiddler({title: "Widget/Example/One", tags: "Test"});
+		expect(like("Widget/Example/One")["draft.title"]).toBe("Widget/Example/New Tiddler");
+	});
+
+	it("should be a sibling of a tiddler that is a tag itself",function() {
+		wiki.addTiddlers([{title: "Hub", tags: "Welcome"},{title: "Child", tags: "Hub"}]);
+		expect(like("Hub")).toEqual(jasmine.objectContaining({"draft.title": "New Tiddler", tags: "Welcome"}));
+	});
+
+	it("should follow the first matching entry",function() {
+		wiki.addTiddlers([
+			{title: "Entry 1", type: "application/x-tiddler-dictionary", tags: "$:/tags/FileSystemPaths/LikeThis", text: "filter: [prefix[Other: ]]\nnew-title: Other"},
+			{title: "Entry 2", type: "application/x-tiddler-dictionary", tags: "$:/tags/FileSystemPaths/LikeThis", text: [
+				"filter: [prefix[Special: ]]",
+				"new-title: Special: $" + "{ [<currentTiddler>get[version]] }$/",
+				"new-tags: Extra",
+				"keep-fields: version"
+			].join("\n")},
+			{title: "Special: One", tags: "Test", version: "5", other: "x"}
+		]);
+		expect(like("Special: One")).toEqual(jasmine.objectContaining({"draft.title": "Special: 5/", tags: "Extra", version: "5", other: ""}));
 	});
 });

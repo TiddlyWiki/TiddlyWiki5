@@ -1,0 +1,10 @@
+created: 20261217194612389
+modified: 20261217200222668
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/ChangeNotes
+type: application/x-tiddler-dictionary
+
+# The title needs the number of the pull request after the #
+filter: [prefix[$:/changenotes/]!search:title[/impacts/]]
+new-title: ${ [<currentTiddler>split[/]first[3]join[/]] }$/#
+keep-fields: release

@@ -1,0 +1,9 @@
+created: 20261217194612389
+modified: 20261217200222668
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityTeams
+type: application/x-tiddler-dictionary
+
+# Pages in the community/project/teams folder of the repository
+filter: [match[Community/Team]]
+new-tags: Community/Team
