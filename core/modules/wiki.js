@@ -640,7 +640,8 @@ Return a hashmap of tiddler titles that are referenced but not defined. Each val
 */
 exports.getMissingTitles = function() {
 	var self = this,
-		missing = Object.create(null);
+		// A Set keeps the order links were found in, where Object.keys would move titles like "2026" to the front
+		missing = new Set();
 	this.each(function(tiddler,title) {
 		// Skip system tiddlers as link sources, matching the forEachTiddler scan this replaced
 		if(self.isSystemTiddler(title)) {
@@ -649,11 +650,11 @@ exports.getMissingTitles = function() {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
 			if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
-				missing[link] = true;
+				missing.add(link);
 			}
 		});
 	});
-	return Object.keys(missing);
+	return Array.from(missing);
 };
 
 exports.getOrphanTitles = function() {

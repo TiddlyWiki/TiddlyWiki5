@@ -57,19 +57,19 @@ function getMissingTitlesOld(wiki, $tw) {
 	return missing;
 }
 
-// New optimized implementation (each + hashmap dedup)
+// New optimized implementation (each + Set dedup)
 function getMissingTitlesNew(wiki, $tw) {
 	var self = wiki,
-		missing = Object.create(null);
+		missing = new Set();
 	wiki.each(function(tiddler, title) {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links, function(link) {
 			if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
-				missing[link] = true;
+				missing.add(link);
 			}
 		});
 	});
-	return Object.keys(missing);
+	return Array.from(missing);
 }
 
 /*

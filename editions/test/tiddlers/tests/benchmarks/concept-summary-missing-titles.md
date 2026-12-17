@@ -29,16 +29,16 @@ exports.getMissingTitles = function() {
 ```javascript
 exports.getMissingTitles = function() {
     var self = this,
-        missing = Object.create(null);
+        missing = new Set();
     this.each(function(tiddler, title) {
         var links = self.getTiddlerLinks(title);
         $tw.utils.each(links, function(link) {
             if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
-                missing[link] = true;
+                missing.add(link);
             }
         });
     });
-    return Object.keys(missing);
+    return Array.from(missing);
 };
 ```
 
@@ -76,13 +76,13 @@ Note the **swapped callback parameter order**: `each()` passes `(tiddler, title)
 
 ---
 
-## 3. Why hashmap dedup replaces `indexOf`
+## 3. Why `Set` dedup replaces `indexOf`
 
-The old code used `missing.indexOf(link) === -1` to check for duplicates before pushing to the array. While the missing list is typically small (~259 elements in a 10k wiki), the hashmap approach with `Object.create(null)` provides:
+The old code used `missing.indexOf(link) === -1` to check for duplicates before pushing to the array. While the missing list is typically small (~259 elements in a 10k wiki), a `Set` provides:
 
 - **O(1) deduplication** instead of O(n) `indexOf` scans
-- **Simpler code** — no need for the combined boolean condition; the hashmap naturally deduplicates by overwriting
-- **`Object.keys(missing)`** at the end converts the hashmap back to an array
+- **Simpler code** — no need for the combined boolean condition; adding a title twice keeps one entry
+- **`Array.from(missing)`** at the end returns the titles in the order the links were found. `Object.keys()` on a hashmap would move titles that look like whole numbers, such as `2026`, to the front
 
 This is the same pattern used in the `getOrphanTitles` optimization.
 
