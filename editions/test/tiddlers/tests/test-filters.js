@@ -588,6 +588,12 @@ describe("Filter tests", function() {
 				expect(wiki.filterTiddlers("[!title[Tiddler Three]is[missing]]").join(",")).toBe("");
 				expect(wiki.filterTiddlers("[!title[Tiddler Three]!is[missing]sort[title]]").join(",")).toBe("$:/ShadowPlugin,$:/TiddlerTwo,a fourth tiddler,filter regexp test,has filter,hasList,one,TiddlerOne");
 			});
+
+			it("should list missing titles in link order, also when they look like numbers", function() {
+				var linkWiki = new $tw.Wiki();
+				linkWiki.addTiddler({title: "Source", text: "[[Zeta]] [[2026]] [[Alpha]] [[7]]"});
+				expect(linkWiki.filterTiddlers("[all[missing]]").join(",")).toBe("Zeta,2026,Alpha,7");
+			});
 	
 			it("should handle the '[is[orphan]]' operator", function() {
 				expect(wiki.filterTiddlers("[is[orphan]sort[title]]").join(",")).toBe("a fourth tiddler,filter regexp test,TiddlerOne");
