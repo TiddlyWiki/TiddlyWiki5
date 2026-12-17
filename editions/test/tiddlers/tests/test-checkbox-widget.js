@@ -570,7 +570,37 @@ describe("Checkbox widget", function() {
 			}
 		});
 	});
-    
+
+	// Browser repro: paste the widget text below into a tiddler at tiddlywiki.com, then tick and untick
+	it("tag mode stays unchecked, not indeterminate, when a shadow without tags returns", function() {
+		var title = "$:/language/DefaultNewTiddlerTitle",
+			widgetText = `<$checkbox tiddler="${title}" tag="done" uncheckactions='<$action-deletetiddler $tiddler="${title}"/>'/>`,
+			wiki = $tw.test.wiki();
+		// Test scaffolding: a plugin provides the shadow tiddler without tags
+		wiki.addTiddler({
+			title: "$:/plugins/test/checkbox-shadow",
+			type: "application/json",
+			"plugin-type": "plugin",
+			text: JSON.stringify({tiddlers: {[title]: {title: title, text: "New Tiddler"}}})
+		});
+		wiki.readPluginInfo();
+		wiki.registerPluginTiddlers("plugin");
+		wiki.unpackPluginTiddlers();
+		var widgetNode = createWidgetNode(parseText(widgetText,wiki),wiki);
+		renderWidgetNode(widgetNode);
+		var widget = findNodeOfType("checkbox",widgetNode),
+			changed = {[title]: {modified: true}};
+		widget.inputDomNode.checked = true;
+		widget.handleChangeEvent(null);
+		widgetNode.refresh(changed);
+		widget.inputDomNode.checked = false;
+		widget.handleChangeEvent(null);
+		widgetNode.refresh(changed);
+		expect(wiki.tiddlerExists(title)).toBe(false);
+		expect(widget.getValue()).toBe(false);
+		expect(widget.inputDomNode.indeterminate).toBe(false);
+	});
+
 });
     
     

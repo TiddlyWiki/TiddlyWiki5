@@ -1,0 +1,26 @@
+title: ImportVariables/ProcedureWithWhitespaceTrim
+description: Import a procedure defined under whitespace trim
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace notrim
+\import Definitions
+<<test>>
++
+title: Definitions
+
+\whitespace trim
+
+\procedure test()
+First line
+Second line
+Third line
+\end
++
+title: ExpectedResult
+
+<p>First line
+Second line
+Third line</p>
