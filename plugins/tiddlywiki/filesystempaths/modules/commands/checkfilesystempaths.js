@@ -28,6 +28,9 @@ Command.prototype.execute = function() {
 		pathFilters = readFilters("$:/config/FileSystemPaths"),
 		extFilters = readFilters("$:/config/FileSystemExtensions"),
 		rel = (p) => path.relative($tw.boot.wikiTiddlersPath,p).split(path.sep).join("/"),
+		// Optional filter for tiddlers whose file name is free, such as change notes named by their contributors
+		folderOnly = new Set(this.params[0] ? wiki.filterTiddlers(this.params[0]) : []),
+		inPlace = (title,actual,expected) => (folderOnly.has(title) ? path.posix.dirname(actual) === path.posix.dirname(expected) : actual === expected),
 		misplaced = [],
 		diverged = [],
 		folders = new Map();
@@ -53,7 +56,7 @@ Command.prototype.execute = function() {
 			wiki: wiki,
 			fileInfo: Object.assign({},bootInfo,{overwrite: true})
 		}).filepath);
-		if(actual !== expected) {
+		if(!inPlace(title,actual,expected)) {
 			misplaced.push(title + "\n  is:       " + actual + "\n  expected: " + expected);
 		}
 		const browser = filepath.computePath(tiddler,wiki);

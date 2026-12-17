@@ -17,10 +17,12 @@ Folders that differ only in letter case are one folder on Windows and two on Lin
 !! Command
 
 ```
-tiddlywiki editions/tw5.com --checkfilesystempaths
+tiddlywiki editions/tw5.com --checkfilesystempaths '[prefix[$:/changenotes/]]'
 ```
 
 Fails if a tiddler file is not where a save would put it, if two folders differ only in case, or if the browser computation differs from the server's.
+
+The optional filter selects tiddlers whose file name is free, so only their folder is checked. tw5.com uses it for change notes, which contributors name themselves.
 
 !! Settings
 
