@@ -54,6 +54,10 @@ LinkedList.prototype.push = function(/* values */) {
 	for(i = 0; i < values.length; i++) {
 		_assertString(values[i]);
 	}
+	// Run prefixes push their whole output at once; with a duplicate the list is cleared and pushed value by value
+	if(this.length === 0 && $tw.utils.isArray(values) && _linkAllIntoEmpty(this,values)) {
+		return this.length;
+	}
 	for(i = 0; i < values.length; i++) {
 		_linkToEnd(this,values[i]);
 	}

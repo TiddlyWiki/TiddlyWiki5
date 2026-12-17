@@ -436,6 +436,12 @@ describe("'reduce' and 'intersection' filter prefix tests", function() {
 		expect(wiki.filterTiddlers("[tag[shopping]] :map[get[title]addprefix[-]addprefix<length>addprefix[of]addprefix<index>]").join(",")).toBe("0of4-Brownies,1of4-Chick Peas,2of4-Milk,3of4-Rice Pudding");
 	});
 
+	it("should keep duplicates in the output of :sort, :intersection and :cascade", function() {
+		expect(wiki.filterTiddlers("=[[b]] =[[a]] =[[b]] :sort[<currentTiddler>]").join(",")).toBe("a,b,b");
+		expect(wiki.filterTiddlers("=[[a]] =[[b]] =[[a]] :intersection[[a]]").join(",")).toBe("a,a");
+		expect(wiki.filterTiddlers("[[a]] [[b]] [[c]] :cascade[[x]]").join(",")).toBe("x,x,x");
+	});
+
 	it("should handle the :then prefix", function() {
 		expect(wiki.filterTiddlers("[[one]] :then[[two]]").join(",")).toBe("two");
 		expect(wiki.filterTiddlers("[[one]] :then[tag[shopping]]").join(",")).toBe("Brownies,Chick Peas,Milk,Rice Pudding");

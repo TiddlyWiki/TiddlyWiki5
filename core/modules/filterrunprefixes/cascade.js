@@ -13,7 +13,8 @@ exports.cascade = function(operationSubFunction,options) {
 	return function(results,source,widget) {
 		if(results.length !== 0) {
 			var filterList = operationSubFunction(source,widget),
-				filterFnList = [];
+				filterFnList = [],
+				output = [];
 			var inputResults = results.toArray();
 			results.clear();
 			$tw.utils.each(inputResults,function(title) {
@@ -31,8 +32,9 @@ exports.cascade = function(operationSubFunction,options) {
 						return false;
 					}
 				});
-				results.push(result);
+				output.push(result);
 			});
+			results.push(output);
 		}
 	};
 };

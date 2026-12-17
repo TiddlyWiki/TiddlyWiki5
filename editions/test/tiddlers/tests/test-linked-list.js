@@ -248,6 +248,15 @@ describe("LinkedList class tests", function() {
 		expect(list.toArray()).toEqual(["A", "B", "C", "D", "E", "F", "G"]);
 	});
 
+	it("can push an array into an empty list", function() {
+		compare(push(newPair(), ["A", "B", "C"])); // ABC
+		// Duplicates are kept, as with one push per value
+		var pair = compare(push(newPair(), ["A", "B", "A"])); // ABA
+		compare(push(pair, ["B"])); // ABAB
+		compare(pushTop(pair, "A")); // BABA
+		compare(remove(pair, "B")); // ABA
+	});
+
 	it("can handle empty string", function() {
 		compare(newPair(["", "", ""])); // ___
 		compare(push(newPair([""]), [""])); // __
