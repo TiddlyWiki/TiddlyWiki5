@@ -12,10 +12,15 @@ async function openEditor(page, toolbar) {
 	const url = pathToFileURL(resolve(__dirname,"output/test.html"));
 	// Run the engine contract in this page; other specs intentionally mutate
 	// global wiki state and should not race the native input fixtures below.
-	url.searchParams.set("spec","Edit-text widget engine contract");
+	// Jasmine does not decode the "+" that searchParams writes for a space
+	url.search = "?spec=" + encodeURIComponent("Edit-text widget engine contract");
 	await page.goto(url.href,{waitUntil: "domcontentloaded"});
 	await expect(page.locator(".tc-site-title")).toHaveText("TiddlyWiki5");
-	await expect(page.locator(".jasmine-overall-result.jasmine-passed")).toBeVisible({timeout: 60000});
+	// waitFor, because the polling of expect() slows Jasmine down
+	const result = page.locator(".jasmine-overall-result");
+	await result.waitFor({timeout: 60000});
+	// Jasmine also reports "0 specs, 0 failures" as passed
+	await expect(result).toHaveText(/^[1-9]\d* specs?, 0 failures/);
 	await page.evaluate((toolbar) => {
 		$tw.wiki.addTiddler({title: "Engine hooks source", text: "initial"});
 		$tw.wiki.addTiddler({
