@@ -387,6 +387,8 @@ describe("'reduce' and 'intersection' filter prefix tests", function() {
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[food]]").join(",")).toBe("Brownies,Chick Peas");
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[drinks]]").join(",")).toBe("Milk");
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[wine]]").join(",")).toBe("");
+		// A first run of more than 20 titles takes the Set path; the result keeps the first run's order
+		expect(wiki.filterTiddlers("[range[25],[1]] :intersection[range[5],[30]]").join(",")).toBe("25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5");
 	});
 	
 	it("should handle the :filter prefix and filter operator", function() {
