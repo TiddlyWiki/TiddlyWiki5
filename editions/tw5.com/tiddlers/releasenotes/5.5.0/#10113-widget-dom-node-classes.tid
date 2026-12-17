@@ -5,7 +5,7 @@ github-contributors: saqimtiaz
 github-links:https://github.com/TiddlyWiki/TiddlyWiki5/issues/10113
 release: 5.5.0
 tags: $:/tags/ChangeNote
-title: $:/changenotes/5.5.0/#XXXX
+title: $:/changenotes/5.5.0/#10113
 
 Changing the `class` attribute of a widget now preserves classes that were added to its DOM node at runtime.
 
