@@ -3,9 +3,8 @@ Standalone benchmark runner for TiddlyWiki performance tests.
 Boots TW core minimally and runs benchmarks directly — much faster
 than the full Jasmine test suite on Windows.
 
-Automatically discovers and runs all *-benchmark-core.js files in
-the same directory. Missing core files (from other branches) are
-skipped gracefully.
+Discovers and runs all *-benchmark-core.js files in this directory
+and its subdirectories, e.g. pr-10131/. See README.md.
 
 Usage:
   node editions/test/tiddlers/tests/benchmarks/run-benchmark.js
@@ -27,12 +26,9 @@ $tw.boot.boot(function() {
 
 	console.log("TiddlyWiki " + $tw.version + " — Standalone Benchmark Runner\n");
 
-	// Discover all *-benchmark-core.js files in this directory
+	// Discover all *-benchmark-core.js files in this directory and its subdirectories, as relative paths
 	var benchmarkDir = __dirname;
-	var files = fs.readdirSync(benchmarkDir);
-	var coreFiles = files.filter(function(f) {
-		return f.match(/-benchmark-core\.js$/);
-	}).sort();
+	var coreFiles = findCoreFiles(benchmarkDir,"").sort();
 
 	if(coreFiles.length === 0) {
 		console.log("No benchmark core files found in " + benchmarkDir);
@@ -72,6 +68,20 @@ $tw.boot.boot(function() {
 
 	process.exit(allPassed ? 0 : 1);
 });
+
+// Collect the *-benchmark-core.js files below dir, as paths relative to the benchmark folder
+function findCoreFiles(dir,prefix) {
+	var found = [];
+	fs.readdirSync(dir,{withFileTypes: true}).forEach(function(entry) {
+		var relative = prefix ? prefix + "/" + entry.name : entry.name;
+		if(entry.isDirectory()) {
+			found = found.concat(findCoreFiles(path.join(dir,entry.name),relative));
+		} else if(/-benchmark-core\.js$/.test(entry.name)) {
+			found.push(relative);
+		}
+	});
+	return found;
+}
 
 // Check correctness for both flat results (e.g. {correct: true})
 // and nested results (e.g. {extractLinks: {correct: true}, backlinks: {correct: true}})

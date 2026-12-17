@@ -4,7 +4,7 @@ type: application/javascript
 module-type: library
 
 Benchmark of getTiddlerBacklinks: the v5.4.1 code as a reference against the live core function.
-Concept and measurements: concept-summary-backlinks.md in this folder.
+The change and its measurements: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9732
 Used by both the Jasmine test (test-links-benchmark.js) and
 the standalone runner (run-benchmark.js).
 

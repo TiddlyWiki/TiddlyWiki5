@@ -1,0 +1,10 @@
+{
+	"directories": [
+		{
+			"path": ".",
+			"filesRegExp": "^test-.*-benchmark\\.js$|-benchmark-core\\.js$",
+			"isTiddlerFile": true,
+			"searchSubdirectories": true
+		}
+	]
+}

@@ -4,7 +4,7 @@ type: application/javascript
 module-type: library
 
 Benchmark of findDraft: the v5.4.1 code as a reference against the live core function.
-Concept and measurements: concept-summary-finddraft.md in this folder.
+The change and its measurements: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9729
 Used by both the Jasmine test (test-finddraft-benchmark.js) and
 the standalone runner (run-benchmark.js).
 

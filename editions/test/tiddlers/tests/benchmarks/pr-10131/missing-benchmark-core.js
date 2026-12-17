@@ -1,16 +1,16 @@
 /*\
-title: orphans-benchmark-core.js
+title: missing-benchmark-core.js
 type: application/javascript
 module-type: library
 
-Benchmark of getOrphanTitles: the v5.4.1 code as a reference against the live core function.
-Concept and measurements: concept-summary.md in this folder.
+Benchmark of getMissingTitles: the v5.4.1 code as a reference against the live core function.
+The change and its measurements: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9731
+Used by both the Jasmine test (test-missing-benchmark.js) and
+the standalone runner (run-benchmark.js).
 
-Works in three environments:
-  1. Node / TW test suite:  var benchmark = require("orphans-benchmark-core.js");
-                            var results = benchmark.run($tw);
-  2. Browser console:       paste the whole file — auto-runs, adds tiddlers
-                            to the live $tw.wiki so you can inspect them in the UI.
+Usage:
+  var benchmark = require("missing-benchmark-core.js");
+  var results = benchmark.run($tw);
 
 \*/
 "use strict";
@@ -43,35 +43,34 @@ function mulberry32(seed) {
 	};
 }
 
-// getOrphanTitles of core/modules/wiki.js in v5.4.1, kept as the reference
-var REFERENCE_SOURCE = `exports.getOrphanTitles = function() {
+// getMissingTitles of core/modules/wiki.js in v5.4.1, kept as the reference
+var REFERENCE_SOURCE = `exports.getMissingTitles = function() {
 	var self = this,
-		orphans = this.getTiddlers();
+		missing = [];
 	this.forEachTiddler(function(title,tiddler) {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			var p = orphans.indexOf(link);
-			if(p !== -1) {
-				orphans.splice(p,1);
+			if((!self.tiddlerExists(link) && !self.isShadowTiddler(link)) && missing.indexOf(link) === -1) {
+				missing.push(link);
 			}
 		});
 	});
-	return orphans; // Todo
+	return missing;
 };`;
 
 // Loaded like a core module, so it runs at the same speed as the live code it is compared with
 var reference = null;
 function loadReference($tw) {
-	return $tw.utils.evalSandboxed(REFERENCE_SOURCE, {exports: {}, $tw: $tw}, "reference/getOrphanTitles.js").getOrphanTitles;
+	return $tw.utils.evalSandboxed(REFERENCE_SOURCE, {exports: {}, $tw: $tw}, "reference/getMissingTitles.js").getMissingTitles;
 }
 
-function getOrphanTitlesOld(wiki) {
+function getMissingTitlesOld(wiki) {
 	return reference.call(wiki);
 }
 
 // The live core function of the running TiddlyWiki
-function getOrphanTitlesNew(wiki) {
-	return wiki.getOrphanTitles();
+function getMissingTitlesNew(wiki) {
+	return wiki.getMissingTitles();
 }
 
 // Describe a time against the reference, e.g. "1.8x faster" or "1.2x slower"; "same" within 5 %
@@ -95,7 +94,6 @@ Build test tiddlers and add them to a wiki.
 */
 function buildWiki($tw, wiki) {
 	var random = mulberry32(42);
-	var useLiveWiki = !!wiki;
 	if(!wiki) {
 		wiki = new $tw.Wiki({enableIndexers: []});
 		wiki.addIndexersToWiki();
@@ -146,15 +144,10 @@ function buildWiki($tw, wiki) {
 		} else {
 			text = "Content of tiddler " + t + ".";
 		}
-		var fields = {
+		wiki.addTiddler({
 			title: allTitles[t],
 			text: text
-		};
-		if(useLiveWiki) {
-			wiki.addTiddler(new $tw.Tiddler(fields));
-		} else {
-			wiki.addTiddler(fields);
-		}
+		});
 	}
 	return { wiki: wiki, allTitles: allTitles, missingTitles: missingTitles };
 }
@@ -185,14 +178,14 @@ function benchmarkFn(fn, label) {
 
 /*
 Run all benchmarks. Returns an object with results for use by callers.
-  $tw  - the TiddlyWiki instance (must be booted)
-  wiki - (optional) existing wiki to use instead of creating a fresh one
+  $tw   - the TiddlyWiki instance (must be booted)
+  wiki  - (optional) existing wiki to add tiddlers to
 */
-var run = function($tw, wiki) {
+function run($tw, wiki) {
 	console.log("\nBuilding wiki with " + TIDDLER_COUNT + " tiddlers...");
 	var buildStart = now();
 	var data = buildWiki($tw, wiki);
-	wiki = data.wiki;
+	var benchWiki = data.wiki;
 	var buildElapsed = now() - buildStart;
 	console.log("Wiki built in " + buildElapsed.toFixed(0) + "ms");
 	console.log("  " + TIDDLER_COUNT + " tiddlers, " +
@@ -203,35 +196,32 @@ var run = function($tw, wiki) {
 	reference = loadReference($tw);
 
 	// Correctness
-	var oldResult = getOrphanTitlesOld(wiki);
-	var newResult = getOrphanTitlesNew(wiki);
+	var oldResult = getMissingTitlesOld(benchWiki);
+	var newResult = getMissingTitlesNew(benchWiki);
 	var oldSorted = oldResult.slice().sort();
 	var newSorted = newResult.slice().sort();
 	var correct = JSON.stringify(oldSorted) === JSON.stringify(newSorted);
 
 	// Performance
-	console.log("\n  getOrphanTitles benchmark (" + BENCHMARK_RUNS + " runs, " + WARMUP_RUNS + " warmup, " + ITERATIONS_PER_SAMPLE + " iter/sample):");
-	var oldBench = benchmarkFn(function() { return getOrphanTitlesOld(wiki); }, "reference (v5.4.1 code)");
-	var newBench = benchmarkFn(function() { return getOrphanTitlesNew(wiki); }, "current core           ");
+	console.log("\n  getMissingTitles benchmark (" + BENCHMARK_RUNS + " runs, " + WARMUP_RUNS + " warmup, " + ITERATIONS_PER_SAMPLE + " iter/sample):");
+	var oldBench = benchmarkFn(function() { return getMissingTitlesOld(benchWiki); }, "reference (v5.4.1 code)");
+	var newBench = benchmarkFn(function() { return getMissingTitlesNew(benchWiki); }, "current core           ");
 	var speedup = oldBench.median / newBench.median;
 	console.log("  Current core vs reference: " + describeChange(newBench.median, oldBench.median));
 
 	return {
 		correct: correct,
-		orphanCount: oldResult.length,
+		missingCount: oldResult.length,
 		tiddlerCount: TIDDLER_COUNT,
 		oldMedian: oldBench.median,
 		newMedian: newBench.median,
 		speedup: speedup
 	};
-};
+}
 
-// --- Module exports (Node / TW test suite) or auto-run (browser console) ---
-if(typeof module !== "undefined" && module.exports) {
+// Export for Node/TiddlyWiki module system, auto-run for browser console
+if(typeof exports !== "undefined") {
 	exports.run = run;
-	exports.buildWiki = buildWiki;
-} else if(typeof $tw !== "undefined") {
-	// Browser console: add tiddlers to live wiki, then run benchmark
-	console.log("Adding " + TIDDLER_COUNT + " tiddlers to live wiki...");
+} else {
 	run($tw, $tw.wiki);
 }
