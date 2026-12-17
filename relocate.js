@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /*
  * Trigger TW to re-save every tiddler so FileSystemPaths is re-evaluated
  * and files relocate to their newly-computed paths.
@@ -53,6 +52,9 @@
  *   to investigate, not continue.
  * ================================================================
  */
+
+// Tiddlers are saved one at a time, so the server is never flooded
+/* eslint-disable no-await-in-loop */
 
 "use strict";
 
@@ -129,7 +131,6 @@ async function collectContentRoots(wikiPath) {
 		visited.add(resolved);
 		out.push(resolved);
 
-		// eslint-disable-next-line no-await-in-loop
 		const [info, tiddlerFiles] = await Promise.all([
 			readJsonSafe(path.join(resolved,"tiddlywiki.info")),
 			findFiles(resolved,"tiddlywiki.files"),
@@ -141,7 +142,6 @@ async function collectContentRoots(wikiPath) {
 			if(relPath) queue.push(path.resolve(resolved, relPath));
 		}
 
-		// eslint-disable-next-line no-await-in-loop
 		const configs = await Promise.all(
 			tiddlerFiles.map((f) => readJsonSafe(f).then((cfg) => ({ file: f, cfg })))
 		);
@@ -436,19 +436,19 @@ async function fetchTitlesFromServer(opts) {
 	}
 	const arr = await res.json();
 	const before = arr.length;
-	const kept = arr.filter(t => !isExcludedFromReSave(t));
+	const kept = arr.filter((t) => !isExcludedFromReSave(t));
 	const hardExcluded = before - kept.length;
 	if(!opts.jsonl && opts.verbosity === 1 && hardExcluded > 0) {
 		console.log(`Excluding ${hardExcluded} TW-internal tiddlers ($:/core/save/all exclusion set)`);
 	}
 	return kept
-		.filter(t => {
+		.filter((t) => {
 			const isSys = t.title.startsWith("$:/");
 			if(opts.systemOnly) return isSys;
 			if(!opts.includeSystem) return !isSys;
 			return true;
 		})
-		.map(t => t.title);
+		.map((t) => t.title);
 }
 
 async function fetchTitlesFromFilter(filter) {
@@ -513,7 +513,7 @@ async function processTiddler(title, opts) {
 	const beforeModified = tiddler.modified || "";
 
 	// Strip fields
-	const cleaned = { ...tiddler };
+	const cleaned = Object.assign({},tiddler);
 	delete cleaned.revision;
 	if(cleaned.type === "text/vnd.tiddlywiki") delete cleaned.type;
 
@@ -740,7 +740,7 @@ function formatError(err) {
 	return err.message || String(err);
 }
 
-main().catch(err => {
+main().catch((err) => {
 	console.error("relocate.js: " + formatError(err));
 	process.exit(1);
 });
