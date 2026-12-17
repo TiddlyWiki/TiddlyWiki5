@@ -3,9 +3,9 @@ title: linkedlist-benchmark-core.js
 type: application/javascript
 module-type: library
 
-Benchmark of LinkedList.pushTop into an empty list, as filterTiddlers does for every filter result, and of operators like backlinks[] that read such a list with each().
-The reference is the live linkedlist.js without its empty-list fast path, so both sides run the same code otherwise.
-Without the fast path in the live code, as on master before #10133, both sides are the same and the times are the baseline.
+Benchmark of LinkedList.pushTop into an empty list, as filterTiddlers does for every filter result, of operators like backlinks[] that read such a list with each(), and of the run prefixes that refill it.
+The reference is the live linkedlist.js without its empty-list fast paths, so both sides run the same code otherwise.
+Without the fast paths in the live code, as on master before #10133, both sides are the same and the times are the baseline.
 The change and its measurements: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10133
 
 Usage:
@@ -15,7 +15,8 @@ Usage:
 "use strict";
 
 var LINKEDLIST_MODULE = "$:/core/modules/utils/linkedlist.js";
-var FAST_PATH = /\n\t\tif\(this\.length === 0 && _linkAllIntoEmpty\(this,value\)\) \{\n\t\t\treturn;\n\t\t\}/;
+// The empty-list fast paths of pushTop and push: an if block that calls _linkAllIntoEmpty and returns
+var FAST_PATHS = /\n\t+if\(this\.length === 0 && [^\n]*_linkAllIntoEmpty\(this,\w+\)\) \{\n\t+return[^\n]*\n\t+\}/g;
 var TITLE_COUNT = 10000;
 var ROWS = 200;	// per-title filter calls
 var LINKER_COUNT = 5000;	// tiddlers that link to Target
@@ -29,13 +30,13 @@ var now = (typeof performance !== "undefined" && typeof performance.now === "fun
 		return hr[0] * 1000 + hr[1] / 1e6;
 	};
 
-// The live LinkedList module with the fast path removed, loaded like a core module; null if the live code has no fast path
+// The live LinkedList module with the fast paths removed, loaded like a core module; null if the live code has none
 function loadReference($tw) {
 	var source = $tw.wiki.getTiddlerText(LINKEDLIST_MODULE,"");
-	if(!FAST_PATH.test(source)) {
+	if(!source.match(FAST_PATHS)) {
 		return null;
 	}
-	return $tw.utils.evalSandboxed(source.replace(FAST_PATH,""),{exports: {}, $tw: $tw},"reference/linkedlist.js").LinkedList;
+	return $tw.utils.evalSandboxed(source.replace(FAST_PATHS,""),{exports: {}, $tw: $tw},"reference/linkedlist.js").LinkedList;
 }
 
 // Describe a time against the reference, e.g. "1.7x faster" or "1.2x slower"; "same" within 5 %
@@ -79,6 +80,7 @@ function buildWiki($tw) {
 		wiki.addTiddler({title: "linker " + i, text: "[[Target]]"});
 	}
 	wiki.addTiddler({title: "ExclOther", text: "[all[tiddlers]tag[Other]]"});
+	wiki.addTiddler({title: "CascadeRules", text: "[suffix[7]addprefix[seven ]]\n[addsuffix[!]]"});
 	return wiki;
 }
 
@@ -108,6 +110,19 @@ function run($tw) {
 			}},
 			{name: "per title x" + ROWS + ": :filter[[Small]backlinks[]limit[1]]", fn: function() {
 				return wiki.filterTiddlers("[prefix[row ]] :filter[[Small]backlinks[]limit[1]]");
+			}},
+			// Run prefixes that clear the list and refill it with their output
+			{name: "[all[tiddlers]tag[Other]] :intersection[all[tiddlers]tag[Other]]", fn: function() {
+				return wiki.filterTiddlers("[all[tiddlers]tag[Other]] :intersection[all[tiddlers]tag[Other]]");
+			}},
+			{name: "[all[tiddlers]tag[Other]] :sort[get[title]]", fn: function() {
+				return wiki.filterTiddlers("[all[tiddlers]tag[Other]] :sort[get[title]]");
+			}},
+			{name: "[all[tiddlers]tag[Other]] :map[addsuffix[!]]", fn: function() {
+				return wiki.filterTiddlers("[all[tiddlers]tag[Other]] :map[addsuffix[!]]");
+			}},
+			{name: "[all[tiddlers]tag[Other]] :cascade[{CascadeRules}splitregexp[\\n]]", fn: function() {
+				return wiki.filterTiddlers("[all[tiddlers]tag[Other]] :cascade[{CascadeRules}splitregexp[\\n]]");
 			}}
 		],
 		correct = true;
