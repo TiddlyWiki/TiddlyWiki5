@@ -9,7 +9,11 @@ Computes the file path a Node.js save would give a tiddler, without Node.js
 
 "use strict";
 
-const OTP_TITLE = "$:/config/OriginalTiddlerPaths";
+const OTP_TITLE = "$:/config/OriginalTiddlerPaths",
+	// Never saved, or saved without a folder, and written on almost every click, eg: $:/state/popup/export
+	UNSAVED = /^\$:\/(?:state|temp|status|HistoryList|StoryList)\b/,
+	// The folder map of each wiki with the tiddlers it was built from
+	folderMaps = new WeakMap();
 
 // Path relative to the wiki's tiddlers folder, "/" separated
 function computePath(tiddler,wiki) {
@@ -64,17 +68,29 @@ function pinnedCollectionDir(tiddler,wiki,otp) {
 	return null;
 }
 
-// Folders differing only in case are one folder on Windows and two on Linux, so they must never coexist
-function findCaseConflict(filepath,wiki) {
-	const known = wiki.getGlobalCache("filesystempaths-folders",() => {
-		const folders = new Map();
-		wiki.each((tiddler) => {
-			if(!tiddler.hasField("draft.of")) {
-				addFolders(folders,computePath(tiddler,wiki));
+// Computing all paths is slow and each key press clears the global cache, so the map is kept until a saved tiddler changes
+function knownFolders(wiki) {
+	return wiki.getGlobalCache("filesystempaths-folders",() => {
+		const last = folderMaps.get(wiki),
+			tiddlers = [];
+		wiki.each((tiddler,title) => {
+			if(!tiddler.hasField("draft.of") && !UNSAVED.test(title)) {
+				tiddlers.push(tiddler);
 			}
 		});
+		if(last && last.tiddlers.length === tiddlers.length && last.tiddlers.every((t,i) => t === tiddlers[i])) {
+			return last.folders;
+		}
+		const folders = new Map();
+		tiddlers.forEach((tiddler) => addFolders(folders,computePath(tiddler,wiki)));
+		folderMaps.set(wiki,{tiddlers: tiddlers, folders: folders});
 		return folders;
 	});
+}
+
+// Folders differing only in case are one folder on Windows and two on Linux, so they must never coexist
+function findCaseConflict(filepath,wiki) {
+	const known = knownFolders(wiki);
 	for(const prefix of prefixes(dirname(filepath))) {
 		const spellings = known.get(prefix.toLowerCase());
 		if(spellings) {
