@@ -124,6 +124,26 @@ describe("LinkedList class tests", function() {
 		compare(push(pushTop(newPair(), []), ["X"])); // X
 	});
 
+	it("keeps a copy of an array pushed into an empty list", function() {
+		var values = ["A", "B", "C"],
+			pair = pushTop(newPair(), values),
+			viaEach = [];
+		// Changing the pushed array or a returned array leaves the list alone
+		values.push("X");
+		pair.list.toArray().push("Y");
+		compare(pair); // ABC
+		pair.list.each(function(value) { viaEach.push(value); });
+		expect(viaEach).toEqual(["A", "B", "C"]);
+		// Every later change drops the copy
+		compare(push(pair, ["A"])); // ABCA
+		compare(pushTop(pair, "B")); // ACAB
+		pair.list.clear();
+		pair.array = [];
+		compare(pushTop(pair, ["D", "E"])); // DE
+		compare(remove(pair, "D")); // E
+		compare(pushTop(pair, ["F"])); // EF
+	});
+
 	it("can pushTop a single-value list with itself", function() {
 		// This simple case actually requires special handling in LinkedList.
 		compare(pushTop(newPair(["A"]), "A")); // A
