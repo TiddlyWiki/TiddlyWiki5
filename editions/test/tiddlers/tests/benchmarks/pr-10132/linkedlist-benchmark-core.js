@@ -3,7 +3,7 @@ title: linkedlist-benchmark-core.js
 type: application/javascript
 module-type: library
 
-Benchmark of LinkedList.pushTop into an empty list, as filterTiddlers does for every filter result.
+Benchmark of LinkedList.pushTop into an empty list, as filterTiddlers does for every filter result, and of operators like backlinks[] that read such a list with each().
 The reference is the live linkedlist.js without its empty-list fast path, so both sides run the same code otherwise.
 Without the fast path in the live code, as on master before #10133, both sides are the same and the times are the baseline.
 The change and its measurements: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10133
@@ -18,6 +18,7 @@ var LINKEDLIST_MODULE = "$:/core/modules/utils/linkedlist.js";
 var FAST_PATH = /\n\t\tif\(this\.length === 0 && _linkAllIntoEmpty\(this,value\)\) \{\n\t\t\treturn;\n\t\t\}/;
 var TITLE_COUNT = 10000;
 var ROWS = 200;	// per-title filter calls
+var LINKER_COUNT = 5000;	// tiddlers that link to Target
 var WARMUP_RUNS = 2;
 var BENCHMARK_RUNS = 5;
 
@@ -71,7 +72,11 @@ function buildWiki($tw) {
 		wiki.addTiddler({title: "other " + i, tags: "Other"});
 	}
 	for(i = 0; i < ROWS; i++) {
-		wiki.addTiddler({title: "row " + i});
+		wiki.addTiddler({title: "row " + i, text: "[[Small]]"});
+	}
+	// Operators like backlinks[] return their LinkedList through makeTiddlerIterator, which reads it with each()
+	for(i = 0; i < LINKER_COUNT; i++) {
+		wiki.addTiddler({title: "linker " + i, text: "[[Target]]"});
 	}
 	wiki.addTiddler({title: "ExclOther", text: "[all[tiddlers]tag[Other]]"});
 	return wiki;
@@ -97,6 +102,12 @@ function run($tw) {
 			}},
 			{name: "per title x" + ROWS + ": :filter[subfilter{ExclOther}]", fn: function() {
 				return wiki.filterTiddlers("[prefix[row ]] :filter[subfilter{ExclOther}]");
+			}},
+			{name: "[[Target]backlinks[]] (" + LINKER_COUNT + " backlinks)", fn: function() {
+				return wiki.filterTiddlers("[[Target]backlinks[]]");
+			}},
+			{name: "per title x" + ROWS + ": :filter[[Small]backlinks[]limit[1]]", fn: function() {
+				return wiki.filterTiddlers("[prefix[row ]] :filter[[Small]backlinks[]limit[1]]");
 			}}
 		],
 		correct = true;
