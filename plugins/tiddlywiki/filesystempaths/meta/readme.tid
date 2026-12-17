@@ -2,13 +2,16 @@ title: $:/plugins/tiddlywiki/filesystempaths/readme
 
 This plugin computes the file a Node.js save gives a tiddler, using [[$:/config/FileSystemPaths]], without needing Node.js. A wiki edited in the browser, such as the Docs PR Maker, can thus put new and changed tiddlers where the server would.
 
-!! Filter operator
+!! Filter operators
 
 |!Filter |!Result |
 |`[<title>tiddlerfilepath[editions/tw5.com/tiddlers]]` |file path, with the operand as base folder |
 |`[<title>tiddlerfilepath:new[editions/tw5.com/tiddlers],<tags>]` |path of a tiddler not yet created |
 |`[<title>tiddlerfilepath:conflict[]]` |existing folder that differs from the computed one only in letter case |
 |`[<title>tiddlerfilepath:rule[]]` |what places the file: `pinned`, `collection`, `default` or `<line>: <rule>` |
+|`[<title>shorten[150],[_config]]` |`_config/<title>`, for use in [[$:/config/FileSystemPaths]] |
+
+`shorten` replaces the middle of a title over 150 characters with a hash: `_config/<first>/<second>/<hash>/<last>`. A title with fewer than three segments stays as it is.
 
 A tiddler listed in [[$:/config/OriginalTiddlerPaths]] keeps that path. A new tiddler whose tag only has pinned members goes to their folder.
 
