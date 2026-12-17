@@ -378,44 +378,45 @@ options: optional object with the following properties:
     defaultValue: value to return when no filter matches; defaults to undefined
 */
 exports.filterCascade = function(titles,filters,widget,options) {
-	var self = this;
 	options = options || {};
 	if(!titles || titles.length === 0) {
 		return [];
 	}
-	var activeFilters = [];
-	$tw.utils.each(filters,function(filter) {
+	const activeFilters = [];
+	for(let i=0; i<filters.length; i++) {
+		const filter = filters[i];
 		if(filter && $tw.utils.trim(filter) !== "") {
 			activeFilters.push(filter);
 		}
-	});
+	}
 	if(activeFilters.length === 0) {
 		return new Array(titles.length).fill(options.defaultValue);
 	}
 	widget = widget || $tw.rootWidget;
-	var outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+	const outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
 		compiledFilters = [],
 		results = [];
-	$tw.utils.each(titles,function(title) {
-		var fakeWidget = widget.makeFakeWidgetWithVariables({
+	for(let i=0; i<titles.length; i++) {
+		const title = titles[i],
+			fakeWidget = widget.makeFakeWidgetWithVariables({
 				"currentTiddler": "" + title,
 				"..currentTiddler": outerCurrentTiddler
-			}),
-			result;
-		$tw.utils.each(activeFilters,function(filter,index) {
-			if(!compiledFilters[index]) {
-				compiledFilters[index] = self.compileFilter(filter);
+			});
+		let result;
+		for(let j=0; j<activeFilters.length; j++) {
+			if(!compiledFilters[j]) {
+				compiledFilters[j] = this.compileFilter(activeFilters[j]);
 			}
-			var output = compiledFilters[index](self.makeTiddlerIterator([title]),fakeWidget);
+			const output = compiledFilters[j](this.makeTiddlerIterator([title]),fakeWidget);
 			if(output.length !== 0) {
 				result = output[0];
 				if(!(options.skipEmptyResults && result === "")) {
-					return false;
+					break;
 				}
 			}
-		});
+		}
 		results.push(result === undefined ? options.defaultValue : result);
-	});
+	}
 	return results;
 };
 
