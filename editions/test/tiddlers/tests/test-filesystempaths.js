@@ -255,9 +255,9 @@ describe("A new tiddler like this one that asks first",function() {
 			w.children.forEach(collect);
 		}
 		wiki.addTiddler({title: "$:/state/filesystempaths/like-this/" + title, text: "open"});
-		wiki.addTiddler({title: "$:/temp/filesystempaths/like-this", text: text});
+		wiki.addTiddler({title: "$:/temp/filesystempaths/like-this/answer/" + title, text: text});
 		if(choice) {
-			wiki.addTiddler({title: "$:/temp/filesystempaths/like-this/choice", text: choice});
+			wiki.addTiddler({title: "$:/temp/filesystempaths/like-this/choice/" + title, text: choice});
 		}
 		widget.render(container,null);
 		hasDropdown = container.innerHTML.includes("<select");
@@ -280,13 +280,16 @@ describe("A new tiddler like this one that asks first",function() {
 			$tw.wiki.getTiddler(TEMPLATE),
 			{title: "$:/config/FileSystemPaths/LikeThisButton", text: "yes"},
 			entry("Note entry",["filter: [prefix[Note ]!suffix[/Impact]]","ask: Number","accept: [trim[#]regexp[^\\d+$]]","new-title: Note $(answer)$","exists: [tag[Note]pr<answer>]","set-pr: $(answer)$","choose: Version","choices: v2 v1","set-version: $(choice)$"]),
+			entry("Hub entry",["filter: [match[Hub]]","choose: Type","choices: Note Page","like: [<choice>match[Note]then[Note 1]] ~[[Page]]"]),
 			entry("Impact entry",["filter: [suffix[/Impact]]","ask: Number","accept: [trim[#]regexp[^\\d+$]]","target: [tag[Note]pr<answer>]",
 				"missing-like: [prefix[Note ]!suffix[/Impact]]","new-title: $(target)$/Impact","set-parent: $(target)$"]),
 			{title: "Note 1", tags: "Note", pr: "1", version: "v1"},
 			{title: "Note 2", tags: "Note", pr: "2"},
 			// Its title does not follow the entry
 			{title: "Old note", tags: "Note", pr: "3"},
-			{title: "Note 1/Impact", tags: "Impact", parent: "Note 1"}
+			{title: "Note 1/Impact", tags: "Impact", parent: "Note 1"},
+			{title: "Hub", tags: "Index"},
+			{title: "Page", tags: "Doc"}
 		]);
 	});
 
@@ -312,6 +315,15 @@ describe("A new tiddler like this one that asks first",function() {
 	it("should not open the missing tiddler twice",function() {
 		answer("Note 1","7");
 		expect(answer("Note 1/Impact","7")).toEqual([["Note 7","7",undefined,"v2"],["Note 7/Impact",undefined,"Note 7",undefined]]);
+	});
+
+	it("should create a new tiddler like the chosen one",function() {
+		expect(answer("Hub","7")).toEqual([["Note 7","7",undefined,"v2"]]);
+		expect(hasDropdown).toBe(true);
+	});
+
+	it("should not ask if the chosen one does not",function() {
+		expect(answer("Hub","","Page").map(function(row) { return row[0]; })).toEqual(["New Tiddler"]);
 	});
 
 	it("should create nothing for an invalid answer, an existing title or an existing tiddler for that answer",function() {

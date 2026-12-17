@@ -53,6 +53,7 @@ If none does, the first option is used. A [[dictionary tiddler|DictionaryTiddler
 |`accept` |filter that cleans up the answer, e.g. `[trim[#]regexp[^\d+$]]`. No result means that the answer is not valid |
 |`choose` |label of a dropdown next to the question |
 |`choices` |filter for the dropdown, the first result is preselected. The selected one is in the variable `choice` |
+|`like` |filter that selects another tiddler as the original, e.g. `[<choice>]`. Its entry then decides the rest |
 |`exists` |filter that finds a tiddler that already stands for the answer, e.g. a change note for the same pull request in another version. Then nothing is created |
 |`target` |filter that finds the tiddler the new one belongs to. Its title is in the variable `target` |
 |`missing-like` |filter for a tiddler. If there is no target, a new tiddler like that one is created too, and its dropdown is shown |

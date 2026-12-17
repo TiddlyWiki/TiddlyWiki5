@@ -1,0 +1,11 @@
+created: 20261217213611426
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityCards
+type: application/x-tiddler-dictionary
+
+# The page about Community Cards creates a card of a person or a team, or another page
+filter: [match[Community Cards]]
+choose: Type
+choices: Person Team [[Documentation page]]
+like: [<choice>match[Person]then[@Jermolene]] ~[<choice>match[Team]then[Project Team]] ~[[Displaying Community Cards]]

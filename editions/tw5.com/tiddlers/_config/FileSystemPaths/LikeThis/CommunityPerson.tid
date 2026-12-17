@@ -1,0 +1,22 @@
+created: 20261217213611426
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityPerson
+type: application/x-tiddler-dictionary
+
+# A card of a person, see Submitting a Community Card. Only the username is filled in
+filter: [tag[Community/Person]]
+ask: Username on talk.tiddlywiki.org
+accept: [trim[]search-replace::regexp[^.*/u/(\S+?)(/.*)?$],[$1]trim[@]!regexp[\s]!is[blank]]
+new-title: @$(answer)$
+new-tags: Community/Person
+exists: [tag[Community/Person]] :filter[get[talk.tiddlywiki.org]match:caseinsensitive<answer>]
+set-talk.tiddlywiki.org: $(answer)$
+set-fullname:
+set-avatar:
+set-first-sighting:
+set-github:
+set-linkedin:
+set-flickr:
+set-homepage:
+set-email:

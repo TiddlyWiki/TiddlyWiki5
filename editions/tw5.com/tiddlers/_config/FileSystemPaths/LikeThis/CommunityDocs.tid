@@ -1,9 +1,9 @@
 created: 20261217194612389
-modified: 20261217200222668
+modified: 20261217213611426
 tags: $:/tags/FileSystemPaths/LikeThis
 title: $:/config/FileSystemPaths/LikeThis/CommunityDocs
 type: application/x-tiddler-dictionary
 
 # Pages in the community/docs folder of the repository
-filter: [match[Community Cards]] [match[Community Cards Caveats]]
+filter: [match[Community Cards Caveats]]
 new-tags: [[Community Cards]]

@@ -1,9 +1,11 @@
 created: 20261217194612389
-modified: 20261217200222668
+modified: 20261217213611426
 tags: $:/tags/FileSystemPaths/LikeThis
 title: $:/config/FileSystemPaths/LikeThis/CommunityTeams
 type: application/x-tiddler-dictionary
 
-# Pages in the community/project/teams folder of the repository
+# The list of teams creates a team like the chosen one
 filter: [match[Community/Team]]
-new-tags: Community/Team
+choose: Template
+choices: [tag[Community/Team]]
+like: [<choice>]

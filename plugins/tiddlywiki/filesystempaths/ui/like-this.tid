@@ -21,7 +21,11 @@ list-before: $:/core/ui/ViewTemplate/title
 \function like.candidates() [<_stem>] [range[1],[99]addprefix[ ]addprefix<_stem>]
 \function like.newtitle() [like.candidates[]] -[like.taken[]] +[first[]]
 
-\function like.accept() [like.entry<currentTiddler>getindex[accept]]
+\function like.choice() [<_choice>get[text]!is[blank]] ~[all[tiddlers]subfilter<like.choicesof>] +[first[]]
+\function like.choicesof() [like.entry<currentTiddler>getindex[choices]]
+\function like.as(source,choice) [like.entry<source>getindex[like]] :map[all[tiddlers]subfilter<currentTiddler>first[]] ~[<source>] +[!is[blank]first[]]
+\function like.effective() [like.as<currentTiddler>,<like.choice>]
+\function like.accept() [like.entry<like.effective>getindex[accept]]
 \function like.answer() [<_input>get[text]subfilter<like.accept>] ~[<like.accept>is[blank]then<_input>get[text]trim[]]
 \function like.choices(source) [like.entry<source>getindex[choices]]
 \function like.existsfilter() [like.entry<currentTiddler>getindex[exists]]
@@ -64,10 +68,11 @@ list-before: $:/core/ui/ViewTemplate/title
 <$action-navigate $to=<<_draft>>/>
 \end
 
-\function like.free() [<_existing>is[blank]then<answer>!is[blank]then<_title>] -[like.taken[]]
+\function like.ready() [<_entry>getindex[ask]!is[blank]then<answer>] ~[[yes]] +[!is[blank]]
+\function like.free() [<_existing>is[blank]then<like.ready>!is[blank]then<_title>] -[like.taken[]]
 
 \procedure like.submit()
-<$transclude $variable="like.with" source=<<currentTiddler>> answer={{{ [like.answer[]] }}}>
+<$transclude $variable="like.with" source={{{ [like.effective[]] }}} answer={{{ [like.answer[]] }}}>
 	<$list filter="[like.free[]]" variable="null">
 		<$list filter="[<_missing>!is[blank]]" variable="missing">
 			<$transclude $variable="like.with" source=<<missing>> answer=<<answer>>>
@@ -82,36 +87,47 @@ list-before: $:/core/ui/ViewTemplate/title
 </$transclude>
 \end
 
+\procedure like.dropdown()
+<$list filter="[like.choosefrom[]]" variable="choosefrom">
+	<$let _choices={{{ [like.choices<choosefrom>] }}}>
+		<label>
+			<$text text={{{ [like.entry<choosefrom>getindex[choose]] }}}/>
+			<$select tiddler=<<_choice>> default={{{ [all[tiddlers]subfilter<_choices>] }}}>
+				<$list filter="[all[tiddlers]subfilter<_choices>]" variable="option">
+					<option><$text text=<<option>>/></option>
+				</$list>
+			</$select>
+		</label>
+	</$let>
+</$list>
+\end
+
 <!-- The input and the dropdown stay outside of like.with, which is drawn again after each change -->
 \procedure like.ask()
-<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.entry<currentTiddler>getindex[ask]] }}}>
+<$button class="tc-filesystempaths-like-chip" tooltip={{{ [like.entry<like.effective>getindex[ask]] ~[like.entry<currentTiddler>getindex[choose]] }}}>
 	<$action-setfield $tiddler=<<_state>> text={{{ [<_state>get[text]match[open]then[closed]else[open]] }}}/>
 	<$action-deletetiddler $filter="[<_input>] [<_choice>]"/>
 	+ New tiddler like this one
 </$button>
 <%if [<_state>get[text]match[open]] %>
 	<div class="tc-filesystempaths-like-ask">
-		<label>
-			<$text text={{{ [like.entry<currentTiddler>getindex[ask]] }}}/>
-			<$keyboard key="enter" actions=<<like.submit>>>
-				<$edit-text tiddler=<<_input>> tag="input" type="text" default="" focus="yes"/>
-			</$keyboard>
-		</label>
-		<$list filter="[like.choosefrom[]]" variable="choosefrom">
-			<$let _choices={{{ [like.choices<choosefrom>] }}}>
-				<label>
-					<$text text={{{ [like.entry<choosefrom>getindex[choose]] }}}/>
-					<$select tiddler=<<_choice>> default={{{ [all[tiddlers]subfilter<_choices>] }}}>
-						<$list filter="[all[tiddlers]subfilter<_choices>]" variable="option">
-							<option><$text text=<<option>>/></option>
-						</$list>
-					</$select>
-				</label>
-			</$let>
-		</$list>
-		<$transclude $variable="like.with" source=<<currentTiddler>> answer={{{ [like.answer[]] }}}>
+		<%if [like.entry<currentTiddler>getindex[like]!is[blank]] %>
+			<<like.dropdown>>
+		<%endif%>
+		<%if [like.entry<like.effective>getindex[ask]!is[blank]] %>
+			<label>
+				<$text text={{{ [like.entry<like.effective>getindex[ask]] }}}/>
+				<$keyboard key="enter" actions=<<like.submit>>>
+					<$edit-text tiddler=<<_input>> tag="input" type="text" default="" focus="yes"/>
+				</$keyboard>
+			</label>
+		<%endif%>
+		<%if [like.entry<currentTiddler>getindex[like]else[]is[blank]] %>
+			<<like.dropdown>>
+		<%endif%>
+		<$transclude $variable="like.with" source={{{ [like.effective[]] }}} answer={{{ [like.answer[]] }}}>
 			<$button actions=<<like.submit>> disabled={{{ [like.free[]then[no]else[yes]] }}}>Create</$button>
-			<%if [<answer>!is[blank]] %>
+			<%if [like.ready[]] %>
 				<div>
 					<%if [like.free[]] %>
 						<ul>
@@ -132,11 +148,11 @@ list-before: $:/core/ui/ViewTemplate/title
 <%if [<currentTiddler>!is[system]] ~[like.entry<currentTiddler>then<currentTiddler>] +[is[tiddler]!has[draft.of]!is[image]] :filter[{$:/config/FileSystemPaths/LikeThisButton}match[yes]] :filter[tiddlerfilepath[]suffix[.tid]] %>
 	<$let
 		_state=`$:/state/filesystempaths/like-this/$(currentTiddler)$`
-		_input="$:/temp/filesystempaths/like-this"
-		_choice="$:/temp/filesystempaths/like-this/choice"
+		_input=`$:/temp/filesystempaths/like-this/answer/$(currentTiddler)$`
+		_choice=`$:/temp/filesystempaths/like-this/choice/$(currentTiddler)$`
 	>
 		<div class="tc-filesystempaths-like">
-			<%if [like.entry<currentTiddler>getindex[ask]!is[blank]] %>
+			<%if [like.entry<currentTiddler>getindex[choose]] [like.entry<like.effective>getindex[ask]] +[!is[blank]] %>
 				<<like.ask>>
 			<%else%>
 				<$transclude $variable="like.with" source=<<currentTiddler>>>
