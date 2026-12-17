@@ -1,10 +1,10 @@
-title: $:/changenotes/5.5.0/#10136
+title: $:/changenotes/5.5.0/#10137
 description: Widgets can write tiddlers without updating their timestamps
 release: 5.5.0
 tags: $:/tags/ChangeNote
 change-type: enhancement
 change-category: widget
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/XXXX
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10137
 github-contributors: saqimtiaz
 
 The new `$timestamp` attribute and [[tv-timestamp|tv-timestamp Variable]] variable control whether widgets update the ''modified'', ''modifier'', ''created'' and ''creator'' fields of the tiddlers that they write. Previously only a few [[action widgets|ActionWidgets]] offered this.

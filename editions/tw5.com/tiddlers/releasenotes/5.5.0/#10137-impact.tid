@@ -1,5 +1,5 @@
-title: $:/changenotes/5.4.0/#10137/impact/1
-changenote: $:/changenotes/5.4.0/#10137
+title: $:/changenotes/5.5.0/#10137/impacts/timestamp
+changenote: $:/changenotes/5.5.0/#10137
 tags: $:/tags/ImpactNote
 description: The `$timestamp` attribute now propagates to action strings invoked by child widgets. Existing uses of `timestamp="no"` may therefore disable timestamp updates that previously occurred.
 impact-type: compatibility-break
