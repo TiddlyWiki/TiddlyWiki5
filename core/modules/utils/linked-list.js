@@ -62,6 +62,9 @@ LinkedList.prototype.pushTop = function(value) {
 		for(t=0; t<value.length; t++) {
 			_assertString(value[t]);
 		}
+		if(this.length === 0 && _linkAllIntoEmpty(this,value)) {
+			return;
+		}
 		for(t=0; t<value.length; t++) {
 			_removeOne(this,value[t]);
 		}
@@ -183,6 +186,27 @@ function _linkToEnd(list,value) {
 	}
 	list.length += 1;
 };
+
+// Links an array into an empty list in one pass, as filter results usually arrive; returns false on a duplicate, after clearing the list
+function _linkAllIntoEmpty(list,values) {
+	var next = list.next,
+		prev = list.prev,
+		last = null;
+	for(var i=0; i<values.length; i++) {
+		var value = values[i];
+		if(next.get(value) !== undefined) {
+			list.clear();
+			return false;
+		}
+		next.set(value,null);
+		prev.set(value,last);
+		next.set(last,value);
+		last = value;
+	}
+	prev.set(null,last);
+	list.length = values.length;
+	return true;
+}
 
 function _assertString(value) {
 	if(typeof value !== "string") {

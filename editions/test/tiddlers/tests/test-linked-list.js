@@ -112,6 +112,18 @@ describe("LinkedList class tests", function() {
 		compare(pushTop(pair, "A")); // BCeAXAA
 	});
 
+	it("can pushTop an array into an empty list", function() {
+		// Unique values, then further operations on the result
+		var pair = pushTop(newPair(), ["A", "B", "C"]);
+		compare(pair); // ABC
+		compare(pushTop(pair, ["B", "D"])); // ACBD
+		compare(remove(pair, "A")); // CBD
+		// Duplicates fall back to the general path
+		compare(pushTop(newPair(), ["A", "B", "A", "C"])); // ABAC
+		// An empty array leaves the list empty and usable
+		compare(push(pushTop(newPair(), []), ["X"])); // X
+	});
+
 	it("can pushTop a single-value list with itself", function() {
 		// This simple case actually requires special handling in LinkedList.
 		compare(pushTop(newPair(["A"]), "A")); // A
