@@ -13,7 +13,7 @@ This plugin computes the file a Node.js save gives a tiddler, using [[$:/config/
 
 `shorten` replaces the middle of a title over 150 characters with a hash: `_config/<first>/<second>/<hash>/<last>`. A title with fewer than three segments stays as it is.
 
-A tiddler listed in [[$:/config/OriginalTiddlerPaths]] keeps that path. A new tiddler whose tag only has pinned members goes to their folder.
+A tiddler listed in [[$:/config/OriginalTiddlerPaths]] keeps that path. A new tiddler goes to the folder of the pinned tiddlers that share its tag, unless most tiddlers with that tag are not pinned.
 
 Folders that differ only in letter case are one folder on Windows and two on Linux, so they are reported as conflicts.
 

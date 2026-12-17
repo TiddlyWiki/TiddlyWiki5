@@ -52,16 +52,18 @@ function matchingRule(tiddler,wiki) {
 	return {how: "default"};
 }
 
-// A tag whose tiddlers all sit in one pinned folder (e.g. community/people) places new tiddlers there too
+// A tag whose pinned tiddlers all sit in one folder (e.g. community/people) places new tiddlers there too, unless pinned ones are the minority (e.g. picture)
 function pinnedCollectionDir(tiddler,wiki,otp) {
 	const tags = tiddler.fields.tags || [];
 	for(const tag of tags) {
-		const members = wiki.getTiddlersWithTag(tag).filter((t) => t !== tiddler.fields.title);
-		if(members.length === 0 || !members.every((t) => otp[t])) {
+		const members = wiki.getTiddlersWithTag(tag),
+			pinned = members.filter((t) => otp[t]),
+			dirs = new Set(pinned.map((t) => dirname(otp[t])));
+		if(dirs.size !== 1) {
 			continue;
 		}
-		const dirs = new Set(members.map((t) => dirname(otp[t])));
-		if(dirs.size === 1) {
+		const others = members.filter((t) => !otp[t] && t !== tiddler.fields.title && !wiki.getTiddler(t).hasField("draft.of"));
+		if(others.length <= pinned.length) {
 			return dirs.values().next().value;
 		}
 	}
