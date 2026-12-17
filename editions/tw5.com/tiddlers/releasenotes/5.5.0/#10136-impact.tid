@@ -1,0 +1,6 @@
+title: $:/changenotes/5.4.0/#10137/impact/1
+changenote: $:/changenotes/5.4.0/#10137
+tags: $:/tags/ImpactNote
+description: The `$timestamp` attribute now propagates to action strings invoked by child widgets. Existing uses of `timestamp="no"` may therefore disable timestamp updates that previously occurred.
+impact-type: compatibility-break
+text: The `action-createtiddler`, `action-deletefield`, `action-setfield` and `action-setmultiplefields` widgets already supported the `$timestamp` attribute. With this change, setting `$timestamp="no"` on a parent widget also disables timestamp updates for action strings triggered by these widgets.
