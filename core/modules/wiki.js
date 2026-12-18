@@ -363,6 +363,64 @@ exports.makeTiddlerIterator = function(titles) {
 };
 
 /*
+Evaluate an array of filter strings as a cascade for an array of titles
+Each filter is run in turn with each title as the only input and the first non-empty result wins
+
+Returns an array where each member is the first item of the first matching filter,
+or options.defaultValue if none matched
+
+titles: array of tiddler titles
+filters: array of filter strings
+widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
+options: optional object with the following properties:
+    skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
+        if a subsequent filter produces a non-empty result.
+    defaultValue: value to return when no filter matches; defaults to undefined
+*/
+exports.filterCascade = function(titles,filters,widget,options) {
+	options = options || {};
+	if(!titles || titles.length === 0) {
+		return [];
+	}
+	const activeFilters = [];
+	for(let i=0; i<filters.length; i++) {
+		const filter = filters[i];
+		if(filter && $tw.utils.trim(filter) !== "") {
+			activeFilters.push(filter);
+		}
+	}
+	if(activeFilters.length === 0) {
+		return new Array(titles.length).fill(options.defaultValue);
+	}
+	widget = widget || $tw.rootWidget;
+	const outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+		compiledFilters = [],
+		results = [];
+	for(let i=0; i<titles.length; i++) {
+		const title = titles[i],
+			fakeWidget = widget.makeFakeWidgetWithVariables({
+				"currentTiddler": "" + title,
+				"..currentTiddler": outerCurrentTiddler
+			});
+		let result;
+		for(let j=0; j<activeFilters.length; j++) {
+			if(!compiledFilters[j]) {
+				compiledFilters[j] = this.compileFilter(activeFilters[j]);
+			}
+			const output = compiledFilters[j](this.makeTiddlerIterator([title]),fakeWidget);
+			if(output.length !== 0) {
+				result = output[0];
+				if(!(options.skipEmptyResults && result === "")) {
+					break;
+				}
+			}
+		}
+		results.push(result === undefined ? options.defaultValue : result);
+	}
+	return results;
+};
+
+/*
 Sort an array of tiddler titles by a specified field
 	titles: array of titles (sorted in place)
 	sortField: name of field to sort by
