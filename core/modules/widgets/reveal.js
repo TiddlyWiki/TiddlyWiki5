@@ -22,110 +22,6 @@ Inherit from the base widget class
 */
 RevealWidget.prototype = new Widget();
 
-// Intersect the viewport with clipping ancestors, then convert to popup coordinates.
-function popupBounds(node,absolute) {
-	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent, view = win.visualViewport;
-	let left = view ? view.offsetLeft : 0, top = view ? view.offsetTop : 0,
-		right = view ? left + view.width : doc.documentElement.clientWidth,
-		bottom = view ? top + view.height : doc.documentElement.clientHeight,
-		x = -win.scrollX, y = -win.scrollY;
-	for(let el = parent; el && el !== doc.documentElement; el = el.parentElement) {
-		const style = win.getComputedStyle(el);
-		if(el === doc.body && style.position === "static") {
-			break;
-		}
-		const rect = el.getBoundingClientRect(), l = rect.left + el.clientLeft, t = rect.top + el.clientTop;
-		if(el === parent) {
-			x = l - el.scrollLeft;
-			y = t - el.scrollTop;
-		}
-		if((el === parent && !absolute) || style.overflowX !== "visible") {
-			left = Math.max(left,l);
-			right = Math.min(right,l + el.clientWidth);
-		}
-		if((el === parent && !absolute) || style.overflowY !== "visible") {
-			top = Math.max(top,t);
-			bottom = Math.min(bottom,t + el.clientHeight);
-		}
-	}
-	// Match the coordinate conversion used by Popup.show for @ states.
-	if(absolute) {
-		for(let el = parent; el; el = el.offsetParent) {
-			x -= el.offsetLeft;
-			y -= el.offsetTop;
-		}
-	}
-	return {left: left-x+5,top: top-y+5,right: right-x-5,bottom: bottom-y-5,rtl: win.getComputedStyle(node).direction === "rtl"};
-}
-
-function computePopupCoordinates(popup,position,popupWidth,popupHeight) {
-	let left,top;
-	switch(position) {
-		case "left":
-			left = popup.left - popupWidth;
-			top = popup.top;
-			break;
-		case "above":
-			left = popup.left;
-			top = popup.top - popupHeight;
-			break;
-		case "aboveright":
-			left = popup.left + popup.width;
-			top = popup.top + popup.height - popupHeight;
-			break;
-		case "belowright":
-			left = popup.left + popup.width;
-			top = popup.top + popup.height;
-			break;
-		case "right":
-			left = popup.left + popup.width;
-			top = popup.top;
-			break;
-		case "belowleft":
-			left = popup.left + popup.width - popupWidth;
-			top = popup.top + popup.height;
-			break;
-		case "aboveleft":
-			left = popup.left - popupWidth;
-			top = popup.top - popupHeight;
-			break;
-		default:
-			left = popup.left;
-			top = popup.top + popup.height;
-			position = "below";
-			break;
-	}
-	return {position,left,top};
-}
-
-// Keep the preferred alignment on ties. Only slide parallel to the trigger edge.
-function autoPosition(p,preferred,w,h,b) {
-	const sides = preferred === "left" || preferred === "right" ? ["left","right"] : ["above","below"];
-	let best;
-	for(const side of[preferred,...sides]) {
-		let{left,top} = computePopupCoordinates(p,side,w,h),
-			width = b.right - b.left, height = b.bottom - b.top;
-		if(side === "left" || side === "right" || side === "aboveright") {
-			width = side === "left" ? p.left - b.left : b.right - left;
-			top = Math.max(b.top,Math.min(top,b.bottom - h));
-		} else {
-			if(b.rtl && (side === "above" || side === "below")) {
-				left = p.left + p.width - w;
-			}
-			height = top < p.top ? p.top - b.top : b.bottom - top;
-			left = Math.max(b.left,Math.min(left,b.right - w));
-		}
-		const overflow = Math.max(0,w - width) + Math.max(0,h - height);
-		if(!best || overflow < best.overflow) {
-			best = {left,top,width,height,overflow};
-		}
-		if(!overflow) {
-			break;
-		}
-	}
-	return best;
-}
-
 /*
 Render this widget into the DOM
 */
@@ -155,32 +51,6 @@ RevealWidget.prototype.render = function(parent,nextSibling) {
 	}
 };
 
-RevealWidget.prototype.watchPopup = function(node) {
-	const win = node.ownerDocument.defaultView,
-		targets = win.visualViewport ? [win,win.visualViewport] : [win],
-		update = () => this.positionPopup(node),
-		observer = win.ResizeObserver && new win.ResizeObserver(update);
-	if(observer) {
-		observer.observe(node);
-		if(node.offsetParent) {
-			observer.observe(node.offsetParent);
-		}
-	}
-	for(const target of targets) {
-		target.addEventListener("resize",update);
-		target.addEventListener("scroll",update,true);
-	}
-	this.positionerCleanup = () => {
-		for(const target of targets) {
-			target.removeEventListener("resize",update);
-			target.removeEventListener("scroll",update,true);
-		}
-		if(observer) {
-			observer.disconnect();
-		}
-	};
-};
-
 RevealWidget.prototype.disposePopupPositioner = function() {
 	const dispose = this.positionerCleanup;
 	// Detach first so a reentrant cleanup cannot dispose the same resources twice.
@@ -197,15 +67,23 @@ RevealWidget.prototype.onDestroy = function() {
 RevealWidget.prototype.positionPopup = function(domNode) {
 	domNode.style.position = "absolute";
 	domNode.style.zIndex = "1000";
-	// A custom positioner owns both the initial placement and subsequent updates.
+	this.disposePopupPositioner();
 	const hardClamp = ["right","bottom","both"].includes(this.clampToParent);
-	if(!hardClamp && this.clampToParent !== "none" && this.clampToParent !== "auto") {
+	if(!hardClamp && this.clampToParent !== "none") {
 		if(!this.popupPositioners) {
 			RevealWidget.prototype.popupPositioners = $tw.modules.applyMethods("popup-positioner");
 		}
+		if(this.clampToParent === "auto") {
+			const modifiers = $tw.utils.parseStringArray(this.getAttribute("popupModifiers",""))
+				.map((name) => this.popupPositioners[name]).filter(Boolean);
+			this.positionerCleanup = $tw.utils.watchPopup({
+				reference: this.popup,floating: domNode,position: this.position,widget: this,
+				modifiers: $tw.hooks.invokeHook("th-popup-modifiers",modifiers,this)
+			});
+			return;
+		}
 		const positioner = this.popupPositioners[this.clampToParent];
 		if(typeof positioner === "function") {
-			this.disposePopupPositioner();
 			this.positionerCleanup = positioner(this,domNode);
 			if(this.positionerCleanup !== false) {
 				return;
@@ -214,17 +92,8 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 	}
 	const popupWidth = domNode.offsetWidth,
 		popupHeight = domNode.offsetHeight;
-	let{left,top,position} = computePopupCoordinates(this.popup,this.position,popupWidth,popupHeight);
-	if(this.clampToParent === "auto") {
-		const result = autoPosition(this.popup,position,popupWidth,popupHeight,popupBounds(domNode,this.popup.absolute));
-		left = result.left;
-		top = result.top;
-		domNode.style.setProperty("--tw-popup-width",Math.max(0,result.width) + "px");
-		domNode.style.setProperty("--tw-popup-height",Math.max(0,result.height) + "px");
-		if(!this.positionerCleanup) {
-			this.watchPopup(domNode);
-		}
-	} else if(hardClamp) {
+	let{left,top} = $tw.utils.popupCoordinates(this.popup,this.position,popupWidth,popupHeight);
+	if(hardClamp) {
 		// Hard-clamp mode: shift coordinates without flipping direction.
 		let parentWidth,parentHeight;
 		if(this.popup.absolute) {
@@ -244,7 +113,7 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 		}
 		// clamping on left and top sides is taken care of by positionAllowNegative
 	}
-	if(this.clampToParent !== "auto" && !this.positionAllowNegative) {
+	if(!this.positionAllowNegative) {
 		left = Math.max(0,left);
 		top = Math.max(0,top);
 	}
@@ -366,7 +235,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.clamp || changedAttributes.updatePopupPosition || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
+	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.clamp || changedAttributes.popupModifiers || changedAttributes.updatePopupPosition || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
 		this.refreshSelf();
 		return true;
 	} else {

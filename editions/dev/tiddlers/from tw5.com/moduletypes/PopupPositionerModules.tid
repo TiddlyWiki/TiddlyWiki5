@@ -2,11 +2,60 @@ tags: dev moduletypes
 title: PopupPositionerModules
 type: text/vnd.tiddlywiki
 
-Since version 5.5.0 a plugin can position a [[RevealWidget|https://tiddlywiki.com/#RevealWidget]] popup by exporting a function from a `popup-positioner` module. The export name is the value of `clamp`. Choose a unique name. The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved.
+Since version 5.5.0 plugins can extend automatic positioning for a [[RevealWidget|https://tiddlywiki.com/#RevealWidget]] popup. Create a tiddler with type `application/javascript` and a `module-type` field set to `popup-positioner`. Save and reload after adding the module.
 
-! Example
+! Extend automatic placement
 
-Create a tiddler named `$:/plugins/example/panel.js` with type `application/javascript` and a `module-type` field set to `popup-positioner`. Put this code in the text field, then save and reload the wiki:
+Export an object for each modifier. For example, reserve space for a toolbar and report which side the core chose:
+
+```js
+exports["my-toolbar"] = {
+	before(state) {
+		state.bounds.top += 40;
+	}
+};
+exports["my-arrow"] = {
+	after(result,state,options) {
+		options.floating.dataset.side = result.position;
+	}
+};
+```
+
+```
+<$button popup="$:/state/example">Open</$button>
+<$reveal type="popup" state="$:/state/example" clamp="auto" popupModifiers="my-toolbar my-arrow">
+  <div class="tc-drop-down">Menu</div>
+</$reveal>
+```
+
+Each phase runs in list order. Unknown names are skipped. Use [[Hook: th-popup-modifiers]] to extend all automatic reveal popups without changing their markup.
+
+* `before(state,options)` can adjust the measured `anchor`, `bounds`, `rtl` or `candidates` before the core chooses a side. Coordinates are relative to the floating element's offset parent. Keep at least one candidate.
+* `after(result,state,options)` can adjust `left`, `top`, `width` and `height` before the result is applied. The dimensions are available space, not the size of the element. Both phases run again on each update.
+* `watch(update,options)` can subscribe to other events. Call `update()` to recalculate. Return a cleanup function synchronously to unsubscribe when watching stops.
+
+! JavaScript clients
+
+For a single measurement and placement use `$tw.utils.positionPopup(options)`. It sets absolute positioning, coordinates and the two available-space CSS properties, and returns the result. For a live popup use `$tw.utils.watchPopup(options)` instead. It positions immediately, then updates on scroll and resize. Call the returned function when closing the popup.
+
+```js
+const stop = $tw.utils.watchPopup({
+	reference: eventElement,
+	floating: previewElement,
+	position: "below",
+	modifiers: [{before(state) {
+		state.candidates = ["below","above","right","left"];
+	}}]
+});
+// On close:
+stop();
+```
+
+Pass a mounted `floating` element and either a `reference` with `getBoundingClientRect()` in the same viewport or a stored popup rectangle. The former is remeasured on each update. A transform animation alone does not trigger an update. `modifiers` takes objects rather than module names. The reveal widget also passes itself as `options.widget`.
+
+! Replace automatic placement
+
+For a completely different strategy, export a function instead of an object. Its name is the value of `clamp`. The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved.
 
 ```js
 exports["example-panel"] = function(widget,node) {

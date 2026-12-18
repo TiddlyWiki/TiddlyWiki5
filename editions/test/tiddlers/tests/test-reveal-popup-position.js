@@ -26,7 +26,7 @@ describe("Reveal popup positioning tests", function() {
 			style: {setProperty: function(name,value) {this[name] = value;}},
 			ownerDocument: {
 				documentElement: {clientWidth: parent.clientWidth,clientHeight: parent.clientHeight},
-				defaultView: {scrollX: 0,scrollY: 0,getComputedStyle: () => ({overflowX: "visible",overflowY: "visible"})}
+				defaultView: {scrollX: 0,scrollY: 0,addEventListener: function() {},getComputedStyle: () => ({overflowX: "visible",overflowY: "visible"})}
 			},
 			offsetWidth: width,
 			offsetHeight: height,
@@ -40,7 +40,7 @@ describe("Reveal popup positioning tests", function() {
 			position: position,
 			clampToParent: clamp,
 			positionAllowNegative: false,
-			watchPopup: function() {}
+			attributes: {}
 		});
 	}
 
@@ -144,7 +144,7 @@ describe("Reveal popup positioning tests", function() {
 	it("uses the visible viewport when the keyboard reduces the available height",function() {
 		const node = createDomNode(120,80),
 			state = createRevealWidgetState({left: 50,top: 200,width: 20,height: 20},"below","auto");
-		node.ownerDocument.defaultView.visualViewport = {offsetTop: 70,offsetLeft: 10,width: 500,height: 190};
+		node.ownerDocument.defaultView.visualViewport = {offsetTop: 70,offsetLeft: 10,width: 500,height: 190,addEventListener: function() {}};
 		RevealWidget.prototype.positionPopup.call(state,node);
 		expect(node.style.top).toBe("120px");
 		expect(node.style["--tw-popup-height"]).toBe("125px");

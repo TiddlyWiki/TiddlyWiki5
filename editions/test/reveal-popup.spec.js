@@ -81,6 +81,65 @@ test("auto-clamped popups stay usable in a clipped editor",async ({page}) => {
 	await expect(menu).toBeHidden();
 });
 
+test("modifiers share auto placement, compose in order and dispose on close",async ({page}) => {
+	const result = await page.evaluate(() => {
+		const title = "$:/state/modifiers", events = [];
+		$tw.modules.define("$:/test/modifiers.js","popup-positioner",{
+			"test-limit": {before(state) {state.bounds.bottom = 155;}},
+			"test-label": {
+				after(result,state,options) {
+					options.floating.dataset.side = result.position;
+				},
+				watch(update) {
+					events.push("watch");
+					window.addEventListener("test-update",update);
+					return () => {
+						events.push("stop");
+						window.removeEventListener("test-update",update);
+					};
+				}
+			}
+		});
+		let gap = 3;
+		$tw.hooks.addHook("th-popup-modifiers",(mods) => mods.concat({
+			after(result) {result.top -= gap;}
+		}));
+		$tw.wiki.setText(title,"text",null,"(80,120,20,20)");
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="auto" popupModifiers="test-limit missing test-label" style="width:75px;height:40px">Menu</$reveal>`),
+			widget = $tw.wiki.makeWidget(parser,{document});
+		widget.render(document.body,null);
+		const node = document.querySelector(".tc-popup");
+		events.push(node.dataset.side,node.style.top);
+		gap = 7;
+		window.dispatchEvent(new Event("test-update"));
+		events.push(node.style.top);
+		widget.destroy();
+		return events;
+	});
+	expect(result).toEqual(["watch","above","77px","73px","stop"]);
+});
+
+test("JS clients can follow a DOM anchor in a separate scroller",async ({page}) => {
+	const result = await page.evaluate(() => {
+		const box = document.createElement("div");
+		box.style.cssText = "position:fixed;top:15px;left:20px;width:360px;height:260px";
+		box.innerHTML = '<div style="height:250px;overflow:auto"><div style="height:500px;padding-top:120px"><button>Event</button></div></div><div style="width:120px;height:32px">Preview</div>';
+		document.body.appendChild(box);
+		const reference = box.querySelector("button"), floating = box.lastElementChild,
+			scroller = box.firstElementChild, options = {reference,floating},
+			first = $tw.utils.positionPopup(options), stop = $tw.utils.watchPopup(options);
+		scroller.scrollTop = 60;
+		scroller.dispatchEvent(new Event("scroll"));
+		const second = parseFloat(floating.style.top);
+		stop();
+		scroller.scrollTop = 75;
+		scroller.dispatchEvent(new Event("scroll"));
+		return [first.top-second,parseFloat(floating.style.top)-second];
+	});
+	expect(result[0]).toBeCloseTo(60,2);
+	expect(result[1]).toBe(0);
+});
+
 test("scrolling keeps the opening coordinates until the popup reopens",async ({page}) => {
 	const positions = await page.evaluate(() => {
 		const title = "$:/state/anchor-test",
