@@ -329,24 +329,26 @@ Widget.prototype.getStateQualifier = function(name) {
 /*
 Make a fake widget with specified variables, suitable for variable lookup in filters. Each variable can be a string or an array of strings
 */
-Widget.prototype.makeFakeWidgetWithVariables = function(vars = {}) {
+Widget.prototype.makeFakeWidgetWithVariables = function(vars) {
+	vars = vars || {};
 	const self = this;
+	let localVariables = null;
 
-	const fakeWidget = {
-		getVariableInfo(name,opts = {}) {
-			if(name in vars) {
+	return {
+		getVariableInfo(name, opts) {
+			if(Object.prototype.hasOwnProperty.call(vars, name)) {
 				const value = vars[name];
 				return Array.isArray(value)
 					? { text: value[0], resultList: value }
 					: { text: value, resultList: value === undefined ? value : [value] };
 			}
-			opts = opts || {};
-			opts.variables = Object.assign({}, vars, opts.variables || {});
-			return self.getVariableInfo(name, opts);
+			const nextOpts = Object.assign({}, opts, {
+				variables: Object.assign({}, vars, opts && opts.variables)
+			});
+			return self.getVariableInfo(name, nextOpts);
 		},
 
-
-		getVariable(name,opts) {
+		getVariable(name, opts) {
 			return this.getVariableInfo(name, opts).text;
 		},
 
@@ -355,17 +357,18 @@ Widget.prototype.makeFakeWidgetWithVariables = function(vars = {}) {
 		makeFakeWidgetWithVariables: self.makeFakeWidgetWithVariables,
 
 		get variables() {
+			if(!localVariables) {
+				localVariables = {};
+				const keys = Object.keys(vars);
+				for(let i = 0; i < keys.length; i++) {
+					const key = keys[i];
+					localVariables[key] = { value: vars[key], enumerable: true, configurable: true };
+				}
+			}
 			// Merge parent vars via prototype-like delegation
-			return Object.create(self.variables || {}, 
-				Object.keys(vars).reduce((acc, key) => {
-					acc[key] = { value: vars[key], enumerable: true, configurable: true };
-					return acc;
-				}, {})
-			);
+			return Object.create(self.variables || {}, localVariables);
 		}
 	};
-
-	return fakeWidget;
 };
 
 /*
