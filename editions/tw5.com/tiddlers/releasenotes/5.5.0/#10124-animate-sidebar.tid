@@ -7,4 +7,4 @@ change-category: performance
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10124
 github-contributors: saqimtiaz BurningTreeC jdjdjdjdjdjd
 
-The opening and closing of the sidebar are now animated using CSS transitions, and the sidebar does not need to be refreshed while closed.
+The opening and closing of the sidebar are now animated using CSS transitions, and the sidebar is not refreshed while closed.
