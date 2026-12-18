@@ -67,11 +67,15 @@ $else$
 \rules only transcludeinline conditional
 <%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] %>
 	.tc-tiddler-frame, .tc-story-river {
-		transition: width {{$:/config/AnimationDuration}}ms ease-in-out, opacity {{$:/config/AnimationDuration}}ms ease-in-out;
+		transition: width {{$:/config/AnimationDuration}}ms ease-in-out;
 	}
 <%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
 	.tc-story-river {
-		transition: margin-right {{$:/config/AnimationDuration}}ms ease-in-out, padding-right {{$:/config/AnimationDuration}}ms ease-in-out, opacity {{$:/config/AnimationDuration}}ms ease-in-out;
+		transition: margin-right {{$:/config/AnimationDuration}}ms ease-in-out, padding-right {{$:/config/AnimationDuration}}ms ease-in-out;
+	}
+	.tc-sidebar-header {
+		opacity: 1;
+		transition: opacity {{$:/config/AnimationDuration}}ms ease-in-out, height opacity {{$:/config/AnimationDuration}}ms ease-in-out;
 	}
 <%endif%>
 \end
@@ -1127,7 +1131,10 @@ button.tc-btn-invisible.tc-remove-tag-button {
 	.tc-story-river {
 		width: calc(100% - {{$:/themes/tiddlywiki/vanilla/metrics/storyleft}});
 	}
-
+	.tc-sidebar-header {
+		opacity: 0;
+		transition: opacity {{$:/config/AnimationDuration}}ms ease-in-out;
+	}
 ">>
 
 	.tc-story-river.tc-static-story-river {
