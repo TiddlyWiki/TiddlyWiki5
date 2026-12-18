@@ -7,6 +7,8 @@ type: text/vnd.tiddlywiki
 
 ! Introduction
 
+<<.deprecated-since "5.5.0" "ActionWidgets">> The core no longer uses this widget. Use the [[ActionListopsWidget]], [[ActionSetFieldWidget]] and [[ActionDeleteFieldWidget]] directly (e.g. in a button's ''actions'' attribute), or catch the messages with the [[MessageCatcherWidget]]. See the migration table below.
+
 The field mangler widget manipulates the fields and tags of a tiddler. It does so in response to the following [[Messages]]:
 
 |!Message |!Description |
@@ -24,3 +26,10 @@ The field mangler widget displays any contained content, and responds to [[Messa
 
 <<.widget-examples "FieldMangler">>
 
+! Migration
+
+|!Message |!Replacement |
+|`tm-add-tag` |`<$action-listops $tiddler=<<tid>> $field="tags" $subfilter="[<tag>trim[]]"/>` |
+|`tm-remove-tag` |`<$action-listops $tiddler=<<tid>> $field="tags" $subfilter="-[<tag>]"/>` |
+|`tm-add-field` |`<$action-setfield $tiddler=<<tid>> $field=<<name>> $value=<<value>>/>` (note: unlike the message, this overwrites an existing value; guard with `<$list filter="[<tid>!has<name>]">` to avoid that) |
+|`tm-remove-field` |`<$action-deletefield $tiddler=<<tid>> $field=<<name>>/>` |
