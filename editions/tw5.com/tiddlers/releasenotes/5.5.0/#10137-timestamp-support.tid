@@ -10,6 +10,6 @@ github-contributors: saqimtiaz
 The new `$timestamp` attribute and [[tv-timestamp|tv-timestamp Variable]] variable control whether widgets update the ''modified'', ''modifier'', ''created'' and ''creator'' fields of the tiddlers that they write. Previously only a few [[action widgets|ActionWidgets]] offered this.
 
 * The attribute is supported by widgets that write tiddlers or invoke action strings, and the variable applies to everything inside its scope
-* The ButtonWidget, KeyboardWidget, CheckboxWidget, ActionConfirmWidget and ActionCreateTiddlerWidget also apply their attribute to the widgets that they contain
+* The [[ButtonWidget]], [[KeyboardWidget]], [[CheckboxWidget]], [[ActionConfirmWidget]] and [[ActionCreateTiddlerWidget]] also apply their attribute to the widgets that they contain
 * `$timestamp="no"` on the ActionCreateTiddlerWidget now applies to the actions inside it too, which previously still updated timestamps
 * The global setting `$:/config/TimestampDisable` takes priority over both
