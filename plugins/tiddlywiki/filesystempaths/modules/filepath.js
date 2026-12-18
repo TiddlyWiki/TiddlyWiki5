@@ -13,7 +13,13 @@ const OTP_TITLE = "$:/config/OriginalTiddlerPaths",
 	// Never saved, or saved without a folder, and written on almost every click, eg: $:/state/popup/export
 	UNSAVED = /^\$:\/(?:state|temp|status|HistoryList|StoryList)\b/,
 	// The folder map of each wiki with the tiddlers it was built from
-	folderMaps = new WeakMap();
+	folderMaps = new WeakMap(),
+	// The titles each wiki had at startup, so new tiddlers cannot outvote a collection's pinned ones
+	existingTitles = new WeakMap();
+
+function recordExisting(wiki) {
+	existingTitles.set(wiki,new Set(wiki.allTitles()));
+}
 
 // Path relative to the wiki's tiddlers folder, "/" separated
 function computePath(tiddler,wiki) {
@@ -54,7 +60,8 @@ function matchingRule(tiddler,wiki) {
 
 // A tag whose pinned tiddlers all sit in one folder (e.g. community/people) places new tiddlers there too, unless pinned ones are the minority (e.g. picture)
 function pinnedCollectionDir(tiddler,wiki,otp) {
-	const tags = tiddler.fields.tags || [];
+	const tags = tiddler.fields.tags || [],
+		existing = existingTitles.get(wiki);
 	for(const tag of tags) {
 		const members = wiki.getTiddlersWithTag(tag),
 			pinned = members.filter((t) => otp[t]),
@@ -62,7 +69,7 @@ function pinnedCollectionDir(tiddler,wiki,otp) {
 		if(dirs.size !== 1) {
 			continue;
 		}
-		const others = members.filter((t) => !otp[t] && t !== tiddler.fields.title && !wiki.getTiddler(t).hasField("draft.of"));
+		const others = members.filter((t) => !otp[t] && t !== tiddler.fields.title && !wiki.getTiddler(t).hasField("draft.of") && (!existing || existing.has(t)));
 		if(others.length <= pinned.length) {
 			return dirs.values().next().value;
 		}
@@ -123,6 +130,9 @@ function overlayWiki(wiki,tiddler) {
 		overlay = Object.create(wiki);
 	overlay.filterCache = Object.create(null);
 	overlay.filterCacheCount = 0;
+	if(existingTitles.has(wiki)) {
+		existingTitles.set(overlay,existingTitles.get(wiki));
+	}
 	overlay.getTiddler = (t) => (t === title ? tiddler : wiki.getTiddler(t));
 	overlay.tiddlerExists = (t) => t === title || wiki.tiddlerExists(t);
 	// tag[] reads the tag index, not the tiddler
@@ -165,6 +175,7 @@ function joinPath(base,rel) {
 	return out.join("/");
 }
 
+exports.recordExisting = recordExisting;
 exports.computePath = computePath;
 exports.matchingRule = matchingRule;
 exports.findCaseConflict = findCaseConflict;

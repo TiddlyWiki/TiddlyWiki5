@@ -23,6 +23,8 @@ plugin, such as editions/test. A new $tw.Wiki() leaves the open wiki untouched:
 
 "use strict";
 
+var filepath = require("$:/plugins/tiddlywiki/filesystempaths/filepath.js");
+
 describe("tiddlerfilepath:conflict", function() {
 
 	var wiki;
@@ -115,6 +117,25 @@ describe("tiddlerfilepath of tiddlers that share a tag with pinned ones",functio
 	it("should not follow a pinned minority",function() {
 		wiki.addTiddlers([{title: "Photo 1", tags: "picture"},{title: "Photo 2", tags: "picture"},{title: "Photo 3", tags: "picture"}]);
 		expect(path("Photo 1")).toBe("Photo 1.tid");
+	});
+
+	// TiddlyWiki5-c8pq: the startup module records the titles of $tw.wiki; here the test records them itself.
+	// By hand: in tw5.com, add three tiddlers tagged only Community/Robot. Expected: ../../../community/people/<title>.tid for each.
+	it("should not let new tiddlers outvote a pinned folder",function() {
+		filepath.recordExisting(wiki);
+		["1","2","3"].forEach(function(n) {
+			wiki.addTiddler({title: "New Logo " + n, tags: "picture"});
+		});
+		expect(path("New Logo 1")).toBe("../shared/New Logo 1.tid");
+		expect(path("New Logo 3")).toBe("../shared/New Logo 3.tid");
+		expect(wiki.filterTiddlers("[[Other Logo]tiddlerfilepath:new[],[picture]]")).toEqual(["../shared/Other Logo.tid"]);
+	});
+
+	it("should not follow a pinned minority that existed at startup",function() {
+		wiki.addTiddlers([{title: "Photo 1", tags: "picture"},{title: "Photo 2", tags: "picture"},{title: "Photo 3", tags: "picture"}]);
+		filepath.recordExisting(wiki);
+		wiki.addTiddler({title: "New Photo", tags: "picture"});
+		expect(path("New Photo")).toBe("New Photo.tid");
 	});
 });
 
