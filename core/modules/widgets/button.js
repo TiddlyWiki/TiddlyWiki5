@@ -259,21 +259,9 @@ ButtonWidget.prototype.execute = function() {
 };
 
 ButtonWidget.prototype.updateDomNodeClasses = function() {
-	var domNodeClasses = this.domNode.className.split(" "),
-		oldClasses = this.class.split(" "),
-		newClasses;
-	this["class"] = this.getAttribute("class","");
-	newClasses = this.class.split(" ");
-	//Remove classes assigned from the old value of class attribute
-	$tw.utils.each(oldClasses,function(oldClass){
-		var i = domNodeClasses.indexOf(oldClass);
-		if(i !== -1) {
-			domNodeClasses.splice(i,1);
-		}
+	this["class"] = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this["class"]
 	});
-	//Add new classes from updated class attribute.
-	$tw.utils.pushTop(domNodeClasses,newClasses);
-	this.domNode.className = domNodeClasses.join(" ");
 };
 
 /*

@@ -222,9 +222,10 @@ RevealWidget.prototype.readPopupState = function(state) {
 };
 
 RevealWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-reveal");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-reveal"
+	});
 };
 
 /*

@@ -107,9 +107,10 @@ KeyboardWidget.prototype.execute = function() {
 };
 
 KeyboardWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-keyboard");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-keyboard"
+	});
 };
 
 /*

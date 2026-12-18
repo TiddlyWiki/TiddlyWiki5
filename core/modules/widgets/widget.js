@@ -979,4 +979,37 @@ Widget.evaluateVariable  = function(widget,name,options) {
 	return result;
 };
 
+/*
+Update the CSS classes of a DOM element
+domNode: element to update
+options: includes:
+	oldClassString: class string applied last time. These classes are removed and any other
+		classes on domNode are kept. If undefined or null all existing classes are replaced
+	newClassString: class string to apply. Defaults to the widget's "class" attribute
+	reservedClasses: string or array of class names to always include
+Returns newClassString (without the reserved classes) to be passed as oldClassString next time
+*/
+Widget.prototype.applyDomNodeClasses = function(domNode,options) {
+	const {
+		oldClassString,
+		newClassString = this.getAttribute("class",""),
+		reservedClasses = []
+	} = options || {};
+
+	if(!domNode || domNode.nodeType !== 1) {
+		return oldClassString || "";
+	}
+
+	const appliedClassString = newClassString || "",
+		split = (str) => (str || "").match(/\S+/g) || [],
+		replaceAll = oldClassString == null;
+	// Start from nothing when replacing, otherwise from what is on the node now
+	const classes = new Set(replaceAll ? [] : split(domNode.getAttribute("class")));
+	split(oldClassString).forEach((c) => classes.delete(c));
+	// reservedClasses may be a string or an array
+	split([appliedClassString].concat(reservedClasses).join(" ")).forEach((c) => classes.add(c));
+	domNode.setAttribute("class",[...classes].join(" "));
+	return appliedClassString;
+};
+
 exports.widget = Widget;
