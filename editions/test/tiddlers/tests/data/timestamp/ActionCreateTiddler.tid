@@ -12,9 +12,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -23,9 +20,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -34,9 +28,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -45,9 +36,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -56,9 +44,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -67,9 +52,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -78,9 +60,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -89,9 +68,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -100,9 +76,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -111,9 +84,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -122,9 +92,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -133,9 +100,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -144,9 +108,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -155,9 +116,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -166,9 +124,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -177,9 +132,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -188,9 +140,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -199,73 +148,115 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
 title: Output
 
-\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
 
-\procedure row(value)
-<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
-\end
+<pre>
+$action-createtiddler: the created tiddler
+  no attribute, no variable: <<state "create/default" "new" "text">>
+  $timestamp=yes: <<state "create/attr-yes" "new" "text">>
+  $timestamp=no: <<state "create/attr-no" "new" "text">>
+  $timestamp= (empty): <<state "create/attr-empty" "new" "text">>
+  $timestamp=Yes (only yes counts): <<state "create/attr-other" "new" "text">>
+  tv-timestamp=no: <<state "create/var-no" "new" "text">>
+  tv-timestamp= (empty): <<state "create/var-empty" "new" "text">>
+  tv-timestamp=no and $timestamp=yes: <<state "create/var-no-attr-yes" "new" "text">>
+  tv-timestamp=yes and $timestamp=no: <<state "create/var-yes-attr-no" "new" "text">>
 
-<pre><$list filter="create/default create/attr-yes create/attr-no create/attr-empty create/attr-other create/var-no create/var-empty create/var-no-attr-yes create/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-createtiddler $savetitle: the tiddler that receives the title
+  no attribute, no variable: <<state "save/default" "create/default" "text">>
+  $timestamp=yes: <<state "save/attr-yes" "create/attr-yes" "text">>
+  $timestamp=no: <<state "save/attr-no" "create/attr-no" "text">>
+  $timestamp= (empty): <<state "save/attr-empty" "create/attr-empty" "text">>
+  $timestamp=Yes (only yes counts): <<state "save/attr-other" "create/attr-other" "text">>
+  tv-timestamp=no: <<state "save/var-no" "create/var-no" "text">>
+  tv-timestamp= (empty): <<state "save/var-empty" "create/var-empty" "text">>
+  tv-timestamp=no and $timestamp=yes: <<state "save/var-no-attr-yes" "create/var-no-attr-yes" "text">>
+  tv-timestamp=yes and $timestamp=no: <<state "save/var-yes-attr-no" "create/var-yes-attr-no" "text">>
 
-<pre><$list filter="save/default save/attr-yes save/attr-no save/attr-empty save/attr-other save/var-no save/var-empty save/var-no-attr-yes save/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
-
-<pre><$list filter="draft/default draft/attr-yes draft/attr-no draft/attr-empty draft/attr-other draft/var-no draft/var-empty draft/var-no-attr-yes draft/var-yes-attr-no" variable="t"><$transclude $variable="row" value="[<t>get[text]split[ by]first[]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-createtiddler $savedrafttitle: the tiddler that receives the draft title
+  no attribute, no variable: <<state-prefix "draft/default" "Draft of 'create/default'" "text">>
+  $timestamp=yes: <<state-prefix "draft/attr-yes" "Draft of 'create/attr-yes'" "text">>
+  $timestamp=no: <<state-prefix "draft/attr-no" "Draft of 'create/attr-no'" "text">>
+  $timestamp= (empty): <<state-prefix "draft/attr-empty" "Draft of 'create/attr-empty'" "text">>
+  $timestamp=Yes (only yes counts): <<state-prefix "draft/attr-other" "Draft of 'create/attr-other'" "text">>
+  tv-timestamp=no: <<state-prefix "draft/var-no" "Draft of 'create/var-no'" "text">>
+  tv-timestamp= (empty): <<state-prefix "draft/var-empty" "Draft of 'create/var-empty'" "text">>
+  tv-timestamp=no and $timestamp=yes: <<state-prefix "draft/var-no-attr-yes" "Draft of 'create/var-no-attr-yes'" "text">>
+  tv-timestamp=yes and $timestamp=no: <<state-prefix "draft/var-yes-attr-no" "Draft of 'create/var-yes-attr-no'" "text">>
+</pre>
 +
 title: Actions
 
+<!-- $action-createtiddler, no attribute, no variable -->
 <$action-createtiddler $basetitle="create/default" $savetitle="save/default" $savedrafttitle="draft/default" text="new"/>
+<!-- $action-createtiddler, $timestamp=yes -->
 <$action-createtiddler $basetitle="create/attr-yes" $timestamp="yes" $savetitle="save/attr-yes" $savedrafttitle="draft/attr-yes" text="new"/>
+<!-- $action-createtiddler, $timestamp=no -->
 <$action-createtiddler $basetitle="create/attr-no" $timestamp="no" $savetitle="save/attr-no" $savedrafttitle="draft/attr-no" text="new"/>
+<!-- $action-createtiddler, $timestamp= (empty) -->
 <$action-createtiddler $basetitle="create/attr-empty" $timestamp="" $savetitle="save/attr-empty" $savedrafttitle="draft/attr-empty" text="new"/>
+<!-- $action-createtiddler, $timestamp=Yes (only yes counts) -->
 <$action-createtiddler $basetitle="create/attr-other" $timestamp="Yes" $savetitle="save/attr-other" $savedrafttitle="draft/attr-other" text="new"/>
+<!-- $action-createtiddler, tv-timestamp=no -->
 <$let tv-timestamp="no">
 <$action-createtiddler $basetitle="create/var-no" $savetitle="save/var-no" $savedrafttitle="draft/var-no" text="new"/>
 </$let>
+<!-- $action-createtiddler, tv-timestamp= (empty) -->
 <$let tv-timestamp="">
 <$action-createtiddler $basetitle="create/var-empty" $savetitle="save/var-empty" $savedrafttitle="draft/var-empty" text="new"/>
 </$let>
+<!-- $action-createtiddler, tv-timestamp=no and $timestamp=yes -->
 <$let tv-timestamp="no">
 <$action-createtiddler $basetitle="create/var-no-attr-yes" $timestamp="yes" $savetitle="save/var-no-attr-yes" $savedrafttitle="draft/var-no-attr-yes" text="new"/>
 </$let>
+<!-- $action-createtiddler, tv-timestamp=yes and $timestamp=no -->
 <$let tv-timestamp="yes">
 <$action-createtiddler $basetitle="create/var-yes-attr-no" $timestamp="no" $savetitle="save/var-yes-attr-no" $savedrafttitle="draft/var-yes-attr-no" text="new"/>
 </$let>
 +
 title: ExpectedResult
 
-<p><pre>create/default: new | created=new creator=Tester modified=new modifier=Tester
-create/attr-yes: new | created=new creator=Tester modified=new modifier=Tester
-create/attr-no: new | created=- creator=- modified=- modifier=-
-create/attr-empty: new | created=- creator=- modified=- modifier=-
-create/attr-other: new | created=- creator=- modified=- modifier=-
-create/var-no: new | created=- creator=- modified=- modifier=-
-create/var-empty: new | created=new creator=Tester modified=new modifier=Tester
-create/var-no-attr-yes: new | created=new creator=Tester modified=new modifier=Tester
-create/var-yes-attr-no: new | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>save/default: create/default | created=old creator=Old modified=new modifier=Tester
-save/attr-yes: create/attr-yes | created=old creator=Old modified=new modifier=Tester
-save/attr-no: create/attr-no | created=old creator=Old modified=old modifier=Old
-save/attr-empty: create/attr-empty | created=old creator=Old modified=old modifier=Old
-save/attr-other: create/attr-other | created=old creator=Old modified=old modifier=Old
-save/var-no: create/var-no | created=old creator=Old modified=old modifier=Old
-save/var-empty: create/var-empty | created=old creator=Old modified=new modifier=Tester
-save/var-no-attr-yes: create/var-no-attr-yes | created=old creator=Old modified=new modifier=Tester
-save/var-yes-attr-no: create/var-yes-attr-no | created=old creator=Old modified=old modifier=Old
-</pre></p><p><pre>draft/default: Draft of 'create/default' | created=old creator=Old modified=new modifier=Tester
-draft/attr-yes: Draft of 'create/attr-yes' | created=old creator=Old modified=new modifier=Tester
-draft/attr-no: Draft of 'create/attr-no' | created=old creator=Old modified=old modifier=Old
-draft/attr-empty: Draft of 'create/attr-empty' | created=old creator=Old modified=old modifier=Old
-draft/attr-other: Draft of 'create/attr-other' | created=old creator=Old modified=old modifier=Old
-draft/var-no: Draft of 'create/var-no' | created=old creator=Old modified=old modifier=Old
-draft/var-empty: Draft of 'create/var-empty' | created=old creator=Old modified=new modifier=Tester
-draft/var-no-attr-yes: Draft of 'create/var-no-attr-yes' | created=old creator=Old modified=new modifier=Tester
-draft/var-yes-attr-no: Draft of 'create/var-yes-attr-no' | created=old creator=Old modified=old modifier=Old
+<p><pre>
+$action-createtiddler: the created tiddler
+  no attribute, no variable: STAMPED
+  $timestamp=yes: STAMPED
+  $timestamp=no: no timestamp
+  $timestamp= (empty): no timestamp
+  $timestamp=Yes (only yes counts): no timestamp
+  tv-timestamp=no: no timestamp
+  tv-timestamp= (empty): STAMPED
+  tv-timestamp=no and $timestamp=yes: STAMPED
+  tv-timestamp=yes and $timestamp=no: no timestamp
+
+$action-createtiddler $savetitle: the tiddler that receives the title
+  no attribute, no variable: STAMPED
+  $timestamp=yes: STAMPED
+  $timestamp=no: no timestamp
+  $timestamp= (empty): no timestamp
+  $timestamp=Yes (only yes counts): no timestamp
+  tv-timestamp=no: no timestamp
+  tv-timestamp= (empty): STAMPED
+  tv-timestamp=no and $timestamp=yes: STAMPED
+  tv-timestamp=yes and $timestamp=no: no timestamp
+
+$action-createtiddler $savedrafttitle: the tiddler that receives the draft title
+  no attribute, no variable: STAMPED
+  $timestamp=yes: STAMPED
+  $timestamp=no: no timestamp
+  $timestamp= (empty): no timestamp
+  $timestamp=Yes (only yes counts): no timestamp
+  tv-timestamp=no: no timestamp
+  tv-timestamp= (empty): STAMPED
+  tv-timestamp=no and $timestamp=yes: STAMPED
+  tv-timestamp=yes and $timestamp=no: no timestamp
 </pre></p>

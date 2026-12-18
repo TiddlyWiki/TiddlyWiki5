@@ -12,9 +12,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -23,9 +20,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -34,9 +28,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -45,9 +36,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -56,9 +44,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -67,9 +52,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -78,9 +60,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -89,9 +68,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -100,9 +76,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -111,10 +84,7 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
 color: red
-
 old
 +
 title: inherit/deletefield
@@ -122,10 +92,7 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
 color: red
-
 old
 +
 title: inherit/listops
@@ -133,98 +100,130 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
 tags: x
-color: red
-
 old
 +
 title: Output
 
-\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
 
-\procedure row(value)
-<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
-\end
+<pre>
+A child $action-setfield inside $action-createtiddler
+  no attribute on the wrapper or the child: <<state "child/default" "new" "text">>
+  wrapper $timestamp=no: <<state "child/inherit-no" "new" "text">>
+  wrapper $timestamp= (empty): <<state "child/inherit-empty" "new" "text">>
+  tv-timestamp=no outside, wrapper $timestamp=yes: <<state "child/inherit-yes-over-var" "new" "text">>
+  tv-timestamp=no outside, no attribute on the wrapper: <<state "child/var-passes-through" "new" "text">>
+  wrapper $timestamp=no, child $timestamp=yes: <<state "child/child-yes-over-outer-no" "new" "text">>
+  wrapper $timestamp=yes, child $timestamp=no: <<state "child/child-no-over-outer-yes" "new" "text">>
+  nested $action-createtiddler inside wrapper $timestamp=no: <<state "nested" "new" "text">>
+  sibling after a wrapper with $timestamp=no: <<state "sibling" "new" "text">>
 
-<pre><$list filter="child/default child/inherit-no child/inherit-empty child/inherit-yes-over-var child/var-passes-through child/child-yes-over-outer-no child/child-no-over-outer-yes nested sibling" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+Other action widgets inside $action-createtiddler with $timestamp=no
+  $action-setmultiplefields: <<state "inherit/setmultiplefields" "blue" "color">>
+  $action-deletefield: <<state "inherit/deletefield" "(none)" "color">>
+  $action-listops: <<state "inherit/listops" "x y" "tags">>
+  $action-createtiddler (new tiddler): <<state "inherit/createtiddler" "new" "text">>
 
-<pre><$list filter="inherit/setmultiplefields" variable="t"><$transclude $variable="row" value="[<t>get[color]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
-
-<pre><$list filter="inherit/deletefield" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
-
-<pre><$list filter="inherit/listops" variable="t"><$transclude $variable="row" value="[<t>get[tags]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
-
-<pre><$list filter="inherit/createtiddler" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
-
-<pre><$list filter="wrapper/default wrapper/inherit-no wrapper/inherit-empty wrapper/inherit-yes-over-var wrapper/var-passes-through wrapper/child-yes-over-outer-no wrapper/child-no-over-outer-yes" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+The tiddler created by $action-createtiddler itself
+  no attribute on the wrapper or the child: <<state "wrapper/default" "(none)" "text">>
+  wrapper $timestamp=no: <<state "wrapper/inherit-no" "(none)" "text">>
+  wrapper $timestamp= (empty): <<state "wrapper/inherit-empty" "(none)" "text">>
+  tv-timestamp=no outside, wrapper $timestamp=yes: <<state "wrapper/inherit-yes-over-var" "(none)" "text">>
+  tv-timestamp=no outside, no attribute on the wrapper: <<state "wrapper/var-passes-through" "(none)" "text">>
+  wrapper $timestamp=no, child $timestamp=yes: <<state "wrapper/child-yes-over-outer-no" "(none)" "text">>
+  wrapper $timestamp=yes, child $timestamp=no: <<state "wrapper/child-no-over-outer-yes" "(none)" "text">>
+</pre>
 +
 title: Actions
 
+<!-- $action-createtiddler, no attribute on the wrapper or the child -->
 <$action-createtiddler $basetitle="wrapper/default">
 <$action-setfield $tiddler="child/default" text="new"/>
 </$action-createtiddler>
+<!-- $action-createtiddler, wrapper $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/inherit-no" $timestamp="no">
 <$action-setfield $tiddler="child/inherit-no" text="new"/>
 </$action-createtiddler>
+<!-- $action-createtiddler, wrapper $timestamp= (empty) -->
 <$action-createtiddler $basetitle="wrapper/inherit-empty" $timestamp="">
 <$action-setfield $tiddler="child/inherit-empty" text="new"/>
 </$action-createtiddler>
+<!-- $action-createtiddler, tv-timestamp=no outside, wrapper $timestamp=yes -->
 <$let tv-timestamp="no">
 <$action-createtiddler $basetitle="wrapper/inherit-yes-over-var" $timestamp="yes">
 <$action-setfield $tiddler="child/inherit-yes-over-var" text="new"/>
 </$action-createtiddler>
 </$let>
+<!-- $action-createtiddler, tv-timestamp=no outside, no attribute on the wrapper -->
 <$let tv-timestamp="no">
 <$action-createtiddler $basetitle="wrapper/var-passes-through">
 <$action-setfield $tiddler="child/var-passes-through" text="new"/>
 </$action-createtiddler>
 </$let>
+<!-- $action-createtiddler, wrapper $timestamp=no, child $timestamp=yes -->
 <$action-createtiddler $basetitle="wrapper/child-yes-over-outer-no" $timestamp="no">
 <$action-setfield $tiddler="child/child-yes-over-outer-no" $timestamp="yes" text="new"/>
 </$action-createtiddler>
+<!-- $action-createtiddler, wrapper $timestamp=yes, child $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/child-no-over-outer-yes" $timestamp="yes">
 <$action-setfield $tiddler="child/child-no-over-outer-yes" $timestamp="no" text="new"/>
 </$action-createtiddler>
+<!-- $action-createtiddler $timestamp=no containing another $action-createtiddler without an attribute, then a sibling -->
 <$action-createtiddler $basetitle="wrapper/nested" $timestamp="no">
 <$action-confirm $prompt="no">
 <$action-setfield $tiddler="nested" text="new"/>
 </$action-confirm>
 </$action-createtiddler>
 <$action-setfield $tiddler="sibling" text="new"/>
+<!-- $action-setmultiplefields inside $action-createtiddler $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/setmultiplefields" $timestamp="no">
 <$action-setmultiplefields $tiddler="inherit/setmultiplefields" $fields="color" $values="blue"/>
 </$action-createtiddler>
+<!-- $action-deletefield inside $action-createtiddler $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/deletefield" $timestamp="no">
 <$action-deletefield $tiddler="inherit/deletefield" $field="color"/>
 </$action-createtiddler>
+<!-- $action-listops inside $action-createtiddler $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/listops" $timestamp="no">
 <$action-listops $tiddler="inherit/listops" $tags="y"/>
 </$action-createtiddler>
+<!-- $action-createtiddler (new tiddler) inside $action-createtiddler $timestamp=no -->
 <$action-createtiddler $basetitle="wrapper/createtiddler" $timestamp="no">
 <$action-createtiddler $basetitle="inherit/createtiddler" text="new"/>
 </$action-createtiddler>
 +
 title: ExpectedResult
 
-<p><pre>child/default: new | created=old creator=Old modified=new modifier=Tester
-child/inherit-no: new | created=old creator=Old modified=old modifier=Old
-child/inherit-empty: new | created=old creator=Old modified=old modifier=Old
-child/inherit-yes-over-var: new | created=old creator=Old modified=new modifier=Tester
-child/var-passes-through: new | created=old creator=Old modified=old modifier=Old
-child/child-yes-over-outer-no: new | created=old creator=Old modified=new modifier=Tester
-child/child-no-over-outer-yes: new | created=old creator=Old modified=old modifier=Old
-nested: new | created=old creator=Old modified=old modifier=Old
-sibling: new | created=old creator=Old modified=new modifier=Tester
-</pre></p><p><pre>inherit/setmultiplefields: blue | created=old creator=Old modified=old modifier=Old
-</pre></p><p><pre>inherit/deletefield: deleted | created=old creator=Old modified=old modifier=Old
-</pre></p><p><pre>inherit/listops: x y | created=old creator=Old modified=old modifier=Old
-</pre></p><p><pre>inherit/createtiddler: new | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>wrapper/default:  | created=new creator=Tester modified=new modifier=Tester
-wrapper/inherit-no:  | created=- creator=- modified=- modifier=-
-wrapper/inherit-empty:  | created=- creator=- modified=- modifier=-
-wrapper/inherit-yes-over-var:  | created=new creator=Tester modified=new modifier=Tester
-wrapper/var-passes-through:  | created=- creator=- modified=- modifier=-
-wrapper/child-yes-over-outer-no:  | created=- creator=- modified=- modifier=-
-wrapper/child-no-over-outer-yes:  | created=new creator=Tester modified=new modifier=Tester
+<p><pre>
+A child $action-setfield inside $action-createtiddler
+  no attribute on the wrapper or the child: STAMPED
+  wrapper $timestamp=no: no timestamp
+  wrapper $timestamp= (empty): no timestamp
+  tv-timestamp=no outside, wrapper $timestamp=yes: STAMPED
+  tv-timestamp=no outside, no attribute on the wrapper: no timestamp
+  wrapper $timestamp=no, child $timestamp=yes: STAMPED
+  wrapper $timestamp=yes, child $timestamp=no: no timestamp
+  nested $action-createtiddler inside wrapper $timestamp=no: no timestamp
+  sibling after a wrapper with $timestamp=no: STAMPED
+
+Other action widgets inside $action-createtiddler with $timestamp=no
+  $action-setmultiplefields: no timestamp
+  $action-deletefield: no timestamp
+  $action-listops: no timestamp
+  $action-createtiddler (new tiddler): no timestamp
+
+The tiddler created by $action-createtiddler itself
+  no attribute on the wrapper or the child: STAMPED
+  wrapper $timestamp=no: no timestamp
+  wrapper $timestamp= (empty): no timestamp
+  tv-timestamp=no outside, wrapper $timestamp=yes: STAMPED
+  tv-timestamp=no outside, no attribute on the wrapper: no timestamp
+  wrapper $timestamp=no, child $timestamp=yes: no timestamp
+  wrapper $timestamp=yes, child $timestamp=no: STAMPED
 </pre></p>

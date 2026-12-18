@@ -16,9 +16,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -27,9 +24,6 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
@@ -38,10 +32,7 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
 color: red
-
 old
 +
 title: listops/existing
@@ -49,10 +40,7 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
 tags: x
-color: red
-
 old
 +
 title: confirm/existing
@@ -60,63 +48,85 @@ created: 20000101000000000
 creator: Old
 modified: 20000101000000000
 modifier: Old
-list: a b
-tags: x
-color: red
 
 old
 +
 title: Output
 
-\function date(field) [<t>get<field>match[20000101000000000]then[old]] :else[<t>has<field>then[new]] :else[[-]]
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
 
-\procedure row(value)
-<$text text=<<t>>/>: <$text text={{{ [subfilter<value>] }}}/> | created=<<date created>> creator=<$text text={{{ [<t>get[creator]else[-]] }}}/> modified=<<date modified>> modifier=<$text text={{{ [<t>get[modifier]else[-]] }}}/>
-\end
+<pre>
+With timestamps disabled globally, $timestamp=yes and tv-timestamp=yes are both ignored
 
-<pre><$list filter="setfield/existing setfield/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-setfield
+  existing tiddler: <<state "setfield/existing" "new" "text">>
+  new tiddler: <<state "setfield/new" "new" "text">>
 
-<pre><$list filter="setmultiplefields/existing setmultiplefields/new" variable="t"><$transclude $variable="row" value="[<t>get[color]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-setmultiplefields
+  existing tiddler: <<state "setmultiplefields/existing" "blue" "color">>
+  new tiddler: <<state "setmultiplefields/new" "blue" "color">>
 
-<pre><$list filter="deletefield/existing" variable="t"><$transclude $variable="row" value="[<t>has[color]then[present]else[deleted]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-deletefield
+  existing tiddler: <<state "deletefield/existing" "(none)" "color">>
 
-<pre><$list filter="listops/existing listops/new" variable="t"><$transclude $variable="row" value="[<t>get[tags]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-listops
+  existing tiddler: <<state "listops/existing" "x y" "tags">>
+  new tiddler: <<state "listops/new" "y" "tags">>
 
-<pre><$list filter="createtiddler/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-createtiddler
+  new tiddler: <<state "createtiddler/new" "new" "text">>
 
-<pre><$list filter="confirm/existing confirm/new" variable="t"><$transclude $variable="row" value="[<t>get[text]]"/><$text text={{{ [charcode[10]] }}}/></$list></pre>
+$action-confirm containing $action-setfield
+  existing tiddler: <<state "confirm/existing" "new" "text">>
+  new tiddler: <<state "confirm/new" "new" "text">>
+</pre>
 +
 title: Actions
 
+<!-- $action-setfield, existing tiddler -->
 <$let tv-timestamp="yes">
 <$action-setfield $tiddler="setfield/existing" $timestamp="yes" text="new"/>
 </$let>
+<!-- $action-setfield, new tiddler -->
 <$let tv-timestamp="yes">
 <$action-setfield $tiddler="setfield/new" $timestamp="yes" text="new"/>
 </$let>
+<!-- $action-setmultiplefields, existing tiddler -->
 <$let tv-timestamp="yes">
 <$action-setmultiplefields $tiddler="setmultiplefields/existing" $timestamp="yes" $fields="color" $values="blue"/>
 </$let>
+<!-- $action-setmultiplefields, new tiddler -->
 <$let tv-timestamp="yes">
 <$action-setmultiplefields $tiddler="setmultiplefields/new" $timestamp="yes" $fields="color" $values="blue"/>
 </$let>
+<!-- $action-deletefield, existing tiddler -->
 <$let tv-timestamp="yes">
 <$action-deletefield $tiddler="deletefield/existing" $timestamp="yes" $field="color"/>
 </$let>
+<!-- $action-listops, existing tiddler -->
 <$let tv-timestamp="yes">
 <$action-listops $tiddler="listops/existing" $timestamp="yes" $tags="y"/>
 </$let>
+<!-- $action-listops, new tiddler -->
 <$let tv-timestamp="yes">
 <$action-listops $tiddler="listops/new" $timestamp="yes" $tags="y"/>
 </$let>
+<!-- $action-createtiddler, new tiddler -->
 <$let tv-timestamp="yes">
 <$action-createtiddler $basetitle="createtiddler/new" $timestamp="yes" text="new"/>
 </$let>
+<!-- $action-confirm containing $action-setfield, existing tiddler -->
 <$let tv-timestamp="yes">
 <$action-confirm $prompt="no" $timestamp="yes">
 <$action-setfield $tiddler="confirm/existing" text="new"/>
 </$action-confirm>
 </$let>
+<!-- $action-confirm containing $action-setfield, new tiddler -->
 <$let tv-timestamp="yes">
 <$action-confirm $prompt="no" $timestamp="yes">
 <$action-setfield $tiddler="confirm/new" text="new"/>
@@ -125,14 +135,28 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>setfield/existing: new | created=old creator=Old modified=old modifier=Old
-setfield/new: new | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>setmultiplefields/existing: blue | created=old creator=Old modified=old modifier=Old
-setmultiplefields/new: blue | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>deletefield/existing: deleted | created=old creator=Old modified=old modifier=Old
-</pre></p><p><pre>listops/existing: x y | created=old creator=Old modified=old modifier=Old
-listops/new: y | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>createtiddler/new: new | created=- creator=- modified=- modifier=-
-</pre></p><p><pre>confirm/existing: new | created=old creator=Old modified=old modifier=Old
-confirm/new: new | created=- creator=- modified=- modifier=-
+<p><pre>
+With timestamps disabled globally, $timestamp=yes and tv-timestamp=yes are both ignored
+
+$action-setfield
+  existing tiddler: no timestamp
+  new tiddler: no timestamp
+
+$action-setmultiplefields
+  existing tiddler: no timestamp
+  new tiddler: no timestamp
+
+$action-deletefield
+  existing tiddler: no timestamp
+
+$action-listops
+  existing tiddler: no timestamp
+  new tiddler: no timestamp
+
+$action-createtiddler
+  new tiddler: no timestamp
+
+$action-confirm containing $action-setfield
+  existing tiddler: no timestamp
+  new tiddler: no timestamp
 </pre></p>
