@@ -1,0 +1,43 @@
+tags: dev moduletypes
+title: PopupPositionerModules
+type: text/vnd.tiddlywiki
+
+Since version 5.5.0 a plugin can position a [[RevealWidget|https://tiddlywiki.com/#RevealWidget]] popup by exporting a function from a `popup-positioner` module. The export name is the value of `clamp`. Choose a unique name. The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved.
+
+! Example
+
+Create a tiddler named `$:/plugins/example/panel.js` with type `application/javascript` and a `module-type` field set to `popup-positioner`. Put this code in the text field, then save and reload the wiki:
+
+```js
+exports["example-panel"] = function(widget,node) {
+	const win = node.ownerDocument.defaultView;
+	function place() {
+		node.style.position = "fixed";
+		node.style.left = "8px";
+		node.style.top = Math.max(8,win.innerHeight - node.offsetHeight - 8) + "px";
+	}
+	place();
+	win.addEventListener("resize",place);
+	return function() {
+		win.removeEventListener("resize",place);
+	};
+};
+```
+
+Use the export name to open a panel near the bottom left of the window:
+
+```
+<$button popup="$:/state/example-panel">Open panel</$button>
+<$reveal type="popup" state="$:/state/example-panel" clamp="example-panel">
+  <div class="tc-drop-down">Resize the window to reposition this panel.</div>
+</$reveal>
+```
+
+! Lifecycle
+
+The function receives the reveal widget and its visible DOM element. `widget.popup` contains `left`, `top`, `width`, `height` and `absolute` in the [[popup coordinate system|https://tiddlywiki.com/#Coordinate%20Systems]]. These are coordinates, not a live reference to the button. A plugin can use `widget.getAttribute()` to read options such as an anchor element ID.
+
+* Set the position and arrange any further updates. The built-in `auto` observers do not run for a custom positioner.
+* Return a cleanup function synchronously if the positioner installs listeners, observers or asynchronous work. Remove listeners and invalidate pending results in that function. Do not return a promise.
+* The widget runs cleanup before positioning again (for example, after a style change or a state change with `updatePopupPosition="yes"`), on close even with `retain="yes"`, and on destruction. See WidgetModules.
+* Return `false` before installing listeners or changing styles to use ordinary `clamp="none"` positioning. This is also the fallback if the module is absent.

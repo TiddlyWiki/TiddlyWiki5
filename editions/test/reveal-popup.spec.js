@@ -81,6 +81,29 @@ test("auto-clamped popups stay usable in a clipped editor",async ({page}) => {
 	await expect(menu).toBeHidden();
 });
 
+test("scrolling keeps the opening coordinates until the popup reopens",async ({page}) => {
+	const positions = await page.evaluate(() => {
+		const title = "$:/state/anchor-test",
+			parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="auto" retain="yes">Menu</$reveal>`),
+			widget = $tw.wiki.makeWidget(parser,{document});
+		function change(value) {
+			$tw.wiki.setText(title,"text",null,value);
+			widget.refresh({[title]: {modified: true}});
+		}
+		$tw.wiki.setText(title,"text",null,"(95,100,30,20)");
+		widget.render(document.body,null);
+		const node = document.querySelector(".tc-popup"), start = node.style.left;
+		change("(275,100,30,20)");
+		window.dispatchEvent(new Event("scroll"));
+		window.dispatchEvent(new Event("resize"));
+		const scrolled = node.style.left;
+		change("");
+		change("(275,100,30,20)");
+		return [start,scrolled,node.style.left];
+	});
+	expect(positions).toEqual(["95px","95px","275px"]);
+});
+
 test("a plugin can position a popup and release it on update, close and destruction",async ({page}) => {
 	const events = await page.evaluate(() => {
 		const calls = [], title = "$:/state/position-test";
@@ -91,7 +114,7 @@ test("a plugin can position a popup and release it on update, close and destruct
 				return () => calls.push("dispose");
 			}
 		});
-		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="test-panel" retain="yes" updatePopupPosition="yes">Test</$reveal>`),
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="test-panel" style={{PanelStyle}} retain="yes" updatePopupPosition="yes">Test</$reveal>`),
 			widget = $tw.wiki.makeWidget(parser,{document});
 		function change(value) {
 			$tw.wiki.setText(title,"text",null,value);
@@ -99,14 +122,17 @@ test("a plugin can position a popup and release it on update, close and destruct
 		}
 		$tw.wiki.setText(title,"text",null,"(10,10,20,20)");
 		widget.render(document.body,null);
-		calls.push(document.querySelector(".tc-popup").style.left);
+		const node = document.querySelector(".tc-popup");
+		$tw.wiki.setText("PanelStyle","text",null,"color:blue");
+		widget.refresh({PanelStyle: {modified: true}});
+		calls.push(node.style.color,node.style.left);
 		change("(20,10,20,20)");
 		change("");
 		change("(30,10,20,20)");
 		widget.destroy();
 		return calls;
 	});
-	expect(events).toEqual([10,"37px","dispose",20,"dispose",30,"dispose"]);
+	expect(events).toEqual([10,"dispose",10,"blue","37px","dispose",20,"dispose",30,"dispose"]);
 });
 
 test("closing a nested popup leaves the parent open and stops its own updates",async ({page}) => {

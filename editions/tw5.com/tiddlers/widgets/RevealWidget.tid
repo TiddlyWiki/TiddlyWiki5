@@ -89,28 +89,7 @@ This is the popup. A short menu might fit beside the button, but a longer paragr
 
 !!! Custom popup positioning
 
-<<.from-version "5.5.0">> Plugins can export a function from a JavaScript module of type `popup-positioner`. The export name selects the <<.attr clamp>> value. For example, `clamp="my-panel"` could use:
-
-```js
-exports["my-panel"] = function(widget,node) {
-	const win = node.ownerDocument.defaultView;
-	function place() {
-		node.style.position = "fixed";
-		node.style.left = "8px";
-		node.style.top = Math.max(8,win.innerHeight - node.offsetHeight - 8) + "px";
-	}
-	place();
-	win.addEventListener("resize",place);
-	return function() {
-		win.removeEventListener("resize",place);
-	};
-};
-```
-
-The function receives the reveal widget and its popup element. `widget.popup` contains the stored coordinates (`left`, `top`, `width`, `height`, `absolute`), not a live reference to the button. Use `widget.getAttribute()` for plugin options. The plugin owns positioning and updates. Return a cleanup function synchronously to stop observers and invalidate pending work when the popup closes, is destroyed or is positioned again via <<.attr updatePopupPosition>>. Return `false` to use the default positioning.
-
-The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved. Unknown names behave like `none`.
-
+<<.from-version "5.5.0">> Plugins can register additional <<.attr clamp>> values using [[popup-positioner modules|https://tiddlywiki.com/dev/#PopupPositionerModules]]. An unknown name behaves like `none`.
 
 <<.tip """Refer to [[ButtonWidget]] and [[Coordinate Systems]] for information on relative and absolute positioning""">>
 

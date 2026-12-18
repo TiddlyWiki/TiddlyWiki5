@@ -22,8 +22,6 @@ Inherit from the base widget class
 */
 RevealWidget.prototype = new Widget();
 
-var popupPositioners;
-
 // Intersect the viewport with clipping ancestors, then convert to popup coordinates.
 function popupBounds(node,absolute) {
 	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent, view = win.visualViewport;
@@ -172,7 +170,7 @@ RevealWidget.prototype.watchPopup = function(node) {
 		target.addEventListener("resize",update);
 		target.addEventListener("scroll",update,true);
 	}
-	this.stopWatching = () => {
+	this.positionerCleanup = () => {
 		for(const target of targets) {
 			target.removeEventListener("resize",update);
 			target.removeEventListener("scroll",update,true);
@@ -183,12 +181,17 @@ RevealWidget.prototype.watchPopup = function(node) {
 	};
 };
 
-RevealWidget.prototype.onDestroy = function() {
-	if(typeof this.stopWatching === "function") {
-		const dispose = this.stopWatching;
-		this.stopWatching = null;
+RevealWidget.prototype.disposePopupPositioner = function() {
+	const dispose = this.positionerCleanup;
+	// Detach first so a reentrant cleanup cannot dispose the same resources twice.
+	this.positionerCleanup = null;
+	if(typeof dispose === "function") {
 		dispose();
 	}
+};
+
+RevealWidget.prototype.onDestroy = function() {
+	this.disposePopupPositioner();
 };
 
 RevealWidget.prototype.positionPopup = function(domNode) {
@@ -197,12 +200,14 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 	// A custom positioner owns both the initial placement and subsequent updates.
 	const hardClamp = ["right","bottom","both"].includes(this.clampToParent);
 	if(!hardClamp && this.clampToParent !== "none" && this.clampToParent !== "auto") {
-		popupPositioners = popupPositioners || $tw.modules.applyMethods("popup-positioner");
-		const positioner = popupPositioners[this.clampToParent];
+		if(!this.popupPositioners) {
+			RevealWidget.prototype.popupPositioners = $tw.modules.applyMethods("popup-positioner");
+		}
+		const positioner = this.popupPositioners[this.clampToParent];
 		if(typeof positioner === "function") {
-			this.onDestroy();
-			this.stopWatching = positioner(this,domNode);
-			if(this.stopWatching !== false) {
+			this.disposePopupPositioner();
+			this.positionerCleanup = positioner(this,domNode);
+			if(this.positionerCleanup !== false) {
 				return;
 			}
 		}
@@ -216,7 +221,7 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 		top = result.top;
 		domNode.style.setProperty("--tw-popup-width",Math.max(0,result.width) + "px");
 		domNode.style.setProperty("--tw-popup-height",Math.max(0,result.height) + "px");
-		if(!this.stopWatching) {
+		if(!this.positionerCleanup) {
 			this.watchPopup(domNode);
 		}
 	} else if(hardClamp) {
@@ -279,6 +284,7 @@ RevealWidget.prototype.execute = function() {
 	this.stateTitle = this.getAttribute("stateTitle");
 	this.stateField = this.getAttribute("stateField");
 	this.stateIndex = this.getAttribute("stateIndex");
+	this.popup = null;
 	this.readState();
 	// Construct the child widgets
 	var childNodes = this.isOpen ? this.parseTreeNode.children : [];
@@ -340,15 +346,12 @@ RevealWidget.prototype.compareStateText = function(state) {
 };
 
 RevealWidget.prototype.readPopupState = function(state) {
-	this.popup = Popup.parseCoordinates(state);
-	// Check if the state matches the location regexp
-	if(this.popup) {
-		// If so, we're open
-		this.isOpen = true;
-	} else {
-		// If not, we're closed
-		this.isOpen = false;
+	const popup = Popup.parseCoordinates(state);
+	// Scroll and resize must use the opening coordinates unless updates are enabled.
+	if(!this.popup || !popup || this.updatePopupPosition) {
+		this.popup = popup;
 	}
+	this.isOpen = !!popup;
 };
 
 RevealWidget.prototype.assignDomNodeClasses = function() {
@@ -363,12 +366,15 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.clamp || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
+	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.clamp || changedAttributes.updatePopupPosition || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
 		this.refreshSelf();
 		return true;
 	} else {
 		var currentlyOpen = this.isOpen;
 		this.readState();
+		if(changedAttributes.style) {
+			this.domNode.style = this.getAttribute("style","");
+		}
 		if(this.isOpen !== currentlyOpen) {
 			if(this.retain === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
@@ -376,11 +382,9 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 				this.refreshSelf();
 				return true;
 			}
-		} else if(this.type === "popup" && this.isOpen && this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])) {
+		} else if(this.type === "popup" && this.isOpen && !this.domNode.isTiddlyWikiFakeDom &&
+			(changedAttributes.style || (this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])))) {
 			this.positionPopup(this.domNode);
-		}
-		if(changedAttributes.style) {
-			this.domNode.style = this.getAttribute("style","");
 		}
 		if(changedAttributes["class"]) {
 			this.assignDomNodeClasses();
@@ -413,7 +417,7 @@ RevealWidget.prototype.updateState = function() {
 		}
 		$tw.anim.perform(this.openAnimation,domNode);
 	} else {
-		this.onDestroy();
+		this.disposePopupPositioner();
 		$tw.anim.perform(this.closeAnimation,domNode,{callback: function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
