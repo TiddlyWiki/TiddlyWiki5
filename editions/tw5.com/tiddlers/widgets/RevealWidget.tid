@@ -71,6 +71,20 @@ If neither side has enough room the popup can overflow rather than cover its but
 
 See [[Popup Clamping Example|RevealWidget (Popup Clamping Example)]]
 
+!!! Wrapping a long paragraph
+
+The `tc-drop-down` class keeps menu items on one line. For a paragraph, allow the text to wrap and limit the width to the space available. Try resizing the window while the popup is open.
+
+<<.example n:"paragraph" eg:"""This is a paragraph with a popup. <$button popup="$:/state/paragraph-popup">Pop me up!</$button>
+
+<$reveal type="popup" state="$:/state/paragraph-popup" clamp="auto">
+<div class="tc-drop-down" style="max-width:var(--tw-popup-width); white-space:normal;">
+
+This is the popup. A short menu might fit beside the button, but a longer paragraph needs room to wrap onto several lines without running off the right edge of the tiddler.
+
+</div>
+</$reveal>""">>
+
 
 <<.tip """Refer to [[ButtonWidget]] and [[Coordinate Systems]] for information on relative and absolute positioning""">>
 
