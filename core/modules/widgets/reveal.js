@@ -22,10 +22,14 @@ Inherit from the base widget class
 */
 RevealWidget.prototype = new Widget();
 
+var popupPositioners;
+
 // Intersect the viewport with clipping ancestors, then convert to popup coordinates.
 function popupBounds(node,absolute) {
-	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent;
-	let left = 0, top = 0, right = doc.documentElement.clientWidth, bottom = doc.documentElement.clientHeight,
+	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent, view = win.visualViewport;
+	let left = view ? view.offsetLeft : 0, top = view ? view.offsetTop : 0,
+		right = view ? left + view.width : doc.documentElement.clientWidth,
+		bottom = view ? top + view.height : doc.documentElement.clientHeight,
 		x = -win.scrollX, y = -win.scrollY;
 	for(let el = parent; el && el !== doc.documentElement; el = el.parentElement) {
 		const style = win.getComputedStyle(el);
@@ -53,7 +57,7 @@ function popupBounds(node,absolute) {
 			y -= el.offsetTop;
 		}
 	}
-	return {left: left-x+5,top: top-y+5,right: right-x-5,bottom: bottom-y-5};
+	return {left: left-x+5,top: top-y+5,right: right-x-5,bottom: bottom-y-5,rtl: win.getComputedStyle(node).direction === "rtl"};
 }
 
 function computePopupCoordinates(popup,position,popupWidth,popupHeight) {
@@ -107,6 +111,9 @@ function autoPosition(p,preferred,w,h,b) {
 			width = side === "left" ? p.left - b.left : b.right - left;
 			top = Math.max(b.top,Math.min(top,b.bottom - h));
 		} else {
+			if(b.rtl && (side === "above" || side === "below")) {
+				left = p.left + p.width - w;
+			}
 			height = top < p.top ? p.top - b.top : b.bottom - top;
 			left = Math.max(b.left,Math.min(left,b.right - w));
 		}
@@ -152,6 +159,7 @@ RevealWidget.prototype.render = function(parent,nextSibling) {
 
 RevealWidget.prototype.watchPopup = function(node) {
 	const win = node.ownerDocument.defaultView,
+		targets = win.visualViewport ? [win,win.visualViewport] : [win],
 		update = () => this.positionPopup(node),
 		observer = win.ResizeObserver && new win.ResizeObserver(update);
 	if(observer) {
@@ -160,27 +168,45 @@ RevealWidget.prototype.watchPopup = function(node) {
 			observer.observe(node.offsetParent);
 		}
 	}
-	win.addEventListener("resize",update);
-	win.addEventListener("scroll",update,true);
+	for(const target of targets) {
+		target.addEventListener("resize",update);
+		target.addEventListener("scroll",update,true);
+	}
 	this.stopWatching = () => {
-		win.removeEventListener("resize",update);
-		win.removeEventListener("scroll",update,true);
+		for(const target of targets) {
+			target.removeEventListener("resize",update);
+			target.removeEventListener("scroll",update,true);
+		}
 		if(observer) {
 			observer.disconnect();
 		}
-		this.stopWatching = null;
 	};
 };
 
 RevealWidget.prototype.onDestroy = function() {
-	if(this.stopWatching) {
-		this.stopWatching();
+	if(typeof this.stopWatching === "function") {
+		const dispose = this.stopWatching;
+		this.stopWatching = null;
+		dispose();
 	}
 };
 
 RevealWidget.prototype.positionPopup = function(domNode) {
 	domNode.style.position = "absolute";
 	domNode.style.zIndex = "1000";
+	// A custom positioner owns both the initial placement and subsequent updates.
+	const hardClamp = ["right","bottom","both"].includes(this.clampToParent);
+	if(!hardClamp && this.clampToParent !== "none" && this.clampToParent !== "auto") {
+		popupPositioners = popupPositioners || $tw.modules.applyMethods("popup-positioner");
+		const positioner = popupPositioners[this.clampToParent];
+		if(typeof positioner === "function") {
+			this.onDestroy();
+			this.stopWatching = positioner(this,domNode);
+			if(this.stopWatching !== false) {
+				return;
+			}
+		}
+	}
 	const popupWidth = domNode.offsetWidth,
 		popupHeight = domNode.offsetHeight;
 	let{left,top,position} = computePopupCoordinates(this.popup,this.position,popupWidth,popupHeight);
@@ -193,7 +219,7 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 		if(!this.stopWatching) {
 			this.watchPopup(domNode);
 		}
-	} else if(this.clampToParent !== "none") {
+	} else if(hardClamp) {
 		// Hard-clamp mode: shift coordinates without flipping direction.
 		let parentWidth,parentHeight;
 		if(this.popup.absolute) {
@@ -203,13 +229,13 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 			parentWidth = domNode.offsetParent.offsetWidth;
 			parentHeight = domNode.offsetParent.offsetHeight;
 		}
-		const right = left + domNode.offsetWidth,
-			bottom = top + domNode.offsetHeight;
+		const right = left + popupWidth,
+			bottom = top + popupHeight;
 		if((this.clampToParent === "both" || this.clampToParent === "right") && right > parentWidth) {
-			left = parentWidth - domNode.offsetWidth;
+			left = parentWidth - popupWidth;
 		}
 		if((this.clampToParent === "both" || this.clampToParent === "bottom") && bottom > parentHeight) {
-			top = parentHeight - domNode.offsetHeight;
+			top = parentHeight - popupHeight;
 		}
 		// clamping on left and top sides is taken care of by positionAllowNegative
 	}

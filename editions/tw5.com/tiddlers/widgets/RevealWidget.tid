@@ -59,7 +59,9 @@ Overflow to the left or top is prevented by setting <<.attr positionAllowNegativ
 
 <<.from-version "5.5.0">> With `clamp="auto"` the popup tries its requested position first. For example, a dropdown can open above its button if there is more room there, and slide sideways to avoid the edge of the screen. It takes account of scrolling and clipping ancestors, and recalculates when the window or popup changes size.
 
-If neither side has enough room the popup can overflow rather than cover its button. To make a large menu scroll instead, use the available space reported by the reveal widget on the menu inside it:
+For `above` and `below`, automatic positioning aligns the right edges in a right-to-left layout. Explicit `left` and `right` directions are physical. Where supported, the visible area follows the browser's visual viewport, for example when an on-screen keyboard reduces its height.
+
+If neither side has enough room the popup can overflow rather than cover its button. In `auto` mode the reveal element sets two CSS custom properties, inherited by its contents. `--tw-popup-width` and `--tw-popup-height` are the available space in pixels, not the measured size of the popup. For a dropdown the height is the space on the chosen side of the button. For a side menu the width is the space on that side. To make a large menu scroll:
 
 ```css
 .my-menu {
@@ -84,6 +86,30 @@ This is the popup. A short menu might fit beside the button, but a longer paragr
 
 </div>
 </$reveal>""">>
+
+!!! Custom popup positioning
+
+<<.from-version "5.5.0">> Plugins can export a function from a JavaScript module of type `popup-positioner`. The export name selects the <<.attr clamp>> value. For example, `clamp="my-panel"` could use:
+
+```js
+exports["my-panel"] = function(widget,node) {
+	const win = node.ownerDocument.defaultView;
+	function place() {
+		node.style.position = "fixed";
+		node.style.left = "8px";
+		node.style.top = Math.max(8,win.innerHeight - node.offsetHeight - 8) + "px";
+	}
+	place();
+	win.addEventListener("resize",place);
+	return function() {
+		win.removeEventListener("resize",place);
+	};
+};
+```
+
+The function receives the reveal widget and its popup element. `widget.popup` contains the stored coordinates (`left`, `top`, `width`, `height`, `absolute`), not a live reference to the button. Use `widget.getAttribute()` for plugin options. The plugin owns positioning and updates. Return a cleanup function synchronously to stop observers and invalidate pending work when the popup closes, is destroyed or is positioned again via <<.attr updatePopupPosition>>. Return `false` to use the default positioning.
+
+The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved. Unknown names behave like `none`.
 
 
 <<.tip """Refer to [[ButtonWidget]] and [[Coordinate Systems]] for information on relative and absolute positioning""">>

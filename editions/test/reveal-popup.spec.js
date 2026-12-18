@@ -5,13 +5,16 @@ const {execFileSync} = require("child_process");
 const {resolve} = require("path");
 const {pathToFileURL} = require("url");
 
-test("auto-clamped popups stay usable in a clipped editor",async ({page},testInfo) => {
+test.beforeEach(async ({page},testInfo) => {
 	const output = testInfo.outputPath("popup-wiki");
 	execFileSync(process.execPath,["tiddlywiki.js","editions/empty","--output",output,
 		"--render","$:/core/save/all","empty.html","text/plain"],{cwd: resolve(__dirname,"../..")});
 	await page.route(/^https?:/,(route) => route.abort());
 	await page.setViewportSize({width: 420,height: 300});
 	await page.goto(pathToFileURL(resolve(output,"empty.html")).href);
+});
+
+test("auto-clamped popups stay usable in a clipped editor",async ({page}) => {
 	await page.evaluate(() => {
 		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<div id="clip"><div id="panel">
 <$button popup="$:/state/test-menu" popupAbsCoords={{Absolute}}>Preview</$button>
@@ -45,6 +48,13 @@ test("auto-clamped popups stay usable in a clipped editor",async ({page},testInf
 	}
 	await checkToggle("no");
 	await checkToggle("yes");
+	await page.locator("#panel").evaluate((el) => el.dir = "rtl");
+	await button.click();
+	await checkPlacement(false);
+	await expect.poll(() => menu.evaluate((el) => el.getBoundingClientRect().right -
+		document.querySelector("#panel button").getBoundingClientRect().right)).toBe(0);
+	await button.click();
+	await page.locator("#panel").evaluate((el) => el.dir = "ltr");
 	await page.evaluate(() => {
 		$tw.wiki.setText("Absolute","text",null,"no");
 		$tw.wiki.setText("Position","text",null,"belowright");
@@ -69,4 +79,64 @@ test("auto-clamped popups stay usable in a clipped editor",async ({page},testInf
 	await checkPlacement(false);
 	await button.click();
 	await expect(menu).toBeHidden();
+});
+
+test("a plugin can position a popup and release it on update, close and destruction",async ({page}) => {
+	const events = await page.evaluate(() => {
+		const calls = [], title = "$:/state/position-test";
+		$tw.modules.define("$:/test/positioner.js","popup-positioner",{
+			"test-panel": function(widget,node) {
+				calls.push(widget.popup.left);
+				node.style.left = "37px";
+				return () => calls.push("dispose");
+			}
+		});
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="test-panel" retain="yes" updatePopupPosition="yes">Test</$reveal>`),
+			widget = $tw.wiki.makeWidget(parser,{document});
+		function change(value) {
+			$tw.wiki.setText(title,"text",null,value);
+			widget.refresh({[title]: {modified: true}});
+		}
+		$tw.wiki.setText(title,"text",null,"(10,10,20,20)");
+		widget.render(document.body,null);
+		calls.push(document.querySelector(".tc-popup").style.left);
+		change("(20,10,20,20)");
+		change("");
+		change("(30,10,20,20)");
+		widget.destroy();
+		return calls;
+	});
+	expect(events).toEqual([10,"37px","dispose",20,"dispose",30,"dispose"]);
+});
+
+test("closing a nested popup leaves the parent open and stops its own updates",async ({page}) => {
+	await page.evaluate(() => {
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<div style="position:fixed; inset:0; z-index:10000;">
+<$button popup="$:/state/outer">Open menu</$button>
+<$reveal type="popup" state="$:/state/outer" clamp="auto" style="width:300px;height:180px;">
+<$button class="tc-popup-keep" popup="$:/state/inner">More options</$button>
+<$reveal type="popup" state="$:/state/inner" clamp="auto" retain="yes" class="test-inner">Nested menu</$reveal>
+</$reveal>
+</div>`), widget = $tw.wiki.makeWidget(parser,{document});
+		widget.render(document.body,null);
+		$tw.wiki.addEventListener("change",(changes) => widget.refresh(changes));
+	});
+	const outer = page.getByText("Open menu",{exact:true}), inner = page.getByText("More options",{exact:true}),
+		menu = page.locator(".test-inner");
+	await outer.click();
+	await inner.click();
+	await expect(menu).toBeVisible();
+	await inner.click();
+	await expect(menu).toBeHidden();
+	await expect(inner).toBeVisible();
+	expect(await menu.evaluate((node) => {
+		node.style.left = "1234px";
+		window.dispatchEvent(new Event("resize"));
+		if(window.visualViewport) {
+			window.visualViewport.dispatchEvent(new Event("scroll"));
+		}
+		return node.style.left;
+	})).toBe("1234px");
+	await outer.click();
+	await expect(inner).toBeHidden();
 });
