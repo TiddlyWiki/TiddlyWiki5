@@ -11,7 +11,8 @@ $tw.wiki.filterTiddlers($tw.wiki.getTiddler("$:/plugins/tiddlywiki/bibtex/ui/sea
 
 describe("BibTeX search results", function() {
 
-	var LIST = "$:/plugins/tiddlywiki/bibtex/ui/search-results";
+	var LIST = "$:/plugins/tiddlywiki/bibtex/ui/search-results",
+		FILTER = "$:/plugins/tiddlywiki/bibtex/ui/search-filter";
 
 	function search(wiki,userInput) {
 		var filter = $tw.wiki.getTiddler(LIST).fields["first-search-filter"];
@@ -20,6 +21,7 @@ describe("BibTeX search results", function() {
 
 	function makeWiki() {
 		var wiki = new $tw.Wiki();
+		wiki.addTiddler($tw.wiki.getTiddler(FILTER));
 		wiki.addTiddlers([
 			{title: "Dalgaard2001", "bibtex-entry-type": "inproceedings", "bibtex-author": "Dalgaard, Rune"},
 			{title: "Rare2002", "bibtex-entry-type": "book", "bibtex-keywords": "hypertext"},
@@ -55,10 +57,46 @@ describe("BibTeX search results", function() {
 		expect(output).toContain($tw.wiki.renderText("text/plain","text/vnd.tiddlywiki","{{$:/language/Search/Matches/NoResult}}"));
 	});
 
-	it("adds a tab beside the core list without replacing it", function() {
-		var lists = $tw.wiki.filterTiddlers("[all[shadows+tiddlers]tag[$:/tags/SearchResults]!has[draft.of]]");
-		expect(lists).toEqual(["$:/core/ui/DefaultSearchResultList",LIST]);
-		expect($tw.wiki.getTiddlerText("$:/config/SearchResults/Default")).toBe("$:/core/ui/DefaultSearchResultList");
+	// Discussion #10093: the tab is off by default, and the config tab checkbox adds it beside the core list.
+	// Browser repro: open $:/plugins/tiddlywiki/bibtex/config, tick "Show the BibTeX tab", search, untick.
+	it("shows the tab only after the config tab checkbox is ticked", function() {
+		var TABS = "[all[shadows+tiddlers]tag[$:/tags/SearchResults]!has[draft.of]]",
+			wiki = new $tw.Wiki();
+		wiki.addTiddler($tw.wiki.getTiddler("$:/plugins/tiddlywiki/bibtex"));
+		wiki.readPluginInfo();
+		wiki.registerPluginTiddlers("plugin");
+		wiki.unpackPluginTiddlers();
+		expect(wiki.filterTiddlers(TABS)).toEqual([]);
+		// Test scaffolding: render the config tab in a fake DOM and toggle its checkbox
+		var widget = require("$:/core/modules/widgets/widget.js"),
+			parser = wiki.parseTiddler("$:/plugins/tiddlywiki/bibtex/config"),
+			root = new widget.widget({type: "widget", children: parser.tree},{wiki: wiki, document: $tw.fakeDocument});
+		root.render($tw.fakeDocument.createElement("div"),null);
+		function findTabCheckbox(node) {
+			if(node.parseTreeNode && node.parseTreeNode.type === "checkbox" && node.getAttribute("tag") === "$:/tags/SearchResults") {
+				return node;
+			}
+			for(var i = 0; i < (node.children || []).length; i++) {
+				var found = findTabCheckbox(node.children[i]);
+				if(found) {
+					return found;
+				}
+			}
+			return null;
+		}
+		var checkbox = findTabCheckbox(root);
+		// False, not undefined, on a stub without tags, which a refresh would show as partly selected (#10119)
+		expect(checkbox.getValue()).toBe(false);
+		checkbox.inputDomNode.checked = true;
+		checkbox.handleChangeEvent(null);
+		expect(wiki.filterTiddlers(TABS)).toEqual([LIST]);
+		// The stored copy only points at plugin tiddlers, so plugin upgrades still reach the tab
+		expect(wiki.getTiddler(LIST).fields["first-search-filter"]).toBe("[subfilter{" + FILTER + "}]");
+		checkbox.inputDomNode.checked = false;
+		checkbox.handleChangeEvent(null);
+		expect(wiki.filterTiddlers(TABS)).toEqual([]);
+		expect(wiki.tiddlerExists(LIST)).toBe(false);
+		expect(checkbox.getValue()).toBe(false);
 	});
 
 });
