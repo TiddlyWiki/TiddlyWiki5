@@ -26,8 +26,8 @@ The content of the `<$reveal>` widget is displayed according to the rules given 
 |<<.attr class>> |An optional CSS class name to be assigned to the HTML element|
 |<<.attr style>> |An optional CSS style attribute to be assigned to the HTML element |
 |<<.attr position>> |The position used for the popup when the type is <<.value popup>>.<br> Can be <<.value left>>, <<.value above>>, <<.value aboveleft>>, <<.value aboveright>>, <<.value right>>, <<.value belowleft>>, <<.value belowright>> or <<.value below>>. Also see [[Popup Clamping Example|RevealWidget (Popup Clamping Example)]] |
-|<<.attr positionAllowNegative>> |Set to <<.value yes>> to allow computed popup positions to be negative relative to their container or the document window (for absolutely positioned popups). Defaults to <<.value no>> |
-|<<.attr clamp>> |Set to <<.value right>>, <<.value bottom>> or <<.value both>> to prevent a popup to overflow its container, see below |
+|<<.attr positionAllowNegative>> |Set to <<.value yes>> to allow computed popup positions to be negative relative to their container or the document window (for absolutely positioned popups). Defaults to <<.value no>>. Only applies when <<.attr clamp>> is not <<.value auto>> |
+|<<.attr clamp>> |Set to <<.value right>>, <<.value bottom>> or <<.value both>> to limit overflow, or <<.from-version "5.5.0">> <<.value auto>> to let the popup change direction. Defaults to <<.value none>> |
 |<<.attr animate>> |Set to <<.value yes>> to animate opening and closing. Defaults to <<.value no>> |
 |<<.attr retain>> |Set to <<.value yes>> to force the content to be retained even when hidden. Defaults to <<.value no>>. <<.from-version "5.5.0">>Animation works with or without it |
 |<<.attr updatePopupPosition>> |<<.from-version "5.1.23">>Set to <<.value yes>> to update the popup position when the state tiddler is updated. Defaults to <<.value no>> |
@@ -56,6 +56,18 @@ The <<.attr type>> of the widget determines the condition for the content being 
 Popups can be forced not to overflow their container (when relatively positioned) or the document window (when absolutely positioned). The popup's ''container'' is the nearest ancestor element with CSS positioning (<<.attr position>>: <<.value relative>>, <<.value absolute>>, <<.value fixed>>, or <<.value sticky>>).
 
 Overflow to the left or top is prevented by setting <<.attr positionAllowNegative>> to <<.value no>> (the default). Clamping to the right and bottom is achieved by setting <<.attr clamp>> to <<.value right>>, <<.value bottom>> or <<.value both>>.
+
+<<.from-version "5.5.0">> With `clamp="auto"` the popup tries its requested position first. For example, a dropdown can open above its button if there is more room there, and slide sideways to avoid the edge of the screen. It takes account of scrolling and clipping ancestors, and recalculates when the window or popup changes size.
+
+If neither side has enough room the popup can overflow rather than cover its button. To make a large menu scroll instead, use the available space reported by the reveal widget on the menu inside it:
+
+```css
+.my-menu {
+	max-width: var(--tw-popup-width);
+	max-height: var(--tw-popup-height);
+	overflow: auto;
+}
+```
 
 See [[Popup Clamping Example|RevealWidget (Popup Clamping Example)]]
 
