@@ -67,11 +67,11 @@ $else$
 \rules only transcludeinline conditional
 <%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] %>
 	.tc-tiddler-frame, .tc-story-river {
-		transition: width {{$:/config/AnimationDuration}}ms ease-in-out;
+		transition: width {{$:/config/AnimationDuration}}ms ease-in-out, opacity {{$:/config/AnimationDuration}}ms ease-in-out;
 	}
 <%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
 	.tc-story-river {
-		transition: margin-right {{$:/config/AnimationDuration}}ms ease-in-out, padding-right {{$:/config/AnimationDuration}}ms ease-in-out; 
+		transition: margin-right {{$:/config/AnimationDuration}}ms ease-in-out, padding-right {{$:/config/AnimationDuration}}ms ease-in-out, opacity {{$:/config/AnimationDuration}}ms ease-in-out;
 	}
 <%endif%>
 \end

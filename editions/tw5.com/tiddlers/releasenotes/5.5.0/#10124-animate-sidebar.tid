@@ -1,10 +1,10 @@
 title: $:/changenotes/5.5.0/#10124 Animate sidebar opening and closing
-description: Animate the opening and closing of the sidebar
+description: Animate the opening and closing of the sidebar without refresh of sidebar when closed.
 release: 5.5.0
 tags: $:/tags/ChangeNote
-change-type: enhancement
-change-category: hackability
+change-type: performance
+change-category: performance
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10124
 github-contributors: saqimtiaz BurningTreeC jdjdjdjdjdjd
 
-The opening and closing of the sidebar are now animated using CSS transitions.
+The opening and closing of the sidebar are now animated using CSS transitions, and the sidebar does not need to be refreshed while closed.
