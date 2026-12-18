@@ -6,6 +6,8 @@ release: 5.5.0
 tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/filesystempaths-cascade
 type: text/vnd.tiddlywiki
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10102
 
 * The filters in `$:/config/FileSystemPaths` and `$:/config/FileSystemExtensions` are now evaluated using the same code as the [[cascade filter run prefix|Cascade Filter Run Prefix]], so the title of the tiddler being saved is available in the variable `currentTiddler`
 * Global macros and functions (those imported via `$:/core/config/GlobalImportFilter`) are now available to `$:/config/FileSystemPaths` and `$:/config/FileSystemExtensions` filters
