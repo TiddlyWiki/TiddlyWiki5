@@ -35,8 +35,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 	// Render the real edit template for the draft, then run the actions of its save keyboard shortcut.
 	// Returns details about the state before/after and whether tm-save-tiddler was dispatched.
 	function runSaveActions(draftFields,setup) {
-		var wiki = $tw.wiki,
-			created = [DRAFT];
+		var wiki = $tw.wiki;
 		wiki.addTiddler(new $tw.Tiddler({
 			title: DRAFT,
 			"draft.of": "EditTemplateSaveTest",
@@ -88,7 +87,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 			expect($tw.wiki.tiddlerExists(result.stateTitles.field)).toBe(false);
 			expect($tw.wiki.tiddlerExists(result.stateTitles.value)).toBe(false);
 			expect(result.saveMessages).toBe(1);
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
@@ -100,7 +99,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 		try {
 			expect(result.fields.tags).toEqual(["alpha","beta"]);
 			expect(result.saveMessages).toBe(1);
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
@@ -116,7 +115,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 			expect(result.fields["  "]).toBeUndefined();
 			expect(result.fields[""]).toBeUndefined();
 			expect(result.saveMessages).toBe(1);
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
@@ -128,7 +127,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 		try {
 			expect(result.fields.emptyfield).toBe("");
 			expect(result.saveMessages).toBe(1);
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
@@ -139,7 +138,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 		});
 		try {
 			expect(result.fields.keepme).toBe("original");
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
@@ -151,7 +150,7 @@ describe("EditTemplate save-tiddler-actions", function() {
 		});
 		try {
 			expect(result.fields.keepme).toBe("changed");
-		} finally {
+		} finally{
 			result.cleanup();
 		}
 	});
