@@ -11,6 +11,7 @@ $:/config/SideBarSegments/Visibility/$(listItem)$
 <div class="tc-sidebar-header">
 
 <$reveal state="$:/state/sidebar" type="match" text="yes" default="yes" animate="yes">
+
 <$list filter="[all[shadows+tiddlers]tag[$:/tags/SideBarSegment]!has[draft.of]]" variable="listItem">
 
 <$reveal type="nomatch" state=<<config-title>> text="hide"  tag="div">
@@ -20,8 +21,10 @@ $:/config/SideBarSegments/Visibility/$(listItem)$
 </$reveal>
 
 </$list>
+
 </$reveal>
 
 </div>
 
 </$scrollable>
+

@@ -71,11 +71,11 @@ $else$
 	}
 <%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
 	.tc-story-river {
-		transition: margin-right {{$:/config/AnimationDuration}}ms ease-in-out, padding-right {{$:/config/AnimationDuration}}ms ease-in-out;
+		transition: margin-right var(--tp-animation-duration) ease-in-out, padding-right var(--tp-animation-duration) ease-in-out;
 	}
 	.tc-sidebar-header {
 		opacity: 1;
-		transition: opacity {{$:/config/AnimationDuration}}ms ease-in-out, height opacity {{$:/config/AnimationDuration}}ms ease-in-out;
+		transition: opacity var(--tp-animation-duration) ease-in-out;
 	}
 <%endif%>
 \end
@@ -1133,7 +1133,6 @@ button.tc-btn-invisible.tc-remove-tag-button {
 	}
 	.tc-sidebar-header {
 		opacity: 0;
-		transition: opacity {{$:/config/AnimationDuration}}ms ease-in-out;
 	}
 ">>
 
