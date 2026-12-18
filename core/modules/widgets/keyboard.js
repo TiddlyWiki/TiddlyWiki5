@@ -102,6 +102,7 @@ KeyboardWidget.prototype.execute = function() {
 			});
 		}	
 	}
+	this.setTimestampVariable();
 	// Make child widgets
 	this.makeChildWidgets();
 };
@@ -118,7 +119,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 KeyboardWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag) {
+	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag || changedAttributes["$timestamp"]) {
 		this.refreshSelf();
 		return true;
 	} else if(changedAttributes["class"]) {

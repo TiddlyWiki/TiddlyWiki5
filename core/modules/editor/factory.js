@@ -106,7 +106,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 				var data = self.wiki.getTiddlerData(self.editTitle,{});
 				if(data[self.editIndex] !== value) {
 					data[self.editIndex] = value;
-					self.wiki.setTiddlerData(self.editTitle,data);
+					self.wiki.setTiddlerData(self.editTitle,data,null,self.getTimestampOptions());
 				}
 			};
 		} else {
@@ -146,7 +146,8 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 						title: self.editTitle
 					};
 				updateFields[self.editField] = value;
-				self.wiki.addTiddler(new $tw.Tiddler(self.wiki.getCreationFields(),tiddler,updateFields,self.wiki.getModificationFields()));
+				const {creationFields, modificationFields} = self.getTimestampFields();
+				self.wiki.addTiddler(new $tw.Tiddler(creationFields,tiddler,updateFields,modificationFields));
 			};
 		}
 		if(this.editType) {

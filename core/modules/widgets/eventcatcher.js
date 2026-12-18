@@ -54,7 +54,7 @@ EventWidget.prototype.execute = function() {
 	// Get attributes that require a refresh on change
 	this.types = [];
 	$tw.utils.each(this.attributes,function(value,key) {
-		if(key.charAt(0) === "$") {
+		if(key.charAt(0) === "$" && key !== "$timestamp") {
 			self.types.push(key.slice(1));
 		}
 	});

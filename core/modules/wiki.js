@@ -60,10 +60,10 @@ exports.getTextReference = function(textRef,defaultText,currTiddlerTitle) {
 	}
 };
 
-exports.setTextReference = function(textRef,value,currTiddlerTitle) {
+exports.setTextReference = function(textRef,value,currTiddlerTitle,options) {
 	var tr = $tw.utils.parseTextReference(textRef),
 		title = tr.title || currTiddlerTitle;
-	this.setText(title,tr.field,tr.index,value);
+	this.setText(title,tr.field,tr.index,value,options);
 };
 
 exports.setText = function(title,field,index,value,options) {
@@ -268,39 +268,42 @@ exports.importTiddler = function(tiddler) {
 	return true;
 };
 
+exports.isTimestampDisabled = function() {
+	return this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() === "yes";
+};
+
 /*
 Return a hashmap of the fields that should be set when a tiddler is created
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getCreationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = {
-				created: new Date()
-			},
-			creator = this.getTiddlerText(USER_NAME_TITLE);
+exports.getCreationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	creator = this.getTiddlerText(USER_NAME_TITLE);
+		fields.created = new Date();
 		if(creator) {
 			fields.creator = creator;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
 Return a hashmap of the fields that should be set when a tiddler is modified
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getModificationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = Object.create(null),
-			modifier = this.getTiddlerText(USER_NAME_TITLE);
+exports.getModificationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	modifier = this.getTiddlerText(USER_NAME_TITLE);
 		fields.modified = new Date();
 		if(modifier) {
 			fields.modifier = modifier;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
