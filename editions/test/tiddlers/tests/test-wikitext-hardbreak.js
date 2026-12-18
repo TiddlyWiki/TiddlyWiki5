@@ -1,9 +1,9 @@
 /*\
-title: test-wikitext-ssnl.js
+title: test-wikitext-hardbreak.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-The ssnl rule of the hard-line-breaks plugin: two trailing spaces, or two
+The hardbreak rule of the extended-wikitext plugin: two trailing spaces, or two
 spaces and a backslash, before a newline make a hard line break, see
 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10025
 
@@ -16,7 +16,7 @@ Reproduce in the browser F12 console:
 
 "use strict";
 
-describe("WikiText ssnl rule tests", function() {
+describe("WikiText hardbreak rule tests", function() {
 
 	var wiki = $tw.test.wiki();
 
@@ -33,20 +33,20 @@ describe("WikiText ssnl rule tests", function() {
 
 	it("should turn two trailing spaces before a newline into a br element", function() {
 		var tree = parse("one  \ntwo");
-		expect(shape(tree[0].children)).toEqual(["one","br:ssnl","two"]);
+		expect(shape(tree[0].children)).toEqual(["one","br:hardbreak","two"]);
 		expect(tree[0].children[1].start).toBe(3);
 		expect(tree[0].children[1].end).toBe(6);
 	});
 
 	it("should accept a backslash after the spaces", function() {
-		expect(shape(parse("one  \\\ntwo")[0].children)).toEqual(["one","br:ssnl","two"]);
+		expect(shape(parse("one  \\\ntwo")[0].children)).toEqual(["one","br:hardbreak","two"]);
 	});
 
 	it("should continue a list item and a heading onto the next line", function() {
 		var list = parse("* one  \ntwo\n* three")[0];
 		expect(list.children.length).toBe(2);
-		expect(shape(list.children[0].children)).toEqual(["one","br:ssnl","two"]);
-		expect(shape(parse("! one  \ntwo")[0].children)).toEqual(["one","br:ssnl","two"]);
+		expect(shape(list.children[0].children)).toEqual(["one","br:hardbreak","two"]);
+		expect(shape(parse("! one  \ntwo")[0].children)).toEqual(["one","br:hardbreak","two"]);
 	});
 
 	it("should not join paragraphs across a blank line", function() {
@@ -64,7 +64,7 @@ describe("WikiText ssnl rule tests", function() {
 	});
 
 	it("should be switched off by \\rules except", function() {
-		expect(parse("\\rules except ssnl\none  \ntwo")[0].children[0].children.length).toBe(1);
+		expect(parse("\\rules except hardbreak\none  \ntwo")[0].children[0].children.length).toBe(1);
 	});
 
 });

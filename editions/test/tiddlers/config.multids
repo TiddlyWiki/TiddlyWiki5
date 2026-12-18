@@ -1,3 +1,5 @@
 title: $:/config/
 
 markdown/linkify: true
+WikiParserRules/Inline/arrow: enable
+WikiParserRules/Inline/doublearrow: enable

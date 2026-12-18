@@ -5,7 +5,7 @@
 		"tiddlywiki/filesystem",
 		"tiddlywiki/highlight",
 		"tiddlywiki/internals",
-		"tiddlywiki/hard-line-breaks"
+		"tiddlywiki/extended-wikitext"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

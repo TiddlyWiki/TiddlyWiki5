@@ -1,5 +1,5 @@
 /*\
-title: $:/plugins/tiddlywiki/hard-line-breaks/ssnl.js
+title: $:/plugins/tiddlywiki/extended-wikitext/hardbreak/hardbreak.js
 type: application/javascript
 module-type: wikirule
 
@@ -14,7 +14,7 @@ So this is the second line
 
 "use strict";
 
-exports.name = "ssnl";
+exports.name = "hardbreak";
 exports.types = {inline: true};
 
 /*
