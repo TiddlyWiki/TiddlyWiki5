@@ -1,0 +1,25 @@
+title: ImportVariables/OverwriteAroundNestedImport
+description: A nested import overwrites earlier definitions and later definitions overwrite it
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Definitions
+<<a>> <<b>>
++
+title: Definitions
+
+\procedure a() before
+\procedure b() before
+\import Inner
+\procedure b() after
++
+title: Inner
+
+\procedure a() inner
+\procedure b() inner
++
+title: ExpectedResult
+
+<p>inner after</p>
