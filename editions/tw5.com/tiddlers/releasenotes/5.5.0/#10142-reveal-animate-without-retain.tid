@@ -5,6 +5,6 @@ change-category: widget
 description: Reveal widget can animate opening and closing without `retain="yes"`
 release: 5.5.0
 github-contributors: saqimtiaz
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10116 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10142
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10142 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10145
 
-Previously the [[RevealWidget]] only animated when `retain="yes"` was also set, because the content had to exist for the animation to measure and animate it. With `animate="yes"` and the default `retain="no"`, the content is now rendered just before the opening animation starts and is discarded once the closing animation has finished. This allows content that is expensive to keep refreshed while hidden to be animated, including with height based animations. However, if there was a retain widget that previously used `animate="yes"` without `retain="no"`, it will now animate. Core templates that erroneously set `animate="yes"` have been corrected.
+Previously the [[RevealWidget]] only animated when `retain="yes"` was also set, because the content had to exist for the animation to measure and animate it. With `animate="yes"` and the default `retain="no"`, the content is now rendered just before the opening animation starts and is discarded once the closing animation has finished. This allows content that is expensive to keep refreshed while hidden to be animated, including with height based animations. However, if there was a retain widget that previously used `animate="yes"` without `retain="no"`, it will now animate. Core templates and core plugin templates that erroneously set `animate="yes"` have been corrected.
