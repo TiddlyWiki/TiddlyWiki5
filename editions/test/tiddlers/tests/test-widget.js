@@ -999,12 +999,12 @@ describe("Widget module", function() {
 			{title: "TiddlerOne", text: "Content of TiddlerOne"}
 		]);
 		// Test plain mode
-		var text = "<$tiddler tiddler='TiddlerOne'><<currentTiddler>></$tiddler>";
+		var text = "<$tiddler tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>";
 		var widgetNode = createWidgetNode(parseText(text,wiki),wiki);
 		var wrapper = renderWidgetNode(widgetNode);
 		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
 		// Test dollar mode
-		text = "<$tiddler $tiddler='TiddlerOne'><<currentTiddler>></$tiddler>";
+		text = "<$tiddler $tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>";
 		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
 		wrapper = renderWidgetNode(widgetNode);
 		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
