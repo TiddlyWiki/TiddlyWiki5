@@ -5,7 +5,7 @@ This plugin adds wikitext rules that the core does not include:
 * hard line breaks
 * arrows.
 
-Hard line breaks are enabled by default, arrows are disabled. Change this in the ''settings'' tab of this plugin, or in $:/ControlPanel under ''Info'' → ''Advanced'' → ''Parsing'', then save and reload the wiki. The examples below render as described only while their rule is enabled.
+All rules are disabled by default. Enable them in the ''settings'' tab of this plugin, or in $:/ControlPanel under ''Info'' → ''Advanced'' → ''Parsing'', then save and reload the wiki. The examples below render as described only while their rule is enabled.
 
 !! Hard Linebreak
 

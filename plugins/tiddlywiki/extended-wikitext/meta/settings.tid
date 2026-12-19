@@ -13,12 +13,12 @@ title: $:/plugins/tiddlywiki/extended-wikitext/settings
 </$let>
 \end
 
-Hard line breaks are enabled by default, arrows are disabled. Tick or untick a rule to change it in every tiddler, then save and reload the wiki.
+The rules are disabled by default. Tick a rule to enable it in every tiddler, then save and reload the wiki.
 
 A change writes `enable` or `disable` into the config tiddler `$:/config/WikiParserRules/Inline/<rule>`. Setting a rule back to its default deletes that tiddler, so the plugin's default applies again.
 
 The tiddler is the same one $:/ControlPanel uses under ''Info'' → ''Advanced'' → ''Parsing''. Click a label to open its config tiddler.
 
-* <<toggle hardbreak "Hard line breaks" enable>>
+* <<toggle hardbreak "Hard line breaks">>
 * <<toggle arrow "Single arrows">>
 * <<toggle doublearrow "Double arrows">>

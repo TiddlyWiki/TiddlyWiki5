@@ -14,4 +14,4 @@ And so are you""">>
 
 `\rules except hardbreak` switches the rule off. The backslash form survives editors that trim trailing whitespace, so an editor that writes WikiText should prefer it.
 
-The `hardbreak` rule is enabled by default. Disable it in the [[plugin settings|$:/plugins/tiddlywiki/extended-wikitext/settings]].
+The `hardbreak` rule is disabled by default. Enable it in the [[plugin settings|$:/plugins/tiddlywiki/extended-wikitext/settings]].

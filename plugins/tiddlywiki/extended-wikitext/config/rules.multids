@@ -1,5 +1,5 @@
 title: $:/config/WikiParserRules/Inline/
 
-hardbreak: enable
+hardbreak: disable
 arrow: disable
 doublearrow: disable
