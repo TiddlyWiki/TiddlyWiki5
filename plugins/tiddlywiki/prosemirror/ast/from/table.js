@@ -41,16 +41,12 @@ function tableCellOrHeader(builders, node) {
 	if(node.content) {
 		for(let i = 0; i < node.content.length; i++) {
 			let child = node.content[i];
-			if(child.type === "paragraph" && child.content) {
+			// Empty paragraphs omit content and must not emit a block newline inside a row.
+			if(child.type === "paragraph") {
 				if(i > 0) {
 					inlineContent.push(factory.htmlBreak());
 				}
-				const inlines = convertNodes(builders, child.content);
-				if(Array.isArray(inlines)) {
-					inlineContent = inlineContent.concat(inlines);
-				} else {
-					inlineContent.push(inlines);
-				}
+				inlineContent = inlineContent.concat(convertNodes(builders, child.content || []));
 			} else {
 				const converted = convertANode(builders, child);
 				if(Array.isArray(converted)) {
