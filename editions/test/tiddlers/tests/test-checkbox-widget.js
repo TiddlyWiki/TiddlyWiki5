@@ -700,11 +700,11 @@ describe("Checkbox widget", function() {
 			expect(findCheckboxes(widgetNode).length).toBe(0);
 		});
 
-		it("handles multiple checkboxes on the same line independently with the checkboxinline rule", function() {
+		it("handles multiple checkboxes on the same line independently with the checkbox/inline flag", function() {
 			const wiki = new $tw.Wiki();
 			const text = "[ ] First [ ] Second [x] Third";
 			wiki.addTiddler({title: "MultiCheck", text: text});
-			// The checkboxinline rule is disabled by default, so pass every rule class explicitly
+			// The checkbox/inline flag is disabled by config, so pass fresh rule classes that have no disabled flags
 			const rules = {
 				pragma: $tw.modules.createClassesFromModules("wikirule","pragma",$tw.WikiRuleBase),
 				block: $tw.modules.createClassesFromModules("wikirule","block",$tw.WikiRuleBase),

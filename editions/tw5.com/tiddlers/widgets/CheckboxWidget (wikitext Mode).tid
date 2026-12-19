@@ -18,7 +18,7 @@ TiddlyWiki supports an inline checkbox syntax directly in wikitext, similar to G
 
 When rendered, each `[ ]`/`[x]`/`[X]` becomes an interactive checkbox. Clicking it directly modifies the `text` field of the //source tiddler// — the tiddler whose wikitext was parsed — replacing the checkbox syntax in-place.
 
-A checkbox is only recognised at the start of a line or list item, so text such as `a[x]` or `press [X] to close` stays as written. To allow several checkboxes in one line, enable the `checkboxinline` parser rule in $:/ControlPanel under ''Info'' → ''Advanced'' → ''Parsing'', then save and reload the wiki.
+A checkbox is only recognised at the start of a line or list item, so text such as `a[x]` or `press [X] to close` stays as written. To allow several checkboxes in one line, enable the `checkbox/inline` flag of the `checkbox` parser rule in $:/ControlPanel under ''Info'' → ''Advanced'' → ''Parsing'', then save and reload the wiki.
 
 * Checkboxes that appear inside macro-expanded output (such as in documentation examples) are automatically rendered as //disabled// (read-only). Only checkboxes parsed directly from a tiddler's own `text` field are interactive.
 
