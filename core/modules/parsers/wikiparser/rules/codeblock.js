@@ -22,11 +22,11 @@ exports.init = function(parser) {
 	this.parser = parser;
 	// Regexp to match opening ```. The rest of the opening line (language, optional anchor)
 	// is parsed by parseInlineRun so that the inline anchor rule can process ^id.
-	this.matchRegExp = /```/mg;
+	this.matchRegExp = /```(?=[\w./+-]*(?:[ \t]+\^[^\r\n]+)?\r?\n)/mg;
 };
 
 exports.parse = function() {
-	var reEnd = /(\r?\n```$)/mg;
+	var reEnd = /(^|\r?\n)```$/mg;
 	var languageStart = this.parser.pos + 3;
 	// Move past the ``` marker
 	this.parser.pos = this.matchRegExp.lastIndex;
@@ -41,7 +41,7 @@ exports.parse = function() {
 	// Extract language from the first text node
 	var language = "";
 	if(openingLineNodes.length > 0 && openingLineNodes[0].type === "text" && openingLineNodes[0].text) {
-		var langMatch = openingLineNodes[0].text.match(/^[\w-]*/);
+		var langMatch = openingLineNodes[0].text.match(/^[\w./+-]*/);
 		language = langMatch ? langMatch[0] : "";
 		// Remove the language text from the node (keep remaining text if any)
 		openingLineNodes[0].text = openingLineNodes[0].text.substring(language.length);

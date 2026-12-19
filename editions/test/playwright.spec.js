@@ -4,12 +4,12 @@ type: application/javascript
 
 Playwright E2E tests for TiddlyWiki5.
 
-The test server (editions/test/start-server.js) is started automatically by
-playwright.config.js via the webServer option. Tests use the baseURL
-http://127.0.0.1:8765 so page.goto('/test.html') loads the test wiki.
+Use the same generated test wiki as the upstream browser suite.
 \*/
 
 const { test, expect } = require("@playwright/test");
+const { pathToFileURL } = require("url");
+const { resolve } = require("path");
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -18,7 +18,7 @@ const { test, expect } = require("@playwright/test");
  */
 async function loadTestWiki(page) {
 	// The test wiki is a self-contained ~4 MB HTML file; allow plenty of time.
-	await page.goto("/test.html", { waitUntil: "domcontentloaded", timeout: 60000 });
+	await page.goto(pathToFileURL(resolve(__dirname,"output","test.html")).href, { waitUntil: "domcontentloaded", timeout: 60000 });
 	await expect(
 		page.locator(".tc-site-title"),
 		"Correct page title to verify the test page was loaded"

@@ -469,6 +469,11 @@ describe("WikiText parser tests", function() {
 		expect(parse(wikitext)).toEqual(expectedParseTree);
 	});
 
+	it("should reject unquoted macro parameter values that start with <<", function() {
+		var attribute = $tw.utils.parseMacroParameterAsAttribute("d=<<d> />",0);
+		expect(attribute).toBeNull();
+	});
+
 	it("should parse section marks (wrapped in anchor container)", function () {
 		var result = parse("There is an anchor that is invisible. ^BlockLevelLinksID1");
 		expect(result.length).toBe(1);
