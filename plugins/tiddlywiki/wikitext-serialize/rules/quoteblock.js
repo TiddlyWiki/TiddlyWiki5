@@ -27,6 +27,11 @@ exports.serialize = function (tree,serialize) {
 					closeCite = serialize(child.children).trim();
 				}
 			} else {
+				// Inspect the block inside a transparent target; the name stays in its source position.
+				if(child.type === "anchor" && child.attributes && child.attributes.target &&
+						child.children && child.children.length === 1) {
+					child = child.children[0];
+				}
 				bodyChildren.push(child);
 			}
 		});
@@ -34,13 +39,13 @@ exports.serialize = function (tree,serialize) {
 		bodyChildren.forEach(function (child,index) {
 			if(child.type === "element" && child.tag === "p") {
 				result.push(serialize(child.children).trim());
-				if(bodyChildren[index + 1] && bodyChildren[index + 1].tag === "blockquote") {
-					result.push("");
-				}
-			} else if(child.type === "element" && child.tag === "blockquote") {
-				result.push(exports.serialize(child,serialize).trim().replace(/^(<<<+)/gm,"<$1"),"");
-			} else if(child.type === "text" && child.text.trim()) {
-				result.push(child.text.trim());
+			} else if(child.rule === "quoteblock") {
+				result.push(exports.serialize(child,serialize).trim().replace(/^(<<<+)/gm,"<$1"));
+			} else {
+				result.push(serialize(child).replace(/\n+$/,""));
+			}
+			if(index + 1 < bodyChildren.length || child.rule === "quoteblock") {
+				result.push("");
 			}
 		});
 		result.push("<<<" + (closeCite ? " " + closeCite : ""));

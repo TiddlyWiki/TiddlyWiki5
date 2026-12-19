@@ -30,35 +30,18 @@ exports.types = {block: true};
 
 exports.init = function(parser) {
 	this.parser = parser;
-	// Regexp to match opening $$$. The rest of the opening line (type, render type, optional anchor)
-	// is parsed by parseInlineRun so that the inline anchor rule can process ^id.
-	this.matchRegExp = /\$\$\$/mg;
+	// Types are literal: inline rules would turn e.g. "--" into an entity.
+	this.matchRegExp = /\$\$\$([^ >\t\r\n]*)(?: *> *([^ \t\r\n]+))?(?=(?:[ \t]+\^[^\s^]+[ \t]*)?\r?\n)/mg;
 };
 
 exports.parse = function() {
 	var reEnd = /\r?\n\$\$\$\r?(?:\n|$)/mg;
-	// Move past the $$$ marker
+	const parseType = this.match[1],
+		renderType = this.match[2];
+	// Only the optional anchor suffix is wikitext.
 	this.parser.pos = this.matchRegExp.lastIndex;
-	// Parse the rest of the opening line using inline rules
-	const openingLineNodes = this.parser.parseInlineRun(/(\r?\n)/mg);
-	// Skip past the terminating newline
-	if(this.parser.pos < this.parser.sourceLength && this.parser.source[this.parser.pos] === "\n") {
-		this.parser.pos++;
-	} else if(this.parser.pos + 1 < this.parser.sourceLength && this.parser.source.substr(this.parser.pos, 2) === "\r\n") {
-		this.parser.pos += 2;
-	}
-	// Extract parseType and renderType from the first text node
-	let parseType = "", renderType;
-	if(openingLineNodes.length > 0 && openingLineNodes[0].type === "text" && openingLineNodes[0].text) {
-		const typeMatch = openingLineNodes[0].text.match(/^([^ >\r\n]*)(?: *> *([^ \r\n]+))?/);
-		if(typeMatch) {
-			parseType = typeMatch[1] || "";
-			renderType = typeMatch[2];
-		}
-	}
+	const openingLineNodes = this.parser.parseInlineRun(/\r?\n/mg,{eatTerminator: true});
 	var start = this.parser.pos;
-	// Store opening line nodes for anchor detection by wrapAnchorsInTree
-	const savedOpeningLineNodes = openingLineNodes;
 	// Look for the end of the block
 	reEnd.lastIndex = this.parser.pos;
 	var match = reEnd.exec(this.parser.source),
@@ -84,7 +67,7 @@ exports.parse = function() {
 			start: start,
 			end: this.parser.pos
 		};
-		if(savedOpeningLineNodes.length > 0) voidNode.openingLineNodes = savedOpeningLineNodes;
+		if(openingLineNodes.length > 0) voidNode.openingLineNodes = openingLineNodes;
 		return [voidNode];
 	} else {
 		// Otherwise, render to the rendertype and return in a <PRE> tag
@@ -109,7 +92,7 @@ exports.parse = function() {
 			start: start,
 			end: this.parser.pos
 		};
-		if(savedOpeningLineNodes.length > 0) voidNode2.openingLineNodes = savedOpeningLineNodes;
+		if(openingLineNodes.length > 0) voidNode2.openingLineNodes = openingLineNodes;
 		return [voidNode2];
 	}
 };
