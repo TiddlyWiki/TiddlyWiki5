@@ -2049,7 +2049,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,options) {
 	options = options || {};
 	var tiddlers = [];
 	// Read the specification unless it was supplied by the caller
-	var filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
+	const filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
 		console.log("Warning: tiddlywiki.files in " + filepath + " invalid: " + e.message);
 		return {};
 	});
@@ -2345,7 +2345,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	}
 	// Save the path to the tiddlers folder for the filesystemadaptor
 	var config = wikiInfo.config || {};
-	var tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
+	const tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
 	if($tw.boot.wikiPath == wikiPath) {
 		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,tiddlersLocation);
 	}
@@ -2375,7 +2375,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	$tw.loadPlugins(wikiInfo.themes,$tw.config.themesPath,$tw.config.themesEnvVar);
 	$tw.loadPlugins(wikiInfo.languages,$tw.config.languagesPath,$tw.config.languagesEnvVar);
 	// Load the wiki files, registering them as writable
-	var resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
+	const resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
 		tiddlerFiles = options.filesInfo ?
 			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
 			$tw.loadTiddlersFromPath(resolvedWikiPath);

@@ -15,25 +15,25 @@ if($tw.node) {
 
 	describe("$tw.loadWikiTiddlers in-memory configuration",function() {
 		it("merges included builds without changing a reusable wikiInfo object",function() {
-			var wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-include-")),
+			const wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-include-")),
 				parent = path.join(wikiPath,"parent"),
 				config = Object.freeze({includeWikis:["parent"],build:{local:["--version"]}});
 			try {
 				fs.mkdirSync(parent);
 				fs.writeFileSync(path.join(parent,"tiddlywiki.info"),JSON.stringify({build:{shared:["--help"]}}));
-				for(var i=0; i<2; i++) {
-					var loaded = $tw.loadWikiTiddlers(wikiPath,{wikiInfo:config});
+				for(let i=0; i<2; i++) {
+					const loaded = $tw.loadWikiTiddlers(wikiPath,{wikiInfo:config});
 					expect(loaded.build.shared).toEqual(["--help"]);
 					expect(loaded.build.local).toEqual(["--version"]);
 					expect(config.build.shared).toBeUndefined();
 				}
-			} finally {
+			} finally{
 				fs.rmSync(wikiPath,{recursive:true,force:true});
 			}
 		});
 
 		it("loads a flat wiki using in-memory wikiInfo and filesInfo",function() {
-			var wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
+			const wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
 				title = "InjectedFlatWikiNote",
 				filepath = path.join(wikiPath,title + ".md"),
 				oldTiddler = $tw.wiki.getTiddler(title),
@@ -45,7 +45,7 @@ if($tw.node) {
 			try {
 				$tw.boot.wikiPath = wikiPath;
 				$tw.boot.files = Object.create(null);
-				var wikiInfo = $tw.loadWikiTiddlers(wikiPath,{
+				const wikiInfo = $tw.loadWikiTiddlers(wikiPath,{
 					wikiInfo: {
 						plugins: [],
 						themes: [],
