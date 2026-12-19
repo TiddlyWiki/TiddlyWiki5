@@ -20,7 +20,7 @@ exports.handler = function(request,response,state) {
 	if(!data) {
 		return;
 	}
-	if(data.source !== undefined && (!Array.isArray(data.source) || data.source.some(title => typeof title !== "string"))) {
+	if(data.source !== undefined && (!Array.isArray(data.source) || data.source.some((title) => typeof title !== "string"))) {
 		sendError(state,400,"Invalid 'source' field: must be an array of strings");
 		return;
 	}
