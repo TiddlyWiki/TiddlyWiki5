@@ -231,7 +231,8 @@ Collect the attributes we need, in the process determining whether we're being u
 */
 ButtonWidget.prototype.collectAttributes = function() {
 	// Detect legacy mode: true if no attributes start with $
-	this.legacyMode = this.isLegacyMode();
+	// Legacy buttons already accept $timestamp alongside unprefixed attributes.
+	this.legacyMode = this.isLegacyMode("$timestamp");
 	// Get attributes for the appropriate mode
 	var prefix = this.legacyMode ? "" : "$";
 	this.actions = this.getAttribute(prefix + "actions");

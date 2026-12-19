@@ -492,10 +492,10 @@ Widget.prototype.getAttribute = function(name,defaultText) {
 Check if any attribute name starts with "$" to detect dollar mode vs legacy mode.
 Returns true if in legacy mode (no dollar-prefixed attributes found).
 */
-Widget.prototype.isLegacyMode = function() {
+Widget.prototype.isLegacyMode = function(ignoredAttribute) {
 	var hasDollar = false;
 	$tw.utils.each(this.attributes,function(value,name) {
-		if(name.charAt(0) === "$" && name !== "$timestamp") {
+		if(name.charAt(0) === "$" && name !== ignoredAttribute) {
 			hasDollar = true;
 			return false; // Exit early
 		}
