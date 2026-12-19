@@ -613,6 +613,20 @@ describe("WikiText parser tests", function() {
 		expect(blockquote.tag).toBe("blockquote");
 	});
 
+	it("keeps fenced languages literal with or without an anchor", function () {
+		["foo--bar","c++","text/plain"].forEach(function(language) {
+			var plain = parse("```" + language + "\nbody\n```")[0],
+				anchored = parse("```" + language + " ^example\r\nbody\r\n```")[0];
+			expect(anchored.type).toBe("anchor");
+			expect(anchored.attributes.id.value).toBe("example");
+			[plain,anchored.children[0]].forEach(function(block) {
+				expect(block.type).toBe("codeblock");
+				expect(block.attributes.language.value).toBe(language);
+				expect(block.attributes.code.value).toBe("body");
+			});
+		});
+	});
+
 	it("should parse code block without anchor", function () {
 		var result = parse("```\nplain code\n```");
 		expect(result.length).toBe(1);
