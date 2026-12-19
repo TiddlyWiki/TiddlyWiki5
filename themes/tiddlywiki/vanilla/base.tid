@@ -3376,6 +3376,15 @@ html body.tc-dirty span.tc-dirty-indicator, html body.tc-dirty span.tc-dirty-ind
 	background-color: rgba(0, 0, 0, 0.05);
 }
 
+.tc-diff-fold summary .tc-details-opened,
+.tc-diff-fold[open] summary .tc-details-collapsed {
+  display: none;
+}
+
+.tc-diff-fold[open] summary .tc-details-opened {
+  display: inline;
+}
+
 /*
 ** Errors
 */

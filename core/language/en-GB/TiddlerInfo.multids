@@ -10,6 +10,7 @@ Advanced/ShadowInfo/Shadow/Hint: The tiddler <$link to=<<infoTiddler>>><$text te
 Advanced/ShadowInfo/Shadow/Source: It is defined in the plugin <$link to=<<pluginTiddler>>><$text text=<<pluginTiddler>>/></$link>
 Advanced/ShadowInfo/OverriddenShadow/Hint: It is overridden by an ordinary tiddler
 Advanced/ShadowInfo/UnchangedLineCount: ... Expand $(count-expand-unchanged-lines)$ unchanged lines ...
+Advanced/ShadowInfo/UnchangedLineCount/Open: ... Collapse $(count-expand-unchanged-lines)$ unchanged lines ...
 Advanced/CascadeInfo/Heading: Cascade Details
 Advanced/CascadeInfo/Hint: These are the view template segments that are resolved for each of the system view template cascades
 Advanced/CascadeInfo/Detail/View: View

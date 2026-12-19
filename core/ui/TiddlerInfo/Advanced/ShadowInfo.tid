@@ -2,8 +2,6 @@ caption: {{$:/language/TiddlerInfo/Advanced/ShadowInfo/Heading}}
 tags: $:/tags/TiddlerInfo/Advanced
 title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 
-\whitespace trim
-
 \procedure context-lines() 2
 \procedure fold-threshold() 2
 
@@ -17,20 +15,24 @@ title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 
 <!-- Unchanged text: show some context next to each change and fold the rest -->
 \procedure diff.equal(text, after-change, before-change)
+\whitespace trim
 <$let
-	total={{{ [<text>function[text.pieces]count[]] }}}
+	total={{{ [<text>text.pieces[]count[]] }}}
 	head-n={{{ [<after-change>match[yes]then<context-lines>else[0]] }}}
 	tail-n={{{ [<before-change>match[yes]then<context-lines>else[0]] }}}
 	hidden={{{ [<total>subtract<head-n>subtract<tail-n>] }}}
 	count-expand-unchanged-lines=<<hidden>>
 >
 	<% if [<hidden>compare:number:gt<fold-threshold>] %>
-		<span class="tc-diff-equal"><$text text={{{ [<text>function[text.pieces]first<head-n>join[]] }}}/></span>
+		<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]first<head-n>join[]] }}}/></span>
 		<details class="tc-diff-fold">
-			<summary class="tc-btn-invisible tc-muted"><$text text={{{ [{$:/language/TiddlerInfo/Advanced/ShadowInfo/UnchangedLineCount}substitute[]] }}}/></summary>
-			<span class="tc-diff-equal"><$text text={{{ [<text>function[text.pieces]butfirst<head-n>butlast<tail-n>join[]] }}}/></span>
+			<summary class="tc-btn-invisible tc-muted">
+				<span class="tc-details-collapsed"><$text text={{{ [{$:/language/TiddlerInfo/Advanced/ShadowInfo/UnchangedLineCount}substitute[]] }}}/></span>
+				<span class="tc-details-opened"><$text text={{{ [{$:/language/TiddlerInfo/Advanced/ShadowInfo/UnchangedLineCount/Open}substitute[]] }}}/></span>
+			</summary>
+			<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]butfirst<head-n>butlast<tail-n>join[]] }}}/></span>
 		</details>
-		<span class="tc-diff-equal"><$text text={{{ [<text>function[text.pieces]last<tail-n>join[]] }}}/></span>
+		<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]last<tail-n>join[]] }}}/></span>
 	<% else %>
 		<span class="tc-diff-equal"><$text text=<<text>>/></span>
 	<% endif %>
@@ -38,6 +40,7 @@ title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 \end
 
 \procedure diff.view(from, to)
+\whitespace trim
 <$let patches={{{ [<from>makepatches::json<to>] }}} last-index={{{ [<patches>jsonindexes[]last[]] }}}>
 	<$list filter="[<patches>jsonindexes[]]" variable="i">
 		<$let type={{{ [<patches>jsonget<i>,[type]] }}} text={{{ [<patches>jsonget<i>,[text]] }}}>
@@ -47,9 +50,11 @@ title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 				<% elseif [<type>match[delete]] %>
 					<del class="tc-diff-delete"><$text text=<<text>>/></del>
 				<% else %>
-					<$transclude $variable="diff.equal" text=<<text>>
+					<<diff.equal
+						text=<<text>>
 						after-change={{{ [<i>!match[0]then[yes]else[no]] }}}
-						before-change={{{ [<i>!match<last-index>then[yes]else[no]] }}}/>
+						before-change={{{ [<i>!match<last-index>then[yes]else[no]] }}}
+					>>
 				<% endif %>
 			<% endif %>
 		</$let>
@@ -59,31 +64,32 @@ title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 
 \procedure diff.row(title, field)
 <$let
-	shadow-value={{{ [function[field.shadow],<title>,<field>] }}}
-	override-value={{{ [function[field.override],<title>,<field>] }}}
+	shadow-value={{{ [field.shadow<title>,<field>] }}}
+	override-value={{{ [field.override<title>,<field>] }}}
 >
 	<% if [<shadow-value>!match<override-value>] %>
 		<tr>
 			<th><$text text=<<field>>/></th>
-			<td><pre><code><$transclude $variable="diff.view" from=<<shadow-value>> to=<<override-value>>/></code></pre></td>
+			<td><pre><code><<diff.view from=<<shadow-value>> to=<<override-value>> >></code></pre></td>
 		</tr>
 	<% endif %>
 </$let>
 \end
 
 <$let lingo-base="$:/language/TiddlerInfo/Advanced/ShadowInfo/" infoTiddler=<<currentTiddler>>>
-	<% if [function[pluginTiddler]] %>
+	<% if [function[pluginTiddler[]] %>
+
 		<<lingo Shadow/Hint>>
 
 		<<lingo Shadow/Source>>
 
-		<% if [function[is.overridden]] %>
+		<% if [is.overridden[]] %>
 			<<lingo OverriddenShadow/Hint>>
 
 			<table class="tc-diff-tiddlers">
 				<tbody>
-					<$list filter="[function[diff.fields],<infoTiddler>]" variable="field">
-						<$transclude $variable="diff.row" title=<<infoTiddler>> field=<<field>>/>
+					<$list filter="[diff.fields<infoTiddler>]" variable="field">
+						<<diff.row title=<<infoTiddler>> field=<<field>> >>
 					</$list>
 				</tbody>
 			</table>
