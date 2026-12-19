@@ -16,7 +16,7 @@ exports.info = {
 const {read,sendError} = require("$:/core/modules/server/json-request.js");
 
 exports.handler = function(request,response,state) {
-	var data = read(state);
+	const data = read(state);
 	if(!data) {
 		return;
 	}
@@ -30,7 +30,7 @@ exports.handler = function(request,response,state) {
 		return;
 	}
 	// Check filter permissions (similar to get-tiddlers-json.js)
-	var filter = data.filter;
+	const filter = data.filter;
 	if(state.wiki.getTiddlerText("$:/config/Server/AllowAllExternalFilters") !== "yes") {
 		if(state.wiki.getTiddlerText("$:/config/Server/ExternalFilters/" + filter) !== "yes") {
 			sendError(state,403,"Forbidden: filter not allowed.");
@@ -39,16 +39,16 @@ exports.handler = function(request,response,state) {
 	}
 	try {
 		// Create a fake widget with the provided variables
-		var fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(data.variables);
+		const fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(data.variables);
 		
 		// Create source iterator if source titles are provided
-		var source = undefined;
-		var sourceTitles = data.source;
+		let source;
+		const sourceTitles = data.source;
 		if(sourceTitles && Array.isArray(sourceTitles)) {
 			source = state.wiki.makeTiddlerIterator(sourceTitles);
 		}
 
-		var results = state.wiki.filterTiddlers(data.filter, fakeWidget, source);
+		const results = state.wiki.filterTiddlers(data.filter, fakeWidget, source);
 		state.sendResponse(200,{"Content-Type": "application/json"},JSON.stringify({
 			results: results
 		}),"utf8");

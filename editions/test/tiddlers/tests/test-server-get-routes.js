@@ -21,10 +21,6 @@ if($tw.node) {
 		const baseUrl = "http://127.0.0.1:8082";
 
 		beforeAll(() => {
-			if(!$tw.node) {
-				return;
-			}
-
 			// In Node.js environment, start a test server
 			serverInstance = new Server({
 				wiki: $tw.wiki,

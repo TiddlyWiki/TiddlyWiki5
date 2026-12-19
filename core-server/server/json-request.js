@@ -17,7 +17,7 @@ function isObject(value) {
 
 exports.sendError = sendError;
 exports.read = function(state) {
-	var data;
+	let data;
 	try {
 		data = JSON.parse(state.data.toString("utf8"));
 	} catch(e) {
