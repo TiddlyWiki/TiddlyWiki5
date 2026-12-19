@@ -3248,7 +3248,14 @@ html body.tc-dirty span.tc-dirty-indicator, html body.tc-dirty span.tc-dirty-ind
 }
 
 .tc-diff-tiddlers code {
-	white-space: pre-line;
+	white-space: pre-wrap;
+}
+
+.tc-diff-fold > summary {
+	text-align: center;
+	list-style: none;
+	cursor: pointer;
+	background-color: rgba(0, 0, 0, 0.05);
 }
 
 /*
