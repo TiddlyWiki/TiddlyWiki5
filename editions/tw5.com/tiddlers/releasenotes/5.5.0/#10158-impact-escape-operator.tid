@@ -9,4 +9,4 @@ title: $:/changenotes/5.5.0/#10158-escape-operator/impact/1
 
 * Added the new [[escape Operator]], which takes the type of escaping as a suffix (`escape:html[]`) and applies a named type of escaping (`html`, `css`, `regexp`, `json`, `javascript`, `uri` or `uricomponent`) and can be extended by plugins with modules of type `escapetype`
 * The existing operators `encodehtml`, `escapecss`, `escaperegexp`, `jsonstringify`, `stringify`, `encodeuri` and `encodeuricomponent` are now deprecated.
-* The existing operators `encodehtml`, `escapecss`, `escaperegexp`, `jsonstringify`, `stringify`, `encodeuri` and `encodeuricomponent` are now deprecated.
+
