@@ -247,6 +247,7 @@ ButtonWidget.prototype.collectAttributes = function() {
 	this.style = this.getAttribute(prefix + "style");
 	this["class"] = this.getAttribute(prefix + "class","");
 	this.selectedClass = this.getAttribute(prefix + "selectedClass");
+	this.selectedAria = this.getAttribute(prefix + "selectedAria");
 	this.defaultSetValue = this.getAttribute(prefix + "default","");
 	this.buttonTag = this.getAttribute(prefix + "tag");
 	this.dragTiddler = this.getAttribute(prefix + "dragTiddler");
@@ -258,6 +259,7 @@ ButtonWidget.prototype.collectAttributes = function() {
 	this.popupAbsCoords = this.getAttribute(prefix + "popupAbsCoords", "no");
 	this.tabIndex = this.getAttribute(prefix + "tabindex");
 	this.isDisabled = this.getAttribute(prefix + "disabled","no");
+	this.setTimestampVariable();
 };
 
 /*
@@ -271,18 +273,9 @@ ButtonWidget.prototype.execute = function() {
 };
 
 ButtonWidget.prototype.updateDomNodeClasses = function() {
-	var domNodeClasses = this.domNode.className.split(" "),
-		oldClasses = this.class.split(" "),
-		newClasses;
-	var classAttr = this.legacyMode ? "class" : "$class";
-	this["class"] = this.getAttribute(classAttr,"");
-	newClasses = this.class.split(" ");
-	//Remove classes assigned from the old value of class attribute
-	$tw.utils.each(oldClasses,function(oldClass){
-		var i = domNodeClasses.indexOf(oldClass);
-		if(i !== -1) {
-			domNodeClasses.splice(i,1);
-		}
+	this["class"] = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this["class"],
+		newClassString: this.getAttribute(this.legacyMode ? "class" : "$class","")
 	});
 };
 
@@ -294,8 +287,9 @@ ButtonWidget.prototype.refresh = function(changedTiddlers) {
 	if(this.hasChangedAttributes([
 		"tooltip","actions","to","message","param","set","setTo","popup","hover",
 		"selectedClass","style","dragFilter","dragTiddler","popupAbsCoords",
-		"setTitle","setField","setIndex","popupTitle","disabled","default"
-	],changedAttributes) || 
+		"setTitle","setField","setIndex","popupTitle","disabled","default","selectedAria"
+	],changedAttributes) || changedAttributes["$timestamp"] ||
+	   (this.setTitle && changedTiddlers[this.setTitle]) ||
 	   (this.set && changedTiddlers[this.set]) || 
 	   (this.popup && changedTiddlers[this.popup]) || 
 	   (this.popupTitle && changedTiddlers[this.popupTitle])) {

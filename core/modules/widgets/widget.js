@@ -495,7 +495,7 @@ Returns true if in legacy mode (no dollar-prefixed attributes found).
 Widget.prototype.isLegacyMode = function() {
 	var hasDollar = false;
 	$tw.utils.each(this.attributes,function(value,name) {
-		if(name.charAt(0) === "$") {
+		if(name.charAt(0) === "$" && name !== "$timestamp") {
 			hasDollar = true;
 			return false; // Exit early
 		}

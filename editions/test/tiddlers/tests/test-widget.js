@@ -965,6 +965,34 @@ describe("Widget module", function() {
 		expect(withA).toBe(withoutA);
 	});
 
+	it("should not re-process tiddlers in complex import graphs", function() {
+		var wiki = new $tw.Wiki();
+		var processCount = 0;
+		var originalParseTiddler = wiki.parseTiddler;
+		wiki.parseTiddler = function(title, options) {
+			if(title === "Shared") {
+				processCount++;
+			}
+			return originalParseTiddler.call(this, title, options);
+		};
+
+		wiki.addTiddlers([
+			{title: "Shared", text: "\\define shared() sharedValue"},
+			{title: "PathA", text: "\\import Shared\n\\define pathA() valueA"},
+			{title: "PathB", text: "\\import Shared\n\\define pathB() valueB"},
+			{title: "PathC", text: "\\import Shared\n\\define pathC() valueC"},
+			{title: "Merger", text: "\\import PathA PathB PathC"}
+		]);
+
+		var text = "\\import Merger\n<<shared>> <<pathA>> <<pathB>> <<pathC>>";
+		var widgetNode = createWidgetNode(parseText(text, wiki), wiki);
+		var wrapper = renderWidgetNode(widgetNode);
+
+		// Shared should only be parsed once despite being imported by PathA, PathB, and PathC
+		expect(processCount).toBe(1);
+		expect(wrapper.innerHTML).toBe("<p>sharedValue valueA valueB valueC</p>");
+	});
+
 	it("should support dollar mode for tiddler widget", function() {
 		var wiki = new $tw.Wiki();
 		wiki.addTiddlers([

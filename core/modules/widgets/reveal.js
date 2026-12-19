@@ -146,6 +146,7 @@ RevealWidget.prototype.collectAttributes = function() {
 	this.openAnimation = this.animate === "no" ? undefined : "open";
 	this.closeAnimation = this.animate === "no" ? undefined : "close";
 	this.updatePopupPosition = this.getAttribute(prefix + "updatePopupPosition","no") === "yes";
+	this.clampToParent = this.getAttribute(prefix + "clamp","none");
 	// Compute the title of the state tiddler and read it
 	this.stateTiddlerTitle = this.state;
 	this.stateTitle = this.getAttribute(prefix + "stateTitle");
@@ -232,10 +233,11 @@ RevealWidget.prototype.readPopupState = function(state) {
 };
 
 RevealWidget.prototype.assignDomNodeClasses = function() {
-	var classAttr = this.legacyMode ? "class" : "$class";
-	var classes = this.getAttribute(classAttr,"").split(" ");
-	classes.push("tc-reveal");
-	this.domNode.className = classes.join(" ");
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		newClassString: this.getAttribute(this.legacyMode ? "class" : "$class",""),
+		reservedClasses: "tc-reveal"
+	});
 };
 
 /*
