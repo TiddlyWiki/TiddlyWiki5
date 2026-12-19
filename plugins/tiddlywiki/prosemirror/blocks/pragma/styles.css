@@ -30,6 +30,11 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 	height: 28px;
 }
 
+.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn svg {
+	width: 18px;
+	height: 18px;
+}
+
 .pm-nodeview-opaque:focus-within > .pm-nodeview-header {
 	opacity: 1;
 	pointer-events: auto;
@@ -45,6 +50,15 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 	.pm-nodeview-opaque > .pm-nodeview-header {
 		opacity: 1;
 		pointer-events: auto;
+	}
+
+	.pm-nodeview-opaque.pm-nodeview-editing > .pm-nodeview-header .pm-nodeview-btn {
+		width: 36px;
+		height: 36px;
+	}
+
+	.pm-nodeview-opaque .pm-nodeview-editor {
+		font-size: 16px;
 	}
 }
 

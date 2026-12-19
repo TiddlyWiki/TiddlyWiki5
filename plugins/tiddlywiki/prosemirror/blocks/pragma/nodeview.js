@@ -137,6 +137,11 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 		textarea.rows = Math.max(2, (this.node.attrs.rawText || "").split("\n").length);
 		this.contentEl.appendChild(textarea);
 
+		// A wrapped source can be taller than its line count on a narrow screen.
+		// Show the opening tag when inspecting an existing block.
+		if(this.blockType === "opaque" && !this.node.attrs.autoEdit) {
+			textarea.setSelectionRange(0, 0);
+		}
 		this.scheduleTimeout(() => { textarea.focus(); });
 	}
 

@@ -38,6 +38,8 @@ test.describe("ProseMirror Editor - Source safety", () => {
 		await pencil.click();
 		const textarea = block.locator("textarea.pm-nodeview-editor");
 		await expect(textarea).toHaveValue(source);
+		await expect(textarea).toBeFocused();
+		expect(await textarea.evaluate((el) => el.selectionStart)).toBe(0);
 		await textarea.fill("Just plain text");
 		await textarea.press("Control+Enter");
 		await expect(editor.locator("p")).toHaveText("Just plain text");
