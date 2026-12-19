@@ -14,8 +14,7 @@
 		"tiddlywiki/prosemirror",
 		"tiddlywiki/editor-command-menu",
 		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/hard-line-breaks",
-		"tiddlywiki/freelinks"
+		"tiddlywiki/hard-line-breaks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
