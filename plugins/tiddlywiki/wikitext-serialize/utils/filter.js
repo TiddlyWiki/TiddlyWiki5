@@ -40,9 +40,7 @@ bracketed operator form.
 */
 const serializeShorthandTitle = (operator, prefix) => {
 	const text = operator.operands[0].text;
-	const serializeQuoted = (quote) => {
-		return text && text.indexOf(quote) === -1 ? `${quote}${text}${quote}` : undefined;
-	};
+	const serializeQuoted = (quote) => text && text.indexOf(quote) === -1 ? `${quote}${text}${quote}` : undefined;
 	const serializeQuotedFallback = () => {
 		const serialized = serializeQuoted('"') || serializeQuoted("'");
 		if(serialized === undefined && text.indexOf("]") !== -1) {
