@@ -34,9 +34,10 @@ Inline checkboxes integrate naturally with the TiddlyWiki list syntax:
 * [x] Done
 # [ ] Numbered item
 ** [ ] Nested item
+*.tc-big-gap-left [ ] Item with a class
 """>>
 
-Bullet list items whose first element is a checkbox will have their list marker hidden via CSS, producing a clean task-list appearance.
+Bullet list items whose first element is a checkbox will have their list marker hidden via CSS, producing a clean task-list appearance. A list item may carry classes before its checkbox, as in `*.urgent [ ] task`.
 
 !!! See also
 
