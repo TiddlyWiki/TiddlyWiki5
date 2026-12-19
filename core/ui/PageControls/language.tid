@@ -14,7 +14,7 @@ description: {{$:/language/Buttons/Language/Hint}}
 <%endif%>
 </$button>
 </span>
-<$reveal state=<<qualify "$:/state/popup/language">> type="popup" position="below" animate="yes">
+<$reveal state=<<qualify "$:/state/popup/language">> type="popup" position="below">
 <div class="tc-drop-down">
 {{$:/snippets/languageswitcher}}
 </div>

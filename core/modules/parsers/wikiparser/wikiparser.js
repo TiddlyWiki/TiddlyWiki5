@@ -118,13 +118,21 @@ WikiParser.prototype.loadRemoteTiddler = function(url) {
 };
 
 /*
+Apply the WikiParserRules config tiddlers to a set of rule classes.
+
+A rule can export "flags", an array of names for parts of the rule that can be switched off individually
+A rule is removed altogether if it is disabled by its own name, or if all of its flags are disabled
 */
 WikiParser.prototype.setupRules = function(proto,configPrefix) {
-	var self = this;
 	if(!$tw.safeMode) {
-		$tw.utils.each(proto,function(object,name) {
-			if(self.wiki.getTiddlerText(configPrefix + name,"enable") !== "enable") {
+		const isDisabled = (name) => this.wiki.getTiddlerText(configPrefix + name,"enable") !== "enable";
+		$tw.utils.each(proto,(RuleClass,name) => {
+			const flags = RuleClass.prototype.flags || [],
+				disabledFlags = flags.filter(isDisabled);
+			if(isDisabled(name) || (flags.length > 0 && disabledFlags.length === flags.length)) {
 				delete proto[name];
+			} else if(disabledFlags.length > 0) {
+				RuleClass.prototype.disabledFlags = disabledFlags;
 			}
 		});
 	}
@@ -215,8 +223,8 @@ WikiParser.prototype.parsePragmas = function() {
 		var subTree = nextMatch.rule.parse();
 		if(subTree.length > 0) {
 			// Set the start and end positions of the pragma rule if
-			if (subTree[0].start === undefined) subTree[0].start = start;
-			if (subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
+			if(subTree[0].start === undefined) subTree[0].start = start;
+			if(subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
 			$tw.utils.each(subTree, function (node) { node.rule = nextMatch.rule.name; });
 			// Quick hack; we only cope with a single parse tree node being returned, which is true at the moment
 			currentTreeBranch.push.apply(currentTreeBranch,subTree);
@@ -245,9 +253,9 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 		var start = this.pos;
 		var subTree = nextMatch.rule.parse();
 		// Set the start and end positions of the first and last blocks if they're not already set
-		if (subTree.length > 0) {
-			if (subTree[0].start === undefined) subTree[0].start = start;
-			if (subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
+		if(subTree.length > 0) {
+			if(subTree[0].start === undefined) subTree[0].start = start;
+			if(subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
 		}
 		$tw.utils.each(subTree, function (node) { node.rule = nextMatch.rule.name; });
 		return subTree;
@@ -256,7 +264,7 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 	var start = this.pos;
 	var children = this.parseInlineRun(terminatorRegExp);
 	var end = this.pos;
-	return [{type: "element", tag: "p", children: children, start: start, end: end }];
+	return [{type: "element", tag: "p", children: children, start: start, end: end, rule: "parseblock" }];
 };
 
 /*
@@ -350,10 +358,10 @@ WikiParser.prototype.parseInlineRunUnterminated = function(options) {
 		var start = this.pos;
 		var subTree = nextMatch.rule.parse();
 		// Set the start and end positions of the first and last child if they're not already set
-		if (subTree.length > 0) {
+		if(subTree.length > 0) {
 			// Set the start and end positions of the first and last child if they're not already set
-			if (subTree[0].start === undefined) subTree[0].start = start;
-			if (subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
+			if(subTree[0].start === undefined) subTree[0].start = start;
+			if(subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
 		}
 		$tw.utils.each(subTree, function (node) { node.rule = nextMatch.rule.name; });
 		tree.push.apply(tree,subTree);
@@ -410,9 +418,9 @@ WikiParser.prototype.parseInlineRunTerminatedExtended = function(terminatorRegEx
 			var start = this.pos;
 			var subTree = inlineRuleMatch.rule.parse();
 			// Set the start and end positions of the first and last child if they're not already set
-			if (subTree.length > 0) {
-				if (subTree[0].start === undefined) subTree[0].start = start;
-				if (subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
+			if(subTree.length > 0) {
+				if(subTree[0].start === undefined) subTree[0].start = start;
+				if(subTree[subTree.length - 1].end === undefined) subTree[subTree.length - 1].end = this.pos;
 			}
 			$tw.utils.each(subTree, function (node) { node.rule = inlineRuleMatch.rule.name; });
 			tree.push.apply(tree,subTree);
@@ -464,7 +472,7 @@ WikiParser.prototype.parseClasses = function() {
 /*
 Amend the rules used by this instance of the parser
 	type: `only` keeps just the named rules, `except` keeps all but the named rules
-	names: array of rule names
+	names: array of rule names or flag names
 */
 WikiParser.prototype.amendRules = function(type,names) {
 	names = names || [];
@@ -480,7 +488,21 @@ WikiParser.prototype.amendRules = function(type,names) {
 	// Define a function to process each of our rule arrays
 	var processRuleArray = function(ruleArray) {
 		for(var t=ruleArray.length-1; t>=0; t--) {
-			if((names.indexOf(ruleArray[t].rule.name) === -1) === target) {
+			const ruleInfo = ruleArray[t],
+				rule = ruleInfo.rule,
+				isNamed = names.includes(rule.name);
+			if(!isNamed && rule.flags) {
+				// The rule was not named as a whole so apply the pragma to its flags
+				const wasDisabled = rule.disabledFlags || [],
+					nowDisabled = rule.flags.filter((flag) => wasDisabled.includes(flag) || names.includes(flag) !== target);
+				if(nowDisabled.length === rule.flags.length) {
+					ruleArray.splice(t,1);
+				} else if(nowDisabled.length > wasDisabled.length) {
+					rule.disabledFlags = nowDisabled;
+					// The cached match was found before this change so make the rule search again
+					ruleInfo.matchIndex = -1;
+				}
+			} else if(isNamed !== target) {
 				ruleArray.splice(t,1);
 			}
 		}

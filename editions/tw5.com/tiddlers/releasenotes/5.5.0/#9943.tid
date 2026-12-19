@@ -1,0 +1,14 @@
+change-category: filters
+change-type: enhancement
+created: 20260726124618748
+description: Optimizes filterrun prefixes and select filters using modern JavaScript.
+github-contributors: saqimtiaz pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9943 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10129
+modified: 20261217004406000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9943
+type: text/vnd.tiddlywiki
+
+* The `intersection` and `sort` filterrun prefixes, and the `prefix`, `sortsub`, `subfilter` and `suffix` operators have been optimized using more modern JavaScript (ES2017).
+* `:intersection` builds a lookup of its second run only when the first run has more than 20 titles, so filters that check one title at a time stay fast
