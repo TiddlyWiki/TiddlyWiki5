@@ -62,7 +62,7 @@ tags: $:/tags/EditTemplate
 		filtered={{{ [subfilter<source>] +[subfilter{$:/config/Tags/SortFilter}] }}}
 		useFiltered={{{ [(filtered)count[]match<total>then[yes]] }}}
 		listFilter={{{ [<useFiltered>match[yes]then<filteredExpr>] :else[<source>] }}}
-		_dragEnabled={{{ [{$:/config/DragAndDrop/Enable}match[no]] :else[[$:/config/Tags/SortFilter]has:field[text]then[no]] :else[[yes]] }}}
+		_dragEnabled={{{ [{$:/config/DragAndDrop/Enable}match[no]] :else[[$:/config/Tags/SortFilter]get[text]then[no]] :else[[yes]] }}}
 	>
 		<$list filter=<<listFilter>> storyview="pop">
 			<$droppable tag="span" enable=<<_dragEnabled>> actions=<<tag-reorder-actions>> >

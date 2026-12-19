@@ -51,8 +51,7 @@ Click to generate wiki information report
 \procedure sorted-preset() [sort[]]
 
 \function get.tag.sort.custom()
-[[$:/config/Tags/SortMode]get[text]match[custom]then[yes]]
-:else[[$:/config/Tags/SortFilter]get[text]!match[]!match<sorted-preset>then[yes]]
+[[$:/config/Tags/SortFilter]get[text]trim[]!match[]!match<sorted-preset>then[yes]]
 :else[[no]]
 \end
 

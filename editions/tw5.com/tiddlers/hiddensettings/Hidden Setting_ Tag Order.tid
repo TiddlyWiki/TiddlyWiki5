@@ -1,0 +1,87 @@
+created: 20261219063713000
+modified: 20261219103321458
+tags: [[Hidden Settings]]
+title: Hidden Setting: Tag Order
+type: text/vnd.tiddlywiki
+
+<!-- A filter operand cannot contain square brackets, so the preset lives in a variable -->
+\procedure sorted-preset() [sort[]]
+
+<!-- Choosing custom with nothing backed up must still open the box, and empty text would mean unsorted -->
+\procedure custom-preset() [sort[]reverse[]]
+
+<!-- The filter tiddler alone defines the mode. The core shadow holds the alphabetical default, so unsorted is stored as empty text -->
+\function tf.tagSortMode(filter)
+[<filter>get[text]trim[]match<sorted-preset>then[alphabetical]]
+:else[<filter>get[text]then[custom]]
+:else[[unsorted]]
+\end
+
+<!-- The $list runs no action when the current value is a preset, so a good backup is never replaced by an empty one -->
+\procedure keep-custom-filter()
+<$list filter="[<filter>get[text]trim[]!match[]!match<sorted-preset>]" variable="customValue">
+<$action-setfield $tiddler=<<backup>> text=<<customValue>>/>
+</$list>
+\end
+
+<!-- $radio writes its value before running its actions, so it writes a scratch "mode" field and leaves the text field for the actions to preserve. Each action deletes the field again -->
+\procedure tag-sort-radios(filter)
+<$let
+	effective={{{ [function[tf.tagSortMode],<filter>] }}}
+	backup={{{ [<filter>addsuffix[/backup]] }}}
+>
+
+<$radio tiddler=<<filter>>
+	field="mode"
+	value="unsorted"
+	default=<<effective>>
+	actions="""<<keep-custom-filter>><$action-setfield $tiddler=<<filter>> text=""/><$action-deletefield $tiddler=<<filter>> $field="mode"/>"""
+>
+<span class="tc-tiny-gap-left">Do not sort</span>
+</$radio><br>
+<$radio tiddler=<<filter>>
+	field="mode"
+	value="alphabetical"
+	default=<<effective>>
+	actions="""<<keep-custom-filter>><$action-deletetiddler $tiddler=<<filter>>/>"""
+>
+<span class="tc-tiny-gap-left">Sort alphabetically</span>
+</$radio><br>
+<$radio tiddler=<<filter>>
+	field="mode"
+	value="custom"
+	default=<<effective>>
+	actions="""<$action-setfield $tiddler=<<filter>> text={{{ [<backup>get[text]trim[]!match<sorted-preset>else<custom-preset>] }}}/><$action-deletefield $tiddler=<<filter>> $field="mode"/>"""
+>
+<span class="tc-tiny-gap-left">Use a custom filter</span>
+</$radio>
+</$let>
+\end
+
+\procedure tag-sort-input(filter)
+<$edit-text tiddler=<<filter>>
+	tag="input"
+	class="tc-edit-texteditor"
+	disabled={{{ [function[tf.tagSortMode],<filter>match[custom]then[no]] :else[[yes]] }}}
+/>
+\end
+
+<<.from-version "5.5.0">> Sets the order of the tags shown on a tiddler. The text of $:/config/Tags/SortFilter is a [[filter run|Filter Run]] that is applied to the tiddler's tags. The default `[sort[]]` sorts them alphabetically, as before version 5.5.0. If the text is empty, the tags keep the order they were added in, and can be dragged to a new position in the editor.
+
+<<tag-sort-radios "$:/config/Tags/SortFilter">>
+
+!! Custom order
+
+<%if [function[tf.tagSortMode],[$:/config/Tags/SortFilter]match[custom]] %>
+<div class="tc-message-box">
+
+A custom filter can reorder tags and also hide them: any tag it drops is not shown. If it returns no tags at all, the unsorted order is used instead.</div>
+
+<%endif%>
+
+The box holds a filter run applied to the list of tags. It becomes editable when a custom filter is chosen above.
+
+|tc-max-width tc-first-col-narrow tc-edit-max-width|k
+|Tags of a tiddler |<<tag-sort-input "$:/config/Tags/SortFilter">> |
+
+See [[Customising tag order]] for more examples, and for how a filter that hides tags is handled.
