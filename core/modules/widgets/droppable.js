@@ -174,9 +174,10 @@ DroppableWidget.prototype.execute = function() {
 };
 
 DroppableWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-droppable");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-droppable"
+	});
 };
 
 /*

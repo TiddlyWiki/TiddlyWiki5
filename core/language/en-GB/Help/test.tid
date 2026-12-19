@@ -1,0 +1,9 @@
+title: $:/language/Help/test
+description: Runs the Jasmine test suite (needs the tiddlywiki/jasmine plugin)
+
+The test command is provided by the `tiddlywiki/jasmine` plugin. The test edition includes it:
+
+```
+tiddlywiki editions/test --help test
+tiddlywiki editions/test --test
+```

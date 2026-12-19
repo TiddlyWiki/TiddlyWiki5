@@ -60,10 +60,10 @@ exports.getTextReference = function(textRef,defaultText,currTiddlerTitle) {
 	}
 };
 
-exports.setTextReference = function(textRef,value,currTiddlerTitle) {
+exports.setTextReference = function(textRef,value,currTiddlerTitle,options) {
 	var tr = $tw.utils.parseTextReference(textRef),
 		title = tr.title || currTiddlerTitle;
-	this.setText(title,tr.field,tr.index,value);
+	this.setText(title,tr.field,tr.index,value,options);
 };
 
 exports.setText = function(title,field,index,value,options) {
@@ -268,39 +268,42 @@ exports.importTiddler = function(tiddler) {
 	return true;
 };
 
+exports.isTimestampDisabled = function() {
+	return this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() === "yes";
+};
+
 /*
 Return a hashmap of the fields that should be set when a tiddler is created
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getCreationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = {
-				created: new Date()
-			},
-			creator = this.getTiddlerText(USER_NAME_TITLE);
+exports.getCreationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	creator = this.getTiddlerText(USER_NAME_TITLE);
+		fields.created = new Date();
 		if(creator) {
 			fields.creator = creator;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
 Return a hashmap of the fields that should be set when a tiddler is modified
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getModificationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = Object.create(null),
-			modifier = this.getTiddlerText(USER_NAME_TITLE);
+exports.getModificationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	modifier = this.getTiddlerText(USER_NAME_TITLE);
 		fields.modified = new Date();
 		if(modifier) {
 			fields.modifier = modifier;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
@@ -360,6 +363,64 @@ exports.makeTiddlerIterator = function(titles) {
 			callback(self.getTiddler(title),title);
 		});
 	};
+};
+
+/*
+Evaluate an array of filter strings as a cascade for an array of titles
+Each filter is run in turn with each title as the only input and the first non-empty result wins
+
+Returns an array where each member is the first item of the first matching filter,
+or options.defaultValue if none matched
+
+titles: array of tiddler titles
+filters: array of filter strings
+widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
+options: optional object with the following properties:
+    skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
+        if a subsequent filter produces a non-empty result.
+    defaultValue: value to return when no filter matches; defaults to undefined
+*/
+exports.filterCascade = function(titles,filters,widget,options) {
+	options = options || {};
+	if(!titles || titles.length === 0) {
+		return [];
+	}
+	const activeFilters = [];
+	for(let i=0; i<filters.length; i++) {
+		const filter = filters[i];
+		if(filter && $tw.utils.trim(filter) !== "") {
+			activeFilters.push(filter);
+		}
+	}
+	if(activeFilters.length === 0) {
+		return new Array(titles.length).fill(options.defaultValue);
+	}
+	widget = widget || $tw.rootWidget;
+	const outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+		compiledFilters = [],
+		results = [];
+	for(let i=0; i<titles.length; i++) {
+		const title = titles[i],
+			fakeWidget = widget.makeFakeWidgetWithVariables({
+				"currentTiddler": "" + title,
+				"..currentTiddler": outerCurrentTiddler
+			});
+		let result;
+		for(let j=0; j<activeFilters.length; j++) {
+			if(!compiledFilters[j]) {
+				compiledFilters[j] = this.compileFilter(activeFilters[j]);
+			}
+			const output = compiledFilters[j](this.makeTiddlerIterator([title]),fakeWidget);
+			if(output.length !== 0) {
+				result = output[0];
+				if(!(options.skipEmptyResults && result === "")) {
+					break;
+				}
+			}
+		}
+		results.push(result === undefined ? options.defaultValue : result);
+	}
+	return results;
 };
 
 /*
@@ -500,15 +561,13 @@ Return an array of tiddler titles that are directly linked within the given pars
  */
 exports.extractLinks = function(parseTreeRoot) {
 	// Count up the links
-	var links = [],
+	var linkSet = new Set(),
 		checkParseTree = function(parseTree) {
 			for(var t=0; t<parseTree.length; t++) {
 				var parseTreeNode = parseTree[t];
 				if(parseTreeNode.type === "link" && parseTreeNode.attributes.to && parseTreeNode.attributes.to.type === "string") {
 					var value = parseTreeNode.attributes.to.value;
-					if(links.indexOf(value) === -1) {
-						links.push(value);
-					}
+					linkSet.add(parseTreeNode.attributes.to.value);
 				}
 				if(parseTreeNode.children) {
 					checkParseTree(parseTreeNode.children);
@@ -516,7 +575,7 @@ exports.extractLinks = function(parseTreeRoot) {
 			}
 		};
 	checkParseTree(parseTreeRoot);
-	return links;
+	return Array.from(linkSet);
 };
 
 /*
@@ -545,7 +604,11 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 
 	if(!backlinks) {
 		backlinks = [];
-		this.forEachTiddler(function(title,tiddler) {
+		this.each(function(_tiddler,title) {
+			// Skip system tiddlers to match the back-indexer, which never records them as sources
+			if(self.isSystemTiddler(title)) {
+				return;
+			}
 			var links = self.getTiddlerLinks(title);
 			if(links.indexOf(targetTitle) !== -1) {
 				backlinks.push(title);
@@ -561,8 +624,7 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 Return an array of tiddler titles that are directly transcluded within the given parse tree. `title` is the tiddler being parsed, we will ignore its self-referential transclusions, only return
  */
 exports.extractTranscludes = function(parseTreeRoot, title) {
-	// Count up the transcludes
-	var transcludes = [],
+	var transcludeSet = new Set(),
 		checkParseTree = function(parseTree, parentNode) {
 			for(var t=0; t<parseTree.length; t++) {
 				var parseTreeNode = parseTree[t];
@@ -590,18 +652,19 @@ exports.extractTranscludes = function(parseTreeRoot, title) {
 						// Old usage with Empty value (like `<$transclude field='created'/>`)
 						value = title;
 					}
-					// Deduplicate the result.
-					if(value && transcludes.indexOf(value) === -1) {
-						$tw.utils.pushTop(transcludes,value);
+					
+					if(value) {
+						transcludeSet.add(value);
 					}
 				}
 				if(parseTreeNode.children) {
-					checkParseTree(parseTreeNode.children,parseTreeNode);
+					checkParseTree(parseTreeNode.children, parseTreeNode);
 				}
 			}
 		};
+
 	checkParseTree(parseTreeRoot);
-	return transcludes;
+	return Array.from(transcludeSet);
 };
 
 
@@ -640,32 +703,39 @@ Return a hashmap of tiddler titles that are referenced but not defined. Each val
 */
 exports.getMissingTitles = function() {
 	var self = this,
-		missing = [];
-	// We should cache the missing tiddler list, even if we recreate it every time any tiddler is modified
-	this.forEachTiddler(function(title,tiddler) {
+		// A Set keeps the order links were found in, where Object.keys would move titles like "2026" to the front
+		missing = new Set();
+	this.each(function(tiddler,title) {
+		// Skip system tiddlers as link sources, matching the forEachTiddler scan this replaced
+		if(self.isSystemTiddler(title)) {
+			return;
+		}
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			if((!self.tiddlerExists(link) && !self.isShadowTiddler(link)) && missing.indexOf(link) === -1) {
-				missing.push(link);
+			if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
+				missing.add(link);
 			}
 		});
 	});
-	return missing;
+	return Array.from(missing);
 };
 
 exports.getOrphanTitles = function() {
 	var self = this,
-		orphans = this.getTiddlers();
+		linkedTitles = Object.create(null);
 	this.forEachTiddler(function(title,tiddler) {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			var p = orphans.indexOf(link);
-			if(p !== -1) {
-				orphans.splice(p,1);
-			}
+			linkedTitles[link] = true;
 		});
 	});
-	return orphans; // Todo
+	var orphans = [];
+	this.forEachTiddler(function(title,tiddler) {
+		if(!linkedTitles[title]) {
+			orphans.push(title);
+		}
+	});
+	return orphans;
 };
 
 /*
@@ -722,112 +792,142 @@ exports.getTagMap = function() {
 /*
 Lookup a given tiddler and return a list of all the tiddlers that include it in the specified list field
 */
-exports.findListingsOfTiddler = function(targetTitle,fieldName) {
+exports.findListingsOfTiddler = function(targetTitle, fieldName) {
 	fieldName = fieldName || "list";
 	var wiki = this;
-	var listings = this.getGlobalCache("listings-" + fieldName,function() {
+	var listings = this.getGlobalCache("listings-" + fieldName, function() {
 		var listings = Object.create(null);
-		wiki.each(function(tiddler,title) {
+		wiki.each(function(tiddler, title) {
 			var list = $tw.utils.parseStringArray(tiddler.fields[fieldName]);
-			if(list) {
-				for(var i = 0; i < list.length; i++) {
-					var listItem = list[i],
-						listing = listings[listItem] || [];
-					if(listing.indexOf(title) === -1) {
-						listing.push(title);
+			if(list && list.length > 0) {
+				var uniqueList = list.length > 1 ? Array.from(new Set(list)) : list;
+				for(var i = 0; i < uniqueList.length; i++) {
+					var listItem = uniqueList[i];
+					if(!listings[listItem]) {
+						listings[listItem] = [];
 					}
-					listings[listItem] = listing;
+					listings[listItem].push(title);
 				}
 			}
 		});
 		return listings;
 	});
-	return (listings[targetTitle] || []).slice(0);
+	
+	// Return a copy so caller modifications don't mutate cached arrays
+	return listings[targetTitle] ? listings[targetTitle].slice(0) : [];
 };
 
 /*
 Sorts an array of tiddler titles according to an ordered list
 */
-exports.sortByList = function(array,listTitle) {
-	var self = this,
-		replacedTitles = Object.create(null);
-	// Given a title, this function will place it in the correct location
-	// within titles.
-	function moveItemInList(title) {
-		if(!$tw.utils.hop(replacedTitles, title)) {
-			replacedTitles[title] = true;
-			var newPos = -1,
-				tiddler = self.getTiddler(title);
-			if(tiddler) {
-				var beforeTitle = tiddler.fields["list-before"],
-					afterTitle = tiddler.fields["list-after"];
-				if(beforeTitle === "") {
-					newPos = 0;
-				} else if(afterTitle === "") {
-					newPos = titles.length;
-				} else if(beforeTitle) {
-					// if this title is placed relative
-					// to another title, make sure that
-					// title is placed before we place
-					// this one.
-					moveItemInList(beforeTitle);
-					newPos = titles.indexOf(beforeTitle);
-				} else if(afterTitle) {
-					// Same deal
-					moveItemInList(afterTitle);
-					newPos = titles.indexOf(afterTitle);
-					if(newPos >= 0) {
-						++newPos;
-					}
-				}
-				// If a new position is specified, let's move it
-				if(newPos !== -1) {
-					// get its current Pos, and make sure
-					// sure that it's _actually_ in the list
-					// and that it would _actually_ move
-					// (#4275) We don't bother calling
-					//         indexOf unless we have a new
-					//         position to work with
-					var currPos = titles.indexOf(title);
-					if(currPos >= 0 && newPos !== currPos) {
-						// move it!
-						titles.splice(currPos,1);
-						if(newPos >= currPos) {
-							newPos--;
-						}
-						titles.splice(newPos,0,title);
-					}
-				}
-			}
-		}
-	}
-	var list = this.getTiddlerList(listTitle);
+exports.sortByList = function(array, listTitle) {
 	if(!array || array.length === 0) {
 		return [];
-	} else {
-		var titles = [], t, title;
-		// First place any entries that are present in the list
-		for(t=0; t<list.length; t++) {
-			title = list[t];
-			if(array.indexOf(title) !== -1) {
-				titles.push(title);
-			}
-		}
-		// Then place any remaining entries
-		for(t=0; t<array.length; t++) {
-			title = array[t];
-			if(list.indexOf(title) === -1) {
-				titles.push(title);
-			}
-		}
-		// Finally obey the list-before and list-after fields of each tiddler in turn
-		var sortedTitles = titles.slice(0);
-		for(t=0; t<sortedTitles.length; t++) {
-			title = sortedTitles[t];
-			moveItemInList(title);
-		}
-		return titles;
 	}
+
+	const list = this.getTiddlerList(listTitle) || [],
+		arraySet = new Set(array),
+		listSet = new Set(list),
+		titles = [];
+
+	// Place entries present in both list and array (in list order)
+	for(const item of list) {
+		if(arraySet.has(item)) {
+			titles.push(item);
+			arraySet.delete(item);
+		}
+	}
+
+	// Append remaining entries from array that weren't in list
+	for(const title of array) {
+		if(!listSet.has(title)) {
+			titles.push(title);
+		}
+	}
+
+	// Fast index tracking map to avoid indexOf during relative moves
+	const titleIndexMap = new Map();
+	for(let i = 0; i < titles.length; i++) {
+		titleIndexMap.set(titles[i], i);
+	}
+
+	const visited = new Set();
+
+	// Given a title, this function will place it in the correct location
+	// within titles.
+	const moveItemInList = (item) => {
+		if(visited.has(item)) {
+			return;
+		}
+		visited.add(item);
+
+		const tiddler = this.getTiddler(item);
+		if(!tiddler) {
+			return;
+		}
+
+		const fields = tiddler.fields,
+			beforeTitle = fields["list-before"],
+			afterTitle = fields["list-after"];
+
+		let newPos = -1;
+
+		if(beforeTitle === "") {
+			newPos = 0;
+		} else if(afterTitle === "") {
+			newPos = titles.length;
+		} else if(beforeTitle) {
+			// Ensure the referenced title is positioned first
+			moveItemInList(beforeTitle);
+
+			const beforePos = titleIndexMap.get(beforeTitle);
+			if(beforePos !== undefined) {
+				newPos = beforePos;
+			}
+		} else if(afterTitle) {
+			// Ensure the referenced title is positioned first
+			moveItemInList(afterTitle);
+
+			const afterPos = titleIndexMap.get(afterTitle);
+			if(afterPos !== undefined) {
+				newPos = afterPos + 1;
+			}
+		}
+
+		const currPos = titleIndexMap.get(item);
+
+		// Item isn't in the list or no valid destination was found
+		if(currPos === undefined || newPos === -1) {
+			return;
+		}
+
+		// No movement required
+		if(currPos === newPos || newPos === currPos + 1) {
+			return;
+		}
+
+		// Move the item
+		titles.splice(currPos, 1);
+		if(newPos > currPos) {
+			newPos--;
+		}
+		titles.splice(newPos, 0, item);
+
+		// Re-index only the affected range
+		const start = Math.min(currPos, newPos),
+			end = Math.max(currPos, newPos);
+		for(let idx = start; idx <= end; idx++) {
+			titleIndexMap.set(titles[idx], idx);
+		}
+	};
+
+	// Finally obey the list-before and list-after fields of each tiddler in turn
+	const initialOrder = titles.slice(0);
+	for(const title of initialOrder) {
+		moveItemInList(title);
+	}
+
+	return titles;
 };
 
 exports.getSubTiddler = function(title,subTiddlerTitle) {
@@ -845,30 +945,22 @@ exports.getSubTiddler = function(title,subTiddlerTitle) {
 Retrieve a tiddler as a JSON string of the fields
 */
 exports.getTiddlerAsJson = function(title) {
-	var tiddler = this.getTiddler(title);
+	const tiddler = this.getTiddler(title);
 	if(tiddler) {
-		var fields = Object.create(null);
-		$tw.utils.each(tiddler.fields,function(value,name) {
-			fields[name] = tiddler.getFieldString(name);
-		});
-		return JSON.stringify(fields);
+		return JSON.stringify(tiddler);
 	} else {
 		return JSON.stringify({title: title});
 	}
 };
 
 exports.getTiddlersAsJson = function(filter,spaces) {
-	var tiddlers = this.filterTiddlers(filter),
-		spaces = (spaces === undefined) ? $tw.config.preferences.jsonSpaces : spaces,
-		data = [];
-	for(var t=0;t<tiddlers.length; t++) {
-		var tiddler = this.getTiddler(tiddlers[t]);
+	const tiddlers = this.filterTiddlers(filter);
+	spaces = (spaces === undefined) ? $tw.config.preferences.jsonSpaces : spaces;
+	let data = [];
+	for(const title of tiddlers) {
+		const tiddler = this.getTiddler(title);
 		if(tiddler) {
-			var fields = new Object();
-			for(var field in tiddler.fields) {
-				fields[field] = tiddler.getFieldString(field);
-			}
-			data.push(fields);
+			data.push(tiddler);
 		}
 	}
 	return JSON.stringify(data,null,spaces);
@@ -1205,58 +1297,60 @@ exports.makeWidget = function(parser,options) {
 };
 
 /*
+Make an importvariables parse tree node
+filter: filter string (or text reference when filterType is "indirect") selecting the tiddlers to import variables from
+options: includes:
+	filterType: optional attribute type, either "string" (default) or "indirect"
+	children: optional child parse tree nodes
+*/
+exports.makeImportVariablesParseTreeNode = function(filter,options) {
+	return {
+		type: "importvariables",
+		attributes: {
+			filter: options && options.filterType === "indirect" ? {
+				name: "filter",
+				type: "indirect",
+				textReference: filter
+			} : {
+				name: "filter",
+				type: "string",
+				value: filter
+			}
+		},
+		children: options.children || [],
+		isBlock: false
+	};
+};
+
+/*
 Make a widget tree for transclusion
 title: target tiddler title
-options: as for wiki.makeWidget() plus:
-options.field: optional field to transclude (defaults to "text")
-options.mode: transclusion mode "inline" or "block"
-options.recursionMarker : optional flag to set a recursion marker, defaults to "yes"
-options.children: optional array of children for the transclude widget
-options.importVariables: optional importvariables filter string for macros to be included
-options.importPageMacros: optional boolean; if true, equivalent to passing "[[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]" to options.importVariables
+options: as for wiki.makeWidget() plus includes:
+	field: optional field to transclude (defaults to "text")
+	mode: transclusion mode "inline" or "block"
+	recursionMarker : optional flag to set a recursion marker, defaults to "yes"
+	children: optional array of children for the transclude widget
+	importVariables: optional importvariables filter string for macros to be included
+	importPageMacros: optional boolean; if true, imports the tiddlers specified by "$:/core/config/GlobalImportFilter"
 */
 exports.makeTranscludeWidget = function(title,options) {
 	options = options || {};
-	var parseTreeDiv = {tree: [{
-			type: "element",
-			tag: "div",
-			children: []}]},
-		parseTreeImportVariables = {
-			type: "importvariables",
-			attributes: {
-				filter: {
-					name: "filter",
-					type: "string"
-				}
+	let parseTreeTransclude = {
+		type: "transclude",
+		attributes: {
+			recursionMarker: {
+				name: "recursionMarker",
+				type: "string",
+				value: options.recursionMarker || "yes"
 			},
-			isBlock: false,
-			children: []},
-		parseTreeTransclude = {
-			type: "transclude",
-			attributes: {
-				recursionMarker: {
-					name: "recursionMarker",
-					type: "string",
-					value: options.recursionMarker || "yes"
-				},
-				tiddler: {
-					name: "tiddler",
-					type: "string",
-					value: title
-				}
-			},
-			isBlock: !options.parseAsInline};
-	if(options.importVariables || options.importPageMacros) {
-		if(options.importVariables) {
-			parseTreeImportVariables.attributes.filter.value = options.importVariables;
-		} else if(options.importPageMacros) {
-			parseTreeImportVariables.attributes.filter.value = this.getTiddlerText("$:/core/config/GlobalImportFilter");
-		}
-		parseTreeDiv.tree[0].children.push(parseTreeImportVariables);
-		parseTreeImportVariables.children.push(parseTreeTransclude);
-	} else {
-		parseTreeDiv.tree[0].children.push(parseTreeTransclude);
-	}
+			tiddler: {
+				name: "tiddler",
+				type: "string",
+				value: title
+			}
+		},
+		isBlock: !options.parseAsInline
+	};
 	if(options.field) {
 		parseTreeTransclude.attributes.field = {type: "string", value: options.field};
 	}
@@ -1266,7 +1360,16 @@ exports.makeTranscludeWidget = function(title,options) {
 	if(options.children) {
 		parseTreeTransclude.children = options.children;
 	}
-	return this.makeWidget(parseTreeDiv,options);
+	let rootChild = (options.importVariables || options.importPageMacros) ?
+		this.makeImportVariablesParseTreeNode(
+			options.importVariables || "$:/core/config/GlobalImportFilter",{filterType: options.importVariables ? "string" : "indirect", children: [parseTreeTransclude]}
+		) :
+		parseTreeTransclude;
+	return this.makeWidget({tree: [{
+		type: "element",
+		tag: "div",
+		children: [rootChild]
+	}]},options);
 };
 
 /*
@@ -1631,7 +1734,7 @@ Find any existing draft of a specified tiddler
 */
 exports.findDraft = function(targetTitle) {
 	var draftTitle = undefined;
-	this.forEachTiddler({includeSystem: true},function(title,tiddler) {
+	this.each(function(tiddler,title) {
 		if(tiddler.fields["draft.title"] && tiddler.fields["draft.of"] === targetTitle) {
 			draftTitle = title;
 		}

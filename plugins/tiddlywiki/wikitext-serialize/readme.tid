@@ -100,6 +100,21 @@ f.emphasisKind(tree[3].children[1].children[1]); // "bold"
 f.hasImplicitCloseTag(tree[4]); // true
 ```
 
+!! Markdown to WikiText Conversion
+
+The plugin includes an optional markdown conversion module in the `markdown/` directory that converts Markdown to WikiText using the serialization infrastructure.
+
+See [[Markdown to WikiText Conversion|$:/plugins/tiddlywiki/wikitext-serialize/markdown/readme]] for details.
+
+!!! Editor Toolbar Buttons
+
+Two editor toolbar buttons are provided for WikiText editing:
+
+* ''Convert Markdown'' - Converts selected Markdown text (or the entire tiddler content if nothing is selected) to WikiText. Useful when pasting Markdown content into WikiText tiddlers.
+* ''Format WikiText'' - Reformats and normalizes WikiText by parsing and re-serializing it. This removes unnecessary whitespace and normalizes formatting.
+
+Both buttons appear in the editor toolbar when editing WikiText tiddlers (type `text/vnd.tiddlywiki` or no type specified).
+
 The plugin is experimental: names may still change.
 
 Code uses backtick syntax when it can represent the complete value. A closing fence inside a block, or a language outside the fence grammar, uses the core `codeblock` widget instead. A body containing every attribute quote form uses a constant `decodebase64` filter. Inline code with conflicting backticks or line breaks uses an entity-escaped `code` element. These forms retain the literal contents and remain editable through the public reading helpers.
