@@ -10,7 +10,8 @@ Utility function that applies a named type of escaping to a string.
 "use strict";
 
 /*
-Apply the named type of escaping to a string. Options:
+Apply the named type of escaping to a string
+Options includes:
 	rawUnicode: for the "javascript" and "json" types, leave characters above 0x7f unchanged
 Returns undefined if the type is not one of: html, css, regexp, json, javascript, uri, uricomponent
 */
@@ -20,7 +21,6 @@ exports.escapeString = function(string,type,options) {
 		case "html":
 			return $tw.utils.htmlEncode(string);
 		case "css":
-			// Escape any character with a special meaning in CSS using CSS.escape()
 			return $tw.utils.escapeCSS(string);
 		case "regexp":
 			return $tw.utils.escapeRegExp(string);

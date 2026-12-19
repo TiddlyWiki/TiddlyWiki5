@@ -19,12 +19,8 @@ function getEscapeTypes() {
 	return escapeTypes;
 }
 
-/*
-Export our filter function
-*/
 exports.escape = function(source,operator,options) {
-	// Dispatch to the correct escapetype
-	var escapeTypes = getEscapeTypes();
+	let escapeTypes = getEscapeTypes();
 	if(operator.suffix) {
 		var escapeType = escapeTypes[operator.suffix];
 		if(escapeType) {

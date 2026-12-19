@@ -11,7 +11,7 @@ Built-in escape types for the `escape` filter operator. Each export is a functio
 
 function makeEscapeType(type) {
 	return function(source,operand,options) {
-		var results = [],
+		let results = [],
 			escapeOptions = {rawUnicode: operand === "rawunicode"};
 		source(function(tiddler,title) {
 			results.push($tw.utils.escapeString(title,type,escapeOptions));
