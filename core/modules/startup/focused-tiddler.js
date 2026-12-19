@@ -21,9 +21,9 @@ exports.platforms = ["browser"];
 exports.after = ["render","story"];
 exports.synchronous = true;
 
-var FOCUSED_TIDDLER_TITLE = "$:/temp/focussedTiddler";
-var TOP_OFFSET_CONFIG = "$:/config/FocussedTiddler/TopOffset";
-var DEFAULT_TOP_OFFSET = 100;
+const FOCUSED_TIDDLER_TITLE = "$:/temp/focussedTiddler";
+const TOP_OFFSET_CONFIG = "$:/config/FocussedTiddler/TopOffset";
+const DEFAULT_TOP_OFFSET = 100;
 
 exports.startup = function() {
 	let topOffset = DEFAULT_TOP_OFFSET;
