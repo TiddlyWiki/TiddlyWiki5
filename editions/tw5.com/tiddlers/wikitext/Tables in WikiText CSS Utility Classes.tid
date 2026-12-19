@@ -71,6 +71,33 @@ Here, the previous "form" is styled further to give the [[TextWidget]]s full wid
 |Cell3 |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
 """>>
 
+!! Table with Narrow First Column
+
+<<.from-version "5.5.0">> With `tc-first-col-narrow` the first column is 14em wide. A label of three or four words fits on one line, longer text wraps, so the second column stays dominant
+
+<<wikitext-example-without-html src:"""|tc-max-width tc-first-col-narrow tc-edit-max-width|k
+|Tags of a tiddler |<$edit-text tiddler="$:/temp/test-table-input" tag="input" field="test"/> |
+|A longer label that needs more than one line |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
+""">>
+
+!! Table with Golden Ratio First Column
+
+<<.from-version "5.5.0">> With `tc-first-col-golden` the first column takes 38.2% of the table width, the golden ratio
+
+<<wikitext-example-without-html src:"""|tc-max-width tc-first-col-golden tc-edit-max-width|k
+|Tags of a tiddler |<$edit-text tiddler="$:/temp/test-table-input" tag="input" field="test"/> |
+|A longer label that needs more than one line |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
+""">>
+
+!! Table with First Column Not Wrapping
+
+<<.from-version "5.5.0">> With `tc-first-col-nowrap` the first column is exactly as wide as its text, which never wraps to the next line
+
+<<wikitext-example-without-html src:"""|tc-max-width tc-first-col-nowrap tc-edit-max-width|k
+|Tags of a tiddler |<$edit-text tiddler="$:/temp/test-table-input" tag="input" field="test"/> |
+|A longer label stays on one line |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
+""">>
+
 !! Table with No Borders
 
 The following is a table with maximum width. It contains [[TextWidget]]s with maximum width. The first column is set to be minimum width. Further, all links in the first column are set to __not__ line break (wrap) regardless of window resize.
