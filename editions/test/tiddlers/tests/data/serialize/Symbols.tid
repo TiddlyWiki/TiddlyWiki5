@@ -1,0 +1,6 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: Typographic symbols round-trip byte-exact, including the case of (C), (TM) and (R)
+title: Serialize/Symbols
+type: text/vnd.tiddlywiki
+
+(c) 2026 (C) 20 +- 2 A(tm) B(TM) C(r) D(R) wait... ../path ....

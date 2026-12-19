@@ -10,7 +10,8 @@
 		"tiddlywiki/tour",
 		"tiddlywiki/dom-to-image",
 		"tiddlywiki/highlight",
-		"tiddlywiki/freelinks"
+		"tiddlywiki/freelinks",
+		"tiddlywiki/extended-wikitext"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
