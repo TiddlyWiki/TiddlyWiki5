@@ -269,8 +269,9 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 			}
 		}
 		// Set the list field (or index) if specified
+		let listContents;
 		if(this.checkboxListField || this.checkboxListIndex) {
-			var fieldContents, listContents, oldPos, newPos;
+			let fieldContents;
 			if(this.checkboxListField) {
 				fieldContents = (tiddler ? tiddler.fields[this.checkboxListField] : undefined) || [];
 			} else {
@@ -289,8 +290,8 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 				// an array (such as a date field), so bail out *without* triggering actions
 				return;
 			}
-			oldPos = notValue ? listContents.indexOf(notValue) : -1;
-			newPos = value ? listContents.indexOf(value) : -1;
+			const oldPos = notValue ? listContents.indexOf(notValue) : -1,
+				newPos = value ? listContents.indexOf(value) : -1;
 			if(oldPos === -1 && newPos !== -1) {
 				// old value absent, new value present: no change needed
 			} else if(oldPos === -1) {
