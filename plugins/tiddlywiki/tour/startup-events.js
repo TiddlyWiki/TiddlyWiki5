@@ -29,7 +29,7 @@ function makeProgressTitle(tourTitle,suffix) {
 
 
 function getTourInfo(tourTitle) {
-	var info = {
+	const info = {
 		tourTitle: tourTitle,
 		tourTag: "",
 		actualCompletionTitle: "",
@@ -38,7 +38,7 @@ function getTourInfo(tourTitle) {
 	if(!tourTitle) {
 		return info;
 	}
-	var tourTiddler = $tw.wiki.getTiddler(tourTitle);
+	const tourTiddler = $tw.wiki.getTiddler(tourTitle);
 	if(!tourTiddler) {
 		return info;
 	}
@@ -78,7 +78,7 @@ function saveCompletedSteps(info,completedSteps,isCompleted) {
 }
 
 function getValidCompletedSteps(info,completedSteps) {
-	var steps = getOrderedSteps(info),
+	const steps = getOrderedSteps(info),
 		result = [];
 	$tw.utils.each(steps,function(stepTitle) {
 		if(completedSteps.includes(stepTitle)) {
@@ -102,12 +102,12 @@ function syncActualCompletionFromCompletedSteps(info) {
 	if(!info.actualCompletionTitle) {
 		return;
 	}
-	var completion = getCompletedSteps(info).length;
+	const completion = getCompletedSteps(info).length;
 	persistCompletion(info,completion);
 }
 
 function progressStep(tourTitle,stepTitle) {
-	var info = getTourInfo(tourTitle),
+	let info = getTourInfo(tourTitle),
 		completedSteps,
 		normalised;
 	if(!stepTitle || !info.tourTag) {
@@ -124,7 +124,7 @@ function progressStep(tourTitle,stepTitle) {
 }
 
 function deprogressStep(tourTitle,stepTitle) {
-	var info = getTourInfo(tourTitle),
+	let info = getTourInfo(tourTitle),
 		completedSteps,
 		normalised;
 	if(!stepTitle || !info.tourTag) {
@@ -141,7 +141,7 @@ function deprogressStep(tourTitle,stepTitle) {
 }
 
 function persistProgressFromCurrentStep() {
-	var tourTitle = $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
+	let tourTitle = $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 		stepTitle = $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,""),
 		info = getTourInfo(tourTitle),
 		completedSteps,
@@ -183,7 +183,7 @@ function resumeTourFromSavedProgress() {
 	if($tw.wiki.getTiddlerText(SHOW_TOUR_TITLE,"hide") !== "show") {
 		return;
 	}
-	var tourTitle = $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
+	let tourTitle = $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 		currentStepTitle = $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,""),
 		info = getTourInfo(tourTitle),
 		steps,
@@ -245,7 +245,7 @@ exports.startup = function() {
 	});
 
 	$tw.rootWidget.addEventListener("tm-tour-step-completed",function(event) {
-		var paramObject = event.paramObject || {},
+		let paramObject = event.paramObject || {},
 			tourTitle = paramObject.tour || $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 			stepTitle = paramObject.step || $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,""),
 			info = getTourInfo(tourTitle),
@@ -256,7 +256,7 @@ exports.startup = function() {
 	});
 
 	$tw.rootWidget.addEventListener("tm-tour-completed",function(event) {
-		var paramObject = event.paramObject || {},
+		let paramObject = event.paramObject || {},
 			tourTitle = paramObject.tour || $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 			stepTitle = paramObject.step || $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,""),
 			info = getTourInfo(tourTitle),
@@ -269,21 +269,21 @@ exports.startup = function() {
 	});
 
 	$tw.rootWidget.addEventListener("tm-tour-progress-step",function(event) {
-		var paramObject = event.paramObject || {},
+		const paramObject = event.paramObject || {},
 			tourTitle = paramObject.tour || $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 			stepTitle = paramObject.step || $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,"");
 		progressStep(tourTitle,stepTitle);
 	});
 
 	$tw.rootWidget.addEventListener("tm-tour-deprogress-step",function(event) {
-		var paramObject = event.paramObject || {},
+		const paramObject = event.paramObject || {},
 			tourTitle = paramObject.tour || $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 			stepTitle = paramObject.step || $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,"");
 		deprogressStep(tourTitle,stepTitle);
 	});
 
 	$tw.rootWidget.addEventListener("tm-tour-toggle-step-completed",function(event) {
-		var paramObject = event.paramObject || {},
+		const paramObject = event.paramObject || {},
 			tourTitle = paramObject.tour || $tw.wiki.getTiddlerText(CURRENT_TOUR_TITLE,""),
 			stepTitle = paramObject.step || $tw.wiki.getTiddlerText(CURRENT_STEP_TITLE,""),
 			info = getTourInfo(tourTitle),
