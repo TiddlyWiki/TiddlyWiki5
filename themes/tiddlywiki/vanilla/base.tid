@@ -436,6 +436,11 @@ Tiddler frame in story river
 	height: 600px;
 }
 
+/* The <br> already adds the blank line, so the paragraph margin must not add a second gap */
+.tc-tiddler-body br + p {
+	margin-top: 0;
+}
+
 :root {
 	color-scheme: {{{ [{$:/palette}get[color-scheme]] ~light }}};
 	text-autospace: normal;
