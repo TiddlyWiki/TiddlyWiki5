@@ -19,6 +19,7 @@ Adds the following properties to the wiki object:
 
 "use strict";
 
+/** @type {typeof import("./widgets/widget.js")} */
 var widget = require("$:/core/modules/widgets/widget.js");
 
 var USER_NAME_TITLE = "$:/status/UserName",

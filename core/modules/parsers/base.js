@@ -5,7 +5,7 @@
  * tiddler-style file header), so it is never loaded into the wiki runtime.
  * It exists solely for TypeScript type inference via JSDoc annotations.
  *
- * Run `tsc --emitDeclarationOnly` from the project root to generate `.d.ts`
+ * Run `npm run build:types` from the project root to generate `.d.ts`
  * files in `types/core/`.
  */
 

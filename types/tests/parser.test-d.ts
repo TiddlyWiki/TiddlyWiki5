@@ -2,13 +2,10 @@
  * Type-level tests for wiki parser AST types.
  */
 
-import type { ParseTreeCodeblockNode } from '../core/modules/parsers/wikiparser/rules/codeblock';
-import type { ParseTreeHtmlNode } from '../core/modules/parsers/wikiparser/rules/html';
-import type { ParseTreeHeadingNode } from '../core/modules/parsers/wikiparser/rules/heading';
-import type { ParseTreeListNode, ParseTreeListItemNode } from '../core/modules/parsers/wikiparser/rules/list';
-import type { ParseTreeQuoteBlockNode } from '../core/modules/parsers/wikiparser/rules/quoteblock';
-import type { ParseTreeAttribute } from '../core/modules/parsers/base';
-import type { WikiRuleBase } from '../core/modules/parsers/wikiparser/wikirulebase';
+import type {
+  ParseTreeCodeblockNode, ParseTreeHtmlNode, ParseTreeHeadingNode, ParseTreeListNode,
+  ParseTreeListItemNode, ParseTreeQuoteBlockNode, ParseTreeAttribute, WikiRuleBase, WikiASTNode
+} from '../ast';
 
 type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : never) : never;
 declare function assertType<T>(_val: AssertEqual<T, true>): void;
@@ -67,13 +64,6 @@ const _badListItemTag: ParseTreeListItemNode['tag'] = 'ul';
 assertType<AssertEqual<ParseTreeQuoteBlockNode['tag'], 'blockquote'>>(true);
 // @ts-expect-error div is not valid quote tag
 const _badQuoteTag: ParseTreeQuoteBlockNode['tag'] = 'div';
-
-type WikiASTNode =
-  | ParseTreeCodeblockNode
-  | ParseTreeHtmlNode
-  | ParseTreeHeadingNode
-  | ParseTreeListNode
-  | ParseTreeQuoteBlockNode;
 
 function narrow(node: WikiASTNode) {
   if (node.type === 'codeblock') {

@@ -43,9 +43,7 @@ exports.types = {block: true};
 /**
  * Initialise the quoteblock rule.
  *
- * @this {WikiRuleBase}
- * @param {Parser} parser
- * @returns {void}
+ * @type {(this: WikiRuleBase, parser: Parser) => void}
  */
 exports.init = function(parser) {
 	this.parser = parser;

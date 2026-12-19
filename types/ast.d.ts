@@ -2,7 +2,7 @@
  * Public AST type exports for TiddlyWiki's wiki-text parser.
  *
  * These types are re-exported from generated declaration files.
- * Run `tsc` in the project root to generate `types/core/` first.
+ * Run `npm run build:types` in the project root to generate `types/core/` first.
  *
  * @example
  * ```ts
@@ -25,7 +25,7 @@ export type { ParseTreeListNode, ParseTreeListItemNode } from './core/modules/pa
 export type { ParseTreeQuoteBlockNode } from './core/modules/parsers/wikiparser/rules/quoteblock';
 export type { WikiRuleBase } from './core/modules/parsers/wikiparser/wikirulebase';
 
-/** All AST node types that can be produced by the wiki-text parser. */
+/** Wiki-text node types with a public declaration so far. */
 export type WikiASTNode =
   | import('./core/modules/parsers/wikiparser/rules/codeblock').ParseTreeCodeblockNode
   | import('./core/modules/parsers/wikiparser/rules/html').ParseTreeHtmlNode

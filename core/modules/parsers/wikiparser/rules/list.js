@@ -86,9 +86,7 @@ exports.flags = ["list/unordered","list/ordered","list/definition","list/quote"]
 /**
  * Initialise the list rule with the given parser.
  *
- * @this {WikiRuleBase}
- * @param {Parser} parser
- * @returns {void}
+ * @type {(this: WikiRuleBase, parser: Parser) => void}
  */
 exports.init = function(parser) {
 	this.parser = parser;

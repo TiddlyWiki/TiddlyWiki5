@@ -5,34 +5,31 @@
  * produce useful TypeScript types for `$tw.wiki`.
  *
  * Run:
- *   npx tsc && npx tsc --noEmit -p types/tests/tsconfig.json
+ *   npm run typecheck
  */
 
-// Import the generated declaration for the wiki module.
-// This resolves to types/core/modules/wiki.d.ts after running tsc.
-import type * as WikiMethods from '../core/modules/wiki';
+// Load the package's public global declaration without source path aliases.
+import '../tw';
 
 // ---------------------------------------------------------------------------
 // getTiddlerText return type
 // ---------------------------------------------------------------------------
 
-// ✅ The return type includes string, null, and undefined
-type GetTiddlerTextReturn = ReturnType<typeof WikiMethods.getTiddlerText>;
+// The consumer must distinguish an empty string, a pending load and a missing tiddler.
+type GetTiddlerTextReturn = ReturnType<typeof $tw.wiki.getTiddlerText>;
 
-// The return type must be assignable to `string | null | undefined`
+// Check both directions and reject an accidental `any`.
 declare const textResult: GetTiddlerTextReturn;
 const _assigned: string | null | undefined = textResult;
-void _assigned;
-
-// ✅ `string` is assignable from the return (tiddler exists and is loaded)
-// ✅ `null` is assignable from the return (tiddler is lazily loading)
-// ✅ `undefined` is assignable from the return (tiddler not found with no default)
+const _validResults: GetTiddlerTextReturn[] = ["", null, undefined];
+// @ts-expect-error — the return type must exclude numbers
+const _invalidResult: GetTiddlerTextReturn = 42;
 
 // ---------------------------------------------------------------------------
 // getTiddlerText parameter types
 // ---------------------------------------------------------------------------
 
-declare const wikiLike: typeof WikiMethods;
+const wikiLike = $tw.wiki;
 
 // @ts-expect-error — cannot call without arguments; title is required
 wikiLike.getTiddlerText();
@@ -40,7 +37,7 @@ wikiLike.getTiddlerText();
 // @ts-expect-error — title must be a string, not a number
 wikiLike.getTiddlerText(42);
 
-// ✅ Calling with a valid string title is fine
+// A valid title works with or without a default.
 const _result1 = wikiLike.getTiddlerText("MyTiddler");
 const _result2 = wikiLike.getTiddlerText("MyTiddler", "default text");
 

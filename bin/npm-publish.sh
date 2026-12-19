@@ -8,6 +8,6 @@
 npm install
 
 # Generate TypeScript declaration files in types/core/
-npx tsc
+npm run build:types || exit 1
 
 npm publish || exit 1

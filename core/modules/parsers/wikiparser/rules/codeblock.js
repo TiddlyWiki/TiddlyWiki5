@@ -13,6 +13,8 @@ Wiki text rule for code blocks. For example:
 
 \*/
 
+// @ts-check
+
 /**
  * @typedef {import('../../base.js').ParseTreeAttribute} ParseTreeAttribute
  * @typedef {import('../wikirulebase.js').WikiRuleBase} WikiRuleBase
@@ -42,9 +44,7 @@ exports.types = {block: true};
 /**
  * Initialise the codeblock rule with the given parser.
  *
- * @this {WikiRuleBase}
- * @param {Parser} parser
- * @returns {void}
+ * @type {(this: WikiRuleBase, parser: Parser) => void}
  */
 exports.init = function(parser) {
 	this.parser = parser;

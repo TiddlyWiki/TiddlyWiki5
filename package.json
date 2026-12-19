@@ -42,7 +42,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:check": "eslint . --fix-dry-run",
-    "typecheck": "tsc && tsc -p types/tests/tsconfig.json --noEmit",
-    "build:types": "tsc"
+    "typecheck": "tsc && npm run build:types && tsc -p types/tests/tsconfig.json",
+    "build:types": "tsc -p tsconfig.build.json"
   }
 }

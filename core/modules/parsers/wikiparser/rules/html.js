@@ -56,9 +56,7 @@ exports.flags = ["html/element","html/widget"];
 /**
  * Initialise the html rule with the given parser.
  *
- * @this {WikiRuleBase}
- * @param {Parser} parser
- * @returns {void}
+ * @type {(this: WikiRuleBase, parser: Parser) => void}
  */
 exports.init = function(parser) {
 	this.parser = parser;
@@ -67,9 +65,7 @@ exports.init = function(parser) {
 /**
  * Find the next position in the source where an HTML or widget tag occurs.
  *
- * @this {WikiRuleBase & { nextTag?: ParseTreeHtmlNode | null }}
- * @param {number} startPos - Position to start searching from
- * @returns {number | undefined} Start position of the next tag, or `undefined`
+ * @type {(this: WikiRuleBase & { nextTag?: ParseTreeHtmlNode | null }, startPos: number) => number | undefined}
  */
 exports.findNextMatch = function(startPos) {
 	// Find the next tag
