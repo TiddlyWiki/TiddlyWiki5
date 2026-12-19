@@ -209,8 +209,8 @@ exports.parseFilter = function(filterString) {
 			// The original condition (match[5] || match[6] || match[7]) is kept so that
 			// empty quoted titles "" / '' continue to be ignored, preserving existing behaviour.
 			if(match[5] || match[6] || match[7]) {
-				var titleText = match[5] || match[6] || match[7];
-				var titleQuote = match[5] !== undefined ? "double" : (match[6] !== undefined ? "single" : "none");
+				const titleText = match[5] || match[6] || match[7];
+				const titleQuote = match[5] !== undefined ? "double" : (match[6] !== undefined ? "single" : "none");
 				operation.operators.push(
 					{operator: "title", operands: [{text: titleText}], titleQuote: titleQuote}
 				);
