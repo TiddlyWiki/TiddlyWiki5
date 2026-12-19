@@ -592,6 +592,24 @@ describe("WikiText parser tests", function() {
 		expect(result[0].children[2].tag).toBe("li");
 	});
 
+	it("assigns each marker to its nearest block only once",function() {
+		function targets(nodes) {
+			const ids = [];
+			nodes.forEach(function(node) {
+				if(node.type === "anchor" && node.attributes.target) {
+					ids.push(node.attributes.id.value);
+				}
+				if(node.children) {
+					ids.push(...targets(node.children));
+				}
+			});
+			return ids;
+		}
+		expect(targets(parse("* Parent\n** Child ^note"))).toEqual(["note"]);
+		expect(targets(parse("<<<\nhello ^note\n<<<"))).toEqual(["note"]);
+		expect(targets(parse("* Parent ^parent\n** Child ^child"))).toEqual(["parent","child"]);
+	});
+
 	it("should parse typedblock with anchor (inline syntax)", function () {
 		const result = parse("$$$text/plain ^typedId\nhello world\n$$$");
 		expect(result.length).toBe(1);

@@ -131,12 +131,18 @@ exports.wrapAnchorsInTree = function wrapAnchorsInTree(nodes, source) {
 	function isNameAnchor(node) {
 		return node.type === "anchor" && node.attributes && node.attributes.name && node.children && node.children.length === 0;
 	}
+	// A nested block has already claimed its anchor. Neither wrap it again
+	// nor let an ancestor claim the same marker.
+	function isWrappedTarget(node) {
+		return node.type === "anchor" && node.attributes && node.attributes.target;
+	}
 	// Find a name anchor in the subtree of a node (searching children recursively).
 	// Returns the anchor id if found, null otherwise.
 	function findNameAnchorId(node) {
 		if(!node.children) return null;
 		for(let i = 0; i < node.children.length; i++) {
 			const child = node.children[i];
+			if(isWrappedTarget(child)) continue;
 			if(isNameAnchor(child)) {
 				return child.attributes.id.value;
 			}
@@ -158,6 +164,7 @@ exports.wrapAnchorsInTree = function wrapAnchorsInTree(nodes, source) {
 	function processArray(arr) {
 		for(let i = 0; i < arr.length; i++) {
 			const node = arr[i];
+			if(isWrappedTarget(node)) continue;
 			// Recurse into children first (depth-first) so inner items are wrapped before outer
 			if(node.children && node.children.length > 0) {
 				processArray(node.children);
