@@ -23,6 +23,7 @@ Note: Each first [[step|Filter Step]] of a [[filter run|Filter Run]] not given a
 : An HTML element to use for each item in the list, defaulting to `li`
 ;class
 : A [[CSS|Cascading Style Sheets]] class for the overall list element
+: <<.from-version "5.5.0">> Add `tc-horizontal-list` to lay the list out as a row instead of a column
 ;emptyMessage
 : Optional wikitext to display if there are no tiddlers with the specified tag
 

@@ -323,6 +323,22 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[enlist[ABCDE abcde]suffix[]]").join(",")).toBe("ABCDE,abcde");
 		});
 
+		it("should handle the !suffix operator", function() {
+			expect(wiki.filterTiddlers("[enlist[ABCDE abcde xyz]!suffix[DE]]").join(",")).toBe("abcde,xyz");
+			expect(wiki.filterTiddlers("[enlist[ABCDE abcde xyz]!suffix:caseinsensitive[de]]").join(",")).toBe("xyz");
+			// An operand longer than the title never matches
+			expect(wiki.filterTiddlers("[enlist[de]!suffix[cde]]").join(",")).toBe("de");
+			// A missing operand returns the input, like suffix[]
+			expect(wiki.filterTiddlers("[enlist[ABCDE abcde]!suffix[]]").join(",")).toBe("ABCDE,abcde");
+		});
+
+		it("should handle the !subfilter operator", function() {
+			// Removes the titles the subfilter returns and keeps the order of the input
+			expect(wiki.filterTiddlers("[enlist[d c b a]!subfilter[a c]]").join(",")).toBe("d,b");
+			expect(wiki.filterTiddlers("[[TiddlerOne]] [[Tiddler Three]] one +[!subfilter{hasList!!list}]").join(",")).toBe("one");
+			expect(wiki.filterTiddlers("[enlist[a b]!subfilter[a b]]").join(",")).toBe("");
+		});
+
 		it("should handle the removeprefix operator", function() {
 			expect(wiki.filterTiddlers("[enlist[ABCDE abcde]removeprefix[ABC]]").join(",")).toBe("DE");
 			expect(wiki.filterTiddlers("[enlist[ABCDE abcde]removeprefix:casesensitive[ABC]]").join(",")).toBe("DE");
@@ -571,6 +587,12 @@ describe("Filter tests", function() {
 				expect(wiki.filterTiddlers("[[TiddlerZero]is[missing]]").join(",")).toBe("TiddlerZero");
 				expect(wiki.filterTiddlers("[!title[Tiddler Three]is[missing]]").join(",")).toBe("");
 				expect(wiki.filterTiddlers("[!title[Tiddler Three]!is[missing]sort[title]]").join(",")).toBe("$:/ShadowPlugin,$:/TiddlerTwo,a fourth tiddler,filter regexp test,has filter,hasList,one,TiddlerOne");
+			});
+
+			it("should list missing titles in link order, also when they look like numbers", function() {
+				var linkWiki = new $tw.Wiki();
+				linkWiki.addTiddler({title: "Source", text: "[[Zeta]] [[2026]] [[Alpha]] [[7]]"});
+				expect(linkWiki.filterTiddlers("[all[missing]]").join(",")).toBe("Zeta,2026,Alpha,7");
 			});
 	
 			it("should handle the '[is[orphan]]' operator", function() {
@@ -940,10 +962,20 @@ describe("Filter tests", function() {
 		it("should handle the sortby operator", function() {
 			expect(wiki.filterTiddlers("a b c +[sortby[d e]]").join(",")).toBe("a,b,c");
 			expect(wiki.filterTiddlers("a b c +[sortby[b c a]]").join(",")).toBe("b,c,a");
+			// By default titles missing from the reference list sort to the start
 			expect(wiki.filterTiddlers("aa a b c +[sortby[b c a cc]]").join(",")).toBe("aa,b,c,a");
 			expect(wiki.filterTiddlers("a bb b c +[sortby[b c a cc]]").join(",")).toBe("bb,b,c,a");
 			expect(wiki.filterTiddlers("a bb cc b c +[sortby[b c a cc]]").join(",")).toBe("bb,b,c,a,cc");
-	
+			// The "end" suffix places missing titles after the listed ones
+			expect(wiki.filterTiddlers("aa a b c +[sortby:end[b c a cc]]").join(",")).toBe("b,c,a,aa");
+			expect(wiki.filterTiddlers("a bb b c +[sortby:end[b c a cc]]").join(",")).toBe("b,c,a,bb");
+			expect(wiki.filterTiddlers("a bb cc b c +[sortby:end[b c a cc]]").join(",")).toBe("b,c,a,cc,bb");
+			// Missing titles keep their input order. Avoid a repeated title here, it would be moved to the end of the input
+			expect(wiki.filterTiddlers("zz a yy b +[sortby:end[b a]]").join(",")).toBe("b,a,zz,yy");
+			// Two titles are the shortest input that is sorted rather than returned untouched
+			expect(wiki.filterTiddlers("a b +[sortby[b a]]").join(",")).toBe("b,a");
+			expect(wiki.filterTiddlers("a +[sortby:end[b a]]").join(",")).toBe("a");
+
 			expect(wiki.filterTiddlers("b a b c +[sortby[]]").join(",")).toBe("a,b,c");
 			expect(wiki.filterTiddlers("b a b c +[sortby[a b b c]]").join(",")).toBe("a,b,c");
 			expect(wiki.filterTiddlers("b a b c +[sortby[b a c b]]").join(",")).toBe("b,a,c");
@@ -1062,7 +1094,7 @@ describe("Filter tests", function() {
 		});
 	
 		it("should handle the deserializers operator", function() {
-			var expectedDeserializers = ["application/javascript","application/json","application/x-tiddler","application/x-tiddler-html-div","application/x-tiddlers","text/css","text/html","text/plain"];
+			var expectedDeserializers = ["application/javascript","application/json","application/x-bibtex","application/x-tiddler","application/x-tiddler-html-div","application/x-tiddlers","text/css","text/html","text/plain"];
 			if($tw.browser) {
 				expectedDeserializers.unshift("(DOM)");
 			}

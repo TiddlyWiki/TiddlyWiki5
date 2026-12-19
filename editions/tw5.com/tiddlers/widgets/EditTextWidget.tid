@@ -1,7 +1,7 @@
 caption: edit-text
 created: 20131024141900000
 heading: 
-modified: 20251118230450156
+modified: 20261217110500000
 tags: Widgets
 temp: 
 title: EditTextWidget
@@ -41,6 +41,7 @@ The content of the `<$edit-text>` widget is ignored.
 |refreshTitle |<<.from-version 5.1.23>> An optional tiddler title that makes the input field update whenever the specified tiddler changes |
 |disabled|<<.from-version "5.1.23">> Optional, disables the text input if set to "yes". ''Defaults'' to "no"|
 |fileDrop|<<.from-version "5.2.0">> Optional. When set to "yes" allows dropping or pasting images into the editor to import them. ''Defaults'' to "no"|
+|$timestamp |<<.from-version "5.5.0">> Optional. Defaults to "yes". Set to "no" to disable updating the timestamps (''modified'' and ''modifier'', plus ''created'' and ''creator'' where a tiddler is created) of tiddlers written by this widget. If omitted, timestamps are also disabled when the <<.var tv-timestamp>> variable is "no". See [[tv-timestamp Variable]] |
 
 ! Examples
 

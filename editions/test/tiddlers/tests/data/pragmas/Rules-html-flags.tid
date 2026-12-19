@@ -1,0 +1,151 @@
+title: Pragmas/Rules-html-flags
+description: rules pragma flags html elements and widgets separately
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+{{ExceptElement}}
+
+{{ExceptWidget}}
+
+{{OnlyElement}}
+
+{{OnlyWidget}}
+
+{{ExceptHtml}}
+
+{{ExceptElementBlock}}
+
+{{ExceptWidgetBlock}}
+
+{{OnlyHtml}}
+
+{{OnlyHtmlAndWidget}}
+
+{{ExceptBoth}}
+
+{{ExceptElementReversed}}
+
+{{ExceptWidgetReversed}}
+
+{{OnlyElementReversed}}
+
+{{OnlyWidgetReversed}}
+
+{{ExceptBothReversed}}
+
+{{SuccessiveExcept}}
+
+{{ExceptElementDollarElement}}
+
+{{ExceptWidgetDollarElement}}
+
+{{NoPragma}}
++
+title: ExceptElement
+
+\rules except html/element
+<span>element</span> <$text text="widget"/>
++
+title: ExceptWidget
+
+\rules except html/widget
+<span>element</span> <$text text="widget"/>
++
+title: OnlyElement
+
+\rules only html/element
+<span>element</span> <$text text="widget"/>
++
+title: OnlyWidget
+
+\rules only html/widget
+<span>element</span> <$text text="widget"/>
++
+title: ExceptHtml
+
+\rules except html
+<span>element</span> <$text text="widget"/>
++
+title: ExceptElementBlock
+
+\rules except html/element
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: ExceptWidgetBlock
+
+\rules except html/widget
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: OnlyHtml
+
+\rules only html
+<span>element</span> <$text text="widget"/>
++
+title: OnlyHtmlAndWidget
+
+\rules only html html/widget
+<span>element</span> <$text text="widget"/>
++
+title: ExceptBoth
+
+\rules except html/element html/widget
+<span>element</span> <$text text="widget"/>
++
+title: ExceptElementReversed
+
+\rules except html/element
+<$text text="widget"/> <span>element</span>
++
+title: ExceptWidgetReversed
+
+\rules except html/widget
+<$text text="widget"/> <span>element</span>
++
+title: OnlyElementReversed
+
+\rules only html/element
+<$text text="widget"/> <span>element</span>
++
+title: OnlyWidgetReversed
+
+\rules only html/widget
+<$text text="widget"/> <span>element</span>
++
+title: ExceptBothReversed
+
+\rules except html/element html/widget
+<$text text="widget"/> <span>element</span>
++
+title: SuccessiveExcept
+
+\rules except html/element
+\rules except html/widget
+<span>element</span> <$text text="widget"/>
++
+title: ExceptElementDollarElement
+
+\rules except html/element
+<$element $tag="b">dollar</$element>
++
+title: ExceptWidgetDollarElement
+
+\rules except html/widget
+<$element $tag="b">dollar</$element>
++
+title: NoPragma
+
+<span>element</span> <$text text="widget"/>
++
+title: ExpectedResult
+
+<p>&lt;span&gt;element&lt;/span&gt; widget</p><p><span>element</span> &lt;$text text="widget"/&gt;</p><p><span>element</span> &lt;$text text="widget"/&gt;</p><p>&lt;span&gt;element&lt;/span&gt; widget</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p>&lt;div&gt;</p>widget<p>&lt;/div&gt;</p><div><p>&lt;$text text="widget"/&gt;</p></div><p><span>element</span> widget</p><p><span>element</span> widget</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p>widget &lt;span&gt;element&lt;/span&gt;</p><p>&lt;$text text="widget"/&gt; <span>element</span></p><p>&lt;$text text="widget"/&gt; <span>element</span></p><p>widget &lt;span&gt;element&lt;/span&gt;</p><p>&lt;$text text="widget"/&gt; &lt;span&gt;element&lt;/span&gt;</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p><element $tag="b">dollar</element></p><p>&lt;$element $tag="b"&gt;dollar&lt;/$element&gt;</p><p><span>element</span> widget</p>

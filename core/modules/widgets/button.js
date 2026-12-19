@@ -116,8 +116,9 @@ ButtonWidget.prototype.render = function(parent,nextSibling) {
 			handled = true;
 		}
 		if(self.actions) {
-			var modifierKey = $tw.keyboardManager.getEventModifierKeyDescriptor(event);
-			self.invokeActionString(self.actions,self,event,{modifier: modifierKey});
+			self.invokeActionString(self.actions,self,event,{
+				modifier: $tw.keyboardManager.getEventModifierKeyDescriptor(event)
+			});
 		}
 		if(handled) {
 			event.preventDefault();
@@ -155,6 +156,7 @@ ButtonWidget.prototype.isSelected = function() {
 	var currentValue;
 	if(this.setTitle) {
 		if(this.setField) {
+			// The state tiddler usually does not exist until the button is first clicked
 			var tiddler = this.wiki.getTiddler(this.setTitle);
 			currentValue = tiddler ? tiddler.getFieldString(this.setField) : undefined;
 		} else if(this.setIndex) {
@@ -222,12 +224,13 @@ ButtonWidget.prototype.triggerPopup = function(event) {
 };
 
 ButtonWidget.prototype.setTiddler = function() {
+	var options = this.getTimestampOptions();
 	if(this.setTitle) {
-		this.setField ? this.wiki.setText(this.setTitle,this.setField,undefined,this.setTo) :
-			(this.setIndex ? this.wiki.setText(this.setTitle,undefined,this.setIndex,this.setTo) :
-				this.wiki.setText(this.setTitle,"text",undefined,this.setTo));
+		this.setField ? this.wiki.setText(this.setTitle,this.setField,undefined,this.setTo,options) :
+			(this.setIndex ? this.wiki.setText(this.setTitle,undefined,this.setIndex,this.setTo,options) :
+				this.wiki.setText(this.setTitle,"text",undefined,this.setTo,options));
 	} else {
-		this.wiki.setTextReference(this.set,this.setTo,this.getVariable("currentTiddler"));
+		this.wiki.setTextReference(this.set,this.setTo,this.getVariable("currentTiddler"),options);
 	}
 };
 
@@ -262,26 +265,15 @@ ButtonWidget.prototype.execute = function() {
 	this.tabIndex = this.getAttribute("tabindex");
 	this.isDisabled = this.getAttribute("disabled","no");
 	this.validValues = this.getAttribute("validValues");
+	this.setTimestampVariable();
 	// Make child widgets
 	this.makeChildWidgets();
 };
 
 ButtonWidget.prototype.updateDomNodeClasses = function() {
-	var domNodeClasses = this.domNode.className.split(" "),
-		oldClasses = this.class.split(" "),
-		newClasses;
-	this["class"] = this.getAttribute("class","");
-	newClasses = this.class.split(" ");
-	//Remove classes assigned from the old value of class attribute
-	$tw.utils.each(oldClasses,function(oldClass){
-		var i = domNodeClasses.indexOf(oldClass);
-		if(i !== -1) {
-			domNodeClasses.splice(i,1);
-		}
+	this["class"] = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this["class"]
 	});
-	//Add new classes from updated class attribute.
-	$tw.utils.pushTop(domNodeClasses,newClasses);
-	this.domNode.className = domNodeClasses.join(" ");
 };
 
 /*
@@ -289,7 +281,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 ButtonWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.tooltip || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes.validValues) {
+	if(changedAttributes.tooltip || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes["$timestamp"] || changedAttributes.validValues) {
 		this.refreshSelf();
 		return true;
 	} else {

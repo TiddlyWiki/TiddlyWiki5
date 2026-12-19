@@ -230,9 +230,10 @@ RevealWidget.prototype.readPopupState = function(state) {
 };
 
 RevealWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-reveal");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-reveal"
+	});
 };
 
 /*
@@ -247,7 +248,7 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		var currentlyOpen = this.isOpen;
 		this.readState();
 		if(this.isOpen !== currentlyOpen) {
-			if(this.retain === "yes") {
+			if(this.retain === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
 			} else {
 				this.refreshSelf();
@@ -294,10 +295,21 @@ RevealWidget.prototype.updateState = function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
 			if(!self.isOpen) {
-				domNode.setAttribute("hidden","true");
+				if(self.retain === "yes") {
+					domNode.setAttribute("hidden","true");
+				} else if(self.isStillRendered(domNode)) {
+					self.refreshSelf();
+				}
 			}
 		}});
 	}
+};
+
+/*
+Check that this widget is still in the widget tree and still owns the given DOM node.
+*/
+RevealWidget.prototype.isStillRendered = function(domNode) {
+	return this.domNodes[0] === domNode && !!this.parentWidget && this.parentWidget.children.includes(this);
 };
 
 exports.reveal = RevealWidget;
