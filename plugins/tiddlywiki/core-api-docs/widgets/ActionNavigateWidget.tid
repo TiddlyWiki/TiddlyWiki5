@@ -23,6 +23,12 @@ Note that if navigating to multiple tiddlers at once you should use the same `$s
 
 ! Examples
 
+!! Build a navigation action
+
+{{$:/plugins/tiddlywiki/core-api-docs/examples/Navigation}}
+
+!! Navigate to two tiddlers
+
 Here is an example of button that navigates to two different tiddlers at once:
 
 <$macrocall $name='wikitext-example-without-html'

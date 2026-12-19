@@ -1,0 +1,7 @@
+title: $:/SchemaDemo/Input/YesNo
+tags: SchemaDemoInput
+field-type: yes-no
+
+<%if [<target>!is[blank]] %>
+<$checkbox tiddler=<<target>> field=<<field>> checked="yes" unchecked="no" default={{{ [<descriptor>field:default-kind[literal]get[default-value]else[no]] }}}>Yes</$checkbox>
+<%endif%>

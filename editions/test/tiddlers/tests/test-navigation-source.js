@@ -1,0 +1,82 @@
+/*\
+title: test-navigation-source.js
+type: application/javascript
+tags: [[$:/tags/test-spec]]
+
+Exercise the literal action produced by the documentation example.
+\*/
+"use strict";
+
+describe("Navigation source example",function() {
+	const compiler = require("$:/plugins/tiddlywiki/core-api-docs/examples/navigation-source.js"),
+		state = "$:/temp/test-navigation-source";
+
+	function compile(fields) {
+		$tw.wiki.addTiddler(new $tw.Tiddler({title: state},fields));
+		return compiler.run.call({wiki: $tw.wiki},state);
+	}
+
+	function invoke(source) {
+		const root = $tw.wiki.makeWidget(null,{document: $tw.fakeDocument});
+		let message;
+		root.addEventListener("tm-navigate",function(event) {
+			message = event;
+		});
+		root.invokeActionString(source,root,{ctrlKey: true},{currentTiddler: "Here"});
+		return message;
+	}
+
+	afterEach(function() {
+		$tw.wiki.deleteTiddler(state);
+	});
+
+	it("renders an input choice per attribute without supplying defaults",function() {
+		const html = $tw.wiki.renderTiddler("text/html","$:/plugins/tiddlywiki/core-api-docs/examples/Navigation");
+		expect(html).toContain("Include <code>$to</code>");
+		expect(html).toContain("Include <code>$scroll</code>");
+		expect(html).toContain("&lt;$action-navigate/&gt;");
+	});
+
+	it("keeps omitted, explicitly empty and supplied attributes distinct",function() {
+		const omitted = invoke(compile({list: [],$to: "Saved but not included",$scroll: "yes"})),
+			empty = invoke(compile({list: ["$to","$scroll"],$scroll: "no"})),
+			explicit = invoke(compile({list: ["$to","$scroll"],$to: "There",$scroll: "yes"}));
+		expect(omitted.navigateTo).toBe("Here");
+		expect(omitted.navigateSuppressNavigation).toBe(true);
+		expect(empty.navigateTo).toBe("");
+		expect(empty.navigateSuppressNavigation).toBe(true);
+		expect(explicit.navigateTo).toBe("There");
+		expect(explicit.navigateSuppressNavigation).toBe(false);
+	});
+
+	it("round-trips literal titles as exactly one attribute on one action",function() {
+		for(const title of["{{!!title}}","<<currentTiddler>>","A & B","A \"quote\"","Both ' and \" here","Both ' and \"","\"/><$action-navigate $to=\"Two"]) {
+			const source = compile({list: ["$to"],$to: title}),
+				tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source,{parseAsInline: true}).tree;
+			expect(tree.length).toBe(1);
+			expect(tree[0].type).toBe("action-navigate");
+			expect(tree[0].orderedAttributes.length).toBe(1);
+			expect(tree[0].attributes.$to.type).toBe("string");
+			expect(invoke(source).navigateTo).toBe(title);
+		}
+	});
+
+	it("reports unsupported values instead of emitting partial actions",function() {
+		expect(compile({list: ["$scroll"],$scroll: "YES"})).toContain("Expected yes or no");
+		expect(compile({list: ["$to"],$to: "Both ' and \"\"\" plus ]]"})).toContain("Cannot quote");
+		expect(compile({list: ["$to","$unknown"]})).toContain("Expected a unique attribute");
+	});
+
+	it("never offers a draft editor for a tiddler housekeeping field",function() {
+		const title = "$:/docs/widgets/ActionNavigateWidget/attributes/test-invalid";
+		try {
+			for(const name of["title","list"]) {
+				$tw.wiki.addTiddler({title: title,schema: "$:/schemas/WidgetAttributeDocs","attribute-name": name,"field-type": "tiddler-title"});
+				const html = $tw.wiki.renderTiddler("text/html","$:/plugins/tiddlywiki/core-api-docs/examples/Navigation");
+				expect(html).not.toContain("Include <code>" + name + "</code>");
+			}
+		} finally{
+			$tw.wiki.deleteTiddler(title);
+		}
+	});
+});
