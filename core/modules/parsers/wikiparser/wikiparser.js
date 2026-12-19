@@ -537,6 +537,26 @@ WikiParser.prototype.amendRules = function(type,names) {
 };
 
 /*
+Map each rule name and flag name to the names of the rules it belongs to.
+Cached per set of rule classes, so \rules include only visits the rules it names
+*/
+const includeIndexCache = new WeakMap();
+
+function getIncludeIndex(classes,disabledClasses) {
+	let index = includeIndexCache.get(classes);
+	if(!index) {
+		index = Object.create(null);
+		$tw.utils.each($tw.utils.extend({},classes,disabledClasses),(RuleClass,name) => {
+			[name].concat(RuleClass.prototype.flags || []).forEach((key) => {
+				(index[key] = index[key] || []).push(name);
+			});
+		});
+		includeIndexCache.set(classes,index);
+	}
+	return index;
+}
+
+/*
 Add rules and flags to this instance of the parser, also those that the config switched off
 	names: array of rule names or flag names; naming a rule switches on all of its flags
 */
@@ -544,14 +564,14 @@ WikiParser.prototype.includeRules = function(names) {
 	const ruleArrays = {pragma: this.pragmaRules, block: this.blockRules, inline: this.inlineRules};
 	$tw.utils.each(ruleArrays,(ruleArray,type) => {
 		const disabledClasses = this.disabledRuleClasses[type] || {},
-			classes = $tw.utils.extend({},this.ruleClasses[type],disabledClasses);
-		$tw.utils.each(classes,(RuleClass,name) => {
-			const flags = RuleClass.prototype.flags || [],
+			index = getIncludeIndex(this.ruleClasses[type],disabledClasses),
+			ruleNames = new Set();
+		names.forEach((name) => (index[name] || []).forEach((ruleName) => ruleNames.add(ruleName)));
+		ruleNames.forEach((name) => {
+			const RuleClass = this.ruleClasses[type][name] || disabledClasses[name],
+				flags = RuleClass.prototype.flags || [],
 				isNamed = names.includes(name),
 				namedFlags = flags.filter((flag) => names.includes(flag));
-			if(!isNamed && namedFlags.length === 0) {
-				return;
-			}
 			const ruleInfo = ruleArray.find((info) => info.rule.name === name);
 			if(ruleInfo) {
 				ruleInfo.rule.disabledFlags = isNamed ? [] : (ruleInfo.rule.disabledFlags || []).filter((flag) => !namedFlags.includes(flag));
