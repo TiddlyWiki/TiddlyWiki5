@@ -103,7 +103,7 @@ describe("module-alias field tests", () => {
 
 	describe("module-alias registration", () => {
 		const initialAliases = $tw.modules.aliases;
-		let originalTitles, originalTypes, originalAliases, sequence = 0;
+		let originalTitles, originalTypes, originalAliases, originalSources, sequence = 0;
 
 		const getTitle = (name) => "$:/test-module-alias/registration/" + name + "-" + sequence++;
 
@@ -111,6 +111,8 @@ describe("module-alias field tests", () => {
 			originalTitles = $tw.modules.titles;
 			originalTypes = $tw.modules.types;
 			originalAliases = $tw.modules.aliases;
+			originalSources = $tw.modules.aliasSources;
+			$tw.modules.aliasSources = Object.create(null);
 			$tw.modules.titles = Object.create(null);
 			$tw.modules.types = Object.create(null);
 			$tw.modules.aliases = Object.create(null);
@@ -120,6 +122,7 @@ describe("module-alias field tests", () => {
 			$tw.modules.titles = originalTitles;
 			$tw.modules.types = originalTypes;
 			$tw.modules.aliases = originalAliases;
+			$tw.modules.aliasSources = originalSources;
 		});
 
 		it("should use a null-prototype aliases map", () => {
@@ -226,11 +229,13 @@ describe("module-alias field tests", () => {
 			wiki.defineShadowModules();
 			wiki.defineTiddlerModules();
 			expect($tw.modules.aliases[visibleAlias]).toBe(visibleTitle);
+			expect($tw.modules.aliasSources[visibleAlias]).toEqual([{title: visibleTitle,source: pluginTitle}]);
+			expect($tw.modules.aliasSources[overriddenAlias]).toBeUndefined();
 			expect($tw.utils.hop($tw.modules.aliases,overriddenAlias)).toBe(false);
 		});
 
 		it("should warn and use the latest module title for duplicate aliases", () => {
-			spyOn(console,"log");
+			spyOn(console,"warn");
 			const firstTitle = getTitle("duplicate-first"),
 				secondTitle = getTitle("duplicate-second"),
 				alias = "test-alias-duplicate-" + sequence;
@@ -253,7 +258,8 @@ describe("module-alias field tests", () => {
 			});
 			secondWiki.defineTiddlerModules();
 			expect($tw.modules.aliases[alias]).toBe(secondTitle);
-			expect(console.log).toHaveBeenCalledWith(`Warning: Module alias '${alias}' redefined from '${firstTitle}' to '${secondTitle}'`);
+			expect($tw.modules.aliasSources[alias]).toEqual([{title: firstTitle,source: null},{title: secondTitle,source: null}]);
+			expect(console.warn).toHaveBeenCalledWith(`Module alias '${alias}' redefined from '${firstTitle}' to '${secondTitle}'`,$tw.modules.aliasSources[alias]);
 		});
 	});
 

@@ -1600,14 +1600,18 @@ $tw.Wiki.prototype.addTiddlers = function(tiddlers) {
 /*
 Register the module aliases declared by a module tiddler
 */
-const registerModuleAliases = function(tiddler) {
+const registerModuleAliases = function(tiddler,source) {
 	if(!tiddler.hasField("module-alias")) {
 		return;
 	}
 	const aliases = $tw.modules.aliases, title = tiddler.fields.title;
 	for(const alias of $tw.utils.parseStringArray(tiddler.fields["module-alias"]) || []) {
+		const providers = $tw.modules.aliasSources[alias] || ($tw.modules.aliasSources[alias] = []);
+		if(!providers.some((provider) => provider.title === title && provider.source === source)) {
+			providers.push({title: title,source: source});
+		}
 		if($tw.utils.hop(aliases,alias) && aliases[alias] !== title) {
-			console.log(`Warning: Module alias '${alias}' redefined from '${aliases[alias]}' to '${title}'`);
+			console.warn(`Module alias '${alias}' redefined from '${aliases[alias]}' to '${title}'`,providers.slice());
 		}
 		aliases[alias] = title;
 	}
@@ -1636,7 +1640,7 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 				default:
 					return;
 			}
-			registerModuleAliases(tiddler);
+			registerModuleAliases(tiddler,null);
 		}
 	});
 };
@@ -1656,7 +1660,7 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
-			registerModuleAliases(tiddler);
+			registerModuleAliases(tiddler,self.getShadowSource(title));
 		}
 	});
 };
