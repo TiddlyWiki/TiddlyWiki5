@@ -2042,11 +2042,14 @@ $tw.loadTiddlersFromPath = function(filepath,excludeRegExp) {
 /*
 Load all the tiddlers defined by a `tiddlywiki.files` specification file
 filepath: pathname of the directory containing the specification file
+options:
+	filesInfo: optional in-memory equivalent of a tiddlywiki.files file
 */
-$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
+$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,options) {
+	options = options || {};
 	var tiddlers = [];
 	// Read the specification unless it was supplied by the caller
-	filesInfo = filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
+	var filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
 		console.log("Warning: tiddlywiki.files in " + filepath + " invalid: " + e.message);
 		return {};
 	});
@@ -2374,7 +2377,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	// Load the wiki files, registering them as writable
 	var resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
 		tiddlerFiles = options.filesInfo ?
-			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,options.filesInfo) :
+			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
 			$tw.loadTiddlersFromPath(resolvedWikiPath);
 	$tw.utils.each(tiddlerFiles,function(tiddlerFile) {
 		if(!options.readOnly && tiddlerFile.filepath) {
