@@ -172,8 +172,21 @@ describe("in-tree-of filter operator tests", function() {
 				{title: "TagA", tags: ["TagB"]},
 				{title: "TagB", tags: ["TagA"]}
 			]);
-			expect(circularWiki.filterTiddlers("[in-tree-of[TagA]sort[title]]").join(",")).toBe("TagA,TagB");
-			expect(circularWiki.filterTiddlers("[in-tree-of[TagB]sort[title]]").join(",")).toBe("TagA,TagB");
+			expect(circularWiki.filterTiddlers("[in-tree-of[TagA]sort[title]]").join(",")).toBe("TagB");
+			expect(circularWiki.filterTiddlers("[in-tree-of[TagB]sort[title]]").join(",")).toBe("TagA");
+			expect(circularWiki.filterTiddlers("[[TagA]!in-tree-of[TagA]]").join(",")).toBe("TagA");
+			expect(circularWiki.filterTiddlers("[[TagA]!in-tree-of:inclusive[TagA]]").join(",")).toBe("");
+		});
+
+		it("should exclude the root from self-tagged trees in the single-item fast path", function() {
+			var selfTagWiki = new $tw.Wiki();
+			selfTagWiki.addTiddlers([
+				{title: "SelfTag", tags: ["SelfTag"]}
+			]);
+			expect(selfTagWiki.filterTiddlers("[[SelfTag]in-tree-of[SelfTag]]").join(",")).toBe("");
+			expect(selfTagWiki.filterTiddlers("[[SelfTag]in-tree-of:inclusive[SelfTag]]").join(",")).toBe("SelfTag");
+			expect(selfTagWiki.filterTiddlers("[[SelfTag]!in-tree-of[SelfTag]]").join(",")).toBe("SelfTag");
+			expect(selfTagWiki.filterTiddlers("[[SelfTag]!in-tree-of:inclusive[SelfTag]]").join(",")).toBe("");
 		});
 
 		it("should traverse list-field trees", function() {
@@ -202,8 +215,38 @@ describe("in-tree-of filter operator tests", function() {
 				{title: "A", list: "B"},
 				{title: "B", list: "A"}
 			]);
-			expect(circularListWiki.filterTiddlers("[in-tree-of[A],[list]sort[title]]").join(",")).toBe("A,B");
-			expect(circularListWiki.filterTiddlers("[in-tree-of[B],[list]sort[title]]").join(",")).toBe("A,B");
+			expect(circularListWiki.filterTiddlers("[in-tree-of[A],[list]sort[title]]").join(",")).toBe("B");
+			expect(circularListWiki.filterTiddlers("[in-tree-of[B],[list]sort[title]]").join(",")).toBe("A");
+			expect(circularListWiki.filterTiddlers("[[A]!in-tree-of[A],[list]]").join(",")).toBe("A");
+			expect(circularListWiki.filterTiddlers("[[A]!in-tree-of:inclusive[A],[list]]").join(",")).toBe("");
+		});
+
+		it("should exclude the root from self-linked list-field trees", function() {
+			var selfListWiki = new $tw.Wiki();
+			selfListWiki.addTiddlers([
+				{title: "SelfList", list: "SelfList"}
+			]);
+			expect(selfListWiki.filterTiddlers("[[SelfList]in-tree-of[SelfList],[list]]").join(",")).toBe("");
+			expect(selfListWiki.filterTiddlers("[[SelfList]in-tree-of:inclusive[SelfList],[list]]").join(",")).toBe("SelfList");
+			expect(selfListWiki.filterTiddlers("[[SelfList]!in-tree-of[SelfList],[list]]").join(",")).toBe("SelfList");
+		});
+
+		it("should keep default and explicit tags traversals in separate caches in either query order", function() {
+			function createWiki() {
+				var wiki = new $tw.Wiki();
+				wiki.addTiddlers([
+					{title: "root", tags: ["fieldChild"]},
+					{title: "fieldChild"},
+					{title: "tagChild", tags: ["root"]}
+				]);
+				return wiki;
+			}
+			var defaultFirstWiki = createWiki(),
+				explicitFirstWiki = createWiki();
+			expect(defaultFirstWiki.filterTiddlers("[in-tree-of[root]sort[title]]").join(",")).toBe("tagChild");
+			expect(defaultFirstWiki.filterTiddlers("[in-tree-of[root],[tags]sort[title]]").join(",")).toBe("fieldChild");
+			expect(explicitFirstWiki.filterTiddlers("[in-tree-of[root],[tags]sort[title]]").join(",")).toBe("fieldChild");
+			expect(explicitFirstWiki.filterTiddlers("[in-tree-of[root]sort[title]]").join(",")).toBe("tagChild");
 		});
 
 		it("should accept field name via indirect reference", function() {

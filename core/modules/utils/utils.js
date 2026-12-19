@@ -952,23 +952,25 @@ exports.getTreeDescendants = function(wiki,root,fieldName) {
 	if(!root) {
 		return new Set();
 	}
-	var cacheKey = "tree-descendants:" + (fieldName || "tags") + ":" + root;
+	var cacheKey = "tree-descendants:" + JSON.stringify([fieldName || null,root]);
 	return wiki.getGlobalCache(cacheKey,function() {
-		var results = new Set();
+		var results = new Set([root]),
+			pending = [root];
 		var getChildren = fieldName
 			? function(title) { return wiki.getTiddlerList(title,fieldName); }
 			: function(title) { return wiki.getTiddlersWithTag(title) || []; };
-		function collect(title) {
-			var children = getChildren(title) || [];
+		while(pending.length) {
+			var title = pending.pop(),
+				children = getChildren(title) || [];
 			for(var index = 0; index < children.length; index++) {
 				var childTitle = children[index];
 				if(!results.has(childTitle)) {
 					results.add(childTitle);
-					collect(childTitle);
+					pending.push(childTitle);
 				}
 			}
 		}
-		collect(root);
+		results.delete(root);
 		return results;
 	});
 };
