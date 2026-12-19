@@ -18,7 +18,7 @@ describe("tiddlerserializer tests", function() {
 		return;
 	}
 
-	var fs = require("fs"),
+	const fs = require("fs"),
 		os = require("os"),
 		path = require("path");
 
@@ -27,7 +27,7 @@ describe("tiddlerserializer tests", function() {
 	});
 
 	it("should avoid meta files when serializer exists for content type", function() {
-		var oldSerializer = $tw.Wiki.tiddlerSerializerModules["text/x-markdown"],
+		const oldSerializer = $tw.Wiki.tiddlerSerializerModules["text/x-markdown"],
 			tiddler = new $tw.Tiddler({
 				title: "Serializer Test",
 				type: "text/x-markdown",
@@ -36,7 +36,7 @@ describe("tiddlerserializer tests", function() {
 		$tw.Wiki.tiddlerSerializerModules["text/x-markdown"] = function() {
 			return "---\ntitle: Serializer Test\n---\n\nHello";
 		};
-		var fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
+		const fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
 			directory: os.tmpdir()
 		});
 		expect(fileInfo.type).toBe("text/x-markdown");
@@ -49,7 +49,7 @@ describe("tiddlerserializer tests", function() {
 	});
 
 	it("should save using serializer output for custom type", function() {
-		var oldSerializer = $tw.Wiki.tiddlerSerializerModules["text/x-markdown"],
+		const oldSerializer = $tw.Wiki.tiddlerSerializerModules["text/x-markdown"],
 			tiddler = new $tw.Tiddler({
 				title: "Serializer Save Test",
 				type: "text/x-markdown",
@@ -77,7 +77,7 @@ describe("tiddlerserializer tests", function() {
 	});
 
 	it("should remove old meta file when migrating markdown on save", function(done) {
-		var tempDir = fs.mkdtempSync(path.join(os.tmpdir(),"tw-meta-migrate-test-")),
+		const tempDir = fs.mkdtempSync(path.join(os.tmpdir(),"tw-meta-migrate-test-")),
 			filepath = path.join(tempDir,"Migrating Tiddler.md"),
 			metafilepath = filepath + ".meta";
 		fs.writeFileSync(filepath,"old body","utf8");

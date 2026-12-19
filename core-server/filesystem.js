@@ -502,7 +502,7 @@ Save a tiddler to a file described by the fileInfo:
 */
 exports.saveTiddlerToFile = function(tiddler,fileInfo,callback) {
 	$tw.utils.createDirectory(path.dirname(fileInfo.filepath));
-	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
+	const serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
 		fileTypeInfo = $tw.config.contentTypeInfo[fileInfo.type || "text/plain"],
 		fileEncoding = fileInfo.encoding || (fileTypeInfo && fileTypeInfo.encoding) || "utf8";
 	if(fileInfo.hasMetaFile) {
@@ -529,7 +529,7 @@ exports.saveTiddlerToFile = function(tiddler,fileInfo,callback) {
 				return callback(null,fileInfo);
 			});
 		} else if(serializer) {
-			var serialized;
+			let serialized;
 			try {
 				serialized = serializer(tiddler);
 			} catch(err) {
@@ -560,7 +560,7 @@ Save a tiddler to a file described by the fileInfo:
 */
 exports.saveTiddlerToFileSync = function(tiddler,fileInfo) {
 	$tw.utils.createDirectory(path.dirname(fileInfo.filepath));
-	var serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
+	const serializer = $tw.Wiki.tiddlerSerializerModules && $tw.Wiki.tiddlerSerializerModules[fileInfo.type],
 		fileTypeInfo = $tw.config.contentTypeInfo[fileInfo.type || "text/plain"],
 		fileEncoding = fileInfo.encoding || (fileTypeInfo && fileTypeInfo.encoding) || "utf8";
 	if(fileInfo.hasMetaFile) {
@@ -643,7 +643,7 @@ exports.cleanupTiddlerFiles = function(options,callback) {
 			return callback(null,bootInfo);
 		});
 	} else if(adaptorInfo.filepath && bootInfo.filepath && adaptorInfo.filepath === bootInfo.filepath && adaptorInfo.hasMetaFile && !bootInfo.hasMetaFile) {
-		var oldMetaPath = adaptorInfo.filepath + ".meta";
+		const oldMetaPath = adaptorInfo.filepath + ".meta";
 		if(fs.existsSync(oldMetaPath)) {
 			fs.unlink(oldMetaPath,function(err) {
 				if(err) {

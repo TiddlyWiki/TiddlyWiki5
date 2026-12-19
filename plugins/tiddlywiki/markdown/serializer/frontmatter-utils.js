@@ -9,47 +9,7 @@ Utility functions for parsing and serialising markdown frontmatter.
 
 "use strict";
 
-const DEFAULT_LIST_FIELDS = {
-	tags: true,
-	list: true,
-	aliases: true,
-	cssclasses: true
-};
-
-function parseScalarValue(value) {
-	const trimmed = (value || "").trim();
-	if(!trimmed) {
-		return "";
-	}
-	if(trimmed.charAt(0) === '"' && trimmed.charAt(trimmed.length - 1) === '"' && trimmed.length >= 2) {
-		try {
-			return JSON.parse(trimmed);
-		} catch(error) {
-			return trimmed.substring(1,trimmed.length - 1)
-				.replace(/\\(["\\])/g,"$1");
-		}
-	}
-	if(trimmed.charAt(0) === "'" && trimmed.charAt(trimmed.length - 1) === "'" && trimmed.length >= 2) {
-		return trimmed.substring(1,trimmed.length - 1).replace(/''/g,"'");
-	}
-	return trimmed;
-}
-
-function shouldQuoteValue(value) {
-	return value === "" ||
-		/^\s|\s$/.test(value) ||
-		/[:#\u0000-\u001f"'\\]/.test(value) ||
-		/^---$/.test(value) ||
-		/^(?:true|false|null|~|yes|no|on|off)$/i.test(value) ||
-		/^-?\d+(?:\.\d+)?$/.test(value);
-}
-
-function quoteValue(value) {
-	if(shouldQuoteValue(value)) {
-		return JSON.stringify(value);
-	}
-	return value;
-}
+const values = require("$:/plugins/tiddlywiki/markdown/frontmatter-values.js");
 
 exports.parseFrontmatter = function(text) {
 	const match = /^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/.exec(text || "");
@@ -82,7 +42,11 @@ exports.parseYamlLikeFields = function(yamlText) {
 		const fieldName = scalarMatch[1].trim(),
 			remainder = scalarMatch[2].trim();
 		if(remainder) {
-			fields[fieldName] = parseScalarValue(remainder);
+			if($tw.utils.hop(values.listFields,fieldName) && remainder.startsWith("[") && remainder.endsWith("]")) {
+				fields[fieldName] = $tw.utils.stringifyList(values.readList(remainder,values.readString));
+			} else {
+				fields[fieldName] = values.readString(remainder);
+			}
 			continue;
 		}
 		const listItems = [];
@@ -97,7 +61,7 @@ exports.parseYamlLikeFields = function(yamlText) {
 			if(!listItemMatch) {
 				break;
 			}
-			listItems.push(parseScalarValue(listItemMatch[1]));
+			listItems.push(values.readString(listItemMatch[1]));
 			index++;
 		}
 		fields[fieldName] = listItems.length ? $tw.utils.stringifyList(listItems) : "";
@@ -107,7 +71,7 @@ exports.parseYamlLikeFields = function(yamlText) {
 
 exports.stringifyYamlLikeFields = function(fields,options) {
 	options = options || {};
-	const listFields = options.listFields || DEFAULT_LIST_FIELDS,
+	const listFields = options.listFields || values.listFields,
 		lines = [];
 	$tw.utils.each(Object.keys(fields || {}).sort(),function(fieldName) {
 		const value = fields[fieldName];
@@ -120,12 +84,12 @@ exports.stringifyYamlLikeFields = function(fields,options) {
 			if(items.length > 0) {
 				lines.push(fieldName + ":");
 				$tw.utils.each(items,function(item) {
-					lines.push("  - " + quoteValue(item));
+					lines.push("  - " + values.writeString(item));
 				});
 				return;
 			}
 		}
-		lines.push(fieldName + ": " + quoteValue(asString));
+		lines.push(fieldName + ": " + values.writeString(asString));
 	});
 	return lines.join("\n");
 };

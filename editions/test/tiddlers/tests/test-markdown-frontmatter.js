@@ -11,12 +11,19 @@ Tests markdown frontmatter deserializing and serializing.
 "use strict";
 
 describe("markdown frontmatter tests", function() {
-	var markdownDeserializer = require("$:/plugins/tiddlywiki/markdown/serializer/deserializer.js"),
+	const markdownDeserializer = require("$:/plugins/tiddlywiki/markdown/serializer/deserializer.js"),
 		markdownSerializer = require("$:/plugins/tiddlywiki/markdown/serializer/serializer.js"),
 		frontmatterUtils = require("$:/plugins/tiddlywiki/markdown/serializer/frontmatter-utils.js");
 
+	it("reads Obsidian flow lists and preserves quoted commas",function() {
+		const fields = frontmatterUtils.parseYamlLikeFields("aliases: [\"One, Two\", 'it''s nice']\ncssclasses: [wide, blue]\ntags: []");
+		expect($tw.utils.parseStringArray(fields.aliases)).toEqual(["One, Two","it's nice"]);
+		expect(fields.cssclasses).toBe("wide blue");
+		expect(fields.tags).toBe("");
+	});
+
 	it("should deserialize YAML-style frontmatter from markdown", function() {
-		var source = [
+		const source = [
 			"---",
 			"title: Frontmatter Title",
 			"tags:",
@@ -31,7 +38,7 @@ describe("markdown frontmatter tests", function() {
 			"---",
 			"Body line 3"
 		].join("\n");
-		var tiddlers = markdownDeserializer["text/x-markdown"](source,Object.create(null)),
+		const tiddlers = markdownDeserializer["text/x-markdown"](source,Object.create(null)),
 			tiddler = tiddlers[0];
 		expect(tiddler.title).toBe("Frontmatter Title");
 		expect(tiddler.type).toBe("text/x-markdown");
@@ -42,7 +49,7 @@ describe("markdown frontmatter tests", function() {
 	});
 
 	it("should serialize markdown tiddler fields into frontmatter", function() {
-		var serializer = markdownSerializer["text/x-markdown"],
+		const serializer = markdownSerializer["text/x-markdown"],
 			tiddler = new $tw.Tiddler({
 				title: "Serializer Title",
 				type: "text/x-markdown",
@@ -51,7 +58,7 @@ describe("markdown frontmatter tests", function() {
 				text: "Body"
 			});
 		expect(serializer).toBeDefined();
-		var output = serializer(tiddler);
+		const output = serializer(tiddler);
 		expect(output).toContain("---\n");
 		expect(output).toContain("title: Serializer Title");
 		expect(output).toContain("tags:\n  - alpha\n  - beta gamma");
@@ -60,7 +67,7 @@ describe("markdown frontmatter tests", function() {
 	});
 
 	it("should round-trip quoted strings and backslashes in scalar and list fields", function() {
-		var listItems = ['"quoted item"',"'single quoted item'","C:\\Temp\\file"],
+		const listItems = ['"quoted item"',"'single quoted item'","C:\\Temp\\file"],
 			fields = {
 				description: '"Literal outer quotes" and \\backslashes',
 				tags: $tw.utils.stringifyList(listItems)
@@ -73,7 +80,7 @@ describe("markdown frontmatter tests", function() {
 	});
 
 	it("should round-trip newlines, carriage returns and CRLF in scalar values", function() {
-		var fields = {
+		const fields = {
 				lf: "line one\nline two",
 				cr: "line one\rline two",
 				crlf: "line one\r\nline two"
@@ -88,15 +95,15 @@ describe("markdown frontmatter tests", function() {
 	});
 
 	it("should parse CRLF frontmatter and preserve CRLF in the body", function() {
-		var source = "---\r\ndescription: \"line one\\r\\nline two\"\r\ntags:\r\n  - \"quoted item\"\r\n---\r\n\r\nBody\r\n";
-		var parsed = frontmatterUtils.parseFrontmatter(source);
+		const source = "---\r\ndescription: \"line one\\r\\nline two\"\r\ntags:\r\n  - \"quoted item\"\r\n---\r\n\r\nBody\r\n";
+		const parsed = frontmatterUtils.parseFrontmatter(source);
 		expect(parsed.fields.description).toBe("line one\r\nline two");
 		expect($tw.utils.parseStringArray(parsed.fields.tags)).toEqual(["quoted item"]);
 		expect(parsed.body).toBe("Body\r\n");
 	});
 
 	it("should parse legacy unknown escapes and YAML single-quoted strings", function() {
-		var parsed = frontmatterUtils.parseYamlLikeFields([
+		const parsed = frontmatterUtils.parseYamlLikeFields([
 			"legacy: \"C:\\unknown\\path and \\q\"",
 			"single: 'it''s \\literal'",
 			"list:",
