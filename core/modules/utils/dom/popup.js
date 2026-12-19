@@ -32,6 +32,15 @@ Objekt containing the available prefixes for coordinates build with the `buildCo
 */
 exports.coordinatePrefix = { csOffsetParent: "", csAbsolute: "@" };
 
+// Convert a popup rectangle in place: 1 to absolute coordinates, -1 to relative.
+exports.offsetPopup = function(rect,node,direction) {
+	for(let el = node.offsetParent; el; el = el.offsetParent) {
+		rect.left += direction * el.offsetLeft;
+		rect.top += direction * el.offsetTop;
+	}
+	return rect;
+};
+
 /*
 Trigger a popup open or closed. Parameters are in a hashmap:
 	title: title of the tiddler where the popup details are stored
@@ -147,14 +156,7 @@ Popup.prototype.show = function(options) {
 		};
 	}
 	if(options.absolute && options.domNode) {
-		// Walk the offsetParent chain and add the position of the offsetParents to make
-		// the position absolute to the root node of the page.
-		var currentNode = options.domNode.offsetParent;
-		while(currentNode) {
-			rect.left += currentNode.offsetLeft;
-			rect.top += currentNode.offsetTop;
-			currentNode = currentNode.offsetParent;
-		}
+		exports.offsetPopup(rect,options.domNode,1);
 	}
 	var popupRect = exports.buildCoordinates(options.absolute?exports.coordinatePrefix.csAbsolute:exports.coordinatePrefix.csOffsetParent,rect);
 	if(options.noStateReference) {
@@ -240,3 +242,173 @@ exports.buildCoordinates = function(prefix,position) {
 };
 
 exports.Popup = Popup;
+
+// Work in the floating element's offset-parent coordinates throughout.
+exports.measurePopupGeometry = function(node,reference,padding = 5) {
+	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent, view = win.visualViewport;
+	let left = view ? view.offsetLeft : 0, top = view ? view.offsetTop : 0,
+		right = view ? left + view.width : doc.documentElement.clientWidth,
+		bottom = view ? top + view.height : doc.documentElement.clientHeight,
+		x = -win.scrollX, y = -win.scrollY;
+	for(let el = parent; el && el !== doc.documentElement; el = el.parentElement) {
+		const style = win.getComputedStyle(el);
+		if(el === doc.body && style.position === "static") {
+			break;
+		}
+		const rect = el.getBoundingClientRect(), l = rect.left + el.clientLeft, t = rect.top + el.clientTop;
+		if(el === parent) {
+			x = l - el.scrollLeft;
+			y = t - el.scrollTop;
+		}
+		if((el === parent && !reference.absolute) || style.overflowX !== "visible") {
+			left = Math.max(left,l);
+			right = Math.min(right,l + el.clientWidth);
+		}
+		if((el === parent && !reference.absolute) || style.overflowY !== "visible") {
+			top = Math.max(top,t);
+			bottom = Math.min(bottom,t + el.clientHeight);
+		}
+	}
+	const bounds = {left: left-x+padding,top: top-y+padding,right: right-x-padding,bottom: bottom-y-padding};
+	let anchor;
+	if(reference.getBoundingClientRect) {
+		const rect = reference.getBoundingClientRect();
+		anchor = {left: rect.left-x,top: rect.top-y,width: rect.width,height: rect.height};
+	} else {
+		anchor = Object.assign({},reference);
+		if(reference.absolute) {
+			exports.offsetPopup(anchor,node,-1);
+		}
+	}
+	return {bounds,anchor,rtl: win.getComputedStyle(node).direction === "rtl"};
+};
+
+exports.popupCoordinates = function(p,position,w,h) {
+	let left = p.left, top = p.top;
+	switch(position) {
+		case "left": left -= w; break;
+		case "right": left += p.width; break;
+		case "above": top -= h; break;
+		case "aboveright": left += p.width; top += p.height-h; break;
+		case "aboveleft": left -= w; top -= h; break;
+		case "belowright": left += p.width; top += p.height; break;
+		case "belowleft": left += p.width-w; top += p.height; break;
+		default: top += p.height; position = "below"; break;
+	}
+	return {position,left,top};
+};
+
+exports.computePopupPosition = function({anchor: p,bounds: b,rtl},candidates,w,h) {
+	let best;
+	// Flip: try directions in preference order until one fits.
+	for(const candidate of candidates) {
+		let{left,top,position: side} = exports.popupCoordinates(p,candidate,w,h),
+			width = b.right - b.left, height = b.bottom - b.top;
+		// Shift: slide parallel to the trigger edge.
+		if(side === "left" || side === "right" || side === "aboveright") {
+			width = side === "left" ? p.left - b.left : b.right - left;
+			top = Math.max(b.top,Math.min(top,b.bottom - h));
+		} else {
+			if(rtl && (side === "above" || side === "below")) {
+				left = p.left + p.width - w;
+			}
+			height = top < p.top ? p.top - b.top : b.bottom - top;
+			left = Math.max(b.left,Math.min(left,b.right - w));
+		}
+		// Best fit: minimise overflow, keeping the first candidate on ties.
+		const overflow = Math.max(0,w - width) + Math.max(0,h - height);
+		if(!best || overflow < best.overflow) {
+			best = {left,top,width,height,position: side,overflow};
+		}
+		if(!overflow) {
+			break;
+		}
+	}
+	return best;
+};
+
+exports.positionPopup = function(options) {
+	const {floating: node,reference,position = "below",modifiers = []} = options;
+	node.style.position = "absolute";
+	const state = exports.measurePopupGeometry(node,reference);
+	const sides = position === "left" || position === "right" ? ["left","right"] : ["above","below"];
+	state.candidates = [position,...sides.filter((side) => side !== position)];
+	for(const mod of modifiers) {
+		if(mod.before) {
+			mod.before(state,options);
+		}
+	}
+	const best = exports.computePopupPosition(state,state.candidates.length ? state.candidates : [position],node.offsetWidth,node.offsetHeight);
+	for(const mod of modifiers) {
+		if(mod.after) {
+			mod.after(best,state,options);
+		}
+	}
+	node.style.setProperty("--tw-popup-width",Math.max(0,best.width) + "px");
+	node.style.setProperty("--tw-popup-height",Math.max(0,best.height) + "px");
+	node.style.left = best.left + "px";
+	node.style.top = best.top + "px";
+	return best;
+};
+
+exports.watchPopup = function(options) {
+	let frame = null, disposed = false;
+	const {floating: node,modifiers = []} = options, win = node.ownerDocument.defaultView,
+		targets = win.visualViewport ? [win,win.visualViewport] : [win],
+		position = () => {
+			if(!disposed) {
+				exports.positionPopup(options);
+			}
+		},
+		update = () => {
+			if(disposed || frame !== null) {
+				return;
+			}
+			if(win.requestAnimationFrame) {
+				frame = win.requestAnimationFrame(() => {
+					frame = null;
+					position();
+				});
+			} else {
+				position();
+			}
+		},
+		observer = win.ResizeObserver && new win.ResizeObserver(update);
+	position();
+	if(observer) {
+		observer.observe(node);
+		if(options.reference.nodeType === 1) {
+			observer.observe(options.reference);
+		}
+		if(node.offsetParent) {
+			observer.observe(node.offsetParent);
+		}
+	}
+	for(const target of targets) {
+		target.addEventListener("resize",update);
+		target.addEventListener("scroll",update,true);
+	}
+	// A modifier can request and inspect a new position synchronously.
+	const cleanups = modifiers.map((mod) => mod.watch && mod.watch(position,options));
+	return () => {
+		if(disposed) {
+			return;
+		}
+		disposed = true;
+		if(frame !== null && win.cancelAnimationFrame) {
+			win.cancelAnimationFrame(frame);
+		}
+		for(const target of targets) {
+			target.removeEventListener("resize",update);
+			target.removeEventListener("scroll",update,true);
+		}
+		if(observer) {
+			observer.disconnect();
+		}
+		for(const dispose of cleanups) {
+			if(typeof dispose === "function") {
+				dispose();
+			}
+		}
+	};
+};
