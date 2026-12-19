@@ -357,20 +357,20 @@ $tw.utils.stringifyDate = function(value) {
 };
 
 // Parse https://tc39.es/ecma262/#sec-date-time-string-format
-var dateValidator = new RegExp("^(\\d{4}(-\\d{2}){0,2})?((^|T)\\d{2}:\\d{2}(:\\d{2}(\\.\\d{3})?)?(Z|([+-]\\d{2}:\\d{2}))?)?$");
+const dateValidator = new RegExp("^(\\d{4}(-\\d{2}){0,2})?((^|T)\\d{2}:\\d{2}(:\\d{2}(\\.\\d{3})?)?(Z|([+-]\\d{2}:\\d{2}))?)?$");
 
 // Parse a date from a UTC YYYYMMDDHHMMSSmmm format string, or an explicitly selected format
 $tw.utils.parseDate = function(value,format) {
-	var inputFormat = (format === undefined || format === null || format === "") ? "tw" : String(format).toLowerCase();
+	const inputFormat = (format === undefined || format === null || format === "") ? "tw" : String(format).toLowerCase();
 	switch(inputFormat) {
 		case "tw":
 			if(typeof value === "string") {
-				var negative = 1;
+				let negative = 1;
 				if(value.charAt(0) === "-") {
 					negative = -1;
 					value = value.substr(1);
 				}
-				var year = parseInt(value.substr(0,4),10) * negative,
+				const year = parseInt(value.substr(0,4),10) * negative,
 					d = new Date(Date.UTC(year,
 						parseInt(value.substr(4,2)||"01",10)-1,
 						parseInt(value.substr(6,2)||"01",10),

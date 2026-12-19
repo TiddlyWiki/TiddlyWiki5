@@ -23,7 +23,7 @@ describe("Utility tests", function() {
 	});
 
 	it("should handle parsing a date", function() {
-		var pd = function(v) {
+		const pd = function(v) {
 			return $tw.utils.parseDate(v).toUTCString();
 		};
 		expect(pd("20150428204930183")).toEqual("Tue, 28 Apr 2015 20:49:30 GMT");
@@ -33,7 +33,7 @@ describe("Utility tests", function() {
 	});
 
 	it("should handle parsing a date with a format argument", function() {
-		var pd = function(v, format) {
+		const pd = function(v, format) {
 			return $tw.utils.parseDate(v, format);
 		};
 		expect(pd("2025-12-25T12:30:45Z","js").toISOString()).toBe("2025-12-25T12:30:45.000Z");
