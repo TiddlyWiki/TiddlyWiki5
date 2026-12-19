@@ -8,6 +8,7 @@
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
 		"tiddlywiki/markdown",
+		"tiddlywiki/prosemirror",
 		"tiddlywiki/freelinks"
 	],
 	"themes": [

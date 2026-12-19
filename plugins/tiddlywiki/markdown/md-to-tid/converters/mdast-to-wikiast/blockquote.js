@@ -17,6 +17,7 @@ exports.blockquote_open = {
 		return {
 			type: "element",
 			tag: "blockquote",
+			marker: "<<<" + "<".repeat(token.level || 0),
 			orderedAttributes: [],
 			children: [],
 			rule: "quoteblock"

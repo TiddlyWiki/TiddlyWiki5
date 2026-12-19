@@ -33,25 +33,14 @@ exports.serialize = function(tree,serialize,options) {
 	options = options || {};
 	var source = options.source;
 	var tag = tree.tag;
-	var attributes = (tree.orderedAttributes || []).map(function(attribute) {
-		return $tw.utils.serializeAttribute(attribute);
-	}).join(" ");
-	// Children
-	var children = tree.children ? serialize(tree.children) : "";
-	var result = "";
-	var isVoidElement = $tw.config.htmlVoidElements.indexOf(tag) !== -1;
-	// Self-closing tag
-	if(tree.isSelfClosing) {
-		result += "<" + tag + (attributes ? " " + attributes : "") + "/>";
-	} else if(isVoidElement) {
-		// Void element without self-closing slash (e.g., <br> instead of <br/>)
-		result += "<" + tag + (attributes ? " " + attributes : "") + ">";
-	} else {
-		// Opening and closing tags
-		result += "<" + tag + (attributes ? " " + attributes : "") + ">" + children + "</" + tag + ">";
+	// Reproduce the opening tag from the source to preserve the attribute
+	// layout, e.g. attributes indented on their own lines
+	var openTag = null;
+	if(typeof tree.openTagStart === "number" && typeof tree.openTagEnd === "number") {
+		openTag = $tw.utils.serializeFromSource({start: tree.openTagStart, end: tree.openTagEnd},{source: source, fragments: attributeFragments(tree)});
 	}
 	if(openTag === null) {
-		var attributes = tree.orderedAttributes.map(function(attribute) {
+		var attributes = (tree.orderedAttributes || []).map(function(attribute) {
 			return $tw.utils.serializeAttribute(attribute,options);
 		}).join(" ");
 		openTag = "<" + tag + (attributes ? " " + attributes : "") + (tree.isSelfClosing ? "/>" : ">");
