@@ -321,13 +321,15 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 			// The listIndex case will be handled in the if(hasChanged) block below
 		}
 		if(hasChanged) {
+			var options = this.getTimestampOptions();
 			if(this.checkboxIndex) {
-				this.wiki.setText(this.checkboxTitle,"",this.checkboxIndex,value);
+				this.wiki.setText(this.checkboxTitle,"",this.checkboxIndex,value,options);
 			} else if(this.checkboxListIndex) {
 				var listIndexValue = (listContents && listContents.length) ? $tw.utils.stringifyList(listContents) : undefined;
-				this.wiki.setText(this.checkboxTitle,"",this.checkboxListIndex,listIndexValue);
+				this.wiki.setText(this.checkboxTitle,"",this.checkboxListIndex,listIndexValue,options);
 			} else {
-				this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getCreationFields(),fallbackFields,tiddler,newFields,this.wiki.getModificationFields()));
+				const {creationFields, modificationFields} = this.getTimestampFields();
+				this.wiki.addTiddler(new $tw.Tiddler(creationFields,fallbackFields,tiddler,newFields,modificationFields));
 			}
 		}
 	}
