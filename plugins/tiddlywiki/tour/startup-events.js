@@ -62,13 +62,7 @@ function getCompletedSteps(info) {
 	if(!info.completedStepsTitle) {
 		return [];
 	}
-	var state = $tw.wiki.getTiddler(info.completedStepsTitle),
-		steps = $tw.wiki.getTiddlerList(info.completedStepsTitle);
-	if(state && state.fields.completed === "yes" && !steps.length && !state.hasField("snapshot")) {
-		// Old versions only recorded a flag. Freeze the first known step list once.
-		steps = getOrderedSteps(info);
-		saveCompletedSteps(info,steps,true);
-	}
+	const steps = $tw.wiki.getTiddlerList(info.completedStepsTitle);
 	return getValidCompletedSteps(info,steps);
 }
 
@@ -79,7 +73,6 @@ function saveCompletedSteps(info,completedSteps,isCompleted) {
 	$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(info.completedStepsTitle),{
 		title: info.completedStepsTitle,
 		list: completedSteps,
-		snapshot: "yes",
 		completed: isCompleted ? "yes" : "no"
 	}));
 }
@@ -166,8 +159,8 @@ function persistProgressFromCurrentStep() {
 		return;
 	}
 	completedSteps = getCompletedSteps(info);
-	// Do not infer completion of newly inserted steps from an older snapshot.
-	if($tw.wiki.getTextReference(info.completedStepsTitle + "!!completed","no") === "yes") {
+	// Do not infer completion of newly inserted steps from an earlier full completion.
+	if(completedSteps.length && $tw.wiki.getTextReference(info.completedStepsTitle + "!!completed","no") === "yes") {
 		persistCompletion(info,completedSteps.length);
 		return;
 	}
