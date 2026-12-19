@@ -245,7 +245,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(this.hasChangedAttributes(["state","type","text","position","positionAllowNegative","default","animate","stateTitle","stateField","stateIndex"],changedAttributes)) {
+	if(this.hasChangedAttributes(["state","type","text","position","positionAllowNegative","default","animate","stateTitle","stateField","stateIndex","tag","retain","clamp","updatePopupPosition"],changedAttributes)) {
 		this.refreshSelf();
 		return true;
 	} else {

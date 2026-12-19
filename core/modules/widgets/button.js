@@ -288,7 +288,8 @@ ButtonWidget.prototype.refresh = function(changedTiddlers) {
 	if(this.hasChangedAttributes([
 		"tooltip","actions","to","message","param","set","setTo","popup","hover",
 		"selectedClass","style","dragFilter","dragTiddler","popupAbsCoords",
-		"setTitle","setField","setIndex","popupTitle","disabled","default","selectedAria"
+		"setTitle","setField","setIndex","popupTitle","disabled","default","selectedAria",
+		"role","tag","tabindex"
 	],changedAttributes) || changedAttributes["$timestamp"] ||
 	   (this.setTitle && changedTiddlers[this.setTitle]) ||
 	   (this.set && changedTiddlers[this.set]) || 
