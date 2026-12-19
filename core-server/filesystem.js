@@ -26,7 +26,7 @@ exports.getSubdirectories = function(dirPath) {
 		}
 	});
 	return subdirs;
-}
+};
 
 /*
 Recursively (and synchronously) copy a directory and all its content
@@ -46,8 +46,7 @@ exports.copyDirectory = function(srcPath,dstPath) {
 	}
 	// Function to copy a folder full of files
 	var copy = function(srcPath,dstPath) {
-		var srcStats = fs.lstatSync(srcPath),
-			dstExists = fs.existsSync(dstPath);
+		var srcStats = fs.lstatSync(srcPath);
 		if(srcStats.isFile()) {
 			$tw.utils.copyFile(srcPath,dstPath);
 		} else if(srcStats.isDirectory()) {
@@ -83,7 +82,7 @@ exports.copyFile = function(srcPath,dstPath) {
 		dstFile = fs.openSync(dstPath,"w"),
 		bytesRead = 1,
 		pos = 0;
-	while (bytesRead > 0) {
+	while(bytesRead > 0) {
 		bytesRead = fs.readSync(srcFile,fileBuffer,0,FILE_BUFFER_LENGTH,pos);
 		fs.writeSync(dstFile,fileBuffer,0,bytesRead);
 		pos += bytesRead;
@@ -102,6 +101,33 @@ exports.removeTrailingSeparator = function(dirPath) {
 		dirPath = dirPath.substr(0,len-1);
 	}
 	return dirPath;
+};
+
+/*
+Check whether an untrusted filename resolves to a location inside a base directory.
+Call it before any fs call: a NUL byte makes fs.stat throw synchronously. Windows
+forms such as \\?\C:\... and C:Windows\... escape without ever being ..-prefixed.
+A leading .. is refused even when it resolves inside, such as "..notes.txt"
+See: security/advisories/GHSA-734v-6v4f-8p5j and GHSA-7xfh-jqjg-2pvv
+*/
+exports.isInsideDirectory = function(baseFilename,suppliedFilename) {
+	if(suppliedFilename.includes("\x00")) {
+		return false;
+	}
+	// Windows rules are applied on every platform so a wiki behaves the same
+	// everywhere. The drive prefix is tested separately because the drive relative
+	// C:Windows\... is not absolute, yet still reaches another drive on Windows
+	if(path.isAbsolute(suppliedFilename) || path.win32.isAbsolute(suppliedFilename) ||
+			(/^[A-Za-z]:/).test(suppliedFilename)) {
+		return false;
+	}
+	if(suppliedFilename.startsWith("..")) {
+		return false;
+	}
+	// The separator matters: without it "<base>-backup" would count as inside "<base>"
+	var resolvedFilename = path.resolve(baseFilename,suppliedFilename);
+	return resolvedFilename === baseFilename ||
+		resolvedFilename.startsWith(baseFilename + path.sep);
 };
 
 /*
@@ -148,7 +174,7 @@ exports.deleteDirectory = function(dirPath) {
 				fs.unlinkSync(currPath);
 			}
 		}
-	fs.rmdirSync(dirPath);
+		fs.rmdirSync(dirPath);
 	}
 	return null;
 };
@@ -199,6 +225,17 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 };
 
 /*
+Make a widget with the global macros available to it
+*/
+exports.makeGlobalsImportWidget= function(wiki) {
+	let widget = wiki.makeWidget({tree: [
+		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+	]});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	return widget.children[0].children[0];
+};
+
+/*
 Create a fileInfo object for saving a tiddler:
 	filepath: the absolute path to the file containing the tiddler
 	type: the type of the tiddler file on disk (NOT the type of the tiddler)
@@ -208,15 +245,45 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	extFilters: optional array of filters to be used to generate the base path
-	wiki: optional wiki for evaluating the pathFilters,
+	wiki: optional wiki for evaluating the pathFilters and extFilters,
+	widget: optional parent widget for evaluating the pathFilters and extFilters
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-	var fileInfo = {}, metaExt;
+
+	function hasNonEmptyFilters(filters) {
+		if(!filters || !filters.length) {
+			return false;
+		}
+		for(const filter of filters) {
+			if(filter && filter.trim() !== "") {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	var fileInfo = {}, metaExt,
+		hasExtFilters = hasNonEmptyFilters(options.extFilters),
+		hasPathFilters = hasNonEmptyFilters(options.pathFilters);
+	// Build the widget lazily. It is shared by the path and extension filters
+	// and skipped altogether when no filters will be evaluated
+	var widget = options.widget;
+	function getWidget() {
+		if(!widget && options.wiki) {
+			widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+		}
+		return widget;
+	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
 		fileInfo.isEditableFile = true;
 		fileInfo.originalpath = options.fileInfo.originalpath;
+	}
+	// Propagate the pinFilepath flag (so generateTiddlerFilepath can short-circuit
+	// FileSystemPaths and write back to the original location)
+	if(options.fileInfo && !!options.fileInfo.pinFilepath) {
+		fileInfo.pinFilepath = true;
 	}
 	// Check if the tiddler has any unsafe fields that can't be expressed in a .tid or .meta file: containing control characters, or leading/trailing whitespace
 	var hasUnsafeFields = false;
@@ -244,18 +311,19 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 			fileInfo.type = tiddlerType;
 			fileInfo.hasMetaFile = true;
 		}
-		if(options.extFilters) {
+		if(hasExtFilters) {
 			// Check for extension overrides
 			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
 				extFilters: options.extFilters,
-				wiki: options.wiki
+				wiki: options.wiki,
+				widget: getWidget()
 			});
 			if(metaExt) {
 				if(metaExt === ".tid") {
 					// Overriding to the .tid extension needs special handling
 					fileInfo.type = "application/x-tiddler";
 					fileInfo.hasMetaFile = false;
-				} else if (metaExt === ".json") {
+				} else if(metaExt === ".json") {
 					// Overriding to the .json extension needs special handling
 					fileInfo.type = "application/json";
 					fileInfo.hasMetaFile = false;
@@ -271,12 +339,15 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	}
 	// Take the file extension from the tiddler content type or metaExt
 	var contentTypeInfo = $tw.config.contentTypeInfo[fileInfo.type] || {extension: ""};
+	// Only build the widget for pathFilters if they can actually be evaluated
+	var isPinnedPath = options.fileInfo && options.fileInfo.pinFilepath && options.fileInfo.originalpath;
 	// Generate the filepath
 	fileInfo.filepath = $tw.utils.generateTiddlerFilepath(tiddler.fields.title,{
 		extension: metaExt || contentTypeInfo.extension,
 		directory: options.directory,
-		pathFilters: options.pathFilters,
+		pathFilters: hasPathFilters ? options.pathFilters : undefined,
 		wiki: options.wiki,
+		widget: (hasPathFilters && !isPinnedPath) ? getWidget() : widget,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
@@ -287,20 +358,14 @@ Generate the file extension for saving a tiddler
 Options include:
 	extFilters: optional array of filters to be used to generate the extention
 	wiki: optional wiki for evaluating the extFilters
+	widget: optional parent widget for evaluating the extFilters (defaults to a widget with the global macros imported)
 */
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
-	if(options.extFilters && options.wiki) { 
-		$tw.utils.each(options.extFilters,function(filter) {
-			if(!extension) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					extension = result[0];
-				}
-			}
-		});
+	if(options.extFilters && options.wiki) {
+		// Evaluate as a cascade so that currentTiddler and the global macros are available
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -312,6 +377,7 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	wiki: optional wiki for evaluating the pathFilters
+	widget: optional parent widget for evaluating the pathFilters (defaults to a widget with the global macros imported)
 	fileInfo: an existing fileInfo object to check against
 	fileInfo.overwrite: if true, turns off filename clash numbers (defaults to false)
 */
@@ -320,43 +386,59 @@ exports.generateTiddlerFilepath = function(title,options) {
 		extension = options.extension || "",
 		originalpath = (options.fileInfo && options.fileInfo.originalpath) ? options.fileInfo.originalpath : "",
 		overwrite = options.fileInfo && options.fileInfo.overwrite || false,
+		pinFilepath = !!(options.fileInfo && options.fileInfo.pinFilepath),
 		filepath;
+	// If the tiddler's filepath is pinned via tiddlywiki.files, the originalpath
+	// wins and the path filters are skipped entirely.
+	if(pinFilepath && originalpath) {
+		var pinnedExt = path.extname(originalpath);
+		filepath = originalpath.substring(0,originalpath.length - pinnedExt.length);
+	}
 	// Check if any of the pathFilters applies
-	if(options.pathFilters && options.wiki) {
-		$tw.utils.each(options.pathFilters,function(filter) {
-			if(!filepath) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					filepath = result[0];
-				}
-			}
-		});
+	if(!filepath && options.pathFilters && options.wiki) {
+		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	if(!filepath && !!originalpath) {
 		//Use the originalpath without the extension
 		var ext = path.extname(originalpath);
 		filepath = originalpath.substring(0,originalpath.length - ext.length);
+		// normalise "\" to "/" so the sanitiser keeps subdirectories
+		// (it strips "\", not "/") instead of flattening them.
+		filepath = filepath.split(path.sep).join("/");
 	} else if(!filepath) {
 		filepath = title;
 		// Remove any forward or backward slashes so we don't create directories
 		filepath = filepath.replace(/\/|\\/g,"_");
 	}
-	// Replace any Windows control codes
-	filepath = filepath.replace(/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i,"_$1_");
 	// Replace any leading spaces with the same number of underscores
-	filepath = filepath.replace(/^ +/,function (u) { return u.replace(/ /g, "_")});
+	filepath = filepath.replace(/^ +/,function (u) { return u.replace(/ /g, "_");});
 	//If the path does not start with "." or ".." && a path seperator, then
 	if(!/^\.{1,2}[/\\]/g.test(filepath)) {
 		// Don't let the filename start with any dots because such files are invisible on *nix
-		filepath = filepath.replace(/^\.+/g,function (u) { return u.replace(/\./g, "_")});
+		filepath = filepath.replace(/^\.+/g,function (u) { return u.replace(/\./g, "_");});
 	}
 	// Replace any Unicode control codes
 	filepath = filepath.replace(/[\x00-\x1f\x80-\x9f]/g,"_");
-	// Replace any characters that can't be used in cross-platform filenames
-	filepath = $tw.utils.transliterate(filepath.replace(/<|>|~|\:|\"|\||\?|\*|\^/g,"_"));
+	// Replace any characters that can't be used in cross-platform filenames.
+	if(!pinFilepath) {
+		filepath = $tw.utils.transliterate(filepath.replace(/<|>|~|\:|\"|\||\?|\*|\^|\\/g,"_"));
+	}
+	// Per segment (catches "sub/CON"), MUST be after transliterate which can create a
+	// reserved name. Reserved names are wrapped on every path incl pinned;
+	// trailing dots/spaces (Windows strips) fixed for generated names, not pinned.
+	filepath = filepath.split("/").map(function(segment) {
+		if(segment === "" || segment === "." || segment === "..") {
+			return segment;
+		}
+		segment = segment.replace(/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i,"_$1_");
+		if(!pinFilepath) {
+			segment = segment.replace(/[. ]+$/,function(u) { return u.replace(/[. ]/g,"_"); });
+		}
+		return segment;
+	}).join("/");
 	// Replace any dots or spaces at the end of the extension with the same number of underscores
-	extension = extension.replace(/[\. ]+$/, function (u) { return u.replace(/[\. ]/g, "_")});
+	extension = extension.replace(/[\. ]+$/, function (u) { return u.replace(/[\. ]/g, "_");});
 	// Truncate the extension if it is too long
 	if(extension.length > 32) {
 		extension = extension.substr(0,32);
@@ -382,9 +464,9 @@ exports.generateTiddlerFilepath = function(title,options) {
 	}
 	// Add a uniquifier if the file already exists (default)
 	var fullPath = path.resolve(directory, filepath + extension);
-	if (!overwrite) {
+	if(!overwrite) {
 		var oldPath = (options.fileInfo) ? options.fileInfo.filepath : undefined,
-		count = 0;
+			count = 0;
 		do {
 			fullPath = path.resolve(directory,filepath + (count ? "_" + count : "") + extension);
 			if(oldPath && oldPath == fullPath) break;
@@ -401,7 +483,7 @@ exports.generateTiddlerFilepath = function(title,options) {
 			writePath.indexOf(path.resolve(directory)) == 0 ||
 			writePath.indexOf(path.resolve($tw.boot.wikiPath)) == 0 ||
 			writePath.indexOf(path.resolve($tw.boot.wikiTiddlersPath,originalpath)) == 0 );
-		}
+	}
 	if(encode) {
 		writePath = path.resolve(directory,$tw.utils.encodeURIComponentExtended(fullPath));
 	}
@@ -521,12 +603,12 @@ Cleanup old files on disk, by comparing the options values:
 */
 exports.cleanupTiddlerFiles = function(options,callback) {
 	var adaptorInfo = options.adaptorInfo || {},
-	bootInfo = options.bootInfo || {},
-	title = options.title || "undefined";
+		bootInfo = options.bootInfo || {},
+		title = options.title || "undefined";
 	if(adaptorInfo.filepath && bootInfo.filepath && adaptorInfo.filepath !== bootInfo.filepath) {
 		$tw.utils.deleteTiddlerFile(adaptorInfo,function(err) {
 			if(err) {
-				if ((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "unlink") {
+				if((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "unlink") {
 					// Error deleting the previous file on disk, should fail gracefully
 					$tw.syncer.displayError("Server desynchronized. Error cleaning up previous file for tiddler: \""+title+"\"",err);
 					return callback(null,bootInfo);

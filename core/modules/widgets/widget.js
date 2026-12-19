@@ -189,7 +189,7 @@ Widget.prototype.getVariableInfo = function(name,options) {
 	}
 	return {
 		text: text,
-		resultList: [text]
+		resultList: text === undefined ? text : [text]
 	};
 };
 
@@ -220,7 +220,7 @@ Widget.prototype.resolveVariableParameters = function(formalParams,actualParams)
 		for(var m=0; m<actualParams.length; m++) {
 			if(typeof actualParams[m] !== "string" && actualParams[m].name === paramInfo.name) {
 				paramValue = actualParams[m].value;
-				paramMultiValue = actualParams[m].multiValue || [paramValue]
+				paramMultiValue = actualParams[m].multiValue || [paramValue];
 			}
 		}
 		// If not, use the next available anonymous macro call parameter
@@ -329,47 +329,45 @@ Widget.prototype.getStateQualifier = function(name) {
 /*
 Make a fake widget with specified variables, suitable for variable lookup in filters. Each variable can be a string or an array of strings
 */
-Widget.prototype.makeFakeWidgetWithVariables = function(variables) {
-	var self = this,
-		variables = variables || {};
+Widget.prototype.makeFakeWidgetWithVariables = function(vars) {
+	vars = vars || {};
+	const self = this;
+	let localVariables = null;
+
 	return {
-		getVariable: function(name,opts) {
-			if($tw.utils.hop(variables,name)) {
-				var value = variables[name];
-				if($tw.utils.isArray(value)) {
-					return value[0];
-				} else {
-					return value;
-				}
-			} else {
-				opts = opts || {};
-				opts.variables = $tw.utils.extend({},variables,opts.variables);
-				return self.getVariable(name,opts);
-			};
+		getVariableInfo(name, opts) {
+			if(Object.prototype.hasOwnProperty.call(vars, name)) {
+				const value = vars[name];
+				return Array.isArray(value)
+					? { text: value[0], resultList: value }
+					: { text: value, resultList: value === undefined ? value : [value] };
+			}
+			const nextOpts = Object.assign({}, opts, {
+				variables: Object.assign({}, vars, opts && opts.variables)
+			});
+			return self.getVariableInfo(name, nextOpts);
 		},
-		getVariableInfo: function(name,opts) {
-			if($tw.utils.hop(variables,name)) {
-				var value = variables[name];
-				if($tw.utils.isArray(value)) {
-					return {
-						text: value[0],
-						resultList: value
-					};
-				} else {
-					return {
-						text: value,
-						resultList: [value]
-					};
-				}
-			} else {
-				opts = opts || {};
-				opts.variables = $tw.utils.extend({},variables,opts.variables);
-				return self.getVariableInfo(name,opts);
-			};
+
+		getVariable(name, opts) {
+			return this.getVariableInfo(name, opts).text;
 		},
-		makeFakeWidgetWithVariables: self.makeFakeWidgetWithVariables,
+
 		resolveVariableParameters: self.resolveVariableParameters,
-		wiki: self.wiki
+		wiki: self.wiki,
+		makeFakeWidgetWithVariables: self.makeFakeWidgetWithVariables,
+
+		get variables() {
+			if(!localVariables) {
+				localVariables = {};
+				const keys = Object.keys(vars);
+				for(let i = 0; i < keys.length; i++) {
+					const key = keys[i];
+					localVariables[key] = { value: vars[key], enumerable: true, configurable: true };
+				}
+			}
+			// Merge parent vars via prototype-like delegation
+			return Object.create(self.variables || {}, localVariables);
+		}
 	};
 };
 
@@ -377,6 +375,7 @@ Widget.prototype.makeFakeWidgetWithVariables = function(variables) {
 Compute the current values of the attributes of the widget. Returns a hashmap of the names of the attributes that have changed.
 Options include:
 filterFn: only include attributes where filterFn(name) returns true
+asList: boolean if true returns results as an array instead of a single value
 */
 Widget.prototype.computeAttributes = function(options) {
 	options = options || {};
@@ -389,7 +388,7 @@ Widget.prototype.computeAttributes = function(options) {
 				return;
 			}
 		}
-		var value = self.computeAttribute(attribute),
+		var value = self.computeAttribute(attribute,options),
 			multiValue = null;
 		if($tw.utils.isArray(value)) {
 			multiValue = value;
@@ -456,9 +455,7 @@ Widget.prototype.computeAttribute = function(attribute,options) {
 	} else { // String attribute
 		value = attribute.value;
 		if(options.asList) {
-			if(value === undefined) {
-				value = [];
-			} else {
+			if(value !== undefined) {
 				value = [value];
 			}
 		}
@@ -612,9 +609,9 @@ Widget.prototype.makeChildWidget = function(parseTreeNode,options) {
 	var variableDefinitionName = "$" + parseTreeNode.type;
 	if(this.variables[variableDefinitionName]) {
 		var isOverrideable = function() {
-				// Widget is overrideable if its name contains a period, or if it is an existing JS widget and we're not in safe mode
-				return parseTreeNode.type.indexOf(".") !== -1 || (!!self.widgetClasses[parseTreeNode.type] && !$tw.safeMode);
-			};
+			// Widget is overrideable if its name contains a period, or if it is an existing JS widget and we're not in safe mode
+			return parseTreeNode.type.indexOf(".") !== -1 || (!!self.widgetClasses[parseTreeNode.type] && !$tw.safeMode);
+		};
 		if(!parseTreeNode.isNotRemappable && isOverrideable()) { 
 			var variableInfo = this.getVariableInfo(variableDefinitionName,{allowSelfAssigned: true});
 			if(variableInfo && variableInfo.srcVariable && variableInfo.srcVariable.value && variableInfo.srcVariable.isWidgetDefinition) {
@@ -743,7 +740,7 @@ Widget.prototype.dispatchEvent = function(event) {
 		$tw.utils.each(listeners,function(handler) {
 			var propagate;
 			if(typeof handler === "string") {
-				 // If handler is a string, call it as a method on the widget
+				// If handler is a string, call it as a method on the widget
 				propagate = self[handler].call(self,event);
 			} else {
 				// Otherwise call the function handler directly
@@ -786,7 +783,7 @@ Refresh all the children of a widget
 Widget.prototype.refreshChildren = function(changedTiddlers) {
 	var children = this.children,
 		refreshed = false;
-	for (var i = 0; i < children.length; i++) {
+	for(var i = 0; i < children.length; i++) {
 		refreshed = children[i].refresh(changedTiddlers) || refreshed;
 	}
 	return refreshed;
@@ -896,6 +893,34 @@ Widget.prototype.removeLocalDomNodes = function() {
 };
 
 /*
+Return the timestamp options for writes made by this widget. An explicit $timestamp attribute takes priority over the tv-timestamp variable: any attribute value other than "yes" suppresses timestamps, while the variable only does so when it is "no"
+*/
+Widget.prototype.getTimestampOptions = function() {
+	var attribute = this.getAttribute("$timestamp"),
+		suppress = attribute === undefined ? this.getVariable("tv-timestamp") === "no" : attribute !== "yes";
+	return {
+		suppressTimestamp: this.wiki.isTimestampDisabled() || suppress
+	};
+};
+
+/*
+Pass an explicit $timestamp attribute on to child widgets as the tv-timestamp variable. Must be called before making the child widgets
+*/
+Widget.prototype.setTimestampVariable = function() {
+	if(this.hasParseTreeNodeAttribute("$timestamp")) {
+		this.setVariable("tv-timestamp",this.getAttribute("$timestamp") === "yes" ? "yes" : "no");
+	}
+};
+
+Widget.prototype.getTimestampFields = function() {
+	var options = this.getTimestampOptions();
+	return {
+		creationFields: this.wiki.getCreationFields(options),
+		modificationFields: this.wiki.getModificationFields(options)
+	};
+};
+
+/*
 Invoke the action widgets that are descendents of the current widget.
 */
 Widget.prototype.invokeActions = function(triggeringWidget,event) {
@@ -935,7 +960,7 @@ Widget.prototype.invokeActionString = function(actions,triggeringWidget,event,va
 		widgetNode = this.wiki.makeWidget(parser,{
 			parentWidget: this,
 			document: this.document,
-			variables: variables
+			variables: $tw.utils.extend({},variables,{"tv-timestamp": this.getTimestampOptions().suppressTimestamp ? "no" : "yes"})
 		});
 	var container = this.document.createElement("div");
 	widgetNode.render(container,null);
@@ -983,6 +1008,39 @@ Widget.evaluateVariable  = function(widget,name,options) {
 		result = [widget.getVariable(name)];
 	}
 	return result;
+};
+
+/*
+Update the CSS classes of a DOM element
+domNode: element to update
+options: includes:
+	oldClassString: class string applied last time. These classes are removed and any other
+		classes on domNode are kept. If undefined or null all existing classes are replaced
+	newClassString: class string to apply. Defaults to the widget's "class" attribute
+	reservedClasses: string or array of class names to always include
+Returns newClassString (without the reserved classes) to be passed as oldClassString next time
+*/
+Widget.prototype.applyDomNodeClasses = function(domNode,options) {
+	const {
+		oldClassString,
+		newClassString = this.getAttribute("class",""),
+		reservedClasses = []
+	} = options || {};
+
+	if(!domNode || domNode.nodeType !== 1) {
+		return oldClassString || "";
+	}
+
+	const appliedClassString = newClassString || "",
+		split = (str) => (str || "").match(/\S+/g) || [],
+		replaceAll = oldClassString == null;
+	// Start from nothing when replacing, otherwise from what is on the node now
+	const classes = new Set(replaceAll ? [] : split(domNode.getAttribute("class")));
+	split(oldClassString).forEach((c) => classes.delete(c));
+	// reservedClasses may be a string or an array
+	split([appliedClassString].concat(reservedClasses).join(" ")).forEach((c) => classes.add(c));
+	domNode.setAttribute("class",[...classes].join(" "));
+	return appliedClassString;
 };
 
 exports.widget = Widget;

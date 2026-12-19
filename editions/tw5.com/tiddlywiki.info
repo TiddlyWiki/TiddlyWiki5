@@ -4,10 +4,13 @@
 		"tiddlywiki/browser-sniff",
 		"tiddlywiki/confetti",
 		"tiddlywiki/dynannotate",
-		"tiddlywiki/tour",
 		"tiddlywiki/internals",
 		"tiddlywiki/menubar",
-		"tiddlywiki/railroad"
+		"tiddlywiki/railroad",
+		"tiddlywiki/tour",
+		"tiddlywiki/dom-to-image",
+		"tiddlywiki/highlight",
+		"tiddlywiki/freelinks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

@@ -22,9 +22,12 @@ LinkedList.prototype.clear = function() {
 	this.next.set(null, null);
 	this.prev.set(null, null);
 	this.length = 0;
+	// Copy of the values while the list holds exactly one array linked by _linkAllIntoEmpty
+	this.snapshot = null;
 };
 
 LinkedList.prototype.remove = function(value) {
+	this.snapshot = null;
 	if($tw.utils.isArray(value)) {
 		for(var t=0; t<value.length; t++) {
 			_assertString(value[t]);
@@ -44,11 +47,16 @@ accepts a single array argument too, to be consistent with its other methods.
 */
 LinkedList.prototype.push = function(/* values */) {
 	var i, values = arguments;
+	this.snapshot = null;
 	if($tw.utils.isArray(values[0])) {
 		values = values[0];
 	}
 	for(i = 0; i < values.length; i++) {
 		_assertString(values[i]);
+	}
+	// Run prefixes push their whole output at once; with a duplicate the list is cleared and pushed value by value
+	if(this.length === 0 && $tw.utils.isArray(values) && _linkAllIntoEmpty(this,values)) {
+		return this.length;
 	}
 	for(i = 0; i < values.length; i++) {
 		_linkToEnd(this,values[i]);
@@ -58,9 +66,13 @@ LinkedList.prototype.push = function(/* values */) {
 
 LinkedList.prototype.pushTop = function(value) {
 	var t;
+	this.snapshot = null;
 	if($tw.utils.isArray(value)) {
-		for (t=0; t<value.length; t++) {
+		for(t=0; t<value.length; t++) {
 			_assertString(value[t]);
+		}
+		if(this.length === 0 && _linkAllIntoEmpty(this,value)) {
+			return;
 		}
 		for(t=0; t<value.length; t++) {
 			_removeOne(this,value[t]);
@@ -76,6 +88,14 @@ LinkedList.prototype.pushTop = function(value) {
 };
 
 LinkedList.prototype.each = function(callback) {
+	// A list linked in one pass has no duplicates, so the snapshot is its order; changes made by the callback are not seen
+	var values = this.snapshot;
+	if(values) {
+		for(var t=0; t<values.length; t++) {
+			callback(values[t]);
+		}
+		return;
+	}
 	var visits = Object.create(null),
 		value = this.next.get(null);
 	while(value !== null) {
@@ -92,6 +112,9 @@ LinkedList.prototype.each = function(callback) {
 };
 
 LinkedList.prototype.toArray = function() {
+	if(this.snapshot) {
+		return this.snapshot.slice();
+	}
 	var output = new Array(this.length),
 		index = 0;
 	this.each(function(value) { output[index++] = value; });
@@ -183,6 +206,28 @@ function _linkToEnd(list,value) {
 	}
 	list.length += 1;
 };
+
+// Links an array into an empty list in one pass, as filter results usually arrive, and keeps a copy for toArray and each; returns false on a duplicate, after clearing the list
+function _linkAllIntoEmpty(list,values) {
+	var next = list.next,
+		prev = list.prev,
+		last = null;
+	for(var i=0; i<values.length; i++) {
+		var value = values[i];
+		if(next.get(value) !== undefined) {
+			list.clear();
+			return false;
+		}
+		next.set(value,null);
+		prev.set(value,last);
+		next.set(last,value);
+		last = value;
+	}
+	prev.set(null,last);
+	list.length = values.length;
+	list.snapshot = values.slice();
+	return true;
+}
 
 function _assertString(value) {
 	if(typeof value !== "string") {

@@ -24,7 +24,6 @@ KeyboardWidget.prototype = new Widget();
 Render this widget into the DOM
 */
 KeyboardWidget.prototype.render = function(parent,nextSibling) {
-	var self = this;
 	// Remember parent
 	this.parentDomNode = parent;
 	// Compute attributes and execute state
@@ -50,7 +49,7 @@ KeyboardWidget.prototype.render = function(parent,nextSibling) {
 };
 
 KeyboardWidget.prototype.handleChangeEvent = function(event) {
-	if ($tw.keyboardManager.handleKeydownEvent(event, {onlyPriority: true})) {
+	if($tw.keyboardManager.handleKeydownEvent(event, {onlyPriority: true})) {
 		return true;
 	}
 
@@ -59,10 +58,10 @@ KeyboardWidget.prototype.handleChangeEvent = function(event) {
 		var handled = this.invokeActions(this,event);
 		if(this.actions) {
 			var variables = {
-					"event-key": event.key,
-					"event-code": event.code,
-					"modifier": $tw.keyboardManager.getEventModifierKeyDescriptor(event)
-				};
+				"event-key": event.key,
+				"event-code": event.code,
+				"modifier": $tw.keyboardManager.getEventModifierKeyDescriptor(event)
+			};
 			if(keyInfo.keyDescriptor) {
 				variables["event-key-descriptor"] = keyInfo.keyDescriptor;
 			}
@@ -76,7 +75,7 @@ KeyboardWidget.prototype.handleChangeEvent = function(event) {
 		return true;
 	}
 	return false;
-}
+};
 
 KeyboardWidget.prototype.dispatchMessage = function(event) {
 	this.dispatchEvent({type: this.message, param: this.param, tiddlerTitle: this.getVariable("currentTiddler")});
@@ -103,14 +102,16 @@ KeyboardWidget.prototype.execute = function() {
 			});
 		}	
 	}
+	this.setTimestampVariable();
 	// Make child widgets
 	this.makeChildWidgets();
 };
 
 KeyboardWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-keyboard");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-keyboard"
+	});
 };
 
 /*
@@ -118,7 +119,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 KeyboardWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag) {
+	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag || changedAttributes["$timestamp"]) {
 		this.refreshSelf();
 		return true;
 	} else if(changedAttributes["class"]) {

@@ -248,12 +248,12 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 				listContents[oldPos] = value;
 				hasChanged = true;
 			} else {
-				listContents.splice(oldPos, 1)
+				listContents.splice(oldPos, 1);
 				hasChanged = true;
 			}
 		} else {
 			// both were present: just remove the old one, leave new alone
-			listContents.splice(oldPos, 1)
+			listContents.splice(oldPos, 1);
 			hasChanged = true;
 		}
 		if(this.checkboxListField) {
@@ -262,13 +262,15 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 		// The listIndex case will be handled in the if(hasChanged) block below
 	}
 	if(hasChanged) {
+		var options = this.getTimestampOptions();
 		if(this.checkboxIndex) {
-			this.wiki.setText(this.checkboxTitle,"",this.checkboxIndex,value);
+			this.wiki.setText(this.checkboxTitle,"",this.checkboxIndex,value,options);
 		} else if(this.checkboxListIndex) {
 			var listIndexValue = (listContents && listContents.length) ? $tw.utils.stringifyList(listContents) : undefined;
-			this.wiki.setText(this.checkboxTitle,"",this.checkboxListIndex,listIndexValue);
+			this.wiki.setText(this.checkboxTitle,"",this.checkboxListIndex,listIndexValue,options);
 		} else {
-			this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getCreationFields(),fallbackFields,tiddler,newFields,this.wiki.getModificationFields()));
+			const {creationFields, modificationFields} = this.getTimestampFields();
+			this.wiki.addTiddler(new $tw.Tiddler(creationFields,fallbackFields,tiddler,newFields,modificationFields));
 		}
 	}
 	// Trigger actions
@@ -306,6 +308,7 @@ CheckboxWidget.prototype.execute = function() {
 	this.checkboxInvertTag = this.getAttribute("invertTag","");
 	this.isDisabled = this.getAttribute("disabled","no");
 	this.tabIndex = this.getAttribute();
+	this.setTimestampVariable();
 	// Make the child widgets
 	this.makeChildWidgets();
 };
@@ -315,7 +318,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.tiddler || changedAttributes.tag || changedAttributes.invertTag || changedAttributes.field || changedAttributes.index || changedAttributes.listField || changedAttributes.listIndex || changedAttributes.filter || changedAttributes.checked || changedAttributes.unchecked || changedAttributes["default"] || changedAttributes.indeterminate || changedAttributes["class"] || changedAttributes.disabled || changedAttributes.tabindex) {
+	if(changedAttributes.tiddler || changedAttributes.tag || changedAttributes.invertTag || changedAttributes.field || changedAttributes.index || changedAttributes.listField || changedAttributes.listIndex || changedAttributes.filter || changedAttributes.checked || changedAttributes.unchecked || changedAttributes["default"] || changedAttributes.indeterminate || changedAttributes["class"] || changedAttributes.disabled || changedAttributes.tabindex || changedAttributes["$timestamp"]) {
 		this.refreshSelf();
 		return true;
 	} else {
@@ -323,7 +326,7 @@ CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 		if(changedTiddlers[this.checkboxTitle]) {
 			var isChecked = this.getValue();
 			this.inputDomNode.checked = !!isChecked;
-			this.inputDomNode.indeterminate = (isChecked === undefined);
+			this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
 			refreshed = true;
 			if(isChecked) {
 				$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");

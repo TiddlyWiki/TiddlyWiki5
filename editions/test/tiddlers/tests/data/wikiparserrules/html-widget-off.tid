@@ -1,0 +1,74 @@
+title: WikiParserRules/html-widget-off
+description: html/widget switched off by config
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/html/widget
+
+disable
++
+title: $:/config/WikiParserRules/Inline/html/widget
+
+disable
++
+title: Output
+
+{{Inline}}
+
+{{Reversed}}
+
+{{Block}}
+
+{{OnlyElementPragma}}
+
+{{OnlyWidgetPragma}}
+
+{{OnlyHtmlPragma}}
+
+{{ExceptElementPragma}}
+
+{{NoPragma}}
++
+title: Inline
+
+<span>element</span> <$text text="widget"/>
++
+title: Reversed
+
+<$text text="widget"/> <span>element</span>
++
+title: Block
+
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: OnlyElementPragma
+
+\rules only html/element
+<span>element</span> <$text text="widget"/>
++
+title: OnlyWidgetPragma
+
+\rules only html/widget
+<span>element</span> <$text text="widget"/>
++
+title: OnlyHtmlPragma
+
+\rules only html
+<span>element</span> <$text text="widget"/>
++
+title: ExceptElementPragma
+
+\rules except html/element
+<span>element</span> <$text text="widget"/>
++
+title: NoPragma
+
+<span>element</span> <$text text="widget"/>
++
+title: ExpectedResult
+
+<p><span>element</span> &lt;$text text="widget"/&gt;</p><p>&lt;$text text="widget"/&gt; <span>element</span></p><div><p>&lt;$text text="widget"/&gt;</p></div><p><span>element</span> &lt;$text text="widget"/&gt;</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p><span>element</span> &lt;$text text="widget"/&gt;</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p><span>element</span> &lt;$text text="widget"/&gt;</p>

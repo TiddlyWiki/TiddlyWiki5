@@ -35,7 +35,7 @@ ListWidget.prototype.initialise = function(parseTreeNode,options) {
 	// Now look for <$list-template> and <$list-empty> widgets as immediate child widgets
 	// This is safe to do during initialization because parse trees never change after creation
 	this.findExplicitTemplates();
-}
+};
 
 /*
 Render this widget into the DOM
@@ -109,7 +109,8 @@ ListWidget.prototype.findExplicitTemplates = function() {
 		var foundInlineTemplate = false;
 		$tw.utils.each(childNodes,function(node) {
 			if(node.type === "list-template") {
-				self.explicitListTemplate = node.children;
+				// Self-closing <$list-template/> has children === undefined; treat as empty
+				self.explicitListTemplate = node.children || [];
 			} else if(node.type === "list-empty") {
 				self.explicitEmptyTemplate = node.children;
 			} else if(node.type === "list-join") {
@@ -124,7 +125,7 @@ ListWidget.prototype.findExplicitTemplates = function() {
 		return foundInlineTemplate;
 	};
 	this.hasTemplateInBody = searchChildren(this.parseTreeNode.children);
-}
+};
 
 ListWidget.prototype.getTiddlerList = function() {
 	var limit = $tw.utils.getInt(this.getAttribute("limit",""),undefined);
@@ -166,7 +167,7 @@ ListWidget.prototype.makeJoinTemplate = function() {
 	var parser,
 		join = this.getAttribute("join","");
 	if(join) {
-		parser = this.wiki.parseText("text/vnd.tiddlywiki",join,{parseAsInline:true})
+		parser = this.wiki.parseText("text/vnd.tiddlywiki",join,{parseAsInline:true});
 		if(parser) {
 			return parser.tree;
 		} else {
@@ -203,7 +204,8 @@ ListWidget.prototype.makeItemTemplate = function(title,index) {
 				templateTree = this.parseTreeNode.children;
 			}
 		}
-		if(!templateTree || templateTree.length === 0) {
+		// Only use the default link template when no explicit <$list-template> was declared
+		if((!templateTree || templateTree.length === 0) && !this.explicitListTemplate) {
 			// Default template is a link to the title
 			templateTree = [{type: "element", tag: this.parseTreeNode.isBlock ? "div" : "span", children: [{type: "link", attributes: {to: {type: "string", value: title}}, children: [
 				{type: "text", text: title}
@@ -339,9 +341,9 @@ ListWidget.prototype.handleListChanges = function(changedTiddlers) {
 			var mustRecreateLastItem = false;
 			if(this.join && this.join.length) {
 				if(this.children.length !== this.list.length) {
-						mustRecreateLastItem = true;
+					mustRecreateLastItem = true;
 				} else if(prevList[prevList.length-1] !== this.list[this.list.length-1]) {
-						mustRecreateLastItem = true;
+					mustRecreateLastItem = true;
 				}
 			}
 			var isLast = false, wasLast = false;
@@ -472,7 +474,7 @@ ListItemWidget.prototype.execute = function() {
 		children = children.slice(0);
 		$tw.utils.each(join,function(joinNode) {
 			children.push(joinNode);
-		})
+		});
 	}
 	// Construct the child widgets
 	this.makeChildWidgets(children);
@@ -495,8 +497,8 @@ var ListTemplateWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 ListTemplateWidget.prototype = new Widget();
-ListTemplateWidget.prototype.render = function() {}
-ListTemplateWidget.prototype.refresh = function() { return false; }
+ListTemplateWidget.prototype.render = function() {};
+ListTemplateWidget.prototype.refresh = function() { return false; };
 
 exports["list-template"] = ListTemplateWidget;
 
@@ -505,8 +507,8 @@ var ListEmptyWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 ListEmptyWidget.prototype = new Widget();
-ListEmptyWidget.prototype.render = function() {}
-ListEmptyWidget.prototype.refresh = function() { return false; }
+ListEmptyWidget.prototype.render = function() {};
+ListEmptyWidget.prototype.refresh = function() { return false; };
 
 exports["list-empty"] = ListEmptyWidget;
 
@@ -515,7 +517,7 @@ var ListJoinWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 ListJoinWidget.prototype = new Widget();
-ListJoinWidget.prototype.render = function() {}
-ListJoinWidget.prototype.refresh = function() { return false; }
+ListJoinWidget.prototype.render = function() {};
+ListJoinWidget.prototype.refresh = function() { return false; };
 
 exports["list-join"] = ListJoinWidget;
