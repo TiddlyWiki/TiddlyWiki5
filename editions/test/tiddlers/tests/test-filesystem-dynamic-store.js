@@ -90,6 +90,45 @@ if($tw.node) {
 			});
 		});
 
+		it("keeps the raw JSON plugin payload when metadata defines the tiddler", function() {
+			var filename = path.join(storeDir,"bundle.json"),
+				text = '{"tiddlers":{"Example":{"text":"Body"}}}\n';
+			fs.writeFileSync(filename,text);
+			fs.writeFileSync(filename + ".meta","title: Bundle\nplugin-type: plugin\n");
+			var loaded = $tw.loadTiddlersFromFileSpecification(storeDir,"bundle.json",true,{},true,".",storeDir);
+			expect(loaded.tiddlers.length).toBe(1);
+			expect(loaded.tiddlers[0].title).toBe("Bundle");
+			expect(loaded.tiddlers[0].text).toBe(text);
+			expect(loaded.tiddlers[0]["plugin-type"]).toBe("plugin");
+		});
+
+		it("watches read-only stores but never overwrites or removes their files",function(done) {
+			var filename = path.join(storeDir,"source.tid"),
+				text = "title: Source\ntype: text/x-markdown\n\nExternal";
+			fs.writeFileSync(filename,text);
+			$tw.boot.dynamicStores = [];
+			var files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{directories:[{
+				path:"content",isTiddlerFile:true,isEditableFile:false,dynamicStore:{watch:false,saveFilter:"[all[tiddlers]]"}
+			}]}), store = $tw.boot.dynamicStores[0];
+			expect(files[0].isEditableFile).toBe(false);
+			expect(files[0].filepath).toBe(filename);
+			adaptor.processFileEvent(store,filename,"add");
+			expect($tw.boot.files.Source.isEditableFile).toBe(false);
+			adaptor.deleteTiddler("Source",function(err) {
+				expect(err).toBeFalsy();
+				expect(fs.readFileSync(filename,"utf8")).toBe(text);
+				adaptor.processFileEvent(store,filename,"add");
+				var oldInfo = $tw.boot.files.Source;
+				wiki.addTiddler({title:"Source",text:"Local"});
+				adaptor.saveTiddler(wiki.getTiddler("Source"),function(error) {
+					expect(error).toBeFalsy();
+					expect(path.dirname($tw.boot.files.Source.filepath)).toBe(wikiTiddlers);
+					expect(fs.readFileSync(filename,"utf8")).toBe(text);
+					done();
+				},{tiddlerInfo:{adaptorInfo:oldInfo}});
+			});
+		});
+
 		it("routes saves for matching tiddlers into the dynamic store directory", function(done) {
 			wiki.addTiddler(new $tw.Tiddler({title: "note1", type: "text/x-markdown", text: "hello"}));
 			var tiddler = wiki.getTiddler("note1");
@@ -581,6 +620,64 @@ if($tw.node) {
 				expect(updates.modifications).toContain("atomic");
 				expect(updates.deletions).not.toContain("atomic");
 				done();
+			});
+		});
+
+		it("keeps an unchanged tiddler mapped after a move across stores in either event order", function() {
+			var firstStore = $tw.boot.dynamicStores[0],
+				secondStoreDirectory = path.join(tmpRoot,"second-store"),
+				secondStore = {
+					id: secondStoreDirectory,
+					directory: secondStoreDirectory,
+					saveFilter: "",
+					watch: false,
+					filesRegExp: ".*\\.tid$",
+					isTiddlerFile: true,
+					fields: {}
+				};
+			fs.mkdirSync(secondStoreDirectory);
+			$tw.boot.dynamicStores.push(secondStore);
+			["unlink-first","add-first"].forEach(function(eventOrder) {
+				var title = "moved-" + eventOrder,
+					oldPath = path.join(storeDir,title + ".tid"),
+					newPath = path.join(secondStoreDirectory,title + ".tid"),
+					fileText = "title: " + title + "\ntype: text/x-markdown\n\nUnchanged\n";
+				fs.writeFileSync(oldPath,fileText);
+				adaptor.setTiddlerFileInfo(title,{
+					filepath: oldPath,
+					type: "application/x-tiddler",
+					hasMetaFile: false,
+					isEditableFile: true,
+					dynamicStoreId: firstStore.id
+				});
+				wiki.addTiddler(new $tw.Tiddler({title: title,type: "text/x-markdown",text: "Unchanged\n"}));
+				if(eventOrder === "unlink-first") {
+					fs.unlinkSync(oldPath);
+					adaptor.processFileEvent(firstStore,oldPath,"unlink");
+					fs.writeFileSync(newPath,fileText);
+					adaptor.processFileEvent(secondStore,newPath,"add");
+				} else {
+					fs.writeFileSync(newPath,fileText);
+					adaptor.processFileEvent(secondStore,newPath,"add");
+					fs.unlinkSync(oldPath);
+					adaptor.processFileEvent(firstStore,oldPath,"unlink");
+				}
+				// A duplicate notification for the old path must not disturb the new mapping.
+				adaptor.processFileEvent(firstStore,oldPath,"unlink");
+				adaptor.getUpdatedTiddlers({},function(err,updates) {
+					expect(err).toBeFalsy();
+					expect(updates.modifications).not.toContain(title);
+					expect(updates.deletions).not.toContain(title);
+				});
+				expect($tw.boot.files[title].filepath).toBe(newPath);
+				// A real deletion of the new path must still queue a deletion.
+				fs.unlinkSync(newPath);
+				adaptor.processFileEvent(secondStore,newPath,"unlink");
+				adaptor.getUpdatedTiddlers({},function(err,updates) {
+					expect(err).toBeFalsy();
+					expect(updates.deletions).toContain(title);
+				});
+				expect($tw.boot.files[title]).toBeUndefined();
 			});
 		});
 	});

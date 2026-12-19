@@ -222,7 +222,7 @@ FileSystemAdaptor.prototype.loadDynamicStoreFile = function(store,filepath,fallb
 		filename,
 		store.isTiddlerFile,
 		fields,
-		true,
+		store.isEditableFile !== false,
 		".",
 		store.id
 	);
@@ -248,9 +248,42 @@ FileSystemAdaptor.prototype.isPathWithin = function(basePath,filepath) {
 	return relativePath !== ".." && relativePath.indexOf(".." + path.sep) !== 0 && !path.isAbsolute(relativePath);
 };
 
+FileSystemAdaptor.prototype.isReadOnlyStore = function(store) {
+	return !!store && store.isEditableFile === false;
+};
+
+FileSystemAdaptor.prototype.isReadOnlyPath = function(filepath) {
+	if(!filepath) {
+		return false;
+	}
+	var stores = this.boot.dynamicStores || [];
+	for(var i=0; i<stores.length; i++) {
+		if(this.isReadOnlyStore(stores[i]) && this.isPathWithin(stores[i].directory,filepath)) {
+			return true;
+		}
+	}
+	return false;
+};
+
+FileSystemAdaptor.prototype.isReadOnlyFileInfo = function(fileInfo) {
+	if(!fileInfo) {
+		return false;
+	}
+	if(fileInfo.dynamicStoreId) {
+		var store = this.getDynamicStoreById(fileInfo.dynamicStoreId);
+		if(this.isReadOnlyStore(store) || fileInfo.isEditableFile === false) {
+			return true;
+		}
+	}
+	return this.isReadOnlyPath(fileInfo.filepath);
+};
+
 FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInfo,newFileInfo,callback) {
 	var self = this,
 		canonicalUri = tiddler.fields._canonical_uri;
+	if(this.isReadOnlyFileInfo(oldFileInfo) || this.isReadOnlyFileInfo(newFileInfo)) {
+		return callback();
+	}
 	if(typeof canonicalUri !== "string" || !canonicalUri || /^[a-z][a-z0-9+.-]*:\/\//i.test(canonicalUri)) {
 		return callback();
 	}
@@ -274,7 +307,8 @@ FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInf
 	}
 	var sourcePath = path.resolve(oldLocation.basePath,normalisedUri),
 		targetPath = path.resolve(newLocation.basePath,normalisedUri);
-	if(!this.isPathWithin(oldLocation.basePath,sourcePath) || !this.isPathWithin(newLocation.basePath,targetPath) || !fs.existsSync(sourcePath)) {
+	if(this.isReadOnlyPath(sourcePath) || this.isReadOnlyPath(targetPath) ||
+			!this.isPathWithin(oldLocation.basePath,sourcePath) || !this.isPathWithin(newLocation.basePath,targetPath) || !fs.existsSync(sourcePath)) {
 		return callback();
 	}
 	if(fs.existsSync(targetPath)) {
@@ -308,7 +342,8 @@ FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInf
 /*
 Find the dynamic store (if any) that a tiddler should be saved into.
 Precedence: an existing boot.files entry wins unless its store opts into
-reselectOnSave; otherwise the first matching saveFilter wins.
+reselectOnSave; otherwise the first matching saveFilter wins. Read-only
+stores are skipped so saves fall through to a writable store or the default.
 */
 FileSystemAdaptor.prototype.findDynamicStoreForTiddler = function(tiddler) {
 	var stores = this.boot.dynamicStores || [];
@@ -325,13 +360,13 @@ FileSystemAdaptor.prototype.findDynamicStoreForTiddler = function(tiddler) {
 				break;
 			}
 		}
-		if(existingStore && !existingStore.reselectOnSave) {
+		if(existingStore && !this.isReadOnlyStore(existingStore) && !existingStore.reselectOnSave) {
 			return existingStore;
 		}
 	}
 	for(var j=0; j<stores.length; j++) {
 		var store = stores[j];
-		if(store.saveFilter) {
+		if(!this.isReadOnlyStore(store) && store.saveFilter) {
 			var source = this.wiki.makeTiddlerIterator([title]),
 				result = this.wiki.filterTiddlers(store.saveFilter,null,source);
 			if(result.indexOf(title) !== -1) {
@@ -352,7 +387,8 @@ FileSystemAdaptor.prototype.getTiddlerFileInfo = function(tiddler,callback) {
 	var title = tiddler.fields.title, newInfo, pathFilters, extFilters,
 		fileInfo = this.boot.files[title],
 		store = this.findDynamicStoreForTiddler(tiddler),
-		directory = store ? store.directory : this.boot.wikiTiddlersPath;
+		directory = store ? store.directory : this.boot.wikiTiddlersPath,
+		reuseFileInfo = fileInfo && !this.isReadOnlyFileInfo(fileInfo) ? fileInfo : null;
 	if(this.wiki.tiddlerExists("$:/config/FileSystemPaths")) {
 		pathFilters = this.wiki.getTiddlerText("$:/config/FileSystemPaths","").split("\n");
 	}
@@ -364,8 +400,11 @@ FileSystemAdaptor.prototype.getTiddlerFileInfo = function(tiddler,callback) {
 		pathFilters: pathFilters,
 		extFilters: extFilters,
 		wiki: this.wiki,
-		fileInfo: fileInfo
+		fileInfo: reuseFileInfo
 	});
+	if(this.isReadOnlyPath(newInfo.filepath)) {
+		return callback(new Error("Cannot save into a read-only dynamic store"));
+	}
 	if(store) {
 		newInfo.dynamicStoreId = store.id;
 	}
@@ -407,8 +446,12 @@ FileSystemAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 			self.setTiddlerFileInfo(tiddler.fields.title,fileInfo);
 			self.moveExternalAttachment(tiddler,oldFileInfo,fileInfo,function() {
 				// Cleanup duplicates if the file moved or changed extensions
+				var previousFileInfo = syncerInfo.adaptorInfo || {};
+				if(self.isReadOnlyFileInfo(previousFileInfo)) {
+					previousFileInfo = {};
+				}
 				var cleanupOptions = {
-					adaptorInfo: syncerInfo.adaptorInfo || {},
+					adaptorInfo: previousFileInfo,
 					bootInfo: fileInfo || {},
 					title: tiddler.fields.title
 				};
@@ -525,6 +568,10 @@ FileSystemAdaptor.prototype.deleteTiddler = function(title,callback,options) {
 	var self = this,
 		fileInfo = this.boot.files[title];
 	if(fileInfo) {
+		if(this.isReadOnlyFileInfo(fileInfo)) {
+			this.removeTiddlerFileInfo(title);
+			return callback(null,null);
+		}
 		$tw.utils.deleteTiddlerFile(fileInfo,function(err,fileInfo) {
 			if(err) {
 				if((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "unlink") {
@@ -858,15 +905,15 @@ FileSystemAdaptor.prototype.processFileEvent = function(store,filepath,eventType
 			filepath: loaded.filepath,
 			type: loaded.type,
 			hasMetaFile: loaded.hasMetaFile,
-			isEditableFile: true,
+			isEditableFile: store.isEditableFile !== false,
 			dynamicStoreId: store.id
 		});
+		delete self.deletions[title];
 		// Diff against the current wiki tiddler to suppress self-write echoes
 		if(currentTiddler && self.tiddlerFieldsEqual(currentTiddler.fields,fields)) {
 			return;
 		}
 		self.modifications[title] = true;
-		delete self.deletions[title];
 		self.notifyWatcherChange(operation,store,filepath,title,fields);
 	});
 	// Handle tiddlers that were previously in this file but have now disappeared

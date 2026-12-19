@@ -1986,7 +1986,10 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 		text = fs.readFileSync(pathname,typeInfo.encoding || "utf8");
 	}
 
-	if(isTiddlerFile) {
+	if(isTiddlerFile && hasMetaFile && type === "application/json" && !fileTooLarge) {
+		// A sidecar describes one JSON document, not a collection of tiddlers.
+		fileTiddlers = [{text: text,type: type}];
+	} else if(isTiddlerFile) {
 		fileTiddlers = $tw.wiki.deserializeTiddlers(fileTooLarge ? ".txt" : path.extname(pathname),text,metadata) || [];
 	} else {
 		fileTiddlers =  [$tw.utils.extend({text: text},metadata)];
@@ -2040,8 +2043,8 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 			}
 		});
 	});
-	if(isEditableFile) {
-		return {filepath: pathname,type: type,hasMetaFile: hasMetaFile && !isTiddlerFile,isEditableFile: true,dynamicStoreId: dynamicStoreId,tiddlers: fileTiddlers};
+	if(isEditableFile || dynamicStoreId) {
+		return {filepath: pathname,type: type,hasMetaFile: hasMetaFile && (!isTiddlerFile || type === "application/json"),isEditableFile: !!isEditableFile,dynamicStoreId: dynamicStoreId,tiddlers: fileTiddlers};
 	}
 	return {dynamicStoreId: dynamicStoreId,tiddlers: fileTiddlers};
 };
@@ -2147,6 +2150,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 							filesRegExp: dirSpec.filesRegExp || "^.*$",
 							searchSubdirectories: !!dirSpec.searchSubdirectories,
 							isTiddlerFile: !!dirSpec.isTiddlerFile,
+							isEditableFile: dirSpec.isEditableFile !== false,
 							fields: dirSpec.fields || {}
 						});
 					}
@@ -2162,6 +2166,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 					}
 				}
 				var followSymlinks = !(dirSpec.dynamicStore && dirSpec.dynamicStore.followSymlinks === false),
+					isEditableFile = dirSpec.dynamicStore ? dirSpec.isEditableFile !== false : dirSpec.isEditableFile,
 					files = getAllFiles(dirPath,dirSpec.searchSubdirectories,undefined,dirPath,ignoredPathRegExp,followSymlinks),
 					fileRegExp = new RegExp(dirSpec.filesRegExp || "^.*$"),
 					metaRegExp = /^.*\.meta$/;
@@ -2170,7 +2175,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 					filename = path.basename(thisPath);
 					if(filename !== "tiddlywiki.files" && !metaRegExp.test(filename) && fileRegExp.test(filename)) {
 						dirSpec.fields = dirSpec.fields || {};
-						tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,thisPath,dirSpec.isTiddlerFile,dirSpec.fields,dirSpec.isEditableFile || !!dirSpec.dynamicStore,dirSpec.path,dynamicStoreId));
+						tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,thisPath,dirSpec.isTiddlerFile,dirSpec.fields,isEditableFile,dirSpec.path,dynamicStoreId));
 					}
 				}
 			} else {
@@ -2394,7 +2399,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 					filepath: tiddlerFile.filepath,
 					type: tiddlerFile.type,
 					hasMetaFile: tiddlerFile.hasMetaFile,
-					isEditableFile: config["retain-original-tiddler-path"] || tiddlerFile.isEditableFile || tiddlerFile.filepath.indexOf($tw.boot.wikiTiddlersPath) !== 0,
+					isEditableFile: tiddlerFile.isEditableFile === false ? false : (config["retain-original-tiddler-path"] || tiddlerFile.isEditableFile || tiddlerFile.filepath.indexOf($tw.boot.wikiTiddlersPath) !== 0),
 					dynamicStoreId: tiddlerFile.dynamicStoreId || null
 				};
 			});
@@ -2536,7 +2541,7 @@ $tw.boot.initStartup = function(options) {
 	if(!$tw.boot.tasks.readBrowserTiddlers) {
 		// For writable tiddler files, a hashmap of title to {filepath:,type:,hasMetaFile:}
 		$tw.boot.files = Object.create(null);
-		// Array of {id, directory, saveFilter, watch, debounce} registered via tiddlywiki.files dynamicStore directives
+		// Array of {id, directory, isEditableFile, saveFilter, watch, debounce} registered via tiddlywiki.files dynamicStore directives
 		$tw.boot.dynamicStores = [];
 		// System paths and filenames
 		$tw.boot.bootPath = options.bootPath || path.dirname(module.filename);
