@@ -2326,7 +2326,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	options = options || {};
 	var parentPaths = options.parentPaths || [],
 		wikiInfoPath = path.resolve(wikiPath,$tw.config.wikiInfo),
-		wikiInfo = options.wikiInfo,
+		wikiInfo = options.wikiInfo && $tw.utils.extend({},options.wikiInfo),
 		pluginFields;
 	// Use options.wikiInfo when provided; otherwise load tiddlywiki.info from disk
 	if(!wikiInfo) {

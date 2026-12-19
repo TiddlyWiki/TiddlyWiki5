@@ -14,6 +14,24 @@ if($tw.node) {
 		path = require("path");
 
 	describe("$tw.loadWikiTiddlers in-memory configuration",function() {
+		it("merges included builds without changing a reusable wikiInfo object",function() {
+			var wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-include-")),
+				parent = path.join(wikiPath,"parent"),
+				config = Object.freeze({includeWikis:["parent"],build:{local:["--version"]}});
+			try {
+				fs.mkdirSync(parent);
+				fs.writeFileSync(path.join(parent,"tiddlywiki.info"),JSON.stringify({build:{shared:["--help"]}}));
+				for(var i=0; i<2; i++) {
+					var loaded = $tw.loadWikiTiddlers(wikiPath,{wikiInfo:config});
+					expect(loaded.build.shared).toEqual(["--help"]);
+					expect(loaded.build.local).toEqual(["--version"]);
+					expect(config.build.shared).toBeUndefined();
+				}
+			} finally {
+				fs.rmSync(wikiPath,{recursive:true,force:true});
+			}
+		});
+
 		it("loads a flat wiki using in-memory wikiInfo and filesInfo",function() {
 			var wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
 				title = "InjectedFlatWikiNote",
