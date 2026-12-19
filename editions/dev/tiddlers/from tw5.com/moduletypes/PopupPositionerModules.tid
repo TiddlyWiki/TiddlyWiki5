@@ -53,6 +53,22 @@ stop();
 
 Pass a mounted `floating` element and either a `reference` with `getBoundingClientRect()` in the same viewport or a stored popup rectangle. The former is remeasured on each update. A transform animation alone does not trigger an update. `modifiers` takes objects rather than module names. The reveal widget also passes itself as `options.widget`.
 
+! Calculate a position without applying it
+
+To draw a popup yourself, set the mounted element's positioning mode before measuring it:
+
+```js
+floating.style.position = "absolute";
+const geometry = $tw.utils.measurePopupGeometry(floating,reference,0);
+const result = $tw.utils.computePopupPosition(geometry,["below","above"],floating.offsetWidth,floating.offsetHeight);
+```
+
+`measurePopupGeometry(floating,reference,padding)` returns `anchor` (left, top, width, height) and `bounds` (left, top, right, bottom) in the floating element's offset-parent coordinates, plus `rtl`. Padding insets each edge of the available bounds by 5 pixels by default. The example passes 0 to use the full area.
+
+`computePopupPosition(geometry,candidates,width,height)` needs no DOM and leaves its inputs unchanged. Pass a non-empty array of directions in preference order. The popup slides along the trigger edge before trying the next direction. If none fits, the least overflow wins, with ties favouring the first match.
+
+The result contains `left`, `top`, `position`, the available `width` and `height` (not the popup dimensions), and `overflow` (the sum of the horizontal and vertical shortfalls in pixels).
+
 ! Replace automatic placement
 
 For a completely different strategy, export a function instead of an object. Its name is the value of `clamp`. The built-in values `none`, `auto`, `right`, `bottom` and `both` are reserved.

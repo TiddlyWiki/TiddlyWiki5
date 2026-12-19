@@ -35,6 +35,47 @@ describe("Reveal popup positioning tests", function() {
 		};
 	}
 
+	it("insets the measured bounds by five pixels unless padding is specified",function() {
+		const node = createDomNode(100,80), anchor = {left: 10,top: 20,width: 30,height: 40};
+		for(const padding of[undefined,0,12]) {
+			const inset = padding === undefined ? 5 : padding;
+			expect($tw.utils.measurePopupGeometry(node,anchor,padding).bounds).toEqual({
+				left: inset,top: inset,right: 600-inset,bottom: 500-inset
+			});
+		}
+	});
+
+	describe("computePopupPosition",function() {
+		const geometry = Object.freeze({
+				anchor: Object.freeze({left: 180,top: 120,width: 20,height: 20}),
+				bounds: Object.freeze({left: 0,top: 0,right: 200,bottom: 200}),
+				rtl: false
+			}), candidates = Object.freeze(["below","above"]);
+
+		it("shifts along the edge before trying another direction",function() {
+			expect($tw.utils.computePopupPosition(geometry,candidates,80,60)).toEqual({
+				left: 120,top: 140,width: 200,height: 60,position: "below",overflow: 0
+			});
+		});
+
+		it("flips when only the second direction fits",function() {
+			expect($tw.utils.computePopupPosition(geometry,candidates,80,100).position).toBe("above");
+		});
+
+		it("minimises overflow when neither direction fits",function() {
+			const result = $tw.utils.computePopupPosition(geometry,candidates,80,150);
+			expect(result.position).toBe("above");
+			expect(result.overflow).toBe(30);
+		});
+
+		it("keeps the first direction on equal nonzero overflow",function() {
+			const centred = {bounds: geometry.bounds,anchor: {left: 90,top: 90,width: 20,height: 20}};
+			for(const order of[candidates,["above","below"]]) {
+				expect($tw.utils.computePopupPosition(centred,order,80,100).position).toBe(order[0]);
+			}
+		});
+	});
+
 	function createRevealWidgetState(popup,position,clamp) {
 		return Object.assign(Object.create(RevealWidget.prototype),{
 			popup: popup,

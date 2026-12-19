@@ -244,7 +244,7 @@ exports.buildCoordinates = function(prefix,position) {
 exports.Popup = Popup;
 
 // Work in the floating element's offset-parent coordinates throughout.
-function measure(node,reference) {
+exports.measurePopupGeometry = function(node,reference,padding = 5) {
 	const doc = node.ownerDocument, win = doc.defaultView, parent = node.offsetParent, view = win.visualViewport;
 	let left = view ? view.offsetLeft : 0, top = view ? view.offsetTop : 0,
 		right = view ? left + view.width : doc.documentElement.clientWidth,
@@ -269,7 +269,7 @@ function measure(node,reference) {
 			bottom = Math.min(bottom,t + el.clientHeight);
 		}
 	}
-	const bounds = {left: left-x+5,top: top-y+5,right: right-x-5,bottom: bottom-y-5};
+	const bounds = {left: left-x+padding,top: top-y+padding,right: right-x-padding,bottom: bottom-y-padding};
 	let anchor;
 	if(reference.getBoundingClientRect) {
 		const rect = reference.getBoundingClientRect();
@@ -281,7 +281,7 @@ function measure(node,reference) {
 		}
 	}
 	return {bounds,anchor,rtl: win.getComputedStyle(node).direction === "rtl"};
-}
+};
 
 exports.popupCoordinates = function(p,position,w,h) {
 	let left = p.left, top = p.top;
@@ -298,33 +298,24 @@ exports.popupCoordinates = function(p,position,w,h) {
 	return {position,left,top};
 };
 
-exports.positionPopup = function(options) {
-	const {floating: node,reference,position = "below",modifiers = []} = options;
-	node.style.position = "absolute";
-	const state = measure(node,reference);
-	const sides = position === "left" || position === "right" ? ["left","right"] : ["above","below"];
-	state.candidates = [position,...sides.filter((side) => side !== position)];
-	for(const mod of modifiers) {
-		if(mod.before) {
-			mod.before(state,options);
-		}
-	}
-	const {anchor: p,bounds: b} = state, w = node.offsetWidth, h = node.offsetHeight;
+exports.computePopupPosition = function({anchor: p,bounds: b,rtl},candidates,w,h) {
 	let best;
-	// Keep the preferred direction on ties and slide parallel to the trigger edge.
-	for(const candidate of state.candidates.length ? state.candidates : [position]) {
+	// Flip: try directions in preference order until one fits.
+	for(const candidate of candidates) {
 		let{left,top,position: side} = exports.popupCoordinates(p,candidate,w,h),
 			width = b.right - b.left, height = b.bottom - b.top;
+		// Shift: slide parallel to the trigger edge.
 		if(side === "left" || side === "right" || side === "aboveright") {
 			width = side === "left" ? p.left - b.left : b.right - left;
 			top = Math.max(b.top,Math.min(top,b.bottom - h));
 		} else {
-			if(state.rtl && (side === "above" || side === "below")) {
+			if(rtl && (side === "above" || side === "below")) {
 				left = p.left + p.width - w;
 			}
 			height = top < p.top ? p.top - b.top : b.bottom - top;
 			left = Math.max(b.left,Math.min(left,b.right - w));
 		}
+		// Best fit: minimise overflow, keeping the first candidate on ties.
 		const overflow = Math.max(0,w - width) + Math.max(0,h - height);
 		if(!best || overflow < best.overflow) {
 			best = {left,top,width,height,position: side,overflow};
@@ -333,6 +324,21 @@ exports.positionPopup = function(options) {
 			break;
 		}
 	}
+	return best;
+};
+
+exports.positionPopup = function(options) {
+	const {floating: node,reference,position = "below",modifiers = []} = options;
+	node.style.position = "absolute";
+	const state = exports.measurePopupGeometry(node,reference);
+	const sides = position === "left" || position === "right" ? ["left","right"] : ["above","below"];
+	state.candidates = [position,...sides.filter((side) => side !== position)];
+	for(const mod of modifiers) {
+		if(mod.before) {
+			mod.before(state,options);
+		}
+	}
+	const best = exports.computePopupPosition(state,state.candidates.length ? state.candidates : [position],node.offsetWidth,node.offsetHeight);
 	for(const mod of modifiers) {
 		if(mod.after) {
 			mod.after(best,state,options);
