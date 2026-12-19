@@ -391,13 +391,13 @@ exports.generateTiddlerFilepath = function(title,options) {
 			count = 0;
 		do {
 			fullPath = path.resolve(directory,filepath + (count ? "_" + count : "") + extension);
-			var pathsMatch = resolvedOldPath && (
+			let pathsMatch = resolvedOldPath && (
 				resolvedOldPath === fullPath ||
 				process.platform === "win32" && resolvedOldPath.toLowerCase() === fullPath.toLowerCase()
 			);
 			if(!pathsMatch && resolvedOldPath && fs.existsSync(resolvedOldPath) && fs.existsSync(fullPath)) {
 				try {
-					var oldStat = fs.statSync(resolvedOldPath),
+					const oldStat = fs.statSync(resolvedOldPath),
 						newStat = fs.statSync(fullPath);
 					pathsMatch = oldStat.dev === newStat.dev && oldStat.ino === newStat.ino;
 				} catch(e) {

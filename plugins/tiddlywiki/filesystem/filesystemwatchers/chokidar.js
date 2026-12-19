@@ -12,7 +12,7 @@ The default dynamic store watcher provider, implemented with chokidar.
 exports.name = "chokidar";
 
 exports.create = function(options) {
-	var chokidar = require("chokidar"),
+	const chokidar = require("chokidar"),
 		watcher = chokidar.watch(options.directory,{
 			ignoreInitial: true,
 			persistent: true,

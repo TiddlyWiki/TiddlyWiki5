@@ -69,7 +69,7 @@ FileSystemAdaptor.prototype.normaliseFilepath = function(filepath) {
 };
 
 FileSystemAdaptor.prototype.initialiseFileIndex = function() {
-	var self = this;
+	const self = this;
 	$tw.utils.each(this.boot.files,function(fileInfo,title) {
 		self.indexTiddlerFileInfo(title,fileInfo);
 	});
@@ -79,7 +79,7 @@ FileSystemAdaptor.prototype.indexTiddlerFileInfo = function(title,fileInfo) {
 	if(!fileInfo || !fileInfo.filepath) {
 		return;
 	}
-	var filepath = this.normaliseFilepath(fileInfo.filepath),
+	const filepath = this.normaliseFilepath(fileInfo.filepath),
 		titles = this.filesByPath[filepath] || (this.filesByPath[filepath] = Object.create(null));
 	titles[title] = true;
 };
@@ -88,7 +88,7 @@ FileSystemAdaptor.prototype.unindexTiddlerFileInfo = function(title,fileInfo) {
 	if(!fileInfo || !fileInfo.filepath) {
 		return;
 	}
-	var filepath = this.normaliseFilepath(fileInfo.filepath),
+	const filepath = this.normaliseFilepath(fileInfo.filepath),
 		titles = this.filesByPath[filepath];
 	if(titles) {
 		delete titles[title];
@@ -109,12 +109,12 @@ FileSystemAdaptor.prototype.setTiddlerFileInfo = function(title,fileInfo) {
 };
 
 FileSystemAdaptor.prototype.getTitlesForFilepath = function(filepath) {
-	var titles = this.filesByPath[this.normaliseFilepath(filepath)];
+	const titles = this.filesByPath[this.normaliseFilepath(filepath)];
 	return titles ? Object.keys(titles) : [];
 };
 
 FileSystemAdaptor.prototype.getTitlesUnderDirectory = function(directory) {
-	var prefix = this.normaliseFilepath(directory) + path.sep,
+	const prefix = this.normaliseFilepath(directory) + path.sep,
 		titles = Object.create(null);
 	$tw.utils.each(this.filesByPath,function(indexedTitles,filepath) {
 		if(filepath.indexOf(prefix) === 0) {
@@ -127,8 +127,8 @@ FileSystemAdaptor.prototype.getTitlesUnderDirectory = function(directory) {
 };
 
 FileSystemAdaptor.prototype.getDynamicStoreById = function(storeId) {
-	var stores = this.boot.dynamicStores || [];
-	for(var i=0; i<stores.length; i++) {
+	const stores = this.boot.dynamicStores || [];
+	for(let i=0; i<stores.length; i++) {
 		if(stores[i].id === storeId) {
 			return stores[i];
 		}
@@ -141,10 +141,10 @@ FileSystemAdaptor.prototype.isFileLockError = function(error) {
 };
 
 FileSystemAdaptor.prototype.getWriteRetryOptions = function(fileInfo) {
-	var store = fileInfo && this.getDynamicStoreById(fileInfo.dynamicStoreId),
+	const store = fileInfo && this.getDynamicStoreById(fileInfo.dynamicStoreId),
 		storeOptions = store && store.writeRetry || {},
 		getNumber = function(value,fallback) {
-			var number = Number(value);
+			const number = Number(value);
 			return isFinite(number) && number >= 0 ? number : fallback;
 		};
 	return {
@@ -164,7 +164,7 @@ FileSystemAdaptor.prototype.getWriteRetryOptions = function(fileInfo) {
 };
 
 FileSystemAdaptor.prototype.notifyFileSystemError = function(operation,title,fileInfo,error,attempts) {
-	var info = {
+	const info = {
 		adaptor: this,
 		operation: operation,
 		title: title,
@@ -190,17 +190,17 @@ FileSystemAdaptor.prototype.notifyFileSystemChange = function(operation,title,fi
 };
 
 FileSystemAdaptor.prototype.saveTiddlerToFileWithRetry = function(tiddler,fileInfo,callback) {
-	var self = this,
+	let self = this,
 		retryOptions = this.getWriteRetryOptions(fileInfo),
 		attempt = 0;
-	var save = function() {
+	const save = function() {
 		attempt++;
 		$tw.utils.saveTiddlerToFile(tiddler,fileInfo,function(error,savedFileInfo) {
 			if(!error) {
 				return callback(null,savedFileInfo);
 			}
 			if(self.isFileLockError(error) && attempt < retryOptions.attempts) {
-				var delay = Math.min(
+				const delay = Math.min(
 					retryOptions.initialDelay * Math.pow(2,attempt - 1),
 					retryOptions.maxDelay
 				);
@@ -215,7 +215,7 @@ FileSystemAdaptor.prototype.saveTiddlerToFileWithRetry = function(tiddler,fileIn
 };
 
 FileSystemAdaptor.prototype.loadDynamicStoreFile = function(store,filepath,fallbackFields) {
-	var filename = path.relative(store.directory,filepath),
+	const filename = path.relative(store.directory,filepath),
 		fields = $tw.utils.extend({},store.fields || {},fallbackFields || {});
 	return $tw.loadTiddlersFromFileSpecification(
 		store.directory,
@@ -229,7 +229,7 @@ FileSystemAdaptor.prototype.loadDynamicStoreFile = function(store,filepath,fallb
 };
 
 FileSystemAdaptor.prototype.getExternalAttachmentLocation = function(fileInfo) {
-	var store = fileInfo && fileInfo.dynamicStoreId && this.getDynamicStoreById(fileInfo.dynamicStoreId);
+	const store = fileInfo && fileInfo.dynamicStoreId && this.getDynamicStoreById(fileInfo.dynamicStoreId);
 	if(store) {
 		return store.externalAttachments || null;
 	}
@@ -244,7 +244,7 @@ FileSystemAdaptor.prototype.getExternalAttachmentLocation = function(fileInfo) {
 };
 
 FileSystemAdaptor.prototype.isPathWithin = function(basePath,filepath) {
-	var relativePath = path.relative(path.resolve(basePath),path.resolve(filepath));
+	const relativePath = path.relative(path.resolve(basePath),path.resolve(filepath));
 	return relativePath !== ".." && relativePath.indexOf(".." + path.sep) !== 0 && !path.isAbsolute(relativePath);
 };
 
@@ -256,8 +256,8 @@ FileSystemAdaptor.prototype.isReadOnlyPath = function(filepath) {
 	if(!filepath) {
 		return false;
 	}
-	var stores = this.boot.dynamicStores || [];
-	for(var i=0; i<stores.length; i++) {
+	const stores = this.boot.dynamicStores || [];
+	for(let i=0; i<stores.length; i++) {
 		if(this.isReadOnlyStore(stores[i]) && this.isPathWithin(stores[i].directory,filepath)) {
 			return true;
 		}
@@ -270,7 +270,7 @@ FileSystemAdaptor.prototype.isReadOnlyFileInfo = function(fileInfo) {
 		return false;
 	}
 	if(fileInfo.dynamicStoreId) {
-		var store = this.getDynamicStoreById(fileInfo.dynamicStoreId);
+		const store = this.getDynamicStoreById(fileInfo.dynamicStoreId);
 		if(this.isReadOnlyStore(store) || fileInfo.isEditableFile === false) {
 			return true;
 		}
@@ -279,7 +279,7 @@ FileSystemAdaptor.prototype.isReadOnlyFileInfo = function(fileInfo) {
 };
 
 FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInfo,newFileInfo,callback) {
-	var self = this,
+	const self = this,
 		canonicalUri = tiddler.fields._canonical_uri;
 	if(this.isReadOnlyFileInfo(oldFileInfo) || this.isReadOnlyFileInfo(newFileInfo)) {
 		return callback();
@@ -287,11 +287,11 @@ FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInf
 	if(typeof canonicalUri !== "string" || !canonicalUri || /^[a-z][a-z0-9+.-]*:\/\//i.test(canonicalUri)) {
 		return callback();
 	}
-	var decodedUri = $tw.utils.decodeURIComponentSafe(canonicalUri);
+	const decodedUri = $tw.utils.decodeURIComponentSafe(canonicalUri);
 	if(path.isAbsolute(decodedUri)) {
 		return callback();
 	}
-	var oldLocation = this.getExternalAttachmentLocation(oldFileInfo),
+	const oldLocation = this.getExternalAttachmentLocation(oldFileInfo),
 		newLocation = this.getExternalAttachmentLocation(newFileInfo);
 	if(!oldLocation || !newLocation || !(oldLocation.moveOnRoute || newLocation.moveOnRoute)) {
 		return callback();
@@ -299,13 +299,13 @@ FileSystemAdaptor.prototype.moveExternalAttachment = function(tiddler,oldFileInf
 	if(path.resolve(oldLocation.basePath) === path.resolve(newLocation.basePath)) {
 		return callback();
 	}
-	var oldPrefix = (oldLocation.pathPrefix || "files").replace(/\\/g,"/").replace(/^\/+|\/+$/g,""),
+	const oldPrefix = (oldLocation.pathPrefix || "files").replace(/\\/g,"/").replace(/^\/+|\/+$/g,""),
 		newPrefix = (newLocation.pathPrefix || "files").replace(/\\/g,"/").replace(/^\/+|\/+$/g,""),
 		normalisedUri = decodedUri.replace(/\\/g,"/").replace(/^\/+/,"");
 	if(oldPrefix !== newPrefix || normalisedUri.indexOf(oldPrefix + "/") !== 0) {
 		return callback();
 	}
-	var sourcePath = path.resolve(oldLocation.basePath,normalisedUri),
+	const sourcePath = path.resolve(oldLocation.basePath,normalisedUri),
 		targetPath = path.resolve(newLocation.basePath,normalisedUri);
 	if(this.isReadOnlyPath(sourcePath) || this.isReadOnlyPath(targetPath) ||
 			!this.isPathWithin(oldLocation.basePath,sourcePath) || !this.isPathWithin(newLocation.basePath,targetPath) || !fs.existsSync(sourcePath)) {
@@ -422,7 +422,7 @@ FileSystemAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 		if(err) {
 			return callback(err);
 		}
-		var requestedFileInfo = fileInfo,
+		const requestedFileInfo = fileInfo,
 			dynamicStoreId = fileInfo && fileInfo.dynamicStoreId || null;
 		self.saveTiddlerToFileWithRetry(tiddler,fileInfo,function(err,fileInfo) {
 			if(err) {
@@ -441,16 +441,16 @@ FileSystemAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 			if(dynamicStoreId && fileInfo) {
 				fileInfo.dynamicStoreId = dynamicStoreId;
 			}
-			var oldFileInfo = self.boot.files[tiddler.fields.title] || syncerInfo.adaptorInfo;
+			const oldFileInfo = self.boot.files[tiddler.fields.title] || syncerInfo.adaptorInfo;
 			// Store new boot info only after successful writes
 			self.setTiddlerFileInfo(tiddler.fields.title,fileInfo);
 			self.moveExternalAttachment(tiddler,oldFileInfo,fileInfo,function() {
 				// Cleanup duplicates if the file moved or changed extensions
-				var previousFileInfo = syncerInfo.adaptorInfo || {};
+				let previousFileInfo = syncerInfo.adaptorInfo || {};
 				if(self.isReadOnlyFileInfo(previousFileInfo)) {
 					previousFileInfo = {};
 				}
-				var cleanupOptions = {
+				const cleanupOptions = {
 					adaptorInfo: previousFileInfo,
 					bootInfo: fileInfo || {},
 					title: tiddler.fields.title
@@ -474,7 +474,7 @@ corresponding asynchronous watcher notifications can be discarded without
 comparing them with a potentially newer in-memory tiddler.
 */
 FileSystemAdaptor.prototype.recordFileWrite = function(fileInfo) {
-	var self = this;
+	const self = this;
 	if(!fileInfo || !fileInfo.filepath) {
 		return;
 	}
@@ -483,7 +483,7 @@ FileSystemAdaptor.prototype.recordFileWrite = function(fileInfo) {
 			return;
 		}
 		try {
-			var stat = fs.statSync(filepath);
+			const stat = fs.statSync(filepath);
 			self.lastWriteStats[path.resolve(filepath)] = {
 				mtime: stat.mtimeMs,
 				size: stat.size,
@@ -503,7 +503,7 @@ FileSystemAdaptor.prototype.isSelfWriteEvent = function(filepath,eventType) {
 	if(eventType === "unlink") {
 		return false;
 	}
-	var resolvedPath = path.resolve(filepath),
+	const resolvedPath = path.resolve(filepath),
 		lastWrite = this.lastWriteStats[resolvedPath];
 	if(!lastWrite) {
 		return false;
@@ -513,7 +513,7 @@ FileSystemAdaptor.prototype.isSelfWriteEvent = function(filepath,eventType) {
 		return false;
 	}
 	try {
-		var stat = fs.statSync(resolvedPath);
+		const stat = fs.statSync(resolvedPath);
 		if(stat.mtimeMs === lastWrite.mtime && stat.size === lastWrite.size) {
 			// Keep the fingerprint for duplicate notifications of the same
 			// write. It expires quickly and is replaced by the next save.
@@ -534,7 +534,7 @@ Most tiddlers are pre-loaded at boot, but the syncer may ask us to load
 individual tiddlers in response to watcher-driven out-of-band changes.
 */
 FileSystemAdaptor.prototype.loadTiddler = function(title,callback) {
-	var fileInfo = this.boot.files[title],
+	const fileInfo = this.boot.files[title],
 		store = fileInfo && this.getDynamicStoreById(fileInfo.dynamicStoreId);
 	if(!fileInfo || !fileInfo.dynamicStoreId || !fs.existsSync(fileInfo.filepath)) {
 		return callback(null,null);
@@ -615,13 +615,13 @@ that resolves once every provider has fully shut down, for clean teardown in
 tests.
 */
 FileSystemAdaptor.prototype.close = function() {
-	var self = this;
+	const self = this;
 	this.closed = true;
 	$tw.utils.each(this.pendingTimers,function(timer) { clearTimeout(timer); });
 	this.pendingTimers = Object.create(null);
 	this.lastWriteStats = Object.create(null);
 	return Promise.all(this.watcherSetups).then(function() {
-		var closes = (self.watchers || []).map(function(watcher) {
+		const closes = (self.watchers || []).map(function(watcher) {
 			try {
 				return watcher.close();
 			} catch(e) {
@@ -642,14 +642,14 @@ FileSystemAdaptor.prototype.setupWatchers = function() {
 };
 
 FileSystemAdaptor.prototype.setupWatcher = function(store) {
-	var self = this,
+	const self = this,
 		providerName = store.watcherProvider || "chokidar",
 		provider = this.watcherProviders[providerName];
 	if(!provider || typeof provider.create !== "function") {
 		this.handleWatcherError(store,new Error("Filesystem watcher provider \"" + providerName + "\" is not available"));
 		return;
 	}
-	var watcherOptions = {
+	let watcherOptions = {
 			directory: store.directory,
 			searchSubdirectories: !!store.searchSubdirectories,
 			followSymlinks: store.followSymlinks !== false,
@@ -672,7 +672,7 @@ FileSystemAdaptor.prototype.setupWatcher = function(store) {
 	}
 	if(watcher && typeof watcher.then === "function") {
 		this.watchersReady = false;
-		var setup = watcher.then(function(resolvedWatcher) {
+		const setup = watcher.then(function(resolvedWatcher) {
 			if(resolvedWatcher) {
 				self.watchers.push(resolvedWatcher);
 			}
@@ -697,7 +697,7 @@ FileSystemAdaptor.prototype.setupWatcher = function(store) {
 };
 
 FileSystemAdaptor.prototype.handleWatcherError = function(store,error) {
-	var info = {
+	const info = {
 		adaptor: this,
 		store: store,
 		error: error
@@ -722,7 +722,7 @@ FileSystemAdaptor.prototype.notifyWatcherChange = function(operation,store,filep
 };
 
 FileSystemAdaptor.prototype.isPathIgnored = function(store,filepath,stats) {
-	var storePath = path.resolve(store.directory),
+	const storePath = path.resolve(store.directory),
 		resolvedPath = path.resolve(filepath),
 		relativePath = path.relative(storePath,resolvedPath);
 	if(relativePath === "") {
@@ -731,7 +731,7 @@ FileSystemAdaptor.prototype.isPathIgnored = function(store,filepath,stats) {
 	if(relativePath === ".." || relativePath.indexOf(".." + path.sep) === 0 || path.isAbsolute(relativePath)) {
 		return true;
 	}
-	var ignoredRegExp = this.ignoredPathRegExps[store.id];
+	let ignoredRegExp = this.ignoredPathRegExps[store.id];
 	if(ignoredRegExp === undefined) {
 		try {
 			ignoredRegExp = store.ignoredPathRegExp ? new RegExp(store.ignoredPathRegExp) : null;
@@ -758,7 +758,7 @@ FileSystemAdaptor.prototype.isPathIgnored = function(store,filepath,stats) {
 	} catch(e) {
 		// Unlink events have no stat. Continue matching their basename.
 	}
-	var basename = path.basename(resolvedPath).replace(/\.meta$/,""),
+	const basename = path.basename(resolvedPath).replace(/\.meta$/,""),
 		filesRegExp = new RegExp(store.filesRegExp || "^.*$");
 	filesRegExp.lastIndex = 0;
 	return !filesRegExp.test(basename);
@@ -770,7 +770,7 @@ FileSystemAdaptor.prototype.scheduleFileEvent = function(store,filepath,eventTyp
 	if(this.isPathIgnored(store,filepath)) {
 		return;
 	}
-	var eventInfo = {
+	let eventInfo = {
 		adaptor: this,
 		store: store,
 		filepath: filepath,
@@ -792,13 +792,13 @@ FileSystemAdaptor.prototype.scheduleFileEvent = function(store,filepath,eventTyp
 		return;
 	}
 	// A .meta change should trigger re-read of its companion file
-	var targetPath = path.resolve(filepath);
+	let targetPath = path.resolve(filepath);
 	if(/\.meta$/.test(filepath)) {
 		targetPath = path.resolve(filepath.replace(/\.meta$/,""));
 	}
 	// Coalesce body and companion metadata notifications, as well as
 	// unlink/add pairs emitted for atomic replacement of the same file.
-	var key = targetPath;
+	const key = targetPath;
 	if(this.pendingTimers[key]) {
 		clearTimeout(this.pendingTimers[key]);
 	}
@@ -817,7 +817,7 @@ FileSystemAdaptor.prototype.scheduleFileEvent = function(store,filepath,eventTyp
 };
 
 FileSystemAdaptor.prototype.processFileEvent = function(store,filepath,eventType) {
-	var self = this,
+	let self = this,
 		previousTitles = this.getTitlesForFilepath(filepath);
 	// Deletion: look up any titles that mapped to this filepath and queue deletion.
 	// Do NOT call wiki.deleteTiddler here — the syncer's SyncFromServerTask does that.
@@ -856,7 +856,7 @@ FileSystemAdaptor.prototype.processFileEvent = function(store,filepath,eventType
 		// If a companion .meta file was removed, retain only the identity of the
 		// previously mapped tiddler. All other removed metadata fields should
 		// disappear when the tiddler is reloaded.
-		var fallbackFields = !store.isTiddlerFile && previousTitles.length === 1 ? {title: previousTitles[0]} : null;
+		const fallbackFields = !store.isTiddlerFile && previousTitles.length === 1 ? {title: previousTitles[0]} : null;
 		loaded = this.loadDynamicStoreFile(store,filepath,fallbackFields);
 	} catch(e) {
 		this.logger.log("Failed to load tiddler file " + filepath,e.message);
@@ -875,7 +875,7 @@ FileSystemAdaptor.prototype.processFileEvent = function(store,filepath,eventType
 			self.logger.log("Skipping hot-reload of JS module tiddler " + fields.title + " (requires a restart)");
 			return;
 		}
-		var originalTitle = fields.title,
+		let originalTitle = fields.title,
 			currentTiddler = self.wiki.getTiddler(originalTitle),
 			updateInfo = {
 				adaptor: self,
@@ -899,7 +899,7 @@ FileSystemAdaptor.prototype.processFileEvent = function(store,filepath,eventType
 		}
 		newTitles[title] = true;
 		currentTiddler = self.wiki.getTiddler(title);
-		var operation = currentTiddler ? "change" : "add";
+		const operation = currentTiddler ? "change" : "add";
 		// Ensure boot.files tracks the file so loadTiddler can find it on demand
 		self.setTiddlerFileInfo(title,{
 			filepath: loaded.filepath,

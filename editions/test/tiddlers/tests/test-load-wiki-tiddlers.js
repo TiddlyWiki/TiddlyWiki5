@@ -15,7 +15,7 @@ if($tw.node) {
 
 	describe("$tw.loadWikiTiddlers in-memory configuration",function() {
 		it("loads a flat wiki using in-memory wikiInfo and filesInfo",function() {
-			var wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
+			const wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
 				title = "InjectedFlatWikiNote",
 				filepath = path.join(wikiPath,title + ".md"),
 				oldTiddler = $tw.wiki.getTiddler(title),
@@ -27,7 +27,7 @@ if($tw.node) {
 			try {
 				$tw.boot.wikiPath = wikiPath;
 				$tw.boot.files = Object.create(null);
-				var wikiInfo = $tw.loadWikiTiddlers(wikiPath,{
+				const wikiInfo = $tw.loadWikiTiddlers(wikiPath,{
 					wikiInfo: {
 						plugins: [],
 						themes: [],

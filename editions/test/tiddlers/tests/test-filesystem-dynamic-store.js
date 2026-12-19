@@ -91,11 +91,11 @@ if($tw.node) {
 		});
 
 		it("keeps the raw JSON plugin payload when metadata defines the tiddler", function() {
-			var filename = path.join(storeDir,"bundle.json"),
+			const filename = path.join(storeDir,"bundle.json"),
 				text = '{"tiddlers":{"Example":{"text":"Body"}}}\n';
 			fs.writeFileSync(filename,text);
 			fs.writeFileSync(filename + ".meta","title: Bundle\nplugin-type: plugin\n");
-			var loaded = $tw.loadTiddlersFromFileSpecification(storeDir,"bundle.json",true,{},true,".",storeDir);
+			const loaded = $tw.loadTiddlersFromFileSpecification(storeDir,"bundle.json",true,{},true,".",storeDir);
 			expect(loaded.tiddlers.length).toBe(1);
 			expect(loaded.tiddlers[0].title).toBe("Bundle");
 			expect(loaded.tiddlers[0].text).toBe(text);
@@ -103,11 +103,11 @@ if($tw.node) {
 		});
 
 		it("watches read-only stores but never overwrites or removes their files",function(done) {
-			var filename = path.join(storeDir,"source.tid"),
+			const filename = path.join(storeDir,"source.tid"),
 				text = "title: Source\ntype: text/x-markdown\n\nExternal";
 			fs.writeFileSync(filename,text);
 			$tw.boot.dynamicStores = [];
-			var files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{directories:[{
+			const files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{directories:[{
 					path:"content",isTiddlerFile:true,isEditableFile:false,dynamicStore:{watch:false,saveFilter:"[all[tiddlers]]"}
 				}]}), store = $tw.boot.dynamicStores[0];
 			expect(files[0].isEditableFile).toBe(false);
@@ -118,7 +118,7 @@ if($tw.node) {
 				expect(err).toBeFalsy();
 				expect(fs.readFileSync(filename,"utf8")).toBe(text);
 				adaptor.processFileEvent(store,filename,"add");
-				var oldInfo = $tw.boot.files.Source;
+				const oldInfo = $tw.boot.files.Source;
 				wiki.addTiddler({title:"Source",text:"Local"});
 				adaptor.saveTiddler(wiki.getTiddler("Source"),function(error) {
 					expect(error).toBeFalsy();
@@ -141,7 +141,7 @@ if($tw.node) {
 		});
 
 		it("retries transient file locks with configurable exponential backoff", function(done) {
-			var attempts = 0,
+			let attempts = 0,
 				store = $tw.boot.dynamicStores[0],
 				changeInfo,
 				changeHook = function(info) {
@@ -153,7 +153,7 @@ if($tw.node) {
 			spyOn($tw.utils,"saveTiddlerToFile").and.callFake(function(tiddler,fileInfo,callback) {
 				attempts++;
 				if(attempts < 3) {
-					var error = new Error("locked");
+					const error = new Error("locked");
 					error.code = "EBUSY";
 					return callback(error);
 				}
@@ -162,7 +162,7 @@ if($tw.node) {
 			spyOn($tw.utils,"cleanupTiddlerFiles").and.callFake(function(options,callback) {
 				callback(null,options.bootInfo);
 			});
-			var tiddler = new $tw.Tiddler({
+			const tiddler = new $tw.Tiddler({
 				title: "locked-note",
 				type: "text/x-markdown",
 				text: "Eventually saved"
@@ -179,15 +179,15 @@ if($tw.node) {
 		});
 
 		it("keeps the same filepath after a persistent Windows-style lock", function(done) {
-			var store = $tw.boot.dynamicStores[0];
+			const store = $tw.boot.dynamicStores[0];
 			store.writeRetry = {attempts: 2,initialDelay: 1,maxDelay: 1};
 			spyOn($tw.utils,"saveTiddlerToFile").and.callFake(function(tiddler,fileInfo,callback) {
-				var error = new Error("locked");
+				const error = new Error("locked");
 				error.code = "EPERM";
 				error.syscall = "open";
 				callback(error);
 			});
-			var tiddler = new $tw.Tiddler({
+			const tiddler = new $tw.Tiddler({
 				title: "persistently-locked",
 				type: "text/x-markdown",
 				text: "Keep my path"
@@ -209,7 +209,7 @@ if($tw.node) {
 		});
 
 		it("registers a dynamic store from an in-memory filesInfo specification", function() {
-			var injectedDirectory = path.join(tmpRoot,"injected"),
+			const injectedDirectory = path.join(tmpRoot,"injected"),
 				filepath = path.join(injectedDirectory,"memory.md"),
 				ignoredDirectory = path.join(injectedDirectory,"attachments");
 			fs.mkdirSync(injectedDirectory);
@@ -219,7 +219,7 @@ if($tw.node) {
 			if(process.platform !== "win32") {
 				fs.symlinkSync(filepath,path.join(injectedDirectory,"linked.md"));
 			}
-			var loaded = $tw.loadTiddlersFromSpecification(tmpRoot,$tw.boot.excludeRegExp,{
+			const loaded = $tw.loadTiddlersFromSpecification(tmpRoot,$tw.boot.excludeRegExp,{
 				directories: [{
 					path: "injected",
 					filesRegExp: "^.*\\.md$",
@@ -239,7 +239,7 @@ if($tw.node) {
 					}
 				}]
 			});
-			var store = $tw.boot.dynamicStores.filter(function(candidate) {
+			const store = $tw.boot.dynamicStores.filter(function(candidate) {
 				return candidate.id === injectedDirectory;
 			})[0];
 			expect(fs.existsSync(path.join(tmpRoot,"tiddlywiki.files"))).toBe(false);
@@ -318,7 +318,7 @@ if($tw.node) {
 		// sandboxes do not propagate inotify events to chokidar).
 
 		it("processes external additions, changes and deletions", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			const store = $tw.boot.dynamicStores[0],
 				changes = [],
 				changeHook = function(info) {
 					changes.push({operation: info.operation,title: info.title});
@@ -361,7 +361,7 @@ if($tw.node) {
 		});
 
 		it("uses an incremental reverse index for files containing multiple tiddlers", function() {
-			var filepath = path.join(storeDir,"bundle.json"),
+			const filepath = path.join(storeDir,"bundle.json"),
 				fileInfo = {
 					filepath: filepath,
 					type: "application/json",
@@ -377,7 +377,7 @@ if($tw.node) {
 		});
 
 		it("ignores provider add events for directories", function() {
-			var directory = path.join(storeDir,"new-directory");
+			const directory = path.join(storeDir,"new-directory");
 			fs.mkdirSync(directory);
 			spyOn(adaptor,"loadDynamicStoreFile").and.callThrough();
 			adaptor.processFileEvent($tw.boot.dynamicStores[0],directory,"add");
@@ -385,7 +385,7 @@ if($tw.node) {
 		});
 
 		it("uses the reverse index when a provider reports a removed directory", function() {
-			var directory = path.join(storeDir,"removed-directory"),
+			const directory = path.join(storeDir,"removed-directory"),
 				filepath = path.join(directory,"nested.tid");
 			fs.mkdirSync(directory);
 			fs.writeFileSync(filepath,"title: nested\n\nNested\n");
@@ -403,10 +403,10 @@ if($tw.node) {
 		});
 
 		it("reuses an existing filepath when its stored spelling is equivalent", function() {
-			var filepath = path.join(storeDir,"stable.tid"),
+			const filepath = path.join(storeDir,"stable.tid"),
 				equivalentPath = storeDir + path.sep + "." + path.sep + "stable.tid";
 			fs.writeFileSync(filepath,"title: stable\n\nStable\n");
-			var generated = $tw.utils.generateTiddlerFilepath("stable",{
+			const generated = $tw.utils.generateTiddlerFilepath("stable",{
 				directory: storeDir,
 				extension: ".tid",
 				fileInfo: {filepath: equivalentPath}
@@ -416,7 +416,7 @@ if($tw.node) {
 		});
 
 		it("applies tiddlywiki.files field rules when a watched raw file changes", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"raw-note.md");
 			store.filesRegExp = ".*\\.md$";
 			store.isTiddlerFile = false;
@@ -440,7 +440,7 @@ if($tw.node) {
 		});
 
 		it("accepts an injected watcher provider", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			let store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"provided.tid"),
 				watcherOptions,
 				closed = false;
@@ -474,7 +474,7 @@ if($tw.node) {
 		});
 
 		it("filters provider events with configurable path exclusions", function() {
-			var store = $tw.boot.dynamicStores[0];
+			const store = $tw.boot.dynamicStores[0];
 			store.ignoredPathRegExp = "(^|/)attachments/";
 			expect(adaptor.isPathIgnored(store,path.join(storeDir,"attachments","large.pdf"))).toBe(true);
 			expect(adaptor.isPathIgnored(store,path.join(storeDir,"notes","note.tid"))).toBe(false);
@@ -482,7 +482,7 @@ if($tw.node) {
 		});
 
 		it("moves an opted-in external attachment when routing between stores", function(done) {
-			var oldStore = $tw.boot.dynamicStores[0],
+			const oldStore = $tw.boot.dynamicStores[0],
 				oldRoot = path.join(tmpRoot,"old-wiki"),
 				newRoot = path.join(tmpRoot,"new-wiki"),
 				newStoreDirectory = path.join(newRoot,"tiddlers"),
@@ -507,7 +507,7 @@ if($tw.node) {
 					moveOnRoute: true
 				}
 			});
-			var tiddler = new $tw.Tiddler({
+			const tiddler = new $tw.Tiddler({
 				title: "external-image",
 				_canonical_uri: "files/image.bin",
 				text: ""
@@ -538,7 +538,7 @@ if($tw.node) {
 		});
 
 		it("suppresses a delayed self-write echo after the in-memory tiddler has changed", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"typing.tid");
 			fs.writeFileSync(filepath,"title: typing\ntype: text/x-markdown\n\nSaved\n");
 			adaptor.recordFileWrite({
@@ -565,7 +565,7 @@ if($tw.node) {
 		});
 
 		it("reloads a tiddler when its companion metadata file is deleted", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"sidecar.txt"),
 				metaPath = filepath + ".meta";
 			store.isTiddlerFile = false;
@@ -603,7 +603,7 @@ if($tw.node) {
 		});
 
 		it("treats an unlink notification as a change when the file has been recreated", function(done) {
-			var store = $tw.boot.dynamicStores[0],
+			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"atomic.tid");
 			adaptor.setTiddlerFileInfo("atomic",{
 				filepath: filepath,
@@ -624,7 +624,7 @@ if($tw.node) {
 		});
 
 		it("keeps an unchanged tiddler mapped after a move across stores in either event order", function() {
-			var firstStore = $tw.boot.dynamicStores[0],
+			const firstStore = $tw.boot.dynamicStores[0],
 				secondStoreDirectory = path.join(tmpRoot,"second-store"),
 				secondStore = {
 					id: secondStoreDirectory,
@@ -638,7 +638,7 @@ if($tw.node) {
 			fs.mkdirSync(secondStoreDirectory);
 			$tw.boot.dynamicStores.push(secondStore);
 			["unlink-first","add-first"].forEach(function(eventOrder) {
-				var title = "moved-" + eventOrder,
+				const title = "moved-" + eventOrder,
 					oldPath = path.join(storeDir,title + ".tid"),
 					newPath = path.join(secondStoreDirectory,title + ".tid"),
 					fileText = "title: " + title + "\ntype: text/x-markdown\n\nUnchanged\n";

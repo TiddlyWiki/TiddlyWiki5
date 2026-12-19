@@ -1965,7 +1965,7 @@ specification and `filename` is resolved relative to it.
 */
 $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile,fields,isEditableFile,rootPath,dynamicStoreId) {
 	fields = fields || {};
-	var extInfo = $tw.config.fileExtensionInfo[path.extname(filename)],
+	let extInfo = $tw.config.fileExtensionInfo[path.extname(filename)],
 		type = (extInfo || {}).type || fields.type || "text/plain",
 		typeInfo = $tw.config.contentTypeInfo[type] || {},
 		pathname = path.resolve(filepath,filename),
@@ -1978,7 +1978,7 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 	if("_canonical_uri" in fields) {
 		text = "";
 	} else if(fs.statSync(pathname).size > $tw.config.maxEditFileSize) {
-		var msg = "File " + pathname + " not loaded because it is too large";
+		const msg = "File " + pathname + " not loaded because it is too large";
 		console.log("Warning: " + msg);
 		fileTooLarge = true;
 		text = isTiddlerFile ? msg : "";
@@ -1994,7 +1994,7 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 	} else {
 		fileTiddlers =  [$tw.utils.extend({text: text},metadata)];
 	}
-	var combinedFields = $tw.utils.extend({},fields,metadata);
+	const combinedFields = $tw.utils.extend({},fields,metadata);
 	if(fileTooLarge && isTiddlerFile) {
 		delete combinedFields.type;    // type altered
 	}
@@ -2003,7 +2003,7 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 			if(typeof fieldInfo === "string" || $tw.utils.isArray(fieldInfo)) {
 				tiddler[name] = fieldInfo;
 			} else {
-				var value = tiddler[name];
+				let value = tiddler[name];
 				switch(fieldInfo.source) {
 					case "subdirectories":
 						value = $tw.utils.stringifyList(path.relative(rootPath,filename).split(path.sep).slice(0,-1));
@@ -2062,19 +2062,19 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 	});
 
 	// Helper to recursively search subdirectories
-	var getAllFiles = function(dirPath, recurse, arrayOfFiles, rootPath, ignoredPathRegExp, followSymlinks, visitedPaths) {
+	const getAllFiles = function(dirPath, recurse, arrayOfFiles, rootPath, ignoredPathRegExp, followSymlinks, visitedPaths) {
 		recurse = recurse || false;
 		arrayOfFiles = arrayOfFiles || [];
 		rootPath = rootPath || dirPath;
 		visitedPaths = visitedPaths || Object.create(null);
-		var realDirPath = fs.realpathSync(dirPath);
+		const realDirPath = fs.realpathSync(dirPath);
 		if(visitedPaths[realDirPath]) {
 			return arrayOfFiles;
 		}
 		visitedPaths[realDirPath] = true;
 		var files = fs.readdirSync(dirPath);
 		files.forEach(function(file) {
-			var itemPath = path.join(dirPath,file),
+			const itemPath = path.join(dirPath,file),
 				itemLinkStats = fs.lstatSync(itemPath),
 				relativePath = path.relative(rootPath,itemPath).split(path.sep).join("/");
 			if(itemLinkStats.isSymbolicLink() && followSymlinks === false) {
@@ -2086,7 +2086,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 					return;
 				}
 			}
-			var itemStats = fs.statSync(itemPath);
+			const itemStats = fs.statSync(itemPath);
 			if(recurse && itemStats.isDirectory()) {
 				arrayOfFiles = getAllFiles(itemPath,recurse,arrayOfFiles,rootPath,ignoredPathRegExp,followSymlinks,visitedPaths);
 			} else if(itemStats.isFile()){
@@ -2165,7 +2165,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 						console.log("Warning: invalid ignoredPathRegExp in tiddlywiki.files: " + e.message);
 					}
 				}
-				var followSymlinks = !(dirSpec.dynamicStore && dirSpec.dynamicStore.followSymlinks === false),
+				let followSymlinks = !(dirSpec.dynamicStore && dirSpec.dynamicStore.followSymlinks === false),
 					isEditableFile = dirSpec.dynamicStore ? dirSpec.isEditableFile !== false : dirSpec.isEditableFile,
 					files = getAllFiles(dirPath,dirSpec.searchSubdirectories,undefined,dirPath,ignoredPathRegExp,followSymlinks),
 					fileRegExp = new RegExp(dirSpec.filesRegExp || "^.*$"),

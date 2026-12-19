@@ -30,7 +30,7 @@ exports.startup = function() {
 	if(!adaptor || adaptor.name !== "filesystem") {
 		return;
 	}
-	var closeInfo = {
+	let closeInfo = {
 		adaptor: adaptor,
 		serverStarted: serverStarted,
 		shouldClose: !serverStarted

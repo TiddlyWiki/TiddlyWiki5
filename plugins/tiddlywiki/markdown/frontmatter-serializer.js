@@ -22,7 +22,8 @@ Field handling:
 \*/
 "use strict";
 
-var yaml = require("$:/plugins/tiddlywiki/markdown/yaml.js");
+const yaml = require("$:/plugins/tiddlywiki/markdown/yaml.js"),
+	values = require("$:/plugins/tiddlywiki/markdown/frontmatter-values.js");
 
 // Field names to skip when emitting frontmatter
 var SKIP_FIELDS = {
@@ -57,7 +58,7 @@ function serialize(tiddler) {
 			return;
 		}
 		// List fields → YAML arrays
-		if($tw.Tiddler.fieldModules[name] && $tw.Tiddler.fieldModules[name].stringify) {
+		if($tw.utils.hop(values.listFields,name) || ($tw.Tiddler.fieldModules[name] && $tw.Tiddler.fieldModules[name].stringify)) {
 			var items;
 			if(Array.isArray(value)) {
 				items = value.slice();

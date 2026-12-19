@@ -10,6 +10,8 @@ Handles scalars, flow/block arrays, and simple nested maps.
 \*/
 "use strict";
 
+const values = require("$:/plugins/tiddlywiki/markdown/frontmatter-values.js");
+
 function YAMLException(message, mark) {
 	this.name = "YAMLException";
 	this.message = message;
@@ -33,24 +35,7 @@ function parseScalar(raw) {
 	// Quoted strings
 	if((raw[0] === '"' && raw[raw.length - 1] === '"') ||
 	   (raw[0] === "'" && raw[raw.length - 1] === "'")) {
-		var inner = raw.slice(1, -1);
-		if(raw[0] === '"') {
-			// Handle basic escape sequences in double-quoted strings.
-			// Use a single pass so each escape consumes its backslash before
-			// later replacements can re-interpret it (e.g. "\\n" must become
-			// backslash + n, not backslash + newline).
-			inner = inner.replace(/\\(.)/g, function(_, c) {
-				switch(c) {
-					case "n": return "\n";
-					case "t": return "\t";
-					case "r": return "\r";
-					case "\\": return "\\";
-					case '"': return '"';
-					default: return c;
-				}
-			});
-		}
-		return inner;
+		return values.readString(raw);
 	}
 	// Numbers: integers and floats
 	if(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)) {
@@ -83,50 +68,7 @@ function parseScalar(raw) {
 // -- Flow sequence parser: [item, item, ...] --
 
 function parseFlowSequence(str) {
-	// Strip outer brackets and split respecting nested brackets and quotes
-	var inner = str.slice(1, -1).trim();
-	if(inner === "") {
-		return [];
-	}
-	var items = [],
-		current = "",
-		depth = 0,
-		inSingle = false,
-		inDouble = false;
-	for(var i = 0; i < inner.length; i++) {
-		var ch = inner[i];
-		if(ch === "\\" && inDouble) {
-			current += ch + (inner[i + 1] || "");
-			i++;
-			continue;
-		}
-		if(ch === '"' && !inSingle) {
-			inDouble = !inDouble;
-			current += ch;
-			continue;
-		}
-		if(ch === "'" && !inDouble) {
-			inSingle = !inSingle;
-			current += ch;
-			continue;
-		}
-		if(!inSingle && !inDouble) {
-			if(ch === "[" || ch === "{") {
-				depth++;
-			} else if(ch === "]" || ch === "}") {
-				depth--;
-			} else if(ch === "," && depth === 0) {
-				items.push(parseScalar(current.trim()));
-				current = "";
-				continue;
-			}
-		}
-		current += ch;
-	}
-	if(current.trim() !== "") {
-		items.push(parseScalar(current.trim()));
-	}
-	return items;
+	return values.readList(str,parseScalar);
 }
 
 // -- Flow mapping parser: {key: value, ...} --
@@ -386,7 +328,7 @@ function dumpValue(val, level, indentSize) {
 		return String(val);
 	}
 	if(typeof val === "string") {
-		return dumpString(val);
+		return values.writeString(val);
 	}
 	if(Array.isArray(val)) {
 		return dumpArray(val, level, indentSize);
@@ -395,26 +337,6 @@ function dumpValue(val, level, indentSize) {
 		return dumpObject(val, level, indentSize);
 	}
 	return String(val);
-}
-
-function dumpString(str) {
-	// Use plain style if safe, otherwise double-quote
-	if(str === "") {
-		return "''";
-	}
-	if(/^[\w][\w\s\-\.\/]*$/.test(str) &&
-	   str !== "true" && str !== "false" && str !== "null" &&
-	   str !== "True" && str !== "False" && str !== "Null" &&
-	   str !== "TRUE" && str !== "FALSE" && str !== "NULL" &&
-	   !/^-?\d/.test(str)) {
-		return str;
-	}
-	// Double-quote with escaping
-	return '"' + str.replace(/\\/g, "\\\\")
-		.replace(/"/g, '\\"')
-		.replace(/\n/g, "\\n")
-		.replace(/\r/g, "\\r")
-		.replace(/\t/g, "\\t") + '"';
 }
 
 function dumpArray(arr, level, indentSize) {
@@ -452,9 +374,9 @@ function dumpObject(obj, level, indentSize) {
 		var dumpedVal = dumpValue(val, level + 1, indentSize);
 		if((typeof val === "object" && val !== null) &&
 		   ((Array.isArray(val) && val.length > 0) || (!Array.isArray(val) && Object.keys(val).length > 0))) {
-			lines.push(prefix + dumpString(key) + ":" + dumpedVal);
+			lines.push(prefix + values.writeString(key) + ":" + dumpedVal);
 		} else {
-			lines.push(prefix + dumpString(key) + ": " + dumpedVal);
+			lines.push(prefix + values.writeString(key) + ": " + dumpedVal);
 		}
 	}
 	return lines.join("\n");

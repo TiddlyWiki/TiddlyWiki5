@@ -140,6 +140,13 @@ describe("markdown YAML frontmatter", function() {
 
 	describe("frontmatter deserializer", function() {
 		var ds = deserializer["text/x-markdown"];
+		it("round-trips Obsidian aliases and CSS classes",function() {
+			const fields = ds("---\naliases: [\"One, Two\", 'it''s nice']\ncssclasses: [wide, blue]\n---\nBody",{title:"Note"})[0];
+			expect($tw.utils.parseStringArray(fields.aliases)).toEqual(["One, Two","it's nice"]);
+			expect(fields.cssclasses).toBe("wide blue");
+			const saved = serializer["text/x-markdown"](new $tw.Tiddler(fields));
+			expect(ds(saved,{})[0].aliases).toBe(fields.aliases);
+		});
 
 		it("extracts simple frontmatter into fields", function() {
 			var result = ds("---\ntitle: Foo\ntags: [a, b]\n---\n\nBody text.",{});
@@ -150,7 +157,7 @@ describe("markdown YAML frontmatter", function() {
 			expect(result[0].type).toBe("text/x-markdown");
 		});
 		it("preserves mappings inside YAML lists and merged tags",function() {
-			var fields = ds("---\ntags:\n  - key: value\nlist:\n  - key: value\n---\nBody",{tags:"existing"})[0];
+			const fields = ds("---\ntags:\n  - key: value\nlist:\n  - key: value\n---\nBody",{tags:"existing"})[0];
 			expect($tw.utils.parseStringArray(fields.tags)).toEqual(["existing",'{"key":"value"}']);
 			expect($tw.utils.parseStringArray(fields.list)).toEqual(['{"key":"value"}']);
 			expect(fields.text).toBe("Body");
