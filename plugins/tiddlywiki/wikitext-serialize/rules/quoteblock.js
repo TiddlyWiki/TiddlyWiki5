@@ -11,41 +11,39 @@ exports.name = "quoteblock";
 exports.serialize = function (tree,serialize) {
 	var result = [];
 	if(tree.type === "element" && tree.tag === "blockquote") {
-		var citation = tree.attributes && tree.attributes.class && tree.attributes.class.value ? tree.attributes.class.value.trim() : "";
-		var quotePrefix = "<<<" + (citation ? " " + citation : "");
-		
-		result.push(quotePrefix);
-		
-		tree.children.forEach(function (child, index) {
-			if(child.type === "element" && child.tag === "p") {
-				var content = serialize(child.children).trim();
-				// If there's a nested quote after this, add blank line after paragraph
-				var nextChild = tree.children[index + 1];
-				if(nextChild && nextChild.type === "element" && nextChild.tag === "blockquote") {
-					result.push(content);
-					result.push(""); // Blank line before nested quote
+		// Exclude built-in tc-quote class; only emit user-defined classes
+		var userClasses = (tree.attributes && tree.attributes.class ? tree.attributes.class.value : "").split(" ").filter(function(c) {
+			return c && c !== "tc-quote";
+		});
+		var classStr = userClasses.length > 0 ? userClasses.map(function(c) { return "." + c; }).join("") : "";
+		// Separate opening cite, body, and closing cite
+		var openCite = "", closeCite = "";
+		var bodyChildren = [];
+		tree.children.forEach(function (child) {
+			if(child.type === "element" && child.tag === "cite") {
+				if(bodyChildren.length === 0) {
+					openCite = serialize(child.children).trim();
 				} else {
-					result.push(content);
+					closeCite = serialize(child.children).trim();
 				}
-			} else if(child.type === "element" && child.tag === "blockquote") {
-				// Nested blockquote - add extra < for each level
-				var nestedQuote = exports.serialize(child, serialize).trim();
-				// Replace all <<< with <<<< to indicate one more level of nesting
-				nestedQuote = nestedQuote.replace(/^(<<<+)/gm, function(match) {
-					return match + "<";
-				});
-				result.push(nestedQuote);
-				result.push(""); // Always add blank line after nested quote
-			} else if(child.type === "text") {
-				// Skip text nodes that are just whitespace or citation
-				var text = child.text.trim();
-				if(text && text !== citation) {
-					result.push(text);
-				}
+			} else {
+				bodyChildren.push(child);
 			}
 		});
-		
-		result.push("<<<");  // Closing <<<
+		result.push("<<<" + classStr + (openCite ? " " + openCite : ""));
+		bodyChildren.forEach(function (child,index) {
+			if(child.type === "element" && child.tag === "p") {
+				result.push(serialize(child.children).trim());
+				if(bodyChildren[index + 1] && bodyChildren[index + 1].tag === "blockquote") {
+					result.push("");
+				}
+			} else if(child.type === "element" && child.tag === "blockquote") {
+				result.push(exports.serialize(child,serialize).trim().replace(/^(<<<+)/gm,"<$1"),"");
+			} else if(child.type === "text" && child.text.trim()) {
+				result.push(child.text.trim());
+			}
+		});
+		result.push("<<<" + (closeCite ? " " + closeCite : ""));
 	}
 	return result.join("\n") + "\n\n";
 };
