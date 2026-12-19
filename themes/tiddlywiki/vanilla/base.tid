@@ -3365,7 +3365,8 @@ html body.tc-dirty span.tc-dirty-indicator, html body.tc-dirty span.tc-dirty-ind
 	background: none;
 }
 
-.tc-diff-tiddlers code {
+.tc-diff-tiddlers code,
+.tc-diff-viewer code {
 	white-space: pre-wrap;
 }
 

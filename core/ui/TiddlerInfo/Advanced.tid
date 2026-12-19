@@ -10,4 +10,5 @@ caption: {{$:/language/TiddlerInfo/Advanced/Caption}}
 :and[!is[blank]]
 \end
 
+\parsermode inline
 <$transclude $variable="tabs" tabsList="[tabs.list[]]" default="$:/core/ui/TiddlerInfo/Advanced/ShadowInfo" explicitState="$:/state/tab/tiddler-info/advanced"/>
