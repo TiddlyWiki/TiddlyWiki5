@@ -234,6 +234,67 @@ describe("module-alias field tests", () => {
 			expect($tw.utils.hop($tw.modules.aliases,overriddenAlias)).toBe(false);
 		});
 
+		function addPlugin(wiki,title,priority,modules) {
+			const tiddlers = {Shared: {text: title}};
+			modules.forEach((name) => {
+				tiddlers[name] = {
+					type: "application/javascript",
+					"module-type": "library",
+					"module-alias": "example",
+					text: "exports.title = " + JSON.stringify(name) + ";"
+				};
+			});
+			wiki.addTiddler({
+				title: title,type: "application/json","plugin-type": "plugin",
+				"plugin-priority": priority,text: JSON.stringify({tiddlers: tiddlers})
+			});
+		}
+
+		function unpack(wiki) {
+			wiki.readPluginInfo();
+			wiki.registerPluginTiddlers("plugin");
+			wiki.unpackPluginTiddlers();
+		}
+
+		it("resolves aliases by plugin precedence without reordering module definitions",() => {
+			const wiki = new $tw.Wiki(), previousWiki = $tw.wiki;
+			spyOn(console,"warn");
+			addPlugin(wiki,"high","30",["Alpha"]);
+			addPlugin(wiki,"low","10",["Zulu"]);
+			unpack(wiki);
+			wiki.defineShadowModules();
+			expect(Object.keys($tw.modules.types.library)).toEqual(["Alpha","Zulu"]);
+			expect($tw.modules.aliasSources.example).toEqual([
+				{title: "Zulu",source: "low"},
+				{title: "Alpha",source: wiki.getShadowSource("Shared")}
+			]);
+			expect(wiki.getShadowSource("Shared")).toBe("high");
+			try {
+				$tw.wiki = wiki;
+				expect($tw.modules.execute("example").title).toBe("Alpha");
+			} finally{
+				$tw.wiki = previousWiki;
+			}
+			// Unpacking does not replace code already registered in this boot.
+			wiki.unregisterPluginTiddlers("plugin",["high"]);
+			wiki.unpackPluginTiddlers();
+			expect(wiki.getShadowSource("Shared")).toBe("low");
+			expect($tw.modules.aliases.example).toBe("Alpha");
+		});
+
+		it("uses plugin order for ties and registers ordinary aliases last",() => {
+			const wiki = new $tw.Wiki();
+			spyOn(console,"warn");
+			addPlugin(wiki,"plugin-B","1",["Beta","Alpha"]);
+			addPlugin(wiki,"plugin-A","1",["Zulu"]);
+			unpack(wiki);
+			wiki.defineShadowModules();
+			expect($tw.modules.aliasSources.example.map((provider) => provider.title)).toEqual(["Zulu","Alpha","Beta"]);
+			wiki.addTiddler({title: "Local",type: "application/javascript","module-type": "library","module-alias": "example",text: ""});
+			wiki.defineTiddlerModules();
+			expect($tw.modules.aliases.example).toBe("Local");
+		});
+
 		it("should warn and use the latest module title for duplicate aliases", () => {
 			spyOn(console,"warn");
 			const firstTitle = getTitle("duplicate-first"),

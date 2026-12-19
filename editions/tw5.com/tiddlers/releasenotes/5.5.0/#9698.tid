@@ -30,5 +30,5 @@ Notes:
 
 * The field value uses the same string-array format as `tags` (space-separated; use `[[double brackets]]` for names containing spaces)
 * Real module titles always take priority over aliases
-* The last registered module wins a duplicate alias. The console warning includes the providers.
-* Inspect `$tw.modules.aliasSources["prosemirror-model"]` for module titles and source plugins in registration order. A `null` source means an ordinary tiddler. This is not plugin unpack order: a shadow overridden before module registration does not register an alias.
+* If plugins declare the same alias, the last plugin in shadow unpack order wins. Within a plugin, aliases follow module title order. Ordinary modules register their aliases last.
+* The warning lists competing providers. Inspect `$tw.modules.aliasSources["prosemirror-model"]` for module titles and source plugins in alias registration order. A `null` source means an ordinary tiddler. Only modules that survive shadow overrides register aliases.

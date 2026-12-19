@@ -1172,6 +1172,9 @@ $tw.modules.define("$:/boot/tiddlerfields/module-alias","tiddlerfield",{
 
 /////////////////////////// Barebones wiki store
 
+// Reuse the actual unpack order without changing eachShadow or module order.
+const unpackedPluginOrder = new WeakMap();
+
 /*
 Wiki constructor. State is stored in private members that only a small number of privileged accessor methods have direct access. Methods added via the prototype have to use these accessors and cannot access the state data directly.
 options include:
@@ -1500,6 +1503,7 @@ $tw.Wiki = function(options) {
 			}
 		});
 		// Now go through the plugins in ascending order and assign the shadows
+		unpackedPluginOrder.set(this,pluginTiddlers.map((plugin) => plugin.fields.title));
 		shadowTiddlers = Object.create(null);
 		$tw.utils.each(pluginTiddlers,function(tiddler) {
 			// Extract the constituent tiddlers
@@ -1607,9 +1611,11 @@ const registerModuleAliases = function(tiddler,source) {
 	const aliases = $tw.modules.aliases, title = tiddler.fields.title;
 	for(const alias of $tw.utils.parseStringArray(tiddler.fields["module-alias"]) || []) {
 		const providers = $tw.modules.aliasSources[alias] || ($tw.modules.aliasSources[alias] = []);
-		if(!providers.some((provider) => provider.title === title && provider.source === source)) {
-			providers.push({title: title,source: source});
+		const previous = providers.findIndex((provider) => provider.title === title && provider.source === source);
+		if(previous !== -1) {
+			providers.splice(previous,1);
 		}
+		providers.push({title: title,source: source});
 		if($tw.utils.hop(aliases,alias) && aliases[alias] !== title) {
 			console.warn(`Module alias '${alias}' redefined from '${aliases[alias]}' to '${title}'`,providers.slice());
 		}
@@ -1649,7 +1655,7 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 Register all the module tiddlers that have a module type
 */
 $tw.Wiki.prototype.defineShadowModules = function() {
-	var self = this;
+	const self = this, byPlugin = new Map();
 	this.eachShadow(function(tiddler,title) {
 		// Don't define the module if it is overidden by an ordinary tiddler
 		if(!self.tiddlerExists(title) && tiddler.hasField("module-type")) {
@@ -1660,9 +1666,27 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
-			registerModuleAliases(tiddler,self.getShadowSource(title));
+			if(tiddler.hasField("module-alias")) {
+				const source = self.getShadowSource(title);
+				if(!byPlugin.has(source)) {
+					byPlugin.set(source,[]);
+				}
+				byPlugin.get(source).push(tiddler);
+			}
 		}
 	});
+	// Only aliases follow plugin precedence. Within a plugin retain title order.
+	const register = (modules,source) => {
+		modules.forEach((moduleTiddler) => registerModuleAliases(moduleTiddler,source));
+	};
+	for(const source of unpackedPluginOrder.get(this) || []) {
+		if(byPlugin.has(source)) {
+			register(byPlugin.get(source),source);
+			byPlugin.delete(source);
+		}
+	}
+	// Also handle shadows supplied outside the normal plugin unpack pass.
+	byPlugin.forEach(register);
 };
 
 /*
