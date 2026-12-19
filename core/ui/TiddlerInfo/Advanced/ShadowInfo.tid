@@ -2,28 +2,18 @@ caption: {{$:/language/TiddlerInfo/Advanced/ShadowInfo/Heading}}
 tags: $:/tags/TiddlerInfo/Advanced
 title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 
+\whitespace trim
+
 \procedure context-lines() 2
 \procedure fold-threshold() 2
 
 \function pluginTiddler() [<currentTiddler>shadowsource[]]
 \function is.overridden() [<currentTiddler>is[shadow]is[tiddler]]
 
-\function field.override(title,field)
-	[<title>get<field>else[]]
-\end
-
-\function field.shadow(title,field)
-	[<title>shadowsource[]get[text]jsonget[tiddlers],<title>,<field>else[]]
-\end
-
-\function diff.fields(title)
-	[<title>shadowsource[]subtiddlerfields<title>] [<title>fields[]]
-	-created -creator -modified -modifier -title
-\end
-
-\function text.pieces()
-	[splitregexp[(?<=\n)]]
-\end
+\function field.override(title,field) [<title>get<field>else[]]
+\function field.shadow(title,field) [<title>shadowsource[]get[text]jsonget[tiddlers],<title>,<field>else[]]
+\function diff.fields(title) [<title>shadowsource[]subtiddlerfields<title>] [<title>fields[]] -created -creator -modified -modifier -title
+\function text.pieces() [splitregexp[(?<=\n)]]
 
 <!-- Unchanged text: show some context next to each change and fold the rest -->
 \procedure diff.equal(text, after-change, before-change)
