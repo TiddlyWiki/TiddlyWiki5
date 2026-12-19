@@ -181,12 +181,9 @@ RevealWidget.prototype.readState = function() {
 	if(state === null) {
 		state = this["default"];
 	}
-	// If validValues is specified, fall back to default when state doesn't match any valid value
-	if(this.validValues && state !== defaultState) {
-		var validValuesList = this.wiki.filterTiddlers(this.validValues,this);
-		if(validValuesList.indexOf(state) === -1) {
-			state = defaultState;
-		}
+	// A stale state, e.g. the title of a deleted tab, opens the default
+	if(this.validValues && !this.wiki.filterTiddlers(this.validValues,this).includes(state)) {
+		state = defaultState;
 	}
 	switch(this.type) {
 		case "popup":

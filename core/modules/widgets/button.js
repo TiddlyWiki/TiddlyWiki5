@@ -170,14 +170,18 @@ ButtonWidget.prototype.isSelected = function() {
 	} else {
 		currentValue = this.wiki.getTextReference(this.set,this.defaultSetValue,this.getVariable("currentTiddler"));
 	}
-	// If validValues is specified, fall back to default when current value doesn't match any valid value
-	if(this.validValues && currentValue !== this.defaultSetValue) {
-		var validValuesList = this.wiki.filterTiddlers(this.validValues,this);
-		if(validValuesList.indexOf(currentValue) === -1) {
-			currentValue = this.defaultSetValue;
-		}
+	// A stale state, e.g. the title of a deleted tab, selects the default
+	if(this.validValues && !this.wiki.filterTiddlers(this.validValues,this).includes(currentValue)) {
+		currentValue = this.defaultSetValue;
 	}
 	return currentValue === this.setTo;
+};
+
+/*
+Returns true if validValues changed the selection without any tiddler watched by refresh() changing, e.g. when the selected tab is deleted
+*/
+ButtonWidget.prototype.isSelectionStale = function() {
+	return this.validValues && this.selectedClass && (this.set || this.setTitle) && this.setTo && this.isSelected() !== this.lastIsSelected;
 };
 
 ButtonWidget.prototype.isPoppedUp = function() {
@@ -281,15 +285,10 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 ButtonWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.tooltip || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes["$timestamp"] || changedAttributes.validValues) {
+	if(changedAttributes.tooltip || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes["$timestamp"] || changedAttributes.validValues || this.isSelectionStale()) {
 		this.refreshSelf();
 		return true;
 	} else {
-		// validValues results can change without any watched attribute changing, e.g. the selected tab tiddler is deleted
-		if(this.validValues && this.selectedClass && (this.set || this.setTitle) && this.setTo && this.isSelected() !== this.lastIsSelected) {
-			this.refreshSelf();
-			return true;
-		}
 		if(changedAttributes["class"]) {
 			this.updateDomNodeClasses();
 		}
