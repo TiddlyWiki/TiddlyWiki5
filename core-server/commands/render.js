@@ -39,8 +39,9 @@ Command.prototype.execute = function() {
 		variables[variableList[0]] = variableList[1];
 		variableList = variableList.slice(2);
 	}
+	this.globalsWidget = $tw.utils.makeGlobalsImportWidget(this.commander.wiki);
 	$tw.utils.each(tiddlers,function(title) {
-		var filenameResults = wiki.filterTiddlers(filenameFilter,$tw.rootWidget,wiki.makeTiddlerIterator([title]));
+		var filenameResults = wiki.filterTiddlers(filenameFilter,self.globalsWidget,wiki.makeTiddlerIterator([title]));
 		if(filenameResults.length > 0) {
 			var filepath = path.resolve(self.commander.outputPath,filenameResults[0]);
 			if(self.commander.verbose) {

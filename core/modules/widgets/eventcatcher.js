@@ -54,7 +54,7 @@ EventWidget.prototype.execute = function() {
 	// Get attributes that require a refresh on change
 	this.types = [];
 	$tw.utils.each(this.attributes,function(value,key) {
-		if(key.charAt(0) === "$") {
+		if(key.charAt(0) === "$" && key !== "$timestamp") {
 			self.types.push(key.slice(1));
 		}
 	});
@@ -285,9 +285,10 @@ EventWidget.prototype.toggleListeners = function() {
 Assign DOM node classes
 */
 EventWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-eventcatcher");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-eventcatcher"
+	});
 };
 
 /*

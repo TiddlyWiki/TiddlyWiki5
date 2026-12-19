@@ -86,7 +86,7 @@ title: $:/core/ui/EditTemplate/body/toolbar/button
   state=<<dropdown-state>>
   type="popup"
   position="below"
-  animate="yes"
+ 
   tag="span"
 
 ><div
