@@ -137,6 +137,10 @@ exports.parse = function() {
 		this.parser.skipWhitespace({treatNewlinesAsNonWhitespace: true});
 		var tree = this.parser.parseInlineRun(/(\r?\n)/mg);
 		lastListItem.children.push.apply(lastListItem.children,tree);
+		// A data attribute, not a class, so the wikitext-serialize plugin does not write it back as ".class" markup
+		if(tree.length > 0 && tree[0].type === "checkbox") {
+			$tw.utils.addAttributeToParseTreeNode(lastListItem,"data-task","yes");
+		}
 		lastListItem.end = this.parser.pos;
 		listStack[listStack.length-1].end = this.parser.pos;
 		if(classes.length > 0) {

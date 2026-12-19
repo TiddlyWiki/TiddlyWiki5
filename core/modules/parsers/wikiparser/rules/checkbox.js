@@ -13,8 +13,8 @@ Wiki text inline rule for checkboxes at the start of a line or list item. For ex
 
 "use strict";
 
-// Only whitespace and list markers may come before the checkbox on its line, so prose like "a[x]" stays text
-const LINE_PREFIX_REGEXP = /^[ \t]*(?:[*#]+[ \t]*)?$/;
+// Only whitespace and list markers with optional classes may come before the checkbox on its line, so prose like "a[x]" stays text
+const LINE_PREFIX_REGEXP = /^[ \t]*(?:[*#]+(?:\.[^\s.]+)*[ \t]*)?$/;
 
 exports.name = "checkbox";
 exports.types = {inline: true};

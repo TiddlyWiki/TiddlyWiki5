@@ -676,6 +676,20 @@ describe("Checkbox widget", function() {
 			expect(myTasks.fields.text).toBe("Here are my tasks:\n\n* [x] Task 1\n* [x] Task 2\n* [ ] Task 3\n");
 		});
 
+		it("marks list items that start with a checkbox, so CSS can hide their bullet", function() {
+			const wiki = new $tw.Wiki();
+			const items = wiki.parseText("text/vnd.tiddlywiki","* [ ] task\n* plain",{}).tree[0].children;
+			expect(items[0].attributes["data-task"].value).toBe("yes");
+			expect(items[1].attributes).toBeUndefined();
+		});
+
+		it("accepts a checkbox after a list item class", function() {
+			const wiki = new $tw.Wiki();
+			const item = wiki.parseText("text/vnd.tiddlywiki","*.urgent [ ] task",{}).tree[0].children[0];
+			expect(item.children[0].type).toBe("checkbox");
+			expect(item.attributes.class.value).toBe("urgent");
+		});
+
 		it("leaves markers inside prose as text", function() {
 			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "Prose", text: "Use a[x] to index, press [X] to close, or split[ ] the text"});
