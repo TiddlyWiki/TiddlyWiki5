@@ -3,6 +3,24 @@
 const { test, expect } = require("@playwright/test");
 const { setupProseMirrorTest } = require("../helpers.js");
 
+test("typing immediately after moving the caret to a list preserves the selected header", async ({ page }) => {
+	const title = "FastCaretChange";
+	const header = '<div class="hero">Welcome</div>';
+	const source = header + "\n\n* ~TiddlyWiki stores data\n\n* More";
+	const editor = await setupProseMirrorTest(page,title,{ initialText: source, useReadmeTiddler: false });
+	await editor.locator(".pm-nodeview-opaque .hero").click();
+	await expect(editor).toBeFocused();
+	await editor.evaluate((root) => {
+		// Force the browser's selectionchange to arrive after the first keystroke.
+		root.addEventListener("keydown",() => {
+			window.getSelection().collapse(root.querySelector(".list-content p"),0);
+		},{ capture: true, once: true });
+	});
+	await page.keyboard.type("New ");
+	await expect(editor.locator(".list-content").first()).toHaveText("New TiddlyWiki stores data");
+	await expect.poll(() => page.evaluate((t) => $tw.wiki.getTiddlerText(t),title)).toBe(source.replace("* ~","* New ~"));
+});
+
 async function expectComposing(editor, expected) {
 	await expect.poll(() => editor.evaluate((root) => {
 		function find(widget) {

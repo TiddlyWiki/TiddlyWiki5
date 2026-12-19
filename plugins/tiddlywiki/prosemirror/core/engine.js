@@ -26,6 +26,23 @@ const {
 const { EditorState, TextSelection } = require("prosemirror-state");
 const { EditorView } = require("prosemirror-view");
 
+// A click followed immediately by typing can precede the browser's
+// selectionchange. Don't let the old node selection replace an entire block
+// when the browser already has a text caret elsewhere in this editor.
+function syncCaretAfterNodeSelection(view, event) {
+	if(!view.state.selection.node || event.target !== view.dom || view.composing || event.isComposing) {
+		return false;
+	}
+	const caret = view.dom.ownerDocument.getSelection();
+	if(caret && caret.isCollapsed && caret.anchorNode && view.dom.contains(caret.anchorNode)) {
+		const pos = view.posAtDOM(caret.anchorNode, caret.anchorOffset);
+		if(pos >= 0 && view.state.doc.resolve(pos).parent.isTextblock) {
+			view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+		}
+	}
+	return false;
+}
+
 class ProseMirrorEngine {
 	constructor(options) {
 		this.widget = options.widget;
@@ -101,6 +118,7 @@ class ProseMirrorEngine {
 		const plugins = buildPlugins(this.schema, this.widget.wiki, this, this.type);
 
 		this.view = new EditorView(this._mount, {
+			handleDOMEvents: { keydown: syncCaretAfterNodeSelection },
 			state: EditorState.create({
 				doc: this.schema.nodeFromJSON(doc),
 				plugins
