@@ -356,7 +356,6 @@ exports.watchPopup = function(options) {
 	const {floating: node,modifiers = []} = options, win = node.ownerDocument.defaultView,
 		targets = win.visualViewport ? [win,win.visualViewport] : [win],
 		position = () => {
-			frame = null;
 			if(!disposed) {
 				exports.positionPopup(options);
 			}
@@ -366,7 +365,10 @@ exports.watchPopup = function(options) {
 				return;
 			}
 			if(win.requestAnimationFrame) {
-				frame = win.requestAnimationFrame(position);
+				frame = win.requestAnimationFrame(() => {
+					frame = null;
+					position();
+				});
 			} else {
 				position();
 			}
@@ -386,7 +388,8 @@ exports.watchPopup = function(options) {
 		target.addEventListener("resize",update);
 		target.addEventListener("scroll",update,true);
 	}
-	const cleanups = modifiers.map((mod) => mod.watch && mod.watch(update,options));
+	// A modifier can request and inspect a new position synchronously.
+	const cleanups = modifiers.map((mod) => mod.watch && mod.watch(position,options));
 	return () => {
 		if(disposed) {
 			return;

@@ -177,7 +177,7 @@ test("modifiers share auto placement, compose in order and dispose on close",asy
 });
 
 test("JS clients can follow a DOM anchor in a separate scroller",async ({page}) => {
-	const result = await page.evaluate(() => {
+	const result = await page.evaluate(async () => {
 		const box = document.createElement("div");
 		box.style.cssText = "position:fixed;top:15px;left:20px;width:360px;height:260px";
 		box.innerHTML = '<div style="height:250px;overflow:auto"><div style="height:500px;padding-top:120px"><button>Event</button></div></div><div style="width:120px;height:32px">Preview</div>';
@@ -187,10 +187,12 @@ test("JS clients can follow a DOM anchor in a separate scroller",async ({page}) 
 			first = $tw.utils.positionPopup(options), stop = $tw.utils.watchPopup(options);
 		scroller.scrollTop = 60;
 		scroller.dispatchEvent(new Event("scroll"));
+		await new Promise(requestAnimationFrame);
 		const second = parseFloat(floating.style.top);
 		stop();
 		scroller.scrollTop = 75;
 		scroller.dispatchEvent(new Event("scroll"));
+		await new Promise(requestAnimationFrame);
 		return [first.top-second,parseFloat(floating.style.top)-second];
 	});
 	expect(result[0]).toBeCloseTo(60,2);
@@ -198,7 +200,7 @@ test("JS clients can follow a DOM anchor in a separate scroller",async ({page}) 
 });
 
 test("scrolling keeps the opening coordinates until the popup reopens",async ({page}) => {
-	const positions = await page.evaluate(() => {
+	const positions = await page.evaluate(async () => {
 		const title = "$:/state/anchor-test",
 			parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="${title}" clamp="auto" retain="yes">Menu</$reveal>`),
 			widget = $tw.wiki.makeWidget(parser,{document});
@@ -212,6 +214,7 @@ test("scrolling keeps the opening coordinates until the popup reopens",async ({p
 		change("(275,100,30,20)");
 		window.dispatchEvent(new Event("scroll"));
 		window.dispatchEvent(new Event("resize"));
+		await new Promise(requestAnimationFrame);
 		const scrolled = node.style.left;
 		change("");
 		change("(275,100,30,20)");
