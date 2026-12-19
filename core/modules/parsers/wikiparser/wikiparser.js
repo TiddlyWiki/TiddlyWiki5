@@ -61,20 +61,27 @@ var WikiParser = function(type,text,options) {
 		// Setup the rule classes if we don't have them already
 		if(!this.pragmaRuleClasses) {
 			WikiParser.prototype.pragmaRuleClasses = $tw.modules.createClassesFromModules("wikirule","pragma",$tw.WikiRuleBase);
-			this.setupRules(WikiParser.prototype.pragmaRuleClasses,"$:/config/WikiParserRules/Pragmas/");
+			WikiParser.prototype.disabledPragmaRuleClasses = this.setupRules(WikiParser.prototype.pragmaRuleClasses,"$:/config/WikiParserRules/Pragmas/");
 		}
 		pragmaRuleClasses = this.pragmaRuleClasses;
 		if(!this.blockRuleClasses) {
 			WikiParser.prototype.blockRuleClasses = $tw.modules.createClassesFromModules("wikirule","block",$tw.WikiRuleBase);
-			this.setupRules(WikiParser.prototype.blockRuleClasses,"$:/config/WikiParserRules/Block/");
+			WikiParser.prototype.disabledBlockRuleClasses = this.setupRules(WikiParser.prototype.blockRuleClasses,"$:/config/WikiParserRules/Block/");
 		}
 		blockRuleClasses = this.blockRuleClasses;
 		if(!this.inlineRuleClasses) {
 			WikiParser.prototype.inlineRuleClasses = $tw.modules.createClassesFromModules("wikirule","inline",$tw.WikiRuleBase);
-			this.setupRules(WikiParser.prototype.inlineRuleClasses,"$:/config/WikiParserRules/Inline/");
+			WikiParser.prototype.disabledInlineRuleClasses = this.setupRules(WikiParser.prototype.inlineRuleClasses,"$:/config/WikiParserRules/Inline/");
 		}
 		inlineRuleClasses = this.inlineRuleClasses;
 	}
+	// Keep the rule classes so that \rules include can bring back a rule that the config or \rules except removed
+	this.ruleClasses = {pragma: pragmaRuleClasses, block: blockRuleClasses, inline: inlineRuleClasses};
+	this.disabledRuleClasses = options.rules ? {} : {
+		pragma: this.disabledPragmaRuleClasses,
+		block: this.disabledBlockRuleClasses,
+		inline: this.disabledInlineRuleClasses
+	};
 	// Instantiate the pragma parse rules
 	this.pragmaRules = this.instantiateRules(pragmaRuleClasses,"pragma",0);
 	// Instantiate the parser block and inline rules
@@ -122,20 +129,24 @@ Apply the WikiParserRules config tiddlers to a set of rule classes.
 
 A rule can export "flags", an array of names for parts of the rule that can be switched off individually
 A rule is removed altogether if it is disabled by its own name, or if all of its flags are disabled
+Returns a hashmap of the removed rule classes by name
 */
 WikiParser.prototype.setupRules = function(proto,configPrefix) {
+	const removed = {};
 	if(!$tw.safeMode) {
 		const isDisabled = (name) => this.wiki.getTiddlerText(configPrefix + name,"enable") !== "enable";
 		$tw.utils.each(proto,(RuleClass,name) => {
 			const flags = RuleClass.prototype.flags || [],
 				disabledFlags = flags.filter(isDisabled);
 			if(isDisabled(name) || (flags.length > 0 && disabledFlags.length === flags.length)) {
+				removed[name] = RuleClass;
 				delete proto[name];
 			} else if(disabledFlags.length > 0) {
 				RuleClass.prototype.disabledFlags = disabledFlags;
 			}
 		});
 	}
+	return removed;
 };
 
 /*
@@ -145,20 +156,28 @@ WikiParser.prototype.instantiateRules = function(classes,type,startPos) {
 	var rulesInfo = [],
 		self = this;
 	$tw.utils.each(classes,function(RuleClass) {
-		// Instantiate the rule
-		var rule = new RuleClass(self);
-		rule.is = {};
-		rule.is[type] = true;
-		rule.init(self);
-		var matchIndex = rule.findNextMatch(startPos);
-		if(matchIndex !== undefined) {
-			rulesInfo.push({
-				rule: rule,
-				matchIndex: matchIndex
-			});
+		var ruleInfo = self.instantiateRule(RuleClass,type,startPos);
+		if(ruleInfo) {
+			rulesInfo.push(ruleInfo);
 		}
 	});
 	return rulesInfo;
+};
+
+/*
+Instantiate a parse rule and return its rule info, or undefined if it does not match after startPos
+	disabledFlags: optional array of flags to switch off for this instance only
+*/
+WikiParser.prototype.instantiateRule = function(RuleClass,type,startPos,disabledFlags) {
+	var rule = new RuleClass(this);
+	rule.is = {};
+	rule.is[type] = true;
+	rule.init(this);
+	if(disabledFlags) {
+		rule.disabledFlags = disabledFlags;
+	}
+	var matchIndex = rule.findNextMatch(startPos);
+	return matchIndex === undefined ? undefined : {rule: rule, matchIndex: matchIndex};
 };
 
 /*
@@ -471,11 +490,15 @@ WikiParser.prototype.parseClasses = function() {
 
 /*
 Amend the rules used by this instance of the parser
-	type: `only` keeps just the named rules, `except` keeps all but the named rules
+	type: `only` keeps just the named rules, `except` keeps all but the named rules, `include` adds the named rules
 	names: array of rule names or flag names
 */
 WikiParser.prototype.amendRules = function(type,names) {
 	names = names || [];
+	if(type === "include") {
+		this.includeRules(names);
+		return;
+	}
 	// Define the filter function
 	var target;
 	if(type === "only") {
@@ -511,6 +534,39 @@ WikiParser.prototype.amendRules = function(type,names) {
 	processRuleArray(this.pragmaRules);
 	processRuleArray(this.blockRules);
 	processRuleArray(this.inlineRules);
+};
+
+/*
+Add rules and flags to this instance of the parser, also those that the config switched off
+	names: array of rule names or flag names; naming a rule switches on all of its flags
+*/
+WikiParser.prototype.includeRules = function(names) {
+	const ruleArrays = {pragma: this.pragmaRules, block: this.blockRules, inline: this.inlineRules};
+	$tw.utils.each(ruleArrays,(ruleArray,type) => {
+		const disabledClasses = this.disabledRuleClasses[type] || {},
+			classes = $tw.utils.extend({},this.ruleClasses[type],disabledClasses);
+		$tw.utils.each(classes,(RuleClass,name) => {
+			const flags = RuleClass.prototype.flags || [],
+				isNamed = names.includes(name),
+				namedFlags = flags.filter((flag) => names.includes(flag));
+			if(!isNamed && namedFlags.length === 0) {
+				return;
+			}
+			const ruleInfo = ruleArray.find((info) => info.rule.name === name);
+			if(ruleInfo) {
+				ruleInfo.rule.disabledFlags = isNamed ? [] : (ruleInfo.rule.disabledFlags || []).filter((flag) => !namedFlags.includes(flag));
+				// The cached match was found with the old flags so make the rule search again
+				ruleInfo.matchIndex = -1;
+			} else {
+				// A rule that the config removed starts with all flags off, one that \rules except removed keeps its configured flags
+				const wasDisabled = disabledClasses[name] ? flags : (RuleClass.prototype.disabledFlags || []),
+					newRuleInfo = this.instantiateRule(RuleClass,type,this.pos,isNamed ? [] : wasDisabled.filter((flag) => !namedFlags.includes(flag)));
+				if(newRuleInfo) {
+					ruleArray.push(newRuleInfo);
+				}
+			}
+		});
+	});
 };
 
 exports["text/vnd.tiddlywiki"] = WikiParser;
