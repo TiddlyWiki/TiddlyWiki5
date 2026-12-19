@@ -34,20 +34,43 @@ const serializeOperand = (operand) => {
 };
 
 /*
+Return a shorthand title only when the core filter parser will read it as one
+title in this run. Otherwise return undefined so that the caller can use the
+bracketed operator form.
+*/
+const serializeShorthandTitle = (operator, prefix) => {
+	const text = operator.operands[0].text;
+	const serializeQuoted = (quote) => {
+		return text && text.indexOf(quote) === -1 ? `${quote}${text}${quote}` : undefined;
+	};
+	const serializeQuotedFallback = () => {
+		const serialized = serializeQuoted('"') || serializeQuoted("'");
+		if(serialized === undefined && text.indexOf("]") !== -1) {
+			throw new Error("Unable to serialize filter title safely");
+		}
+		return serialized;
+	};
+	if(operator.titleQuote === "double") {
+		return serializeQuoted('"') || serializeQuotedFallback();
+	}
+	if(operator.titleQuote === "single") {
+		return serializeQuoted("'") || serializeQuotedFallback();
+	}
+	if(operator.titleQuote === "none") {
+		const startsQuote = text.charAt(0) === '"' || text.charAt(0) === "'";
+		const startsRunPrefix = !prefix && /^(?:[+\-~=]|:\w)/.test(text);
+		const mergesIntoLongerPrefix = prefix === "=" && text.charAt(0) === ">";
+		if(text && !/[\s\[\]]/.test(text) && !startsQuote && !startsRunPrefix && !mergesIntoLongerPrefix) {
+			return text;
+		}
+		return serializeQuotedFallback();
+	}
+};
+
+/*
 Serialize a single filter operator (name + optional suffix + operands) to string.
-When the operator is a shorthand title (`titleQuote` present), emit the original
-quoting style instead of the canonical bracket form.
 */
 const serializeOperator = (operator) => {
-	// Shorthand title syntax: restore original quote style
-	if(operator.titleQuote !== undefined && operator.operator === "title" && operator.operands.length === 1 && !operator.prefix) {
-		const text = operator.operands[0].text;
-		switch(operator.titleQuote) {
-			case "double": return `"${text}"`;
-			case "single": return `'${text}'`;
-			case "none":   return text;
-		}
-	}
 	// Deprecated regexp operand /pattern/(flags) — operator.regexp is a compiled RegExp
 	if(operator.regexp) {
 		const flagsPart = operator.regexp.flags ? `(${operator.regexp.flags})` : "";
@@ -104,14 +127,19 @@ exports.serializeFilterParseTree = function serializeFilterParseTree(tree, optio
 				prefix = operation.prefix;
 			}
 
-			// Shorthand title operators are serialized without brackets
+			// Shorthand title operators are serialized without brackets only when
+			// their operands can still be represented safely in that syntax.
 			const isTitleShorthand = operation.operators.length === 1 &&
 				operation.operators[0].titleQuote !== undefined &&
 				operation.operators[0].operator === "title" &&
 				!operation.operators[0].prefix &&
-				operation.operators[0].operands.length === 1;
+				operation.operators[0].operands.length === 1 &&
+				!operation.namedPrefix;
 			if(isTitleShorthand) {
-				return prefix + serializeOperator(operation.operators[0]);
+				const shorthandTitle = serializeShorthandTitle(operation.operators[0], operation.prefix);
+				if(shorthandTitle !== undefined) {
+					return prefix + shorthandTitle;
+				}
 			}
 
 			const operatorsStr = operation.operators.map(serializeOperator).join("");

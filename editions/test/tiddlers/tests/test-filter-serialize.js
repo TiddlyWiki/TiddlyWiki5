@@ -101,6 +101,64 @@ describe("Filter serialization unit tests", function () {
 		});
 	});
 
+	it("should keep valid shorthand quotes after editing title operands", function () {
+		const cases = [
+			["MyTitle", "EditedTitle", "EditedTitle"],
+			['"My Title"', "Edited Title", '"Edited Title"'],
+			["'My Title'", "Edited Title", "'Edited Title'"],
+		];
+		cases.forEach(([filter, text, expected]) => {
+			const tree = $tw.wiki.parseFilter(filter);
+			tree[0].operators[0].operands[0].text = text;
+			const serialized = $tw.utils.serializeFilterParseTree(tree);
+			expect(serialized).toBe(expected);
+			const reparsed = $tw.wiki.parseFilter(serialized);
+			expect(reparsed.length).toBe(1);
+			expect(reparsed[0].operators[0].operands[0].text).toBe(text);
+		});
+	});
+
+	it("should safely serialize edited shorthand titles with spaces or delimiters", function () {
+		const cases = [
+			["MyTitle", "Edited Title", '"Edited Title"'],
+			['"My Title"', 'Edited "Title"', "'Edited \"Title\"'"],
+			["'My Title'", "It's a [Title]", '"It\'s a [Title]"'],
+			["MyTitle", 'Edited] "Title"', "'Edited] \"Title\"'"],
+			["MyTitle", 'Ed"ited\'s Title', '[title[Ed"ited\'s Title]]'],
+		];
+		cases.forEach(([filter, text, expected]) => {
+			const tree = $tw.wiki.parseFilter(filter);
+			tree[0].operators[0].operands[0].text = text;
+			const serialized = $tw.utils.serializeFilterParseTree(tree);
+			expect(serialized).toBe(expected);
+			const reparsed = $tw.wiki.parseFilter(serialized);
+			expect(reparsed.length).toBe(1);
+			expect(reparsed[0].operators.length).toBe(1);
+			expect(reparsed[0].operators[0].operator).toBe("title");
+			expect(reparsed[0].operators[0].operands[0].text).toBe(text);
+		});
+	});
+
+	it("should preserve run prefixes when serializing edited shorthand titles", function () {
+		const cases = [
+			["+MyTitle", "Edited Title", '+"Edited Title"', "+"],
+			["-MyTitle", "It's a Title", '-"It\'s a Title"', "-"],
+			["=MyTitle", ">EditedTitle", '=">EditedTitle"', "="],
+			["=>MyTitle", "Edited Title", '=>"Edited Title"', "=>"],
+			["~MyTitle", 'Both "quotes" \'here\'', '~[title[Both "quotes" \'here\']]', "~"],
+		];
+		cases.forEach(([filter, text, expected, prefix]) => {
+			const tree = $tw.wiki.parseFilter(filter);
+			tree[0].operators[0].operands[0].text = text;
+			const serialized = $tw.utils.serializeFilterParseTree(tree);
+			expect(serialized).toBe(expected);
+			const reparsed = $tw.wiki.parseFilter(serialized);
+			expect(reparsed.length).toBe(1);
+			expect(reparsed[0].prefix).toBe(prefix);
+			expect(reparsed[0].operators[0].operands[0].text).toBe(text);
+		});
+	});
+
 	// --- Formatting options ---
 
 	it("should support maxRunsPerLine and custom indent", function () {
