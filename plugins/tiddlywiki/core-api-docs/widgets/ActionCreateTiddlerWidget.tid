@@ -1,6 +1,7 @@
 title: $:/plugins/tiddlywiki/core-api-docs/widgets/ActionCreateTiddlerWidget
 type: text/vnd.tiddlywiki
 
+\import $:/plugins/tiddlywiki/core-api-docs/macros/widget-attributes
 ! Introduction
 
 The <<.wid "action-createtiddler">> widget is an [[action widget|ActionWidgets]] that creates new tiddlers. Action widgets are used within triggering widgets such as the ButtonWidget.
@@ -13,6 +14,8 @@ There are several //differences// from the [[tm-new-tiddler message|WidgetMessag
 ! Content and Attributes
 
 The ''action-createtiddler'' widget is invisible.
+
+<$macrocall $name="core-api-widget-attributes" widget="ActionCreateTiddlerWidget"/>
 
 ! Variables
 

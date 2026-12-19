@@ -1,0 +1,27 @@
+title: $:/plugins/tiddlywiki/core-api-docs/macros/widget-attributes
+code-body: yes
+type: text/vnd.tiddlywiki
+
+\procedure core-api-widget-attributes(widget)
+<$let
+	docsTitle={{{ [[$:/docs/widgets/]addsuffix<widget>] }}}
+	attrPrefix={{{ [<docsTitle>addsuffix[/attributes/]] }}}
+>
+<table>
+<tr>
+<th align="left">Attribute</th>
+<th align="left">Description</th>
+<th align="left">Requirement</th>
+</tr>
+<$list filter="[all[shadows+tiddlers]prefix<attrPrefix>sort[]]">
+<$let attrName={{{ [all[current]removeprefix<attrPrefix>] }}}>
+<tr>
+<td><code><<attrName>></code></td>
+<td><$transclude/></td>
+<td><%if [{!!required}match[yes]] %>Required<%else%>Optional<%endif%></td>
+</tr>
+</$let>
+</$list>
+</table>
+</$let>
+\end

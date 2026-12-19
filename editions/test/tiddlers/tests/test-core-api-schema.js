@@ -96,6 +96,27 @@ describe("Core API Schema", function() {
 		return $tw.utils.validateAllBySchema($tw.wiki,schemaTitle);
 	}
 
+	function renderDocsPage(title) {
+		return $tw.wiki.renderTiddler("text/html",title);
+	}
+
+	function getRenderedAttributeRow(html,attributeName) {
+		var rows = html.split(/<tr[^>]*>/mg);
+		for(var r = 0; r < rows.length; r++) {
+			var row = rows[r].split("</tr>")[0];
+			if(row.indexOf("<code>" + attributeName + "</code>") !== -1) {
+				return row;
+			}
+		}
+		return "";
+	}
+
+	function getRenderedAttributeRequirement(row) {
+		var cells = row.match(/<td[^>]*>[\s\S]*?<\/td>/mg) || [],
+			lastCell = cells.length ? cells[cells.length - 1] : "";
+		return lastCell.replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+	}
+
 	function getProseTitleFromDocsTitle(docsTitle) {
 		if(docsTitle.indexOf("$:/docs/filter-operators/") === 0) {
 			return docsTitle.replace("$:/docs/filter-operators/","") + " Operator";
@@ -375,6 +396,44 @@ describe("Core API Schema", function() {
 			$tw.wiki.deleteTiddler("$:/test/schema/yesno-valid");
 			$tw.wiki.deleteTiddler("$:/test/schema/YesNoType/flag");
 			$tw.wiki.deleteTiddler("$:/test/schema/YesNoType");
+		});
+
+	});
+
+	// ─── rendered widget attribute tables ────────────────────────────────────────
+
+	describe("rendered widget attribute tables", function() {
+
+		it("should render ActionCreateTiddlerWidget attributes from structured data", function() {
+			var html = renderDocsPage("$:/plugins/tiddlywiki/core-api-docs/widgets/ActionCreateTiddlerWidget");
+			expect(html).toContain("<th align=\"left\">Attribute</th>");
+			expect(html).toContain("<th align=\"left\">Description</th>");
+			expect(html).toContain("<th align=\"left\">Requirement</th>");
+			$tw.utils.each(["$basetitle","$overwrite","$savedrafttitle","$savetitle","$template","$timestamp"], function(attributeName) {
+				expect(getRenderedAttributeRow(html,attributeName))
+					.withContext("Missing rendered attribute row for " + attributeName)
+					.not.toBe("");
+			});
+			var basetitleRow = getRenderedAttributeRow(html,"$basetitle"),
+				overwriteRow = getRenderedAttributeRow(html,"$overwrite");
+			expect(basetitleRow).toContain("The initial title that will be attempted.");
+			expect(getRenderedAttributeRequirement(basetitleRow)).toBe("Required");
+			expect(overwriteRow).toContain("overwrite existing tiddlers");
+			expect(getRenderedAttributeRequirement(overwriteRow)).toBe("Optional");
+			expect(html).toMatch(/<h[1-6][^>]*>\s*Examples\s*<\/h[1-6]>/);
+		});
+
+		it("should render ActionNavigateWidget attributes from structured data", function() {
+			var html = renderDocsPage("$:/plugins/tiddlywiki/core-api-docs/widgets/ActionNavigateWidget");
+			var scrollRow = getRenderedAttributeRow(html,"$scroll"),
+				toRow = getRenderedAttributeRow(html,"$to");
+			expect(scrollRow).withContext("Missing rendered $scroll attribute row").not.toBe("");
+			expect(toRow).withContext("Missing rendered $to attribute row").not.toBe("");
+			expect(scrollRow).toContain("determining whether the navigation will also cause a scroll");
+			expect(toRow).toContain("The title of the target tiddler for the navigation");
+			expect(getRenderedAttributeRequirement(scrollRow)).toBe("Optional");
+			expect(getRenderedAttributeRequirement(toRow)).toBe("Optional");
+			expect(html).toContain("Here is an example of button that navigates to two different tiddlers at once:");
 		});
 
 	});

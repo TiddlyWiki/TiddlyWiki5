@@ -13,22 +13,6 @@ sub-tiddlers under the schema root define per-field constraints.
 
 "use strict";
 
-function parseStringArray(value) {
-	if(!value) {
-		return [];
-	}
-	if(Array.isArray(value)) {
-		return value.slice(0);
-	}
-	var results = [],
-		regexp = /\[\[([^\]]+)\]\]|([^\s]+)/g,
-		match;
-	while((match = regexp.exec(value)) !== null) {
-		results.push(match[1] || match[2]);
-	}
-	return results;
-}
-
 function isBlankValue(value) {
 	return !value || (typeof value === "string" && value.trim() === "");
 }
@@ -72,7 +56,7 @@ function isValidByFieldType(fieldType,fieldValue) {
 			return isYesNoValue(fieldValue);
 		case "list":
 			// Any string is valid list syntax; parsing must not throw
-			parseStringArray(fieldValue);
+			$tw.utils.parseStringArray(fieldValue);
 			return true;
 		case "enum":
 			// Enum is validated separately with enum-values
@@ -123,7 +107,7 @@ exports.validateTiddlerSchema = function(wiki, tiddlerTitle) {
 		return result;
 	}
 	// Get the declared fields list from schema
-	var declaredFields = parseStringArray(schemaTiddler.fields.fields || "");
+	var declaredFields = $tw.utils.parseStringArray(schemaTiddler.fields.fields || "");
 	if(!declaredFields || declaredFields.length === 0) {
 		result.valid = false;
 		result.errors.push("Schema has no 'fields' list: " + schemaTitle);
@@ -166,7 +150,7 @@ exports.validateTiddlerSchema = function(wiki, tiddlerTitle) {
 		}
 		// Check enum constraint
 		if(fieldType === "enum" && enumValues) {
-			var allowedValues = parseStringArray(enumValues);
+			var allowedValues = $tw.utils.parseStringArray(enumValues);
 			if(allowedValues.indexOf(fieldValue) === -1) {
 				result.valid = false;
 				result.errors.push("Field '" + fieldName + "' has value '" + fieldValue + "' which is not in allowed values [" + allowedValues.join(", ") + "] in " + tiddlerTitle);

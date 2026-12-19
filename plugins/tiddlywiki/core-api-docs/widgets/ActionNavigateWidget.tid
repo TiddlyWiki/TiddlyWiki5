@@ -1,6 +1,7 @@
 title: $:/plugins/tiddlywiki/core-api-docs/widgets/ActionNavigateWidget
 type: text/vnd.tiddlywiki
 
+\import $:/plugins/tiddlywiki/core-api-docs/macros/widget-attributes
 ! Introduction
 
 The ''action-navigate'' widget is an [[action widget|ActionWidgets]] that sends a [[tm-navigate|WidgetMessage: tm-navigate]] message back up the widget tree. ActionWidgets are used within triggering widgets such as the ButtonWidget.
@@ -8,6 +9,8 @@ The ''action-navigate'' widget is an [[action widget|ActionWidgets]] that sends 
 ! Content and Attributes
 
 The ''action-navigate'' widget is invisible. Any content within it is ignored.
+
+<$macrocall $name="core-api-widget-attributes" widget="ActionNavigateWidget"/>
 
 !! Scroll handling
 
