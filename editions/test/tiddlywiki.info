@@ -3,7 +3,6 @@
 	"plugins": [
 		"tiddlywiki/jasmine",
 		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/hard-line-breaks",
 		"tiddlywiki/editor-command-menu",
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",

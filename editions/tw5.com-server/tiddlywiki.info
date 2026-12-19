@@ -7,8 +7,7 @@
 		"tiddlywiki/internals",
 		"tiddlywiki/prosemirror",
 		"tiddlywiki/editor-command-menu",
-		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/hard-line-breaks"
+		"tiddlywiki/wikitext-serialize"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

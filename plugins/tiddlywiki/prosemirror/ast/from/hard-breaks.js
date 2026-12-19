@@ -13,9 +13,9 @@ function horizontalRule() {
 	return factory.horizontalRule();
 }
 
-// Two spaces and a backslash before the line end, the ssnl rule of the hard-line-breaks plugin, see #10025
+// Core WikiText understands <br> even in single-line list items and table cells.
 function hardBreak() {
-	return factory.hardBreak();
+	return factory.htmlBreak();
 }
 
 function hardLineBreaksBlock(builders, node) {

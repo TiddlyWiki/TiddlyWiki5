@@ -8,7 +8,7 @@ const { resolve, sep } = require("path");
 const { pathToFileURL } = require("url");
 
 const repoRoot = resolve(__dirname,"../../../../..");
-const pluginTitles = ["prosemirror","wikitext-serialize","hard-line-breaks","editor-command-menu"]
+const pluginTitles = ["prosemirror","wikitext-serialize","editor-command-menu"]
 	.map((name) => "$:/plugins/tiddlywiki/" + name);
 
 test.describe("ProseMirror plugin installation", () => {
@@ -110,6 +110,9 @@ test.describe("ProseMirror plugin installation", () => {
 		await editor.press("ControlOrMeta+End");
 		await editor.press("X");
 		await expect.poll(() => page.evaluate(() => $tw.wiki.getTiddlerText("Installation source"))).toBe("Original sourceX");
+		await editor.press("Shift+Enter");
+		await editor.press("Y");
+		await expect.poll(() => page.evaluate(() => $tw.wiki.getTiddlerText("Installation source"))).toBe("Original sourceX<br>Y");
 		await editor.press("Enter");
 		await editor.press("Slash");
 		const search = page.locator(".tc-editor-command-menu:visible input");
@@ -134,6 +137,7 @@ test.describe("ProseMirror plugin installation", () => {
 		await modal.locator(".tc-modal-footer").getByRole("button",{name: "close",exact: true}).click();
 		await expect(modal).toBeHidden();
 		await saveAndReopen("reinstalled.html");
+		await expect(editor.locator("p").first().locator("br")).toHaveCount(1);
 		expect(await page.evaluate(() => $tw.wiki.getTiddlerText("Installation source"))).toBe(savedText);
 		await expect(editor.locator("h2")).toHaveText(["H","H"]);
 		expect(errors).toEqual([]);

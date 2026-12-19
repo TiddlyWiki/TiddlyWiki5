@@ -6,7 +6,9 @@ tags: $:/plugins/tiddlywiki/prosemirror/docs
 
 !! Enabling the editor
 
-Install the ProseMirror plugin together with its dependencies: WikiText Serialize, Hard Line Breaks and Editor Command Menu. Node.js editions must list all four plugins in their `tiddlywiki.info`.
+Install the ProseMirror plugin together with its dependencies: WikiText Serialize and Editor Command Menu. Node.js editions must list all three plugins in their `tiddlywiki.info`.
+
+In a paragraph, `Shift+Enter` inserts a line break. The editor saves it as `<br>` so that it also displays in a standard WikiText tiddler.
 
 The plugin library's install and reinstall buttons also fetch these dependencies. After installing or updating the JavaScript plugins, save the wiki and reopen the saved file before editing; the modules already running in an open page are not replaced by installing a new plugin tiddler.
 
