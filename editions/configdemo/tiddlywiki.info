@@ -1,0 +1,12 @@
+{
+	"description": "Find settings by their storage title and inspect their values",
+	"themes": [
+		"tiddlywiki/vanilla",
+		"tiddlywiki/snowwhite"
+	],
+	"build": {
+		"index": [
+			"--render","$:/core/save/all","index.html","text/plain"
+		]
+	}
+}
