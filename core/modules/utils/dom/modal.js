@@ -168,18 +168,18 @@ Modal.prototype.display = function(title,options) {
 		importPageMacros: true
 	};
 	var headerWidgetNode = "modal-subtitle" in params ?
-			this.makeParamWidget(params["modal-subtitle"],widgetOptions) :
-			this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
-				field: "subtitle",
-				mode: "inline",
-				children: [{
-					type: "text",
-					attributes: {
-						text: {
-							type: "string",
-							value: title
-						}}}]
-			},widgetOptions));
+		this.makeParamWidget(params["modal-subtitle"],widgetOptions) :
+		this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
+			field: "subtitle",
+			mode: "inline",
+			children: [{
+				type: "text",
+				attributes: {
+					text: {
+						type: "string",
+						value: title
+					}}}]
+		},widgetOptions));
 	headerWidgetNode.render(headerTitle,null);
 	// Render the body of the message
 	var bodyWidgetNode = this.wiki.makeTranscludeWidget(title,{
