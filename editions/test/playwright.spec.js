@@ -37,16 +37,13 @@ async function openTiddler(page, title) {
 // ─── tests ────────────────────────────────────────────────────────────────────
 
 test("Jasmine unit tests pass", async ({ page }) => {
-	const timeout = 60 * 1000;
+	const timeout = 120 * 1000;
 	test.setTimeout(timeout);
 
 	await loadTestWiki(page);
 
-	// Wait for jasmine results bar to appear
-	await expect(
-		page.locator(".jasmine-overall-result"),
-		"Jasmine test results bar presented"
-	).toBeVisible({ timeout });
+	// Match the upstream suite: repeated visibility assertions slow down Firefox.
+	await page.locator(".jasmine-overall-result").waitFor({ timeout });
 
 	// Assert the tests have passed
 	await Promise.all([
