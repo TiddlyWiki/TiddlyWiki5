@@ -17,7 +17,7 @@ const isValidDate = (date) => Object.prototype.toString.call(date) === "[object 
 Export our filter function
 */
 exports.parsedate = (source, operator) => {
-	const inputFormat = (operator.operand || "js").toLowerCase();
+	const inputFormat = operator.operand || "js";
 	if(!INPUT_FORMATS.has(inputFormat)) {
 		return [$tw.language.getString("Error/ParseDateFilterOperator")];
 	}

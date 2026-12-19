@@ -361,7 +361,7 @@ const dateValidator = new RegExp("^(\\d{4}(-\\d{2}){0,2})?((^|T)\\d{2}:\\d{2}(:\
 
 // Parse a date from a UTC YYYYMMDDHHMMSSmmm format string, or an explicitly selected format
 $tw.utils.parseDate = function(value,format) {
-	const inputFormat = (format === undefined || format === null || format === "") ? "tw" : String(format).toLowerCase();
+	const inputFormat = (format === undefined || format === null || format === "") ? "tw" : format;
 	switch(inputFormat) {
 		case "tw":
 			if(typeof value === "string") {

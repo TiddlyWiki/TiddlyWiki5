@@ -1099,7 +1099,7 @@ describe("Filter tests", function() {
 			// of the [Test262: ECMAScript Test Suite](https://github.com/tc39/test262).
 			// They are necessary to test the validator regexp.
 			expect(wiki.filterTiddlers("[[2000-01-01T08:00:00.000Z]parsedate[]]").join(" ")).toBe("20000101080000000");
-			expect(wiki.filterTiddlers("[[2000-01-01T08:00:00Z]parsedate[JS]]").join(" ")).toBe("20000101080000000");
+			expect(wiki.filterTiddlers("[[2000-01-01T08:00:00Z]parsedate[JS]]")).toEqual([$tw.language.getString("Error/ParseDateFilterOperator")]);
 			expect(wiki.filterTiddlers("[[2000-01-01T08:00Z]parsedate[js]]").join(" ")).toBe("20000101080000000");
 			expect(wiki.filterTiddlers("[[2000-01T08:00:00.000Z]parsedate[js]]").join(" ")).toBe("20000101080000000");
 			expect(wiki.filterTiddlers("[[2000T08:00:00.000Z]parsedate[js]]").join(" ")).toBe("20000101080000000");
@@ -1132,11 +1132,9 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[[2015-03-25T15:40]parsedate[js]]").join(" ").substr(8, 2)).toBe(("0" + (new Date("2015-03-25T15:40:32")).getUTCHours()).slice(-2));
 			expect(wiki.filterTiddlers("[[2015]] [[2020]] +[parsedate[js]]").join(" ")).toBe("20150101000000000 20200101000000000");
 			expect(wiki.filterTiddlers("[[1603188514]parsedate[unixtime]]").join(" ")).toBe("20201020100834000");
-			expect(wiki.filterTiddlers("[[1603188514]parsedate[UNIXTIME]]").join(" ")).toBe("20201020100834000");
+			expect(wiki.filterTiddlers("[[1603188514]parsedate[UNIXTIME]]")).toEqual([$tw.language.getString("Error/ParseDateFilterOperator")]);
 			expect(wiki.filterTiddlers("[[1603188514443]parsedate[milliseconds]]").join(" ")).toBe("20201020100834443");
-			expect(wiki.filterTiddlers("[[1603188514443]parsedate[MILLISECONDS]]").join(" ")).toBe("20201020100834443");
 			expect(wiki.filterTiddlers("[[1603188514443]parsedate[number]]").join(" ")).toBe("20201020100834443");
-			expect(wiki.filterTiddlers("[[1603188514443]parsedate[NUMBER]]").join(" ")).toBe("20201020100834443");
 			expect(wiki.filterTiddlers("[[-1]parsedate[unixtime]]").join(" ")).toBe("19691231235959000");
 			expect(wiki.filterTiddlers("[[-1]parsedate[milliseconds]]").join(" ")).toBe("19691231235959999");
 			expect(wiki.filterTiddlers("[[-1]parsedate[number]]").join(" ")).toBe("19691231235959999");
@@ -1146,7 +1144,7 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[[not-a-date]parsedate[milliseconds]]").join(" ")).toBe("");
 			// TW mode round-trip and shorter TW forms
 			expect(wiki.filterTiddlers("[[20251225123045000]parsedate[tw]]").join(" ")).toBe("20251225123045000");
-			expect(wiki.filterTiddlers("[[20150101]parsedate[TW]]").join(" ")).toBe("20150101000000000");
+			expect(wiki.filterTiddlers("[[20150101]parsedate[tw]]").join(" ")).toBe("20150101000000000");
 			expect(wiki.filterTiddlers("[[20251225123045]parsedate[tw]]").join(" ")).toBe("20251225123045000");
 			// AUTO is not a supported input format
 			expect(wiki.filterTiddlers("[[20150101]parsedate[AUTO]]")).toEqual([$tw.language.getString("Error/ParseDateFilterOperator")]);

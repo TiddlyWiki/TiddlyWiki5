@@ -12,7 +12,7 @@ type: text/vnd.tiddlywiki
 
 <<.from-version "5.5.0">>
 
-The optional parameter <<.place B>> specifies the input date format. If omitted, it defaults to `js`. Format names are case-insensitive. The parameter can be one of the following supported input formats:
+The optional parameter <<.place B>> specifies the input date format. If omitted, it defaults to `js`. Use one of the following lowercase format names:
 
 |!Format |!Description |
 |^`js` |The input string is interpreted as a date in [[ECMAScript date format|https://tc39.es/ecma262/#sec-date-time-string-format]]. This format is a subset of ISO 8601. It is used for example by the HTML5 date/time input fields. Expanded years are ''not supported''.|
