@@ -13,9 +13,9 @@ and tabindex attributes to the first DOM node rendered by its children.
 
 "use strict";
 
-var Widget = require("$:/core/modules/widgets/widget.js").widget;
+const Widget = require("$:/core/modules/widgets/widget.js").widget;
 
-var AnchorWidget = function(parseTreeNode,options) {
+const AnchorWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 
