@@ -508,8 +508,14 @@ WikiParser.prototype.amendRules = function(type,names) {
 	} else {
 		return;
 	}
+	// \rules include must tell a removed rule from one that is missing because it found no match
+	const removed = this.removedRules = this.removedRules || {pragma: new Set(), block: new Set(), inline: new Set()};
 	// Define a function to process each of our rule arrays
-	var processRuleArray = function(ruleArray) {
+	var processRuleArray = function(ruleArray,type) {
+		const removeRule = (t) => {
+			removed[type].add(ruleArray[t].rule.name);
+			ruleArray.splice(t,1);
+		};
 		for(var t=ruleArray.length-1; t>=0; t--) {
 			const ruleInfo = ruleArray[t],
 				rule = ruleInfo.rule,
@@ -519,21 +525,21 @@ WikiParser.prototype.amendRules = function(type,names) {
 				const wasDisabled = rule.disabledFlags || [],
 					nowDisabled = rule.flags.filter((flag) => wasDisabled.includes(flag) || names.includes(flag) !== target);
 				if(nowDisabled.length === rule.flags.length) {
-					ruleArray.splice(t,1);
+					removeRule(t);
 				} else if(nowDisabled.length > wasDisabled.length) {
 					rule.disabledFlags = nowDisabled;
 					// The cached match was found before this change so make the rule search again
 					ruleInfo.matchIndex = -1;
 				}
 			} else if(isNamed !== target) {
-				ruleArray.splice(t,1);
+				removeRule(t);
 			}
 		}
 	};
 	// Process each rule array
-	processRuleArray(this.pragmaRules);
-	processRuleArray(this.blockRules);
-	processRuleArray(this.inlineRules);
+	processRuleArray(this.pragmaRules,"pragma");
+	processRuleArray(this.blockRules,"block");
+	processRuleArray(this.inlineRules,"inline");
 };
 
 /*
@@ -580,7 +586,13 @@ WikiParser.prototype.includeRules = function(names) {
 			} else {
 				// A rule that the config removed starts with all flags off, one that \rules except removed keeps its configured flags
 				const wasDisabled = disabledClasses[name] ? flags : (RuleClass.prototype.disabledFlags || []),
-					newRuleInfo = this.instantiateRule(RuleClass,type,this.pos,isNamed ? [] : wasDisabled.filter((flag) => !namedFlags.includes(flag)));
+					nowDisabled = isNamed ? [] : wasDisabled.filter((flag) => !namedFlags.includes(flag)),
+					wasRemoved = disabledClasses[name] || (this.removedRules && this.removedRules[type].has(name));
+				// A rule that is only missing because it found no match finds none again, unless the include switches a flag on
+				if(!wasRemoved && nowDisabled.length === wasDisabled.length) {
+					return;
+				}
+				const newRuleInfo = this.instantiateRule(RuleClass,type,this.pos,nowDisabled);
 				if(newRuleInfo) {
 					ruleArray.push(newRuleInfo);
 				}
