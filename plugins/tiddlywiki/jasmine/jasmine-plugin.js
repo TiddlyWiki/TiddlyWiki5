@@ -5,6 +5,27 @@ module-type: library
 
 The main module of the Jasmine test plugin for TiddlyWiki5
 
+Usage: To run only specific tests, use the --test command with a spec filter pattern.
+Jasmine matches the pattern against the full name of each spec, including its describe() block names.
+
+Examples:
+  - Run all tests (default):
+    npm test
+
+  - Run only server API tests:
+    node ./tiddlywiki.js ./editions/test --test spec="Server API Routes"
+  
+  - Run only utility tests:
+    node ./tiddlywiki.js ./editions/test --test spec="Utility tests"
+
+  - Run only filter tests:
+    node ./tiddlywiki.js ./editions/test --test spec="Filter tests"
+
+  - Run only one specific test by name:
+    node ./tiddlywiki.js ./editions/test --test spec="should support URL parameter"
+
+NOTE: The spec filter value is treated as a regular expression.
+
 \*/
 
 
@@ -36,7 +57,8 @@ exports.runTests = function(callback,specFilter,seed) {
 		clearInterval: clearInterval,
 		setTimeout: setTimeout,
 		clearTimeout: clearTimeout,
-		$tw: $tw
+		$tw: $tw,
+		fetch: fetch,
 	};
 	// The `global` property is needed in two places:
 	// 1. jasmine-core/node_boot.js: extends the global object with jasmine interface.
