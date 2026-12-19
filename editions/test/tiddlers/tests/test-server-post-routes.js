@@ -133,17 +133,17 @@ if($tw.node) {
 			});
 
 			it("should reject JSON bodies that are not objects", async () => {
-				for(const body of [null, [], "scalar", 42]) {
+				await Promise.all([null, [], "scalar", 42].map(async (body) => {
 					const result = await makeRequest(body);
 
 					expect(result.status).toBe(400);
 					expect(result.contentType).toContain("application/json");
 					expect(typeof result.data.error).toBe("string");
-				}
+				}));
 			});
 
 			it("should reject invalid variables", async () => {
-				for(const variables of [null, [], "value", 42]) {
+				await Promise.all([null, [], "value", 42].map(async (variables) => {
 					const result = await makeRequest({
 						tag: "$:/tags/Actions",
 						variables: variables
@@ -152,7 +152,7 @@ if($tw.node) {
 					expect(result.status).toBe(400);
 					expect(result.contentType).toContain("application/json");
 					expect(result.data.error).toContain("variables");
-				}
+				}));
 			});
 
 			it("should return error for missing tag or title field", async () => {
@@ -383,17 +383,17 @@ if($tw.node) {
 			});
 
 			it("should reject JSON bodies that are not objects", async () => {
-				for(const body of [null, [], "scalar", 42]) {
+				await Promise.all([null, [], "scalar", 42].map(async (body) => {
 					const result = await makeRequest(body);
 
 					expect(result.status).toBe(400);
 					expect(result.contentType).toContain("application/json");
 					expect(typeof result.data.error).toBe("string");
-				}
+				}));
 			});
 
 			it("should reject invalid variables", async () => {
-				for(const variables of [null, [], "value", 42]) {
+				await Promise.all([null, [], "value", 42].map(async (variables) => {
 					const result = await makeRequest({
 						filter: "[tag[FilterTest]]",
 						variables: variables
@@ -402,11 +402,11 @@ if($tw.node) {
 					expect(result.status).toBe(400);
 					expect(result.contentType).toContain("application/json");
 					expect(result.data.error).toContain("variables");
-				}
+				}));
 			});
 
 			it("should reject an invalid source", async () => {
-				for(const source of [null, "FilterTest1", {}, ["FilterTest1", 42]]) {
+				await Promise.all([null, "FilterTest1", {}, ["FilterTest1", 42]].map(async (source) => {
 					const result = await makeRequest({
 						filter: "[tag[FilterTest]]",
 						source: source
@@ -415,7 +415,7 @@ if($tw.node) {
 					expect(result.status).toBe(400);
 					expect(result.contentType).toContain("application/json");
 					expect(result.data.error).toContain("source");
-				}
+				}));
 			});
 
 			it("should accept an empty source array", async () => {
