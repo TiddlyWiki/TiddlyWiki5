@@ -81,6 +81,7 @@ if($tw.node) {
 					ok: response.ok,
 					status: response.status,
 					statusText: response.statusText,
+					contentType: response.headers.get("content-type"),
 					data: responseData
 				};
 			};
@@ -124,8 +125,34 @@ if($tw.node) {
 					headers: { "Content-Type": "application/json" },
 					body: "invalid json"
 				});
+				const responseData = await response.json();
 
 				expect(response.status).toBe(400);
+				expect(response.headers.get("content-type")).toContain("application/json");
+				expect(typeof responseData.error).toBe("string");
+			});
+
+			it("should reject JSON bodies that are not objects", async () => {
+				for(const body of [null, [], "scalar", 42]) {
+					const result = await makeRequest(body);
+
+					expect(result.status).toBe(400);
+					expect(result.contentType).toContain("application/json");
+					expect(typeof result.data.error).toBe("string");
+				}
+			});
+
+			it("should reject invalid variables", async () => {
+				for(const variables of [null, [], "value", 42]) {
+					const result = await makeRequest({
+						tag: "$:/tags/Actions",
+						variables: variables
+					});
+
+					expect(result.status).toBe(400);
+					expect(result.contentType).toContain("application/json");
+					expect(result.data.error).toContain("variables");
+				}
 			});
 
 			it("should return error for missing tag or title field", async () => {
@@ -276,6 +303,7 @@ if($tw.node) {
 					ok: response.ok,
 					status: response.status,
 					statusText: response.statusText,
+					contentType: response.headers.get("content-type"),
 					data: responseData
 				};
 			};
@@ -347,8 +375,57 @@ if($tw.node) {
 					headers: { "Content-Type": "application/json" },
 					body: "invalid json"
 				});
+				const responseData = await response.json();
 
 				expect(response.status).toBe(400);
+				expect(response.headers.get("content-type")).toContain("application/json");
+				expect(typeof responseData.error).toBe("string");
+			});
+
+			it("should reject JSON bodies that are not objects", async () => {
+				for(const body of [null, [], "scalar", 42]) {
+					const result = await makeRequest(body);
+
+					expect(result.status).toBe(400);
+					expect(result.contentType).toContain("application/json");
+					expect(typeof result.data.error).toBe("string");
+				}
+			});
+
+			it("should reject invalid variables", async () => {
+				for(const variables of [null, [], "value", 42]) {
+					const result = await makeRequest({
+						filter: "[tag[FilterTest]]",
+						variables: variables
+					});
+
+					expect(result.status).toBe(400);
+					expect(result.contentType).toContain("application/json");
+					expect(result.data.error).toContain("variables");
+				}
+			});
+
+			it("should reject an invalid source", async () => {
+				for(const source of [null, "FilterTest1", {}, ["FilterTest1", 42]]) {
+					const result = await makeRequest({
+						filter: "[tag[FilterTest]]",
+						source: source
+					});
+
+					expect(result.status).toBe(400);
+					expect(result.contentType).toContain("application/json");
+					expect(result.data.error).toContain("source");
+				}
+			});
+
+			it("should accept an empty source array", async () => {
+				const result = await makeRequest({
+					filter: "[tag[FilterTest]]",
+					source: []
+				});
+
+				expect(result.ok).toBe(true);
+				expect(result.data.results).toEqual([]);
 			});
 
 			it("should return error for missing filter field", async () => {

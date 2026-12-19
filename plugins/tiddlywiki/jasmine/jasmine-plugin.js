@@ -6,7 +6,7 @@ module-type: library
 The main module of the Jasmine test plugin for TiddlyWiki5
 
 Usage: To run only specific tests, use the --test command with a spec filter pattern.
-The specFilter parameter uses [search[pattern]] for substring matching on test titles (describe blocks).
+Jasmine matches the pattern against the full name of each spec, including its describe() block names.
 
 Examples:
   - Run all tests (default):
@@ -24,8 +24,7 @@ Examples:
   - Run only one specific test by name:
     node ./tiddlywiki.js ./editions/test --test spec="should support URL parameter"
 
-NOTE: The spec filter value matches against describe() block titles as well as individual test names.
-      Use partial matches for flexible filtering.
+NOTE: The spec filter value is treated as a regular expression.
 
 \*/
 
@@ -178,10 +177,6 @@ exports.runTests = function(callback,specFilter,seed) {
 	};
 	// Iterate through all the test modules
 	var tests = $tw.wiki.filterTiddlers(TEST_TIDDLER_FILTER);
-	// Filter the tests based on the spec tiddler title
-	if(specFilter) {
-		tests = $tw.wiki.filterTiddlers("[search[" + specFilter + "]]", null, $tw.wiki.makeTiddlerIterator(tests));
-	}
 	$tw.utils.each(tests,evalInContext);
 	// In a browser environment, we use jasmine-core/boot.js to call `execute()` for us.
 	// In Node.js, we call it manually.

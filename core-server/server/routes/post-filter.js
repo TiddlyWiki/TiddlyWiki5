@@ -12,40 +12,34 @@ exports.path = /^\/recipes\/default\/filter$/;
 exports.info = {
 	priority: 100
 };
+
+const {read,sendError} = require("$:/core/modules/server/json-request.js");
+
 exports.handler = function(request,response,state) {
-	var data = $tw.utils.parseJSONSafe(state.data);
+	var data = read(state);
 	if(!data) {
-		state.sendResponse(400,{"Content-Type": "application/json"},JSON.stringify({
-			error: "Invalid JSON in request body"
-		}),"utf8");
+		return;
+	}
+	if(data.source !== undefined && (!Array.isArray(data.source) || data.source.some(title => typeof title !== "string"))) {
+		sendError(state,400,"Invalid 'source' field: must be an array of strings");
 		return;
 	}
 	// Require filter field
 	if(!data.filter || typeof data.filter !== "string") {
-		state.sendResponse(400,{"Content-Type": "application/json"},JSON.stringify({
-			error: "Missing or invalid 'filter' field"
-		}),"utf8");
+		sendError(state,400,"Missing or invalid 'filter' field");
 		return;
 	}
 	// Check filter permissions (similar to get-tiddlers-json.js)
 	var filter = data.filter;
 	if(state.wiki.getTiddlerText("$:/config/Server/AllowAllExternalFilters") !== "yes") {
 		if(state.wiki.getTiddlerText("$:/config/Server/ExternalFilters/" + filter) !== "yes") {
-			state.sendResponse(403,{"Content-Type": "application/json"},JSON.stringify({
-				error: "Forbidden: filter not allowed."
-			}),"utf8");
+			sendError(state,403,"Forbidden: filter not allowed.");
 			return;
 		}
 	}
 	try {
-		// Merge variables: URL parameters take precedence over request body
-		var variables = $tw.utils.extend({}, data.variables || {});
-		for(var key in state.queryParameters) {
-			variables[key] = state.queryParameters[key];
-		}
-		
 		// Create a fake widget with the provided variables
-		var fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(variables);
+		var fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(data.variables);
 		
 		// Create source iterator if source titles are provided
 		var source = undefined;
@@ -59,9 +53,7 @@ exports.handler = function(request,response,state) {
 			results: results
 		}),"utf8");
 	} catch(error) {
-		state.sendResponse(500,{"Content-Type": "application/json"},JSON.stringify({
-			error: "Error executing filter",
-		}),"utf8");
+		sendError(state,500,"Error executing filter");
 		// Only log error on server console for security
 		console.error("Error executing filter:", error);
 	}
