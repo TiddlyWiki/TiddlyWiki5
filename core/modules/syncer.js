@@ -531,7 +531,7 @@ Syncer.prototype.chooseNextTask = function() {
 			tiddlerInfo = this.tiddlerInfo[title];
 		if(tiddler) {
 			// Skip saving skinny drafts - they need to load their content first
-			if(tiddler.hasField("_is_skinny")) {
+			if(tiddler.hasField("_is_skinny") && tiddler.hasField("draft.of")) {
 				continue;
 			}
 			// If the tiddler is not known on the server, or has been modified locally no more recently than the threshold then it needs to be saved to the server
@@ -653,20 +653,16 @@ LoadTiddlerTask.prototype.run = function(callback) {
 		var localTiddler = self.syncer.wiki.getTiddler(self.title);
 		var isSkinnyDraft = localTiddler && localTiddler.hasField("_is_skinny") && localTiddler.hasField("draft.of");
 		
-		if(isSkinnyDraft) {
-			// For skinny drafts, we need to either restore from server or hydrate from original
-			var is404 = err && err.indexOf && err.indexOf("404") !== -1;
-			var draftHasContent = tiddlerFields && tiddlerFields.text;
-			
-			if(is404 || !draftHasContent) {
-				// Draft doesn't exist on server or is empty - hydrate from original tiddler
-				self.syncer.enqueueDraftHydration(self.title, localTiddler);
-				return callback(null);
-			}
-			// Draft exists with content - fall through to store it normally
-		} else if(err) {
-			// For non-draft tiddlers, propagate errors normally
+		// httpRequest reports a localized message followed by ": <status>".
+		var missing = err && (err.status === 404 || err.statusCode === 404 ||
+			(typeof err === "string" && /(?:^|: )404$/.test(err)));
+		if(err && !(isSkinnyDraft && missing)) {
 			return callback(err);
+		}
+		// A deliberately cleared draft has a valid, empty text field.
+		if(isSkinnyDraft && (missing || !tiddlerFields || tiddlerFields.text === undefined)) {
+			self.syncer.enqueueDraftHydration(self.title,localTiddler);
+			return callback(null);
 		}
 		
 		// Store the loaded tiddler
