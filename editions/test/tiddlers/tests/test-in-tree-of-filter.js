@@ -9,34 +9,34 @@ Tests the in-tree-of filter operator.
 
 "use strict";
 
-describe("in-tree-of filter operator tests", function() {
+describe("in-tree-of filter operator tests", () => {
 
-	describe("With tiddlers in the store unsorted",function() {
+	describe("With tiddlers in the store unsorted",() => {
 		testWithAndWithoutIndexers();
 	});
-	describe("With tiddlers in the store sorted ascending",function() {
+	describe("With tiddlers in the store sorted ascending",() => {
 		testWithAndWithoutIndexers({sort: "ascending"});
 	});
-	describe("With tiddlers in the store sorted descending",function() {
+	describe("With tiddlers in the store sorted descending",() => {
 		testWithAndWithoutIndexers({sort: "descending"});
 	});
 
 	function testWithAndWithoutIndexers(options) {
-		describe("With no indexers", function() {
-			var wiki = setupWiki(Object.assign({},options,{enableIndexers: []}));
+		describe("With no indexers", () => {
+			const wiki = setupWiki(Object.assign({},options,{enableIndexers: []}));
 			runTests(wiki);
 		});
 
-		describe("With all indexers", function() {
-			var wiki = setupWiki(options);
+		describe("With all indexers", () => {
+			const wiki = setupWiki(options);
 			runTests(wiki);
 		});
 	}
 
 	function setupWiki(wikiOptions) {
 		wikiOptions = wikiOptions || {};
-		var wiki = new $tw.Wiki(wikiOptions);
-		var shadowTiddlers = {
+		const wiki = new $tw.Wiki(wikiOptions);
+		const shadowTiddlers = {
 			tiddlers: {
 				"$:/TiddlerFive": {
 					title: "$:/TiddlerFive",
@@ -52,7 +52,7 @@ describe("in-tree-of filter operator tests", function() {
 				}
 			}
 		};
-		var tiddlers = [{
+		const tiddlers = [{
 			title: "$:/ShadowPlugin",
 			text: JSON.stringify(shadowTiddlers),
 			"plugin-type": "plugin",
@@ -75,10 +75,10 @@ describe("in-tree-of filter operator tests", function() {
 		},{
 			title: "one"
 		}];
-		var fnCompare;
+		let fnCompare;
 		switch(wikiOptions.sort) {
 			case "ascending":
-				fnCompare = function(a,b) {
+				fnCompare = (a,b) => {
 					if(a.title < b.title) {
 						return -1;
 					} else if(a.title > b.title) {
@@ -89,7 +89,7 @@ describe("in-tree-of filter operator tests", function() {
 				};
 				break;
 			case "descending":
-				fnCompare = function(a,b) {
+				fnCompare = (a,b) => {
 					if(a.title < b.title) {
 						return +1;
 					} else if(a.title > b.title) {
@@ -112,62 +112,62 @@ describe("in-tree-of filter operator tests", function() {
 	}
 
 	function runTests(wiki) {
-		it("should handle basic tag-tree checks", function() {
+		it("should handle basic tag-tree checks", () => {
 			expect(wiki.filterTiddlers("[[TiddlerOne]in-tree-of[one]]").join(",")).toBe("TiddlerOne");
 			expect(wiki.filterTiddlers("[[Tiddler Three]in-tree-of[one]]").join(",")).toBe("Tiddler Three");
 			expect(wiki.filterTiddlers("[[Tiddler8]in-tree-of[one]]").join(",")).toBe("Tiddler8");
 			expect(wiki.filterTiddlers("[[TiddlerSeventh]in-tree-of[one]]").join(",")).toBe("TiddlerSeventh");
 		});
 
-		it("should return empty for tiddlers not in the tree", function() {
+		it("should return empty for tiddlers not in the tree", () => {
 			expect(wiki.filterTiddlers("[[$:/TiddlerTwo]in-tree-of[one]]").join(",")).toBe("");
 			expect(wiki.filterTiddlers("[[a fourth tiddler]in-tree-of[one]]").join(",")).toBe("");
 		});
 
-		it("should handle multiple tiddlers at once", function() {
+		it("should handle multiple tiddlers at once", () => {
 			expect(wiki.filterTiddlers("[[TiddlerOne]] [[Tiddler8]] [[$:/TiddlerTwo]] +[in-tree-of[one]sort[title]]").join(",")).toBe("Tiddler8,TiddlerOne");
 		});
 
-		it("should work with different root tags", function() {
+		it("should work with different root tags", () => {
 			expect(wiki.filterTiddlers("[[$:/TiddlerTwo]in-tree-of[two]]").join(",")).toBe("$:/TiddlerTwo");
 			expect(wiki.filterTiddlers("[[Tiddler Three]in-tree-of[two]]").join(",")).toBe("Tiddler Three");
 		});
 
-		it("should handle negation with ! prefix", function() {
+		it("should handle negation with ! prefix", () => {
 			expect(wiki.filterTiddlers("[[TiddlerOne]!in-tree-of[one]]").join(",")).toBe("");
 			expect(wiki.filterTiddlers("[[$:/TiddlerTwo]!in-tree-of[one]]").join(",")).toBe("$:/TiddlerTwo");
 			expect(wiki.filterTiddlers("[[TiddlerOne]] [[$:/TiddlerTwo]] [[a fourth tiddler]] +[!in-tree-of[one]sort[title]]").join(",")).toBe("$:/TiddlerTwo,a fourth tiddler");
 		});
 
-		it("should handle inclusive suffix", function() {
+		it("should handle inclusive suffix", () => {
 			expect(wiki.filterTiddlers("[[one]in-tree-of[one]]").join(",")).toBe("");
 			expect(wiki.filterTiddlers("[[one]in-tree-of:inclusive[one]]").join(",")).toBe("one");
 			expect(wiki.filterTiddlers("[[one]] [[TiddlerOne]] [[Tiddler8]] +[in-tree-of:inclusive[one]sort[title]]").join(",")).toBe("one,Tiddler8,TiddlerOne");
 		});
 
-		it("should work correctly with non-shadow tiddlers only", function() {
+		it("should work correctly with non-shadow tiddlers only", () => {
 			expect(wiki.filterTiddlers("[!is[shadow]in-tree-of[one]sort[title]]").join(",")).toBe("ChildOfTiddlerOne,Tiddler Three,TiddlerOne");
 			expect(wiki.filterTiddlers("[!is[shadow]!in-tree-of[one]sort[title]]").join(",")).toBe("$:/ShadowPlugin,$:/TiddlerTwo,a fourth tiddler,one");
 		});
 
-		it("should return empty for non-existent root tags", function() {
+		it("should return empty for non-existent root tags", () => {
 			expect(wiki.filterTiddlers("[[TiddlerOne]in-tree-of[NonExistentTag]]").join(",")).toBe("");
 		});
 
-		it("should handle multi-level descendants", function() {
+		it("should handle multi-level descendants", () => {
 			expect(wiki.filterTiddlers("[[ChildOfTiddlerOne]in-tree-of[one]]").join(",")).toBe("ChildOfTiddlerOne");
 			expect(wiki.filterTiddlers("[[TiddlerOne]] [[ChildOfTiddlerOne]] [[$:/TiddlerTwo]] +[in-tree-of[one]sort[title]]").join(",")).toBe("ChildOfTiddlerOne,TiddlerOne");
 			expect(wiki.filterTiddlers("[in-tree-of[one]sort[title]]").join(",")).toBe("ChildOfTiddlerOne,Tiddler Three,TiddlerOne");
 			expect(wiki.filterTiddlers("[all[shadows+tiddlers]in-tree-of[one]sort[title]]").join(",")).toBe("ChildOfTiddlerOne,Tiddler Three,Tiddler8,TiddlerOne,TiddlerSeventh");
 		});
 
-		it("should handle a non-existent single input tiddler", function() {
+		it("should handle a non-existent single input tiddler", () => {
 			expect(wiki.filterTiddlers("[[NonExistentTiddler]in-tree-of[one]]").join(",")).toBe("");
 			expect(wiki.filterTiddlers("[[NonExistentTiddler]!in-tree-of[one]]").join(",")).toBe("NonExistentTiddler");
 		});
 
-		it("should handle circular tag references without infinite loops", function() {
-			var circularWiki = new $tw.Wiki();
+		it("should handle circular tag references without infinite loops", () => {
+			const circularWiki = new $tw.Wiki();
 			circularWiki.addTiddlers([
 				{title: "TagA", tags: ["TagB"]},
 				{title: "TagB", tags: ["TagA"]}
@@ -178,8 +178,8 @@ describe("in-tree-of filter operator tests", function() {
 			expect(circularWiki.filterTiddlers("[[TagA]!in-tree-of:inclusive[TagA]]").join(",")).toBe("");
 		});
 
-		it("should exclude the root from self-tagged trees in the single-item fast path", function() {
-			var selfTagWiki = new $tw.Wiki();
+		it("should exclude the root from self-tagged trees in the single-item fast path", () => {
+			const selfTagWiki = new $tw.Wiki();
 			selfTagWiki.addTiddlers([
 				{title: "SelfTag", tags: ["SelfTag"]}
 			]);
@@ -189,8 +189,8 @@ describe("in-tree-of filter operator tests", function() {
 			expect(selfTagWiki.filterTiddlers("[[SelfTag]!in-tree-of:inclusive[SelfTag]]").join(",")).toBe("");
 		});
 
-		it("should traverse list-field trees", function() {
-			var listWiki = new $tw.Wiki();
+		it("should traverse list-field trees", () => {
+			const listWiki = new $tw.Wiki();
 			listWiki.addTiddlers([
 				{title: "root", list: "childA childB"},
 				{title: "childA", list: "grandchild"},
@@ -209,8 +209,8 @@ describe("in-tree-of filter operator tests", function() {
 			expect(listWiki.filterTiddlers("[in-tree-of[root],[list]sort[title]]").join(",")).toBe("childA,childB,grandchild");
 		});
 
-		it("should handle circular list-field references", function() {
-			var circularListWiki = new $tw.Wiki();
+		it("should handle circular list-field references", () => {
+			const circularListWiki = new $tw.Wiki();
 			circularListWiki.addTiddlers([
 				{title: "A", list: "B"},
 				{title: "B", list: "A"}
@@ -221,8 +221,8 @@ describe("in-tree-of filter operator tests", function() {
 			expect(circularListWiki.filterTiddlers("[[A]!in-tree-of:inclusive[A],[list]]").join(",")).toBe("");
 		});
 
-		it("should exclude the root from self-linked list-field trees", function() {
-			var selfListWiki = new $tw.Wiki();
+		it("should exclude the root from self-linked list-field trees", () => {
+			const selfListWiki = new $tw.Wiki();
 			selfListWiki.addTiddlers([
 				{title: "SelfList", list: "SelfList"}
 			]);
@@ -231,9 +231,9 @@ describe("in-tree-of filter operator tests", function() {
 			expect(selfListWiki.filterTiddlers("[[SelfList]!in-tree-of[SelfList],[list]]").join(",")).toBe("SelfList");
 		});
 
-		it("should keep default and explicit tags traversals in separate caches in either query order", function() {
+		it("should keep default and explicit tags traversals in separate caches in either query order", () => {
 			function createWiki() {
-				var wiki = new $tw.Wiki();
+				const wiki = new $tw.Wiki();
 				wiki.addTiddlers([
 					{title: "root", tags: ["fieldChild"]},
 					{title: "fieldChild"},
@@ -241,7 +241,7 @@ describe("in-tree-of filter operator tests", function() {
 				]);
 				return wiki;
 			}
-			var defaultFirstWiki = createWiki(),
+			const defaultFirstWiki = createWiki(),
 				explicitFirstWiki = createWiki();
 			expect(defaultFirstWiki.filterTiddlers("[in-tree-of[root]sort[title]]").join(",")).toBe("tagChild");
 			expect(defaultFirstWiki.filterTiddlers("[in-tree-of[root],[tags]sort[title]]").join(",")).toBe("fieldChild");
@@ -249,8 +249,8 @@ describe("in-tree-of filter operator tests", function() {
 			expect(explicitFirstWiki.filterTiddlers("[in-tree-of[root]sort[title]]").join(",")).toBe("tagChild");
 		});
 
-		it("should accept field name via indirect reference", function() {
-			var indirectWiki = new $tw.Wiki();
+		it("should accept field name via indirect reference", () => {
+			const indirectWiki = new $tw.Wiki();
 			indirectWiki.addTiddlers([
 				{title: "Config", treeField: "children"},
 				{title: "root", children: "childA childB"},
