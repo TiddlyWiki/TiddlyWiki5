@@ -53,7 +53,8 @@ ActionListopsWidget.prototype.invokeAction = function(triggeringWidget,
 	event) {
 	//Apply the specified filters to the lists
 	var field = this.listField,
-		index;
+		index,
+		options = this.getTimestampOptions();
 	if(this.listIndex) {
 		field = undefined;
 		index = this.listIndex;
@@ -61,23 +62,21 @@ ActionListopsWidget.prototype.invokeAction = function(triggeringWidget,
 	if(this.filter) {
 		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(
 			this.wiki
-				.filterTiddlers(this.filter, this)));
+				.filterTiddlers(this.filter, this)),options);
 	}
 	if(this.subfilter) {
 		var inputList = this.wiki.getTiddlerList(this.target,field,index),
 			subfilter = "[all[]] " + this.subfilter;
-		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(this.wiki.filterTiddlers(subfilter,this,this.wiki.makeTiddlerIterator(inputList))));
+		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(this.wiki.filterTiddlers(subfilter,this,this.wiki.makeTiddlerIterator(inputList))),options);
 	}
 	if(this.filtertags) {
 		var tiddler = this.wiki.getTiddler(this.target),
 			oldtags = tiddler ? (tiddler.fields.tags || []).slice(0) : [],
 			tagfilter = $tw.utils.stringifyList(oldtags) + " " + this.filtertags,
 			newtags = this.wiki.filterTiddlers(tagfilter,this);
-		// Compare copies, because sort() reorders in place and newtags is what gets
-		// written, so sorting it here would store the tags alphabetically and lose
-		// the order the author put them in
+		// Sort copies, because newtags is written back and must keep the order the author gave the tags
 		if($tw.utils.stringifyList(oldtags.slice(0).sort()) !== $tw.utils.stringifyList(newtags.slice(0).sort())) {
-			this.wiki.setText(this.target,"tags",undefined,$tw.utils.stringifyList(newtags));
+			this.wiki.setText(this.target,"tags",undefined,$tw.utils.stringifyList(newtags),options);
 		}
 	}
 	return true; // Action was invoked

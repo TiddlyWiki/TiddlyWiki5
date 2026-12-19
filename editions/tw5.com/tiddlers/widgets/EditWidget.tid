@@ -24,6 +24,10 @@ The content of the `<$edit>` widget is ignored.
 |inputActions |<<.from-version 5.1.23>> Optional actions that are triggered every time an input event occurs within the input field or textarea |
 |refreshTitle |<<.from-version 5.1.23>> An optional tiddler title that makes the input field update whenever the specified tiddler changes |
 
+! Editor context
+
+<<.from-version "5.5.0">> The widget sets the [[tv-editor-type Variable]] to the name of the editor it chose, such as `text` or `bitmap`. The editor is chosen from the tiddler's content type through the mapping tiddlers `$:/config/EditorTypeMappings/<type>`, ignoring leading and trailing whitespace. The editor toolbar uses this variable to show [[editor preview types|SystemTag: $:/tags/EditPreview]] that are restricted to one editor.
+
 ! Examples
 
 !! Edit the contents (text field) of a tiddler titled <%if [<now YYYY-0MM-0DD>is[tiddler]] %> <$tiddler tiddler=<<now YYYY-0MM-0DD>> > <$link/></$tiddler> <%else %> with today’s date <%endif%>
