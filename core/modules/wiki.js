@@ -1275,14 +1275,6 @@ parentWidget: optional parent widget for the root node
 */
 exports.makeWidget = function(parser,options) {
 	options = options || {};
-	// Set the parseSourceTitle variable so descendant widgets know which tiddler
-	// was parsed. Empty string signals an anonymous parse context (no sourceTitle).
-	if(!(options.variables && options.variables.parseSourceTitle !== undefined)) {
-		options = $tw.utils.extend({},options);
-		options.variables = $tw.utils.extend({},options.variables,{
-			parseSourceTitle: (parser && parser.sourceTitle) || ""
-		});
-	}
 	var widgetNode = {
 			type: "widget",
 			children: []

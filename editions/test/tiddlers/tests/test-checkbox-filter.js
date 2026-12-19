@@ -3,9 +3,8 @@ title: test-checkbox-filter.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests for the checkbox filter operator. Runs the full suite both with
-the CheckboxIndexer enabled and with all indexers disabled, to verify
-both the indexed fast-path and the regex fallback.
+Tests for the checkbox filter operator, which reads checkboxes from the
+parse tree of each input tiddler.
 
 \*/
 
@@ -15,8 +14,8 @@ both the indexed fast-path and the regex fallback.
 
 describe("Checkbox filter operator", function() {
 
-	function setupWiki(wikiOptions) {
-		const wiki = new $tw.Wiki(wikiOptions);
+	function setupWiki() {
+		const wiki = new $tw.Wiki();
 		wiki.addTiddler({title: "HasUnchecked",   text: "* [ ] Task A\n* [ ] Task B"});
 		wiki.addTiddler({title: "HasChecked",     text: "* [x] Done"});
 		wiki.addTiddler({title: "HasUpperChecked",text: "* [X] Also done"});
@@ -132,7 +131,7 @@ describe("Checkbox filter operator", function() {
 			expect(result).toEqual([]);
 		});
 
-		it("index is updated when a tiddler is modified", function() {
+		it("results follow a modified tiddler", function() {
 			// Start with an unchecked checkbox
 			wiki.addTiddler({title: "MutableTask", text: "[ ] pending"});
 			let result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]");
@@ -154,7 +153,7 @@ describe("Checkbox filter operator", function() {
 			wiki.deleteTiddler("MutableTask");
 		});
 
-		it("index is updated when a tiddler is deleted", function() {
+		it("results follow a deleted tiddler", function() {
 			wiki.addTiddler({title: "TempTask", text: "[ ] temp"});
 			let result = wiki.filterTiddlers("[all[tiddlers]checkbox[]]");
 			expect(result.indexOf("TempTask")).not.toBe(-1);
@@ -165,20 +164,44 @@ describe("Checkbox filter operator", function() {
 		});
 	}
 
-	describe("With no indexers (regex fallback)", function() {
-		const wiki = setupWiki({enableIndexers: []});
-		it("should not have the CheckboxIndexer", function() {
-			expect(wiki.getIndexer("CheckboxIndexer")).toBe(null);
-		});
-		runTests(wiki);
-	});
+	runTests(setupWiki());
 
-	describe("With all indexers", function() {
-		const wiki = setupWiki();
-		it("should have the CheckboxIndexer", function() {
-			expect(wiki.getIndexer("CheckboxIndexer")).not.toBe(null);
+	describe("matches only checkboxes that render", function() {
+
+		it("finds checkboxes in shadow tiddlers", function() {
+			const wiki = new $tw.Wiki();
+			wiki.addTiddler({
+				title: "$:/plugins/test/checkbox-shadow",
+				type: "application/json",
+				"plugin-type": "plugin",
+				text: JSON.stringify({tiddlers: {"$:/ShadowTasks": {title: "$:/ShadowTasks", text: "* [ ] shadow task"}}})
+			});
+			wiki.readPluginInfo();
+			wiki.registerPluginTiddlers("plugin");
+			wiki.unpackPluginTiddlers();
+			expect(wiki.filterTiddlers("[all[shadows]checkbox[unchecked]]")).toEqual(["$:/ShadowTasks"]);
 		});
-		runTests(wiki);
+
+		it("ignores filter syntax, mid-line markers and non-wikitext tiddlers", function() {
+			const wiki = new $tw.Wiki();
+			wiki.addTiddler({title: "FilterText", text: '<$count filter="[{lorem}split[ ]]"/>'});
+			wiki.addTiddler({title: "Prose", text: "Use a[x] to index"});
+			wiki.addTiddler({title: "Code", type: "application/javascript", text: "[ ] not a task"});
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[]]")).toEqual([]);
+		});
+
+		it("checkbox:text[] does not take its text from the next line", function() {
+			const wiki = new $tw.Wiki();
+			wiki.addTiddler({title: "Tasks", text: "* [ ]\n* Buy milk"});
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox:text[]]")).toEqual([]);
+		});
+
+		it("!checkbox:text[checked] returns the text of the unchecked items", function() {
+			const wiki = new $tw.Wiki();
+			wiki.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code"});
+			expect(wiki.filterTiddlers("[all[tiddlers]!checkbox:text[checked]]")).toEqual(["Buy milk"]);
+		});
+
 	});
 
 });

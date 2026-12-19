@@ -366,16 +366,14 @@ CheckboxWidget.prototype.execute = function() {
 	this.checkboxInvertTag = this.getAttribute("invertTag","");
 	this.isDisabled = this.getAttribute("disabled","no");
 	this.tabIndex = this.getAttribute("tabindex");
-	// Empty parseSourceTitle means anonymous parsed text, so inline checkboxes stay read-only.
+	this.setTimestampVariable();
 	this.isWikitextCheckbox = this.parseTreeNode.checked !== undefined
 		&& typeof this.parseTreeNode.start === "number"
 		&& typeof this.parseTreeNode.end === "number"
 		&& typeof this.parseTreeNode.markerStart === "number"
 		&& typeof this.parseTreeNode.markerEnd === "number";
-	const rawSourceTitle = this.isWikitextCheckbox
-		? this.getVariable("parseSourceTitle")
-		: undefined;
-	this.checkboxSourceTitle = rawSourceTitle || undefined;
+	// A node without sourceTitle comes from text that is not a whole tiddler, such as a macro body, so it stays read-only
+	this.checkboxSourceTitle = this.isWikitextCheckbox ? this.parseTreeNode.sourceTitle : undefined;
 	this.makeChildWidgets();
 };
 
