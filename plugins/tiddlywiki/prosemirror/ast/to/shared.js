@@ -30,8 +30,7 @@ function wrapTextNodesInParagraphs(nodes) {
 		}
 	};
 	nodes.forEach((node) => {
-		// A hard break is inline content, not a block boundary
-		if(node.type === "text" || node.type === "hard_break") {
+		if(node.type === "text" || node.type === "hard_break" || node.type === "opaque_inline") {
 			currentTextNodes.push(node);
 		} else {
 			flushTextNodes();

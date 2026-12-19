@@ -34,7 +34,6 @@ class InlineSourceNodeView {
 		this.dom = this.document.createElement("span");
 		this.dom.className = "pm-opaque-inline";
 		this.dom.setAttribute("contenteditable", "false");
-		this.dom.setAttribute("aria-label", node.attrs.rawText || "Inline WikiText");
 		this.content = this.document.createElement("span");
 		this.content.className = "pm-opaque-inline-content";
 		this.content.setAttribute("aria-hidden", "true");
@@ -43,28 +42,42 @@ class InlineSourceNodeView {
 	}
 
 	render() {
+		if(this._destroyed) return;
 		this.destroyRenderedWidget();
 		while(this.content.firstChild) {
 			this.content.removeChild(this.content.firstChild);
 		}
 		const rawText = this.node.attrs.rawText || "";
 		this.dom.title = rawText;
+		this.dom.setAttribute("aria-label", rawText || "Inline WikiText");
+		this.dom.removeAttribute("data-suppressed-link");
 		try {
 			const parser = this.wiki.parseText("text/vnd.tiddlywiki", rawText, { parseAsInline: true });
+			// A suppressed WikiWord is plain text. It needs neither a temporary
+			// tiddler nor the outline used for interactive widgets.
+			if(parser.tree.length === 1 && parser.tree[0].rule === "wikilinkprefix") {
+				this.sandbox.destroy();
+				this.dom.setAttribute("data-suppressed-link", "yes");
+				this.dom.setAttribute("aria-label", parser.tree[0].text);
+				this.content.textContent = parser.tree[0].text;
+				return;
+			}
 			this.sandbox.ensure(rawText);
 			const widget = this.wiki.makeWidget(parser, {
 				parentWidget: this.parentWidget || null,
 				document: this.document,
 				variables: this.sandbox.getVariables()
 			});
-			widget.render(this.content, null);
 			this.renderedWidget = widget;
+			widget.render(this.content, null);
 			if(this.content.childNodes.length > 0) {
 				return;
 			}
 		} catch(e) {
 			// The exact source remains in the node even when its preview cannot render.
 		}
+		this.destroyRenderedWidget();
+		this.sandbox.destroy();
 		this.content.textContent = rawText || "(inline source)";
 	}
 
@@ -111,7 +124,6 @@ class InlineSourceNodeView {
 		const changed = node.attrs.rawText !== this.node.attrs.rawText ||
 			node.attrs.parseTreeJson !== this.node.attrs.parseTreeJson;
 		this.node = node;
-		this.dom.setAttribute("aria-label", node.attrs.rawText || "Inline WikiText");
 		if(changed) {
 			this.render();
 		}

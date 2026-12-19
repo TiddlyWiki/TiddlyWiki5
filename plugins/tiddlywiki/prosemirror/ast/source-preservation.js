@@ -93,6 +93,14 @@ function getGroupId(node) {
 	return node && node.attrs && node.attrs.twSourceGroup != null ? node.attrs.twSourceGroup : null;
 }
 
+function continuesSourceGroup(previous, next) {
+	const step = Number(next.attrs.twSourceIndex) - Number(previous.attrs.twSourceIndex);
+	// Indenting or deleting an item leaves a gap in the top-level indexes.
+	// Keep these rows together so the list serializer owns their separator.
+	return step === 1 || (step > 1 && previous.type === "list" && next.type === "list" &&
+		previous.attrs.kind === next.attrs.kind);
+}
+
 function isCompleteUnchangedGroup(nodes) {
 	if(nodes.length === 0) {
 		return false;
@@ -171,8 +179,7 @@ function serializeWithPreservedSource(docJSON, serializeNodes) {
 		}
 		let end = index + 1;
 		while(end < content.length && getGroupId(content[end]) === groupId &&
-			Number(content[end].attrs && content[end].attrs.twSourceIndex) ===
-			Number(content[end - 1].attrs && content[end - 1].attrs.twSourceIndex) + 1) {
+			continuesSourceGroup(content[end - 1], content[end])) {
 			end++;
 		}
 		const group = content.slice(index, end);
@@ -187,6 +194,17 @@ function serializeWithPreservedSource(docJSON, serializeNodes) {
 			output = ensureCanonicalBoundary(output, content[index - 1], serializeNodes);
 			output += serializeNodes(stripSourceMetadata(group), { atDocumentStart: index === 0 });
 			lastSegmentPreserved = segmentKeepsOwnEnding(group);
+			// Editing a row in the final list should keep its existing line
+			// ending. A newly inserted list has no source ending to restore.
+			const attrs = group[0].attrs;
+			if(end === content.length && group.length === attrs.twSourceCount &&
+				group.every((node) => node.type === "list") && attrs.twSourceText) {
+				const ending = attrs.twSourceText.match(/(?:\r?\n)+$/);
+				if(ending) {
+					output = output.replace(/(?:\r?\n)+$/,"") + ending[0];
+					lastSegmentPreserved = true;
+				}
+			}
 			lastSegmentRegenerated = true;
 		}
 		index = end;

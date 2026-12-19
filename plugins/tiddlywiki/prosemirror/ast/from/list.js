@@ -12,8 +12,13 @@ const factory = $tw.utils.wikitextParseTree;
 function itemsOf(builders, listNode) {
 	const items = [];
 	if(listNode.content && listNode.content.forEach) {
-		listNode.content.forEach((item) => {
-			items.push(factory.listItem(convertANode(builders, item)));
+		listNode.content.forEach((item, index) => {
+			const row = factory.listItem(convertANode(builders, item));
+			// Only the first block owns this separator. Indented lists carry their own.
+			if(index === 0 && listNode.attrs && listNode.attrs.blankLineBefore) {
+				row.blankLineBefore = true;
+			}
+			items.push(row);
 		});
 	}
 	return items;

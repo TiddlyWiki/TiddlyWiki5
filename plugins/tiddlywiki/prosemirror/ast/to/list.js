@@ -19,7 +19,8 @@ function buildList(context, node) {
 			kind: kind,
 			order: null,
 			checked: false,
-			collapsed: false
+			collapsed: false,
+			blankLineBefore: !!item.node.blankLineBefore
 		},
 		content: buildListItem(ctx, item.node)
 	}));

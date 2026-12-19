@@ -44,7 +44,9 @@ function addSourceAttrsToBlockNodes(nodes) {
 }
 
 function buildSchema() {
-	let baseNodes = basicSchema.spec.nodes.append({ list: createListSpec() });
+	const listSpec = createListSpec();
+	listSpec.attrs.blankLineBefore = { default: false };
+	let baseNodes = basicSchema.spec.nodes.append({ list: listSpec });
 	const baseCodeSpec = basicSchema.spec.nodes.get("code_block");
 	baseNodes = baseNodes.update("code_block", Object.assign({}, baseCodeSpec, {
 		attrs: { language: { default: "" } },
