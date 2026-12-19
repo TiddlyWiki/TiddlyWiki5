@@ -447,7 +447,7 @@ describe("Core API Schema", function() {
 				root = wiki.makeWidget(null,{document: $tw.fakeDocument});
 			wiki.addTiddler({title: "$:/language/DefaultNewTiddlerTitle",text: "Untitled"});
 			wiki.addTiddler({title: "Template",text: "Example"});
-			root.invokeActionString('<$action-createtiddler/>',root,{},{});
+			root.invokeActionString("<$action-createtiddler/>",root,{},{});
 			expect(wiki.tiddlerExists("Untitled")).toBe(true);
 			root.invokeActionString('<$action-createtiddler $template="Template"/>',root,{},{});
 			expect(wiki.getTiddlerText("Template 1")).toBe("Example");
