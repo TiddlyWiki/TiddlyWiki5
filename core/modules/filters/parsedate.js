@@ -9,7 +9,7 @@ Filter operator converting different date formats into TiddlyWiki's date format
 
 "use strict";
 
-const INPUT_FORMATS = new Set(["js","tw","unixtime","number"]);
+const INPUT_FORMATS = new Set(["js","tw","unixtime","milliseconds","number"]);
 
 const isValidDate = (date) => Object.prototype.toString.call(date) === "[object Date]" && !isNaN(date.valueOf());
 

@@ -40,11 +40,21 @@ describe("Utility tests", function() {
 		expect(pd("2025-12-25T12:30:45+05:00","Js").toISOString()).toBe("2025-12-25T07:30:45.000Z");
 		expect(pd("20150101","tw").toISOString()).toBe("2015-01-01T00:00:00.000Z");
 		expect(pd("20251225123045000","TW").toISOString()).toBe("2025-12-25T12:30:45.000Z");
-		expect(pd("-1","unixtime").toISOString()).toBe("1969-12-31T23:59:59.999Z");
-		expect(pd("1603188514443","UNIXTIME").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("1603188514","unixtime").toISOString()).toBe("2020-10-20T10:08:34.000Z");
+		expect(pd("1603188514","UNIXTIME").toISOString()).toBe("2020-10-20T10:08:34.000Z");
+		expect(pd("1603188514443","milliseconds").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("1603188514443","MILLISECONDS").toISOString()).toBe("2020-10-20T10:08:34.443Z");
 		expect(pd("1603188514443","number").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("1603188514443","NUMBER").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("-1","unixtime").toISOString()).toBe("1969-12-31T23:59:59.000Z");
+		expect(pd("-1","milliseconds").toISOString()).toBe("1969-12-31T23:59:59.999Z");
+		expect(pd("-1","number").toISOString()).toBe("1969-12-31T23:59:59.999Z");
+		expect(pd("1603188514","unixtime").getTime()).toBe(pd("1603188514000","milliseconds").getTime());
+		expect(pd("-1","unixtime").getTime()).toBe(pd("-1000","milliseconds").getTime());
 		expect(pd("not-a-date","js")).toBe(false);
 		expect(pd("not-a-date","unixtime")).toBe(null);
+		expect(pd("not-a-date","milliseconds")).toBe(null);
+		expect(pd("not-a-date","number")).toBe(null);
 		expect(pd("2025-12-25T12:30:45Z","AUTO")).toBe(null);
 	});
 

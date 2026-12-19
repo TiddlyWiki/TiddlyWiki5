@@ -17,9 +17,10 @@ The optional parameter <<.place B>> specifies the input date format. If omitted,
 |!Format |!Description |
 |^`js` |The input string is interpreted as a date in [[ECMAScript date format|https://tc39.es/ecma262/#sec-date-time-string-format]]. This format is a subset of ISO 8601. It is used for example by the HTML5 date/time input fields. Expanded years are ''not supported''.|
 |^`tw` |The input string is interpreted as a native TiddlyWiki date string.|
-|^`unixtime` or `number` |The input string is interpreted as a signed integer unix timestamp in milliseconds.|
+|^`unixtime` |The input string is interpreted as a signed integer unix timestamp in seconds.|
+|^`milliseconds` or `number` |The input string is interpreted as a signed integer unix timestamp in milliseconds.|
 
-The output is always a 17-digit UTC TiddlyWiki date string. To display the result in another form, chain the [[format Operator]] — for example `format:date[TIMESTAMP]` for a unix timestamp, `format:date[YYYY0MM0DD0hh0mm0ss0XXX]` for a local-time 17-digit string, or any other [[DateFormat]] template.
+The output is always a 17-digit UTC TiddlyWiki date string. To display the result in another form, chain the [[format Operator]] — for example `format:date[TIMESTAMP]` for milliseconds since the unix epoch, `format:date[YYYY0MM0DD0hh0mm0ss0XXX]` for a local-time 17-digit string, or any other [[DateFormat]] template.
 
 If the input string does not contain a valid date, the output is an empty list.
 

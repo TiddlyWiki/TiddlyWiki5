@@ -390,6 +390,11 @@ $tw.utils.parseDate = function(value,format) {
 			}
 			return false;
 		case "unixtime":
+			if(/^-?\d+$/.test(value)) {
+				return new Date(Number(value) * 1000);
+			}
+			return null;
+		case "milliseconds":
 		case "number":
 			if(/^-?\d+$/.test(value)) {
 				return new Date(Number(value));

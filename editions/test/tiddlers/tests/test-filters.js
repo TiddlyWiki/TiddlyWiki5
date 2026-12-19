@@ -1131,10 +1131,19 @@ describe("Filter tests", function() {
 			// This is tricky because we can not set the used timezone.
 			expect(wiki.filterTiddlers("[[2015-03-25T15:40]parsedate[js]]").join(" ").substr(8, 2)).toBe(("0" + (new Date("2015-03-25T15:40:32")).getUTCHours()).slice(-2));
 			expect(wiki.filterTiddlers("[[2015]] [[2020]] +[parsedate[js]]").join(" ")).toBe("20150101000000000 20200101000000000");
-			expect(wiki.filterTiddlers("[[1603188514443]parsedate[unixtime]]").join(" ")).toBe("20201020100834443");
-			expect(wiki.filterTiddlers("[[1603188514443]parsedate[UNIXTIME]]").join(" ")).toBe("20201020100834443");
+			expect(wiki.filterTiddlers("[[1603188514]parsedate[unixtime]]").join(" ")).toBe("20201020100834000");
+			expect(wiki.filterTiddlers("[[1603188514]parsedate[UNIXTIME]]").join(" ")).toBe("20201020100834000");
+			expect(wiki.filterTiddlers("[[1603188514443]parsedate[milliseconds]]").join(" ")).toBe("20201020100834443");
+			expect(wiki.filterTiddlers("[[1603188514443]parsedate[MILLISECONDS]]").join(" ")).toBe("20201020100834443");
+			expect(wiki.filterTiddlers("[[1603188514443]parsedate[number]]").join(" ")).toBe("20201020100834443");
+			expect(wiki.filterTiddlers("[[1603188514443]parsedate[NUMBER]]").join(" ")).toBe("20201020100834443");
+			expect(wiki.filterTiddlers("[[-1]parsedate[unixtime]]").join(" ")).toBe("19691231235959000");
+			expect(wiki.filterTiddlers("[[-1]parsedate[milliseconds]]").join(" ")).toBe("19691231235959999");
 			expect(wiki.filterTiddlers("[[-1]parsedate[number]]").join(" ")).toBe("19691231235959999");
+			expect(wiki.filterTiddlers("[[1603188514]parsedate[unixtime]] =[[1603188514000]parsedate[milliseconds]] =[[1603188514000]parsedate[number]]")).toEqual(["20201020100834000","20201020100834000","20201020100834000"]);
+			expect(wiki.filterTiddlers("[[-1]parsedate[unixtime]] =[[-1000]parsedate[milliseconds]]")).toEqual(["19691231235959000","19691231235959000"]);
 			expect(wiki.filterTiddlers("[[not-a-date]parsedate[unixtime]]").join(" ")).toBe("");
+			expect(wiki.filterTiddlers("[[not-a-date]parsedate[milliseconds]]").join(" ")).toBe("");
 			// TW mode round-trip and shorter TW forms
 			expect(wiki.filterTiddlers("[[20251225123045000]parsedate[tw]]").join(" ")).toBe("20251225123045000");
 			expect(wiki.filterTiddlers("[[20150101]parsedate[TW]]").join(" ")).toBe("20150101000000000");

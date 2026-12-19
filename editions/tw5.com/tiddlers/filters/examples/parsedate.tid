@@ -40,16 +40,22 @@ Instead of `Z` a time zone offset can be specified. This offset will be used to 
 
 !! Custom input formats
 
-Use `tw` for a native TiddlyWiki date string, or `unixtime`/`number` for a signed integer unix timestamp in milliseconds.
+Use `tw` for a native TiddlyWiki date string, `unixtime` for a signed integer unix timestamp in seconds, or `milliseconds`/`number` for a signed integer unix timestamp in milliseconds.
 
 <<.operator-example 8 "[[20251225123045000]parsedate[tw]]">>
 
+<<.operator-example 9 "[[1766665845]parsedate[unixtime]]">>
+
+<<.operator-example 10 "[[1766665845000]parsedate[milliseconds]]">>
+
+<<.operator-example 11 "[[1766665845000]parsedate[number]]">>
+
 !! Formatting the output
 
-Chain `format:date[]` to display the parsed date. Use `TIMESTAMP` for unix milliseconds, omit `[UTC]` for a local-time 17-digit string, or supply any other [[DateFormat]] template.
+Chain `format:date[]` to display the parsed date. Use `TIMESTAMP` for milliseconds since the unix epoch, omit `[UTC]` for a local-time 17-digit string, or supply any other [[DateFormat]] template.
 
-<<.operator-example 9 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[TIMESTAMP]]">>
+<<.operator-example 12 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[TIMESTAMP]]">>
 
-<<.operator-example 10 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[YYYY0MM0DD0hh0mm0ss0XXX]]">>
+<<.operator-example 13 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[YYYY0MM0DD0hh0mm0ss0XXX]]">>
 
-<<.operator-example 11 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[YYYY0MM0DD0hh0mm0ss]]">>
+<<.operator-example 14 "[[2025-12-25T12:30:45Z]parsedate[js]format:date[YYYY0MM0DD0hh0mm0ss]]">>
