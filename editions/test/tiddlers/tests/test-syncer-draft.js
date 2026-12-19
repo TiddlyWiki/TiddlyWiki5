@@ -12,7 +12,7 @@ describe("Skinny draft loading",function() {
 	beforeEach(function() {
 		syncer = Object.create(Syncer.prototype);
 		syncer.wiki = new $tw.Wiki();
-		syncer.wiki.addTiddler({title:"Draft","draft.of":"Original",_is_skinny:"yes"});
+		syncer.wiki.addTiddler({title:"Draft","draft.of":"Original","draft.title":"Renamed",_is_skinny:"yes"});
 		syncer.tiddlerInfo = {};
 		syncer.titlesToBeLoaded = {Draft:true};
 		syncer.getSyncedTiddlers = () => ["Draft"];
@@ -55,5 +55,27 @@ describe("Skinny draft loading",function() {
 	it("hydrates a draft whose body is absent",function() {
 		expect(load(null,{title:"Draft"})).toBeNull();
 		expect(syncer.enqueueDraftHydration).toHaveBeenCalledTimes(1);
+	});
+
+	it("uses the same draft metadata whether the original arrives immediately or later",function() {
+		const draft = syncer.wiki.getTiddler("Draft"),
+			original = {title:"Original",text:"Body"};
+		syncer.draftsFallenBackToOriginal = Object.create(null);
+		syncer.titlesHaveBeenLazyLoaded = {};
+		syncer.syncadaptor = {getTiddlerInfo: () => ({})};
+		syncer.getTiddlerRevision = () => "1";
+		delete syncer.enqueueDraftHydration;
+		delete syncer.storeTiddler;
+		syncer.enqueueDraftHydration("Draft",draft);
+		expect(syncer.draftsFallenBackToOriginal.Draft).toBe(true);
+		syncer.storeTiddler(original);
+		const restored = syncer.wiki.getTiddler("Draft");
+		expect(restored.fields.text).toBe("Body");
+		expect(restored.fields["draft.title"]).toBe("Renamed");
+		expect(restored.hasField("_is_skinny")).toBe(false);
+		expect(syncer.draftsFallenBackToOriginal.Draft).toBeUndefined();
+		syncer.wiki.addTiddler(draft);
+		syncer.enqueueDraftHydration("Draft",draft);
+		expect(syncer.wiki.getTiddler("Draft").fields).toEqual(restored.fields);
 	});
 });

@@ -69,7 +69,7 @@ function Syncer(options) {
 	this.readTiddlerInfo();
 	this.titlesToBeLoaded = {}; // Hashmap of titles of tiddlers that need loading from the server
 	this.titlesHaveBeenLazyLoaded = {}; // Hashmap of titles of tiddlers that have already been lazily loaded from the server
-	this.draftsFallenBackToOriginal = {}; // Hashmap of draft titles where server draft was missing/empty, so we should hydrate from original
+	this.draftsFallenBackToOriginal = Object.create(null); // Drafts waiting for the original because no draft body was available
 	// Timers
 	this.taskTimerId = null; // Timer for task dispatch
 	// Number of outstanding requests
@@ -256,23 +256,14 @@ Syncer.prototype.storeTiddler = function(tiddlerFields) {
 	// Save the tiddler
 	var tiddler = new $tw.Tiddler(tiddlerFields);
 	this.wiki.addTiddler(tiddler);
-	// Handle hydrating skinny drafts
-	if(tiddlerFields && tiddlerFields.text !== undefined) {
-		// Case 1: We just loaded an original tiddler that has a corresponding skinny draft that needs hydrating
-		// Only hydrate if we've already tried to load the draft from server and it was missing/empty
-		var draftTitle = this.wiki.findDraft(tiddlerFields.title),
+	// A draft loaded from the server supersedes any pending fallback.
+	if(tiddlerFields.text !== undefined) {
+		delete this.draftsFallenBackToOriginal[tiddlerFields.title];
+		const draftTitle = this.wiki.findDraft(tiddlerFields.title),
 			draftTiddler = draftTitle && this.wiki.getTiddler(draftTitle);
 		if(draftTiddler && draftTiddler.hasField("_is_skinny") && this.draftsFallenBackToOriginal[draftTitle]) {
-			// Hydrate draft with content from original tiddler
-			this.wiki.addTiddler(new $tw.Tiddler(tiddler,{
-				title: draftTitle,
-				"draft.title": draftTiddler.fields["draft.title"],
-				"draft.of": draftTiddler.fields["draft.of"]
-			}));
-			this.titlesHaveBeenLazyLoaded[draftTitle] = true;
-			delete this.draftsFallenBackToOriginal[draftTitle];
+			this.hydrateDraft(draftTiddler,tiddler);
 		}
-		// Case 2: We just loaded a draft itself (from server) - the addTiddler above already replaced the skinny version
 	}
 	// Save the tiddler revision and changeCount details
 	this.tiddlerInfo[tiddlerFields.title] = {
@@ -353,21 +344,25 @@ Syncer.prototype.handleLazyLoadEvent = function(title) {
 	}
 };
 
-/*
-Hydrate a skinny draft from its original tiddler.
-Called when a draft doesn't exist on server or has no content.
-*/
+Syncer.prototype.hydrateDraft = function(draft,original) {
+	const title = draft.fields.title;
+	this.wiki.addTiddler(new $tw.Tiddler(original,{
+		title: title,
+		"draft.title": draft.fields["draft.title"],
+		"draft.of": draft.fields["draft.of"],
+		_is_skinny: undefined
+	}));
+	this.titlesHaveBeenLazyLoaded[title] = true;
+	delete this.draftsFallenBackToOriginal[title];
+};
+
+// A missing body is different from a deliberately empty string.
 Syncer.prototype.enqueueDraftHydration = function(draftTitle,draftTiddler) {
-	var originalTitle = draftTiddler.fields["draft.of"];
-	var originalTiddler = this.wiki.getTiddler(originalTitle);
+	const originalTitle = draftTiddler.fields["draft.of"];
+	const originalTiddler = this.wiki.getTiddler(originalTitle);
 	// If original is already loaded, hydrate immediately
 	if(originalTiddler && originalTiddler.fields.text !== undefined) {
-		this.wiki.addTiddler(new $tw.Tiddler(originalTiddler,{
-			title: draftTitle,
-			"draft.title": draftTiddler.fields["draft.title"],
-			"draft.of": draftTiddler.fields["draft.of"]
-		}));
-		this.titlesHaveBeenLazyLoaded[draftTitle] = true;
+		this.hydrateDraft(draftTiddler,originalTiddler);
 	} else {
 		// Original not loaded yet - mark draft for hydration when original loads
 		this.draftsFallenBackToOriginal[draftTitle] = true;
@@ -650,8 +645,8 @@ LoadTiddlerTask.prototype.run = function(callback) {
 	this.syncer.logger.log("Dispatching 'load' task:",this.title);
 	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields,details) {
 		// Check if this is a skinny draft that needs special handling
-		var localTiddler = self.syncer.wiki.getTiddler(self.title);
-		var isSkinnyDraft = localTiddler && localTiddler.hasField("_is_skinny") && localTiddler.hasField("draft.of");
+		const localTiddler = self.syncer.wiki.getTiddler(self.title);
+		const isSkinnyDraft = localTiddler && localTiddler.hasField("_is_skinny") && localTiddler.hasField("draft.of");
 		
 		// Only the adaptor knows whether an error means the draft is absent.
 		const missing = details && details.code === "not-found";
