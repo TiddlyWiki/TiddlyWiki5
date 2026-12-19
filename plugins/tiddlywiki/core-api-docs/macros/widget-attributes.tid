@@ -14,10 +14,25 @@ type: text/vnd.tiddlywiki
 <th align="left">Requirement</th>
 </tr>
 <$list filter="[all[shadows+tiddlers]prefix<attrPrefix>sort[]]">
-<$let attrName={{{ [all[current]removeprefix<attrPrefix>] }}}>
+<$let attrName={{{ [all[current]get[attribute-name]] ~[all[current]removeprefix<attrPrefix>] }}}>
 <tr>
 <td><code><<attrName>></code></td>
-<td><$transclude/></td>
+<td><$transclude/>
+<%if [{!!default-kind}match[literal]] %>
+<br/>Default: <code><$text text={{!!default-value}}/></code>.
+<%elseif [{!!default-kind}match[contextual]] %>
+<br/>When omitted:
+<%if [{!!default-source}match[currentTiddler]] %>
+use the [[current tiddler|Current Tiddler]].
+<%elseif [{!!default-source}match[triggering-event]] %>
+use the triggering event.
+<%elseif [{!!default-source}match[tv-timestamp]] %>
+use timestamps unless `tv-timestamp` is "no".
+<%else%>
+<$text text={{!!default-source}}/>
+<%endif%>
+<%endif%>
+</td>
 <td><%if [{!!required}match[yes]] %>Required<%else%>Optional<%endif%></td>
 </tr>
 </$let>

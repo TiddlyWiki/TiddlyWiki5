@@ -104,7 +104,7 @@ describe("Core API Schema", function() {
 		var rows = html.split(/<tr[^>]*>/mg);
 		for(var r = 0; r < rows.length; r++) {
 			var row = rows[r].split("</tr>")[0];
-			if(row.indexOf("<code>" + attributeName + "</code>") !== -1) {
+			if(row.trim().indexOf("<td><code>" + attributeName + "</code></td>") === 0) {
 				return row;
 			}
 		}
@@ -400,6 +400,60 @@ describe("Core API Schema", function() {
 
 	});
 
+	describe("widget attribute defaults", function() {
+		function navigate(attributes,event) {
+			var root = $tw.wiki.makeWidget(null,{document: $tw.fakeDocument}),
+				message;
+			root.addEventListener("tm-navigate",function(event) {
+				message = event;
+			});
+			root.invokeActionString("<$action-navigate " + attributes + "/>",root,event || {},{currentTiddler: "Here"});
+			return message;
+		}
+
+		it("distinguishes literal defaults from context supplied at invocation", function() {
+			var records = getSchemaAppliedResults("$:/schemas/WidgetAttributeDocs");
+			$tw.utils.each(records,function(record) {
+				var attribute = $tw.wiki.getTiddler(record.tiddlerTitle),
+					kind = attribute.fields["default-kind"];
+				expect(attribute.hasField("default-value")).withContext(record.tiddlerTitle).toBe(kind === "literal");
+				expect(attribute.hasField("default-source")).withContext(record.tiddlerTitle).toBe(kind === "contextual");
+			});
+		});
+
+		it("uses currentTiddler only when $to is omitted", function() {
+			var fields = $tw.wiki.getTiddler("$:/docs/widgets/ActionNavigateWidget/attributes/$to").fields;
+			expect(fields["attribute-name"]).toBe("$to");
+			expect(fields["default-source"]).toBe("currentTiddler");
+			expect(navigate("").navigateTo).toBe("Here");
+			expect(navigate('$to=""').navigateTo).toBe("");
+			expect(navigate('$to="There"').navigateTo).toBe("There");
+		});
+
+		it("uses the triggering event unless $scroll overrides it", function() {
+			var fields = $tw.wiki.getTiddler("$:/docs/widgets/ActionNavigateWidget/attributes/$scroll").fields;
+			expect(fields["attribute-name"]).toBe("$scroll");
+			expect(fields["default-source"]).toBe("triggering-event");
+			expect(navigate("").navigateSuppressNavigation).toBe(false);
+			expect(navigate("",{ctrlKey: true}).navigateSuppressNavigation).toBe(true);
+			expect(navigate("",{metaKey: true}).navigateSuppressNavigation).toBe(true);
+			expect(navigate("",{button: 1}).navigateSuppressNavigation).toBe(true);
+			expect(navigate('$scroll="yes"',{ctrlKey: true}).navigateSuppressNavigation).toBe(false);
+			expect(navigate('$scroll="no"').navigateSuppressNavigation).toBe(true);
+		});
+
+		it("creates a tiddler without a $basetitle, with or without a template", function() {
+			var wiki = new $tw.Wiki(),
+				root = wiki.makeWidget(null,{document: $tw.fakeDocument});
+			wiki.addTiddler({title: "$:/language/DefaultNewTiddlerTitle",text: "Untitled"});
+			wiki.addTiddler({title: "Template",text: "Example"});
+			root.invokeActionString('<$action-createtiddler/>',root,{},{});
+			expect(wiki.tiddlerExists("Untitled")).toBe(true);
+			root.invokeActionString('<$action-createtiddler $template="Template"/>',root,{},{});
+			expect(wiki.getTiddlerText("Template 1")).toBe("Example");
+		});
+	});
+
 	// ─── rendered widget attribute tables ────────────────────────────────────────
 
 	describe("rendered widget attribute tables", function() {
@@ -417,8 +471,9 @@ describe("Core API Schema", function() {
 			var basetitleRow = getRenderedAttributeRow(html,"$basetitle"),
 				overwriteRow = getRenderedAttributeRow(html,"$overwrite");
 			expect(basetitleRow).toContain("The initial title that will be attempted.");
-			expect(getRenderedAttributeRequirement(basetitleRow)).toBe("Required");
+			expect(getRenderedAttributeRequirement(basetitleRow)).toBe("Optional");
 			expect(overwriteRow).toContain("overwrite existing tiddlers");
+			expect(overwriteRow).toContain("Default: <code>no</code>");
 			expect(getRenderedAttributeRequirement(overwriteRow)).toBe("Optional");
 			expect(html).toMatch(/<h[1-6][^>]*>\s*Examples\s*<\/h[1-6]>/);
 		});
@@ -431,6 +486,8 @@ describe("Core API Schema", function() {
 			expect(toRow).withContext("Missing rendered $to attribute row").not.toBe("");
 			expect(scrollRow).toContain("determining whether the navigation will also cause a scroll");
 			expect(toRow).toContain("The title of the target tiddler for the navigation");
+			expect(scrollRow).toContain("use the triggering event");
+			expect(toRow).toContain("current tiddler</a>");
 			expect(getRenderedAttributeRequirement(scrollRow)).toBe("Optional");
 			expect(getRenderedAttributeRequirement(toRow)).toBe("Optional");
 			expect(html).toContain("Here is an example of button that navigates to two different tiddlers at once:");

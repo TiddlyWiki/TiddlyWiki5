@@ -14,9 +14,9 @@ The ''action-navigate'' widget is invisible. Any content within it is ignored.
 
 !! Scroll handling
 
-The optional `$scroll` attribute can be set to "yes" to force scrolling to occur to bring the target tiddler into view. If set to "no" then scrolling does not occur. If the `$scroll` attribute is omitted then scrolling occurs unless either:
+The optional `$scroll` attribute can be set to "yes" to force scrolling to occur to bring the target tiddler into view. If set to "no" then scrolling does not occur. If the `$scroll` attribute is omitted then scrolling occurs unless:
 
-* the control key is pressed
+* the Control or Meta key is pressed
 * the action was initiated with the middle mouse button (if available)
 
 Note that if navigating to multiple tiddlers at once you should use the same `$scroll` setting for all of them.

@@ -1,7 +1,10 @@
 title: $:/docs/widgets/ActionNavigateWidget/attributes/$to
 schema: $:/schemas/WidgetAttributeDocs
+attribute-name: $to
 field-type: tiddler-title
 required: no
+default-kind: contextual
+default-source: currentTiddler
 type: text/vnd.tiddlywiki
 
-The title of the target tiddler for the navigation (if not provided defaults to the [[current tiddler|Current Tiddler]]).
+The title of the target tiddler for the navigation. An explicit empty string is passed through unchanged.

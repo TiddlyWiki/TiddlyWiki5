@@ -1,0 +1,6 @@
+title: $:/schemas/WidgetAttributeDocs/attribute-name
+field-type: string
+required: no
+type: text/vnd.tiddlywiki
+
+The attribute name as written in wikitext, including any leading `$`. Older records use the name after `/attributes/` in the title.
