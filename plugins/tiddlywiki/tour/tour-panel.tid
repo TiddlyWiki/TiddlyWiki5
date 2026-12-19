@@ -98,7 +98,7 @@ tags: $:/tags/PageTemplate
 					<$action-setfield $tiddler="$:/layout" text="$:/plugins/tiddlywiki/tour/layouts/tutorial-center"/>
 					{{$:/core/images/close-button}}
 				</$button>
-				<$reveal state=<<qualify "$:/state/popup/tour-dropdown">> type="popup" position="belowleft" animate="yes" tag="div">
+				<$reveal state=<<qualify "$:/state/popup/tour-dropdown">> type="popup" position="belowleft" tag="div">
 					<div class="tc-drop-down">
 						<p>
 							Choose a tour:

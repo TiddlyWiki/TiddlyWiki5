@@ -104,6 +104,7 @@ tags: $:/tags/Stylesheet
 
 .tc-tour-panel-controls .tc-tour-panel-list-button.tc-selected {
 	color: <<colour tour-chooser-button-selected-foreground>>;
+	fill: <<colour tour-chooser-button-selected-foreground>>;
 	background: <<colour tour-chooser-button-selected-background>>;
 }
 
