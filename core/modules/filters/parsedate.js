@@ -9,7 +9,7 @@ Filter operator converting different date formats into TiddlyWiki's date format
 
 "use strict";
 
-const INPUT_FORMATS = new Set(["JS","TW","UNIXTIME","NUMBER","AUTO"]);
+const INPUT_FORMATS = new Set(["js","tw","unixtime","number"]);
 
 const isValidDate = (date) => Object.prototype.toString.call(date) === "[object Date]" && !isNaN(date.valueOf());
 
@@ -17,7 +17,7 @@ const isValidDate = (date) => Object.prototype.toString.call(date) === "[object 
 Export our filter function
 */
 exports.parsedate = (source, operator) => {
-	const inputFormat = (operator.operand || "JS").toUpperCase();
+	const inputFormat = (operator.operand || "js").toLowerCase();
 	if(!INPUT_FORMATS.has(inputFormat)) {
 		return [$tw.language.getString("Error/ParseDateFilterOperator")];
 	}

@@ -36,14 +36,16 @@ describe("Utility tests", function() {
 		var pd = function(v, format) {
 			return $tw.utils.parseDate(v, format);
 		};
-		expect(pd("2025-12-25T12:30:45Z","JS").toISOString()).toBe("2025-12-25T12:30:45.000Z");
-		expect(pd("20150101","TW").toISOString()).toBe("2015-01-01T00:00:00.000Z");
-		expect(pd("20150101","AUTO").toISOString()).toBe("2015-01-01T00:00:00.000Z");
-		expect(pd("20251225123045000","AUTO").toISOString()).toBe("2025-12-25T12:30:45.000Z");
+		expect(pd("2025-12-25T12:30:45Z","js").toISOString()).toBe("2025-12-25T12:30:45.000Z");
+		expect(pd("2025-12-25T12:30:45+05:00","Js").toISOString()).toBe("2025-12-25T07:30:45.000Z");
+		expect(pd("20150101","tw").toISOString()).toBe("2015-01-01T00:00:00.000Z");
+		expect(pd("20251225123045000","TW").toISOString()).toBe("2025-12-25T12:30:45.000Z");
+		expect(pd("-1","unixtime").toISOString()).toBe("1969-12-31T23:59:59.999Z");
 		expect(pd("1603188514443","UNIXTIME").toISOString()).toBe("2020-10-20T10:08:34.443Z");
-		expect(pd("1603188514443","AUTO").toISOString()).toBe("2020-10-20T10:08:34.443Z");
-		expect(pd("not-a-date","JS")).toBe(false);
-		expect(pd("not-a-date","UNIXTIME")).toBe(null);
+		expect(pd("1603188514443","number").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("not-a-date","js")).toBe(false);
+		expect(pd("not-a-date","unixtime")).toBe(null);
+		expect(pd("2025-12-25T12:30:45Z","AUTO")).toBe(null);
 	});
 
 	it("should handle base64 encoding emojis", function() {
