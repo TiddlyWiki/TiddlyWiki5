@@ -3,3 +3,8 @@ title: $:/config/WikiParserRules/Inline/
 hardbreak: disable
 arrow: disable
 doublearrow: disable
+copyright: disable
+plusminus: disable
+trademark: disable
+registered: disable
+ellipsis: disable

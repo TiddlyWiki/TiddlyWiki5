@@ -22,3 +22,8 @@ The tiddler is the same one $:/ControlPanel uses under ''Info'' → ''Advanced''
 * <<toggle hardbreak "Hard line breaks">>
 * <<toggle arrow "Single arrows">>
 * <<toggle doublearrow "Double arrows">>
+* <<toggle copyright "Copyright sign">>
+* <<toggle plusminus "Plus-minus sign">>
+* <<toggle trademark "Trademark sign">>
+* <<toggle registered "Registered sign">>
+* <<toggle ellipsis "Ellipsis">>
