@@ -45,6 +45,32 @@ describe("Reveal popup positioning tests", function() {
 		}
 	});
 
+	it("positions immediately, coalesces events and cancels work on disposal",function() {
+		const popup = require("$:/core/modules/utils/dom/popup.js"),
+			node = createDomNode(100,80), win = node.ownerDocument.defaultView,
+			events = {}, frames = [], cleanup = jasmine.createSpy("cleanup");
+		win.addEventListener = (name,fn) => {events[name] = fn;};
+		win.removeEventListener = (name) => {delete events[name];};
+		win.requestAnimationFrame = (fn) => frames.push(fn) - 1;
+		win.cancelAnimationFrame = jasmine.createSpy("cancel");
+		spyOn(popup,"positionPopup");
+		const dispose = popup.watchPopup({floating: node,reference: {},modifiers: [{watch: () => cleanup}]});
+		expect(popup.positionPopup.calls.count()).toBe(1);
+		events.scroll();
+		events.resize();
+		expect(frames.length).toBe(1);
+		frames[0]();
+		expect(popup.positionPopup.calls.count()).toBe(2);
+		events.resize();
+		dispose();
+		dispose();
+		expect(win.cancelAnimationFrame).toHaveBeenCalledWith(1);
+		expect(events).toEqual({});
+		expect(cleanup.calls.count()).toBe(1);
+		frames[1]();
+		expect(popup.positionPopup.calls.count()).toBe(2);
+	});
+
 	describe("computePopupPosition",function() {
 		const geometry = Object.freeze({
 				anchor: Object.freeze({left: 180,top: 120,width: 20,height: 20}),

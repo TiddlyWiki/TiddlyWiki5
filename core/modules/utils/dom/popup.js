@@ -352,11 +352,27 @@ exports.positionPopup = function(options) {
 };
 
 exports.watchPopup = function(options) {
+	let frame = null, disposed = false;
 	const {floating: node,modifiers = []} = options, win = node.ownerDocument.defaultView,
 		targets = win.visualViewport ? [win,win.visualViewport] : [win],
-		update = () => exports.positionPopup(options),
+		position = () => {
+			frame = null;
+			if(!disposed) {
+				exports.positionPopup(options);
+			}
+		},
+		update = () => {
+			if(disposed || frame !== null) {
+				return;
+			}
+			if(win.requestAnimationFrame) {
+				frame = win.requestAnimationFrame(position);
+			} else {
+				position();
+			}
+		},
 		observer = win.ResizeObserver && new win.ResizeObserver(update);
-	update();
+	position();
 	if(observer) {
 		observer.observe(node);
 		if(options.reference.nodeType === 1) {
@@ -372,6 +388,13 @@ exports.watchPopup = function(options) {
 	}
 	const cleanups = modifiers.map((mod) => mod.watch && mod.watch(update,options));
 	return () => {
+		if(disposed) {
+			return;
+		}
+		disposed = true;
+		if(frame !== null && win.cancelAnimationFrame) {
+			win.cancelAnimationFrame(frame);
+		}
 		for(const target of targets) {
 			target.removeEventListener("resize",update);
 			target.removeEventListener("scroll",update,true);
