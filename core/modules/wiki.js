@@ -1178,7 +1178,7 @@ exports.parseTiddler = function(title,options) {
 		if(tiddler.hasField("_canonical_uri")) {
 			options._canonical_uri = tiddler.fields._canonical_uri;
 		}
-		var parseOptions = $tw.utils.extend({},options,{sourceTitle: title});
+		const parseOptions = $tw.utils.extend({},options,{sourceTitle: title});
 		return self.parseText(tiddler.fields.type,tiddler.fields.text,parseOptions);
 	}) : null;
 };

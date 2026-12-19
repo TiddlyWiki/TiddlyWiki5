@@ -178,7 +178,7 @@ Handle a click on a wikitext inline checkbox: splice [x] or [ ] into the
 source tiddler's text field at the position recorded in the parse tree node.
 */
 CheckboxWidget.prototype.handleTextCheckboxChange = function(checked) {
-	var sourceTiddler = this.wiki.getTiddler(this.checkboxSourceTitle),
+	let sourceTiddler = this.wiki.getTiddler(this.checkboxSourceTitle),
 		text,
 		tokenStart = this.parseTreeNode.start,
 		tokenEnd = this.parseTreeNode.end,
@@ -220,14 +220,14 @@ CheckboxWidget.prototype.handleTextCheckboxChange = function(checked) {
 };
 
 CheckboxWidget.prototype.handleChangeEvent = function(event) {
-	var checked = this.inputDomNode.checked;
+	const checked = this.inputDomNode.checked;
 	if(this.isWikitextCheckbox) {
 		if(!this.handleTextCheckboxChange(checked)) {
 			this.inputDomNode.checked = !checked;
 			return;
 		}
 	} else {
-		var tiddler = this.wiki.getTiddler(this.checkboxTitle),
+		let tiddler = this.wiki.getTiddler(this.checkboxTitle),
 			fallbackFields = {text: ""},
 			newFields = {title: this.checkboxTitle},
 			hasChanged = false,
@@ -243,7 +243,7 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 		// Set the tag if specified
 		if(this.checkboxTag && (!tiddler || tagCheck)) {
 			newFields.tags = tiddler ? (tiddler.fields.tags || []).slice(0) : [];
-			var pos = newFields.tags.indexOf(this.checkboxTag);
+			const pos = newFields.tags.indexOf(this.checkboxTag);
 			if(pos !== -1) {
 				newFields.tags.splice(pos,1);
 			}
@@ -263,7 +263,7 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 		}
 		// Set the index if specified
 		if(this.checkboxIndex) {
-			var indexValue = this.wiki.extractTiddlerDataItem(this.checkboxTitle,this.checkboxIndex);
+			const indexValue = this.wiki.extractTiddlerDataItem(this.checkboxTitle,this.checkboxIndex);
 			if(!tiddler || indexValue !== value) {
 				hasChanged = true;
 			}
@@ -321,11 +321,11 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 			// The listIndex case will be handled in the if(hasChanged) block below
 		}
 		if(hasChanged) {
-			var options = this.getTimestampOptions();
+			const options = this.getTimestampOptions();
 			if(this.checkboxIndex) {
 				this.wiki.setText(this.checkboxTitle,"",this.checkboxIndex,value,options);
 			} else if(this.checkboxListIndex) {
-				var listIndexValue = (listContents && listContents.length) ? $tw.utils.stringifyList(listContents) : undefined;
+				const listIndexValue = (listContents && listContents.length) ? $tw.utils.stringifyList(listContents) : undefined;
 				this.wiki.setText(this.checkboxTitle,"",this.checkboxListIndex,listIndexValue,options);
 			} else {
 				const {creationFields, modificationFields} = this.getTimestampFields();
