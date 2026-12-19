@@ -22,6 +22,32 @@ describe("Utility tests", function() {
 		expect(psa(" [[Tidd\u00a0ler8]] two ")).toEqual(["Tidd\u00a0ler8","two"]);
 	});
 
+	it("should handle parsing a date", function() {
+		var pd = function(v) {
+			return $tw.utils.parseDate(v).toUTCString();
+		};
+		expect(pd("20150428204930183")).toEqual("Tue, 28 Apr 2015 20:49:30 GMT");
+		expect(pd("-20150428204930183")).toEqual("Sun, 28 Apr -2015 20:49:30 GMT");
+		expect(pd("00730428204930183")).toEqual("Fri, 28 Apr 0073 20:49:30 GMT");
+		expect(pd("-00730428204930183")).toEqual("Thu, 28 Apr -0073 20:49:30 GMT");
+	});
+
+	it("should handle parsing a date with a format argument", function() {
+		var pd = function(v, format) {
+			return $tw.utils.parseDate(v, format);
+		};
+		expect(pd("2025-12-25T12:30:45Z","js").toISOString()).toBe("2025-12-25T12:30:45.000Z");
+		expect(pd("2025-12-25T12:30:45+05:00","Js").toISOString()).toBe("2025-12-25T07:30:45.000Z");
+		expect(pd("20150101","tw").toISOString()).toBe("2015-01-01T00:00:00.000Z");
+		expect(pd("20251225123045000","TW").toISOString()).toBe("2025-12-25T12:30:45.000Z");
+		expect(pd("-1","unixtime").toISOString()).toBe("1969-12-31T23:59:59.999Z");
+		expect(pd("1603188514443","UNIXTIME").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("1603188514443","number").toISOString()).toBe("2020-10-20T10:08:34.443Z");
+		expect(pd("not-a-date","js")).toBe(false);
+		expect(pd("not-a-date","unixtime")).toBe(null);
+		expect(pd("2025-12-25T12:30:45Z","AUTO")).toBe(null);
+	});
+
 	it("should handle base64 encoding emojis", function() {
 		var booksEmoji = "📚";
 		expect(booksEmoji).toBe(booksEmoji);
