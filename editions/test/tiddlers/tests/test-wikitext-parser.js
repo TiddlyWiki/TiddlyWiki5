@@ -475,16 +475,16 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse section marks (wrapped in anchor container)", function () {
-		var result = parse("There is an anchor that is invisible. ^BlockLevelLinksID1");
+		const result = parse("There is an anchor that is invisible. ^BlockLevelLinksID1");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("anchor");
 		expect(result[0].attributes.id.value).toBe("BlockLevelLinksID1");
 		expect(result[0].attributes.target.value).toBe("true");
-		var pNode = result[0].children[0];
+		const pNode = result[0].children[0];
 		expect(pNode.type).toBe("element");
 		expect(pNode.tag).toBe("p");
 		// Name anchor should be present in the paragraph's children
-		var lastChild = pNode.children[pNode.children.length - 1];
+		const lastChild = pNode.children[pNode.children.length - 1];
 		expect(lastChild.type).toBe("anchor");
 		expect(lastChild.attributes.name.value).toBe("true");
 		expect(lastChild.attributes.id.value).toBe("BlockLevelLinksID1");
@@ -500,12 +500,12 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse code block with anchor (inline syntax)", function () {
-		var result = parse("```css ^codeId\ncode block\n```");
+		const result = parse("```css ^codeId\ncode block\n```");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("anchor");
 		expect(result[0].attributes.id.value).toBe("codeId");
 		expect(result[0].attributes.target.value).toBe("true");
-		var codeblock = result[0].children[0];
+		const codeblock = result[0].children[0];
 		expect(codeblock.type).toBe("codeblock");
 		expect(codeblock.attributes.code.value).toBe("code block");
 		expect(codeblock.attributes.language.value).toBe("css");
@@ -528,22 +528,22 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse transclusion with anchor", function () {
-		var result = parse("{{SomeTitle^myAnchor}}");
+		const result = parse("{{SomeTitle^myAnchor}}");
 		expect(result.length).toBe(1);
-		var tiddlerNode = result[0];
+		const tiddlerNode = result[0];
 		expect(tiddlerNode.type).toBe("tiddler");
-		var transclude = tiddlerNode.children[0];
+		const transclude = tiddlerNode.children[0];
 		expect(transclude.type).toBe("transclude");
 		expect(transclude.attributes.$tiddler.value).toBe("SomeTitle");
 		expect(transclude.attributes.$anchor.value).toBe("myAnchor");
 	});
 
 	it("should parse transclusion with anchor range", function () {
-		var result = parse("{{SomeTitle^startId^endId}}");
+		const result = parse("{{SomeTitle^startId^endId}}");
 		expect(result.length).toBe(1);
-		var tiddlerNode = result[0];
+		const tiddlerNode = result[0];
 		expect(tiddlerNode.type).toBe("tiddler");
-		var transclude = tiddlerNode.children[0];
+		const transclude = tiddlerNode.children[0];
 		expect(transclude.type).toBe("transclude");
 		expect(transclude.attributes.$tiddler.value).toBe("SomeTitle");
 		expect(transclude.attributes.$anchor.value).toBe("startId");
@@ -551,32 +551,32 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse text reference with anchor range", function () {
-		var result = $tw.utils.parseTextReference("MyTitle^blockA^blockZ");
+		const result = $tw.utils.parseTextReference("MyTitle^blockA^blockZ");
 		expect(result.title).toBe("MyTitle");
 		expect(result.anchor).toBe("blockA");
 		expect(result.anchorEnd).toBe("blockZ");
 	});
 
 	it("should parse text reference with single anchor", function () {
-		var result = $tw.utils.parseTextReference("MyTitle^singleBlock");
+		const result = $tw.utils.parseTextReference("MyTitle^singleBlock");
 		expect(result.title).toBe("MyTitle");
 		expect(result.anchor).toBe("singleBlock");
 		expect(result.anchorEnd).toBeUndefined();
 	});
 
 	it("should parse heading with anchor", function () {
-		var result = parse("!! My Heading ^headingId");
+		const result = parse("!! My Heading ^headingId");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("anchor");
 		expect(result[0].attributes.id.value).toBe("headingId");
 		expect(result[0].attributes.target.value).toBe("true");
-		var heading = result[0].children[0];
+		const heading = result[0].children[0];
 		expect(heading.type).toBe("element");
 		expect(heading.tag).toBe("h2");
 	});
 
 	it("should parse list items with anchors", function () {
-		var result = parse("* item A ^listA\n* item B ^listB\n* item C");
+		const result = parse("* item A ^listA\n* item B ^listB\n* item C");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("element");
 		expect(result[0].tag).toBe("ul");
@@ -593,29 +593,29 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse typedblock with anchor (inline syntax)", function () {
-		var result = parse("$$$text/plain ^typedId\nhello world\n$$$");
+		const result = parse("$$$text/plain ^typedId\nhello world\n$$$");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("anchor");
 		expect(result[0].attributes.id.value).toBe("typedId");
 		expect(result[0].attributes.target.value).toBe("true");
-		var inner = result[0].children[0];
+		const inner = result[0].children[0];
 		expect(inner.type).toBe("void");
 	});
 
 	it("should parse quoteblock with anchor (inline syntax)", function () {
-		var result = parse("<<< ^quoteId\nQuote body.\n<<<");
+		const result = parse("<<< ^quoteId\nQuote body.\n<<<");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("anchor");
 		expect(result[0].attributes.id.value).toBe("quoteId");
 		expect(result[0].attributes.target.value).toBe("true");
-		var blockquote = result[0].children[0];
+		const blockquote = result[0].children[0];
 		expect(blockquote.type).toBe("element");
 		expect(blockquote.tag).toBe("blockquote");
 	});
 
 	it("keeps fenced languages literal with or without an anchor", function () {
 		["foo--bar","c++","text/plain"].forEach(function(language) {
-			var plain = parse("```" + language + "\nbody\n```")[0],
+			const plain = parse("```" + language + "\nbody\n```")[0],
 				anchored = parse("```" + language + " ^example\r\nbody\r\n```")[0];
 			expect(anchored.type).toBe("anchor");
 			expect(anchored.attributes.id.value).toBe("example");
@@ -628,7 +628,7 @@ describe("WikiText parser tests", function() {
 	});
 
 	it("should parse code block without anchor", function () {
-		var result = parse("```\nplain code\n```");
+		const result = parse("```\nplain code\n```");
 		expect(result.length).toBe(1);
 		expect(result[0].type).toBe("codeblock");
 		expect(result[0].attributes.code.value).toBe("plain code");

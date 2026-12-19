@@ -46,7 +46,7 @@ Handle an event
 */
 PageScroller.prototype.handleEvent = function(event) {
 	if(event.type === "tm-scroll") {
-		var options = {
+		const options = {
 			highlight: event.highlight,
 		};
 		if($tw.utils.hop(event.paramObject,"animationDuration")) {

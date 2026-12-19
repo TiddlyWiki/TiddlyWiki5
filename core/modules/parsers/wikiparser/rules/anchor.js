@@ -31,7 +31,7 @@ exports.init = function(parser) {
 };
 
 exports.parse = function() {
-	var anchorId = this.match[1];
+	const anchorId = this.match[1];
 	// Move past the match
 	this.parser.pos = this.matchRegExp.lastIndex;
 	// Return a name anchor — an empty anchor node that marks this position.

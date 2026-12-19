@@ -17,9 +17,9 @@ Returns anchors (not tiddler titles) that <sourceTiddler> uses when linking to T
 Export our filter function
 */
 exports.anchors = function(source,operator,options) {
-	var results = [];
+	const results = [];
 	source(function(tiddler,title) {
-		var marks = options.wiki.getTiddlerAnchorLinks(title,operator.operand);
+		const marks = options.wiki.getTiddlerAnchorLinks(title,operator.operand);
 		$tw.utils.each(marks,function(mark) {
 			$tw.utils.pushTop(results,mark);
 		});

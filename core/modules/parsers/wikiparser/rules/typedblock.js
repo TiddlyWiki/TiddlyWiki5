@@ -40,7 +40,7 @@ exports.parse = function() {
 	// Move past the $$$ marker
 	this.parser.pos = this.matchRegExp.lastIndex;
 	// Parse the rest of the opening line using inline rules
-	var openingLineNodes = this.parser.parseInlineRun(/(\r?\n)/mg);
+	const openingLineNodes = this.parser.parseInlineRun(/(\r?\n)/mg);
 	// Skip past the terminating newline
 	if(this.parser.pos < this.parser.sourceLength && this.parser.source[this.parser.pos] === "\n") {
 		this.parser.pos++;
@@ -48,9 +48,9 @@ exports.parse = function() {
 		this.parser.pos += 2;
 	}
 	// Extract parseType and renderType from the first text node
-	var parseType = "", renderType;
+	let parseType = "", renderType;
 	if(openingLineNodes.length > 0 && openingLineNodes[0].type === "text" && openingLineNodes[0].text) {
-		var typeMatch = openingLineNodes[0].text.match(/^([^ >\r\n]*)(?: *> *([^ \r\n]+))?/);
+		const typeMatch = openingLineNodes[0].text.match(/^([^ >\r\n]*)(?: *> *([^ \r\n]+))?/);
 		if(typeMatch) {
 			parseType = typeMatch[1] || "";
 			renderType = typeMatch[2];
@@ -58,7 +58,7 @@ exports.parse = function() {
 	}
 	var start = this.parser.pos;
 	// Store opening line nodes for anchor detection by wrapAnchorsInTree
-	var savedOpeningLineNodes = openingLineNodes;
+	const savedOpeningLineNodes = openingLineNodes;
 	// Look for the end of the block
 	reEnd.lastIndex = this.parser.pos;
 	var match = reEnd.exec(this.parser.source),
@@ -75,7 +75,7 @@ exports.parse = function() {
 	var parser = this.parser.wiki.parseText(parseType,text,{defaultType: "text/plain"});
 	// If there's no render type, just return the parse tree
 	if(!renderType) {
-		var voidNode = {
+		const voidNode = {
 			type: "void",
 			children: $tw.utils.isArray(parser.tree) ? parser.tree : [parser.tree],
 			parseType: parseType,
@@ -93,7 +93,7 @@ exports.parse = function() {
 		widgetNode.render(container,null);
 		var renderResult = renderType === "text/html" ? container.innerHTML : container.textContent;
 		// Use void node to carry important info for typedblock
-		var voidNode2 = {
+		const voidNode2 = {
 			type: "void",
 			children: [{
 				type: "element",

@@ -12,13 +12,13 @@ exports.serialize = function (tree,serialize) {
 	var result = [];
 	if(tree.type === "element" && tree.tag === "blockquote") {
 		// Exclude built-in tc-quote class; only emit user-defined classes
-		var userClasses = (tree.attributes && tree.attributes.class ? tree.attributes.class.value : "").split(" ").filter(function(c) {
+		const userClasses = (tree.attributes && tree.attributes.class ? tree.attributes.class.value : "").split(" ").filter(function(c) {
 			return c && c !== "tc-quote";
 		});
-		var classStr = userClasses.length > 0 ? userClasses.map(function(c) { return "." + c; }).join("") : "";
+		const classStr = userClasses.length > 0 ? userClasses.map(function(c) { return "." + c; }).join("") : "";
 		// Separate opening cite, body, and closing cite
-		var openCite = "", closeCite = "";
-		var bodyChildren = [];
+		let openCite = "", closeCite = "";
+		const bodyChildren = [];
 		tree.children.forEach(function (child) {
 			if(child.type === "element" && child.tag === "cite") {
 				if(bodyChildren.length === 0) {

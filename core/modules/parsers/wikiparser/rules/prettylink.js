@@ -59,8 +59,8 @@ exports.parse = function() {
 			}]
 		}];
 	} else {
-		var anchorStart = anchor ? (linkEnd + 1) : linkEnd;
-		var anchorEnd = anchorStart + anchor.length;
+		const anchorStart = anchor ? (linkEnd + 1) : linkEnd;
+		const anchorEnd = anchorStart + anchor.length;
 		return [{
 			type: "link",
 			attributes: {

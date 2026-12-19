@@ -21,9 +21,9 @@ PopStoryView.prototype.navigateTo = function(historyInfo) {
 	var listItemWidget = this.listWidget.children[listElementIndex],
 		targetElement = listItemWidget.findFirstDomNode();
 	// If anchor is provided, find the marked element via DOM query
-	var foundAnchor = false;
+	let foundAnchor = false;
 	if(targetElement && historyInfo.anchor) {
-		var anchorElement = targetElement.parentNode.querySelector("[data-tw-anchor=\"" + historyInfo.anchor + "\"]");
+		const anchorElement = targetElement.parentNode.querySelector("[data-tw-anchor=\"" + historyInfo.anchor + "\"]");
 		if(anchorElement) {
 			targetElement = anchorElement;
 			foundAnchor = true;

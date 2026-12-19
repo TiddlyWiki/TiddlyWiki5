@@ -120,9 +120,9 @@ Called once at the end of parseBlock().
 exports.wrapAnchorsInTree = function wrapAnchorsInTree(nodes, source) {
 	if(!nodes || nodes.length === 0) return nodes;
 	// Anchor target tags — block elements that can be wrapped in an anchor container
-	var targetTags = {"p":1,"h1":1,"h2":1,"h3":1,"h4":1,"h5":1,"h6":1,"li":1,"dt":1,"dd":1,"div":1,"blockquote":1};
+	const targetTags = {"p":1,"h1":1,"h2":1,"h3":1,"h4":1,"h5":1,"h6":1,"li":1,"dt":1,"dd":1,"div":1,"blockquote":1};
 	// Anchor target types — non-element nodes that can be wrapped
-	var targetTypes = {"codeblock":1,"void":1};
+	const targetTypes = {"codeblock":1,"void":1};
 	function isAnchorTarget(node) {
 		if(targetTypes[node.type]) return true;
 		if(node.type === "element" && targetTags[node.tag]) return true;
@@ -135,12 +135,12 @@ exports.wrapAnchorsInTree = function wrapAnchorsInTree(nodes, source) {
 	// Returns the anchor id if found, null otherwise.
 	function findNameAnchorId(node) {
 		if(!node.children) return null;
-		for(var i = 0; i < node.children.length; i++) {
-			var child = node.children[i];
+		for(let i = 0; i < node.children.length; i++) {
+			const child = node.children[i];
 			if(isNameAnchor(child)) {
 				return child.attributes.id.value;
 			}
-			var id = findNameAnchorId(child);
+			const id = findNameAnchorId(child);
 			if(id) return id;
 		}
 		return null;
@@ -148,23 +148,23 @@ exports.wrapAnchorsInTree = function wrapAnchorsInTree(nodes, source) {
 	// For codeblock/typedblock: check openingLineNodes for a name anchor
 	function findAnchorInOpeningLine(node) {
 		if(!node.openingLineNodes) return null;
-		for(var i = 0; i < node.openingLineNodes.length; i++) {
-			var n = node.openingLineNodes[i];
+		for(let i = 0; i < node.openingLineNodes.length; i++) {
+			const n = node.openingLineNodes[i];
 			if(isNameAnchor(n)) return n.attributes.id.value;
 		}
 		return null;
 	}
 	// Process a nodes array, looking for anchor targets to wrap
 	function processArray(arr) {
-		for(var i = 0; i < arr.length; i++) {
-			var node = arr[i];
+		for(let i = 0; i < arr.length; i++) {
+			const node = arr[i];
 			// Recurse into children first (depth-first) so inner items are wrapped before outer
 			if(node.children && node.children.length > 0) {
 				processArray(node.children);
 			}
 			// Check if this node is an anchor target
 			if(isAnchorTarget(node)) {
-				var anchorId = findNameAnchorId(node) || findAnchorInOpeningLine(node);
+				const anchorId = findNameAnchorId(node) || findAnchorInOpeningLine(node);
 				if(anchorId) {
 					// Wrap this node in a target anchor container
 					arr[i] = {
@@ -191,13 +191,13 @@ Recursively search for an anchor container node with a matching id attribute.
 Returns the matching anchor node or null.
 */
 exports.findNodeWithAnchor = function(tree,anchor) {
-	for(var i = 0; i < tree.length; i++) {
-		var node = tree[i];
+	for(let i = 0; i < tree.length; i++) {
+		const node = tree[i];
 		if(node.type === "anchor" && node.attributes && node.attributes.id && node.attributes.id.value === anchor) {
 			return node;
 		}
 		if(node.children) {
-			var found = exports.findNodeWithAnchor(node.children,anchor);
+			const found = exports.findNodeWithAnchor(node.children,anchor);
 			if(found) {
 				return found;
 			}
@@ -214,7 +214,7 @@ Returns an array of parse tree nodes, or null if anchor not found.
 exports.extractAnchorNodes = function(tree,anchor,anchorEnd) {
 	if(!anchorEnd) {
 		// Single anchor extraction
-		var node = exports.findNodeWithAnchor(tree,anchor);
+		const node = exports.findNodeWithAnchor(tree,anchor);
 		if(node) {
 			return [node];
 		}
@@ -222,7 +222,7 @@ exports.extractAnchorNodes = function(tree,anchor,anchorEnd) {
 	}
 	// Range extraction: find both anchors in the flat top-level list
 	// First, try to find both anchors at the same level of nesting
-	var result = exports.extractAnchorRange(tree,anchor,anchorEnd);
+	const result = exports.extractAnchorRange(tree,anchor,anchorEnd);
 	if(result) {
 		return result;
 	}
@@ -235,10 +235,10 @@ Returns the matching nodes array, or null if not found at this level.
 Searches recursively into children if not found at the current level.
 */
 exports.extractAnchorRange = function(tree,anchorStart,anchorEnd) {
-	var startIndex = -1, endIndex = -1;
+	let startIndex = -1, endIndex = -1;
 	// Search at this level
-	for(var i = 0; i < tree.length; i++) {
-		var node = tree[i];
+	for(let i = 0; i < tree.length; i++) {
+		const node = tree[i];
 		if(node.type === "anchor" && node.attributes && node.attributes.id) {
 			if(node.attributes.id.value === anchorStart) {
 				startIndex = i;
@@ -253,9 +253,9 @@ exports.extractAnchorRange = function(tree,anchorStart,anchorEnd) {
 		return tree.slice(startIndex,endIndex + 1);
 	}
 	// Not found at this level - search in children
-	for(var j = 0; j < tree.length; j++) {
+	for(let j = 0; j < tree.length; j++) {
 		if(tree[j].children) {
-			var found = exports.extractAnchorRange(tree[j].children,anchorStart,anchorEnd);
+			const found = exports.extractAnchorRange(tree[j].children,anchorStart,anchorEnd);
 			if(found) {
 				return found;
 			}

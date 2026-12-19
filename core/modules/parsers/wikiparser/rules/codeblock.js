@@ -31,7 +31,7 @@ exports.parse = function() {
 		languageEnd = languageStart + language.length;
 	// Only the optional anchor is wikitext.
 	this.parser.pos = this.matchRegExp.lastIndex;
-	var openingLineNodes = this.parser.parseInlineRun(/(\r?\n)/mg);
+	const openingLineNodes = this.parser.parseInlineRun(/(\r?\n)/mg);
 	// Skip past the terminating newline so it doesn't become part of the code content
 	if(this.parser.pos < this.parser.sourceLength && this.parser.source[this.parser.pos] === "\n") {
 		this.parser.pos++;
@@ -53,7 +53,7 @@ exports.parse = function() {
 		this.parser.pos = this.parser.sourceLength;
 	}
 	// Return the $codeblock widget
-	var node = {
+	const node = {
 		type: "codeblock",
 		attributes: {
 			code: {type: "string", value: text, start: codeStart, end: this.parser.pos},

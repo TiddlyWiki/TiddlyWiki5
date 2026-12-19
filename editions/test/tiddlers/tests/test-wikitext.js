@@ -69,7 +69,7 @@ describe("WikiText tests", function() {
 	});
 	it("handles link wikitext notation", function() {
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","A link to [[TiddlerFive]]")).toBe('<p>A link to <a class="tc-tiddlylink tc-tiddlylink-resolves" href="#TiddlerFive">TiddlerFive</a></p>' );
-		var tiddler = wiki.getTiddler("TiddlerFive");
+		const tiddler = wiki.getTiddler("TiddlerFive");
 		wiki.deleteTiddler("TiddlerFive");
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","A link to [[TiddlerFive]]")).toBe('<p>A link to <a class="tc-tiddlylink tc-tiddlylink-missing" href="#TiddlerFive">TiddlerFive</a></p>');
 		wiki.addTiddler(tiddler);
@@ -85,7 +85,7 @@ describe("WikiText tests", function() {
 		// Each anchored list item should produce <li data-tw-anchor="...">
 		// and the <ul> must still contain ALL items (bug: anchor-container was
 		// mistaken for a marker, causing items to be silently dropped)
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki",
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki",
 			"* first item ^a\n* second item ^b\n* third item");
 		expect(result).toBe(
 			'<ul><li data-tw-anchor="a" id="a" tabindex="-1">first item</li><li data-tw-anchor="b" id="b" tabindex="-1">second item</li><li>third item</li></ul>'
@@ -124,7 +124,7 @@ describe("WikiText tests", function() {
 	it("handles transclusion with non-existent anchor gracefully", function() {
 		wiki.addTiddler({title: "SomeBlocks", text: "Paragraph. ^exists"});
 		// Non-existent single anchor renders full tiddler (fallback)
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{SomeBlocks^nonexistent}}");
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{SomeBlocks^nonexistent}}");
 		expect(result).toBe('<p data-tw-anchor="exists" id="SomeBlocks^^exists" tabindex="-1">Paragraph.</p>');
 	});
 	it("handles code anchor in transclusion (inline syntax)", function() {
@@ -133,21 +133,21 @@ describe("WikiText tests", function() {
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{CodeBlocks^codeBlock}}")).toBe("<pre data-tw-anchor=\"codeBlock\" id=\"CodeBlocks^^codeBlock\" tabindex=\"-1\"><code>console.log('hello');</code></pre>");
 	});
 	it("handles anchor in nested list items", function() {
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki",
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki",
 			"* outer ^outerA\n** inner ^innerB\n* outer2");
 		expect(result).toBe(
 			'<ul><li data-tw-anchor="outerA" id="outerA" tabindex="-1">outer<ul><li data-tw-anchor="innerB" id="innerB" tabindex="-1">inner</li></ul></li><li>outer2</li></ul>'
 		);
 	});
 	it("handles quoteblock with anchor (inline syntax)", function() {
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki",
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki",
 			"<<< ^quoteId\nQuote body.\n<<<");
 		expect(result).toContain("data-tw-anchor=\"quoteId\"");
 		expect(result).toContain("<blockquote");
 	});
 	it("handles transclusion of quoteblock with anchor", function() {
 		wiki.addTiddler({title: "QuoteAnchorTiddler", text: "<<< ^myQuote\nQuoted text.\n<<<\n\nParagraph. ^afterQuote"});
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{QuoteAnchorTiddler^myQuote}}");
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{QuoteAnchorTiddler^myQuote}}");
 		expect(result).toContain("data-tw-anchor=\"myQuote\"");
 		expect(result).toContain("<blockquote");
 		expect(result).toContain("Quoted text.");
@@ -156,12 +156,12 @@ describe("WikiText tests", function() {
 	});
 	it("handles transclusion of typedblock with anchor", function() {
 		wiki.addTiddler({title: "TypedAnchorTiddler", text: "$$$text/plain ^myTyped\nHello typed.\n$$$\n\nParagraph. ^afterTyped"});
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{TypedAnchorTiddler^myTyped}}");
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{TypedAnchorTiddler^myTyped}}");
 		expect(result).toContain("Hello typed.");
 	});
 	it("handles range transclusion including code block with anchor", function() {
 		wiki.addTiddler({title: "MixedCodeBlocks", text: "Intro. ^intro\n\n```js ^codeBlock\nvar x = 1;\n```\n\nOutro. ^outro"});
-		var result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{MixedCodeBlocks^intro^codeBlock}}");
+		const result = wiki.renderText("text/html","text/vnd-tiddlywiki","{{MixedCodeBlocks^intro^codeBlock}}");
 		expect(result).toContain("Intro.");
 		expect(result).toContain("<code>var x = 1;</code>");
 	});

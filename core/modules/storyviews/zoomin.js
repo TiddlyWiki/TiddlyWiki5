@@ -50,7 +50,7 @@ ZoominListView.prototype.navigateTo = function(historyInfo) {
 		targetElement = listItemWidget.findFirstDomNode();
 	// If anchor is provided, find the marked element via DOM query
 	if(targetElement && historyInfo.anchor) {
-		var anchorElement = targetElement.parentNode.querySelector("[data-tw-anchor=\"" + historyInfo.anchor + "\"]");
+		const anchorElement = targetElement.parentNode.querySelector("[data-tw-anchor=\"" + historyInfo.anchor + "\"]");
 		if(anchorElement) {
 			targetElement = anchorElement;
 		}

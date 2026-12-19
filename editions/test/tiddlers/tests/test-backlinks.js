@@ -81,7 +81,7 @@ describe("Backlinks tests", function() {
 				title: "TestOutgoing",
 				text: "Link to [[TestIncoming^anchor1]] and [[TestIncoming^anchor2]]",
 			});
-			var anchors = wiki.getTiddlerAnchorLinks("TestOutgoing","TestIncoming");
+			const anchors = wiki.getTiddlerAnchorLinks("TestOutgoing","TestIncoming");
 			expect(anchors.sort().join(",")).toBe("anchor1,anchor2");
 		});
 	});

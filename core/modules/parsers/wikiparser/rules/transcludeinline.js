@@ -44,7 +44,7 @@ exports.parse = function() {
 		};
 	});
 	// Prepare the tiddler widget
-	var tr, targetTitle, targetField, targetIndex, targetAnchor, targetAnchorEnd, tiddlerNode;
+	let tr, targetTitle, targetField, targetIndex, targetAnchor, targetAnchorEnd, tiddlerNode;
 	if(textRef) {
 		tr = $tw.utils.parseTextReference(textRef);
 		targetTitle = tr.title;

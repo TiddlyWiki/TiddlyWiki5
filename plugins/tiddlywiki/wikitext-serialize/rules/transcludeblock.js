@@ -33,7 +33,7 @@ exports.serialize = function(tree,serialize) {
 		}
 		// Check for parameters
 		var params = [];
-		var excludedAttributes = ["tiddler", "$tiddler", "$field", "$index", "$anchor", "$anchorEnd", "$template"];
+		const excludedAttributes = ["tiddler", "$tiddler", "$field", "$index", "$anchor", "$anchorEnd", "$template"];
 		for(var key in transcludeNode.attributes) {
 			if(excludedAttributes.indexOf(key) === -1) {
 				params.push(transcludeNode.attributes[key].value);

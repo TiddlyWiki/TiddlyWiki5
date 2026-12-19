@@ -362,7 +362,7 @@ TranscludeWidget.prototype.parseTransclusionTarget = function(parseAsInline) {
 	}
 	// If an anchor is specified, extract only the matching block(s) from the parse tree
 	if(this.transcludeAnchor && parser) {
-		var anchorNodes = $tw.utils.extractAnchorNodes(parser.tree,this.transcludeAnchor,this.transcludeAnchorEnd);
+		const anchorNodes = $tw.utils.extractAnchorNodes(parser.tree,this.transcludeAnchor,this.transcludeAnchorEnd);
 		if(anchorNodes) {
 			parser = {
 				tree: anchorNodes,

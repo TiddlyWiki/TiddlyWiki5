@@ -57,10 +57,10 @@ AnchorWidget.prototype.applyAnchorAttributes = function() {
 	if(!this.anchorId) {
 		return;
 	}
-	var domNode = this.findFirstDomNode();
+	const domNode = this.findFirstDomNode();
 	if(domNode && domNode.nodeType === 1) {
-		var tiddlerTitle = this.getVariable("currentTiddler","");
-		var qualifiedId = tiddlerTitle ? (tiddlerTitle + "^^" + this.anchorId) : this.anchorId;
+		const tiddlerTitle = this.getVariable("currentTiddler","");
+		const qualifiedId = tiddlerTitle ? (tiddlerTitle + "^^" + this.anchorId) : this.anchorId;
 		domNode.setAttribute("data-tw-anchor",this.anchorId);
 		domNode.setAttribute("id",qualifiedId);
 		if(!domNode.getAttribute("tabindex")) {
@@ -73,7 +73,7 @@ AnchorWidget.prototype.applyAnchorAttributes = function() {
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 AnchorWidget.prototype.refresh = function(changedTiddlers) {
-	var changedAttributes = this.computeAttributes();
+	const changedAttributes = this.computeAttributes();
 	if(changedAttributes.id || changedAttributes.name || changedAttributes.target) {
 		this.refreshSelf();
 		return true;
@@ -82,7 +82,7 @@ AnchorWidget.prototype.refresh = function(changedTiddlers) {
 	if(this.isNameAnchor) {
 		return false;
 	}
-	var result = this.refreshChildren(changedTiddlers);
+	const result = this.refreshChildren(changedTiddlers);
 	// Re-apply after children refresh in case DOM nodes changed
 	this.applyAnchorAttributes();
 	return result;

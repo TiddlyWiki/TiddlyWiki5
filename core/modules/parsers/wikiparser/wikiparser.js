@@ -247,7 +247,7 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 	if(this.pos >= this.sourceLength) {
 		return [];
 	}
-	var start = this.pos,
+	let start = this.pos,
 		result;
 	// Look for a block rule that applies at the current position
 	var nextMatch = this.findNextMatch(this.blockRules,this.pos);
@@ -261,7 +261,7 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 		$tw.utils.each(result, function(node) { node.rule = nextMatch.rule.name; });
 	} else {
 		// Treat it as a paragraph if we didn't find a block rule
-		var children = this.parseInlineRun(terminatorRegExp);
+		const children = this.parseInlineRun(terminatorRegExp);
 		result = [{type: "element", tag: "p", children: children, start: start, end: this.pos, rule: "parseblock"}];
 	}
 	// Wrap any blocks containing name anchors in target anchor containers
