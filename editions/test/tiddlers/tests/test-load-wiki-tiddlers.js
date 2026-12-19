@@ -13,7 +13,47 @@ if($tw.node) {
 		os = require("os"),
 		path = require("path");
 
-	describe("$tw.loadWikiTiddlers in-memory configuration",function() {
+	describe("$tw.loadWikiTiddlers configuration",function() {
+		it("loads local server overrides from disk but uses the configured directory for in-memory options",function() {
+			const wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-server-")),
+				parent = path.join(wikiPath,"parent"),
+				savePath = path.join(parent,"tiddlers"),
+				localFile = path.join(wikiPath,"tiddlers","note.tid"),
+				config = {"default-tiddler-location":"parent/tiddlers"},
+				oldWiki = $tw.wiki,
+				oldWikiPath = $tw.boot.wikiPath,
+				oldWikiTiddlersPath = $tw.boot.wikiTiddlersPath,
+				oldFiles = $tw.boot.files;
+			try {
+				fs.mkdirSync(savePath,{recursive:true});
+				fs.mkdirSync(path.dirname(localFile));
+				fs.writeFileSync(path.join(parent,"tiddlywiki.info"),JSON.stringify({config:{"default-tiddler-location":"elsewhere"}}));
+				fs.writeFileSync(path.join(wikiPath,"tiddlywiki.info"),JSON.stringify({includeWikis:["parent"],config:config}));
+				fs.writeFileSync(path.join(savePath,"note.tid"),"title: Note\n\nparent");
+				fs.writeFileSync(path.join(savePath,"shared.tid"),"title: Shared\n\nincluded");
+				fs.writeFileSync(localFile,"title: Note\n\nserver");
+				$tw.boot.wikiPath = wikiPath;
+				$tw.boot.files = Object.create(null);
+				$tw.wiki = new $tw.Wiki();
+				$tw.loadWikiTiddlers(wikiPath);
+				expect($tw.wiki.getTiddlerText("Shared")).toBe("included");
+				expect($tw.wiki.getTiddlerText("Note")).toBe("server");
+				expect($tw.boot.files.Note.filepath).toBe(localFile);
+				expect($tw.boot.wikiTiddlersPath).toBe(savePath);
+
+				$tw.loadWikiTiddlers(wikiPath,{wikiInfo:{config:config}});
+				expect($tw.wiki.getTiddlerText("Note")).toBe("parent");
+				$tw.loadWikiTiddlers(wikiPath,{filesInfo:{tiddlers:[{file:"note.tid",isTiddlerFile:true,fields:{title:"Selected"}}]}});
+				expect($tw.wiki.getTiddlerText("Selected")).toBe("parent");
+			} finally{
+				$tw.wiki = oldWiki;
+				$tw.boot.files = oldFiles;
+				$tw.boot.wikiPath = oldWikiPath;
+				$tw.boot.wikiTiddlersPath = oldWikiTiddlersPath;
+				fs.rmSync(wikiPath,{recursive:true,force:true});
+			}
+		});
+
 		it("loads a flat wiki using in-memory wikiInfo and filesInfo",function() {
 			const wikiPath = fs.mkdtempSync(path.join(os.tmpdir(),"tw-memory-wiki-")),
 				title = "InjectedFlatWikiNote",

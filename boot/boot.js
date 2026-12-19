@@ -2392,8 +2392,9 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	$tw.modules.applyMethods("wikimethod",$tw.Wiki.prototype);
 	$tw.modules.applyMethods("tiddlerdeserializer",$tw.Wiki.tiddlerDeserializerModules);
 	$tw.modules.applyMethods("tiddlerserializer",$tw.Wiki.tiddlerSerializerModules);
-	// Load the wiki files, registering them as writable
-	const resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
+	// Disk wikis can save into an included wiki while loading local overrides from tiddlers/.
+	const loadLocation = options.wikiInfo || options.filesInfo ? tiddlersLocation : $tw.config.wikiTiddlersSubDir,
+		resolvedWikiPath = path.resolve(wikiPath,loadLocation),
 		tiddlerFiles = options.filesInfo ?
 			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
 			$tw.loadTiddlersFromPath(resolvedWikiPath);
