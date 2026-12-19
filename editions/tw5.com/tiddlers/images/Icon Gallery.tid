@@ -5,7 +5,7 @@ title: Icon Gallery
 type: text/vnd.tiddlywiki
 
 \define copyActions() <$action-sendmessage $message="tm-copy-to-clipboard" $param=<<imageTitle>>/>
-\define temp.tiddler() $:/temp/$(thisTiddler)$/search
+\procedure temp.tiddler() [[$:/temp/$(thisTiddler)$/search]substitute[]]
 \function search.query() [<temp.tiddler>get[search]]
 
 <<.tip "Click an icon to copy the title to the clipboard">>
@@ -16,5 +16,5 @@ type: text/vnd.tiddlywiki
 
 
 <div class="tc-image-chooser">
-<$macrocall $name="image-picker-list" filter="[all[shadows+tiddlers]tag[$:/tags/Image]search<search.query>]" actions=<<copyActions>> />
+<$transclude $variable="image-picker-list" filter="[all[shadows+tiddlers]tag[$:/tags/Image]search<search.query>]" actions=<<copyActions>> />
 </div>
