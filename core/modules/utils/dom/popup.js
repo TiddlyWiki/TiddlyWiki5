@@ -364,14 +364,10 @@ exports.watchPopup = function(options) {
 			if(disposed || frame !== null) {
 				return;
 			}
-			if(win.requestAnimationFrame) {
-				frame = win.requestAnimationFrame(() => {
-					frame = null;
-					position();
-				});
-			} else {
+			frame = win.requestAnimationFrame(() => {
+				frame = null;
 				position();
-			}
+			});
 		},
 		observer = win.ResizeObserver && new win.ResizeObserver(update);
 	position();
@@ -395,7 +391,7 @@ exports.watchPopup = function(options) {
 			return;
 		}
 		disposed = true;
-		if(frame !== null && win.cancelAnimationFrame) {
+		if(frame !== null) {
 			win.cancelAnimationFrame(frame);
 		}
 		for(const target of targets) {
