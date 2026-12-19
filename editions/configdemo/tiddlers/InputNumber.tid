@@ -1,0 +1,7 @@
+title: $:/SchemaDemo/Input/Number
+tags: SchemaDemoInput
+field-type: number
+
+<%if [<target>!is[blank]] %>
+<label><$text text=<<descriptor>>/>: <$edit-text tiddler=<<target>> field=<<field>> tag="input" type="number"/></label>
+<%endif%>

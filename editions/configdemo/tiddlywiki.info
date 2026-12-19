@@ -1,5 +1,5 @@
 {
-	"description": "Find settings by their storage title and inspect their values",
+	"description": "Find and edit settings using descriptors and tagged input templates",
 	"themes": [
 		"tiddlywiki/vanilla",
 		"tiddlywiki/snowwhite"

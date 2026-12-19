@@ -1,10 +1,10 @@
 change-category: developer
 change-type: feature
-description: Added a demo edition for finding settings by storage title
+description: Added a demo edition that generates settings controls from tiddlers
 github-contributors: linonetwo
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9859 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10160
 release: 5.5.0
 tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/#10160
 
-The `configdemo` edition shows how to look up two settings, compare stored and shadow text, and open their existing editors.
+The `configdemo` edition shows how to find and edit three settings, compare stored and shadow text, and add a setting by declaring its type and storage title.

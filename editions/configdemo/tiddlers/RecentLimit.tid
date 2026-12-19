@@ -1,5 +1,6 @@
 title: Recent tab limit
 tags: ConfigDemoItem
+field-type: number
 value-title: $:/config/RecentLimit
 setting-title: $:/core/ui/ControlPanel/Settings/RecentLimit
 
