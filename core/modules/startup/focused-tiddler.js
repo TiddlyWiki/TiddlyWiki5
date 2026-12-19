@@ -26,24 +26,24 @@ var TOP_OFFSET_CONFIG = "$:/config/FocussedTiddler/TopOffset";
 var DEFAULT_TOP_OFFSET = 100;
 
 exports.startup = function() {
-	var topOffset = DEFAULT_TOP_OFFSET;
+	let topOffset = DEFAULT_TOP_OFFSET;
 
 	function updateTopOffset() {
-		var val = parseInt($tw.wiki.getTiddlerText(TOP_OFFSET_CONFIG,String(DEFAULT_TOP_OFFSET)),10);
+		const val = parseInt($tw.wiki.getTiddlerText(TOP_OFFSET_CONFIG,String(DEFAULT_TOP_OFFSET)),10);
 		topOffset = isNaN(val) ? DEFAULT_TOP_OFFSET : val;
 	}
 
-	var previousDom = null;
+	let previousDom = null;
 
 	function update(dom) {
 		if(dom === previousDom) {
 			return;
 		}
-		var title;
+		let title;
 		if(dom) {
 			title = dom.getAttribute("data-tiddler-title");
 			if(!title) {
-				var titleEl = dom.querySelector(".tc-tiddler-title .tc-titlebar .tc-title");
+				const titleEl = dom.querySelector(".tc-tiddler-title .tc-titlebar .tc-title");
 				title = titleEl ? titleEl.textContent : "";
 			}
 		}
@@ -61,14 +61,14 @@ exports.startup = function() {
 	}
 
 	function check() {
-		var tiddlers = document.querySelectorAll(".tc-story-river .tc-tiddler-frame");
+		const tiddlers = document.querySelectorAll(".tc-story-river .tc-tiddler-frame");
 		if(tiddlers.length === 0) {
 			update(null);
 			return;
 		}
 		// Walk from last to first: find the last tiddler whose top is at or above topOffset
-		for(var i = tiddlers.length - 1; i >= 0; i--) {
-			var rect = tiddlers[i].getBoundingClientRect();
+		for(let i = tiddlers.length - 1; i >= 0; i--) {
+			const rect = tiddlers[i].getBoundingClientRect();
 			if(rect.top > topOffset) {
 				continue;
 			}
@@ -86,7 +86,7 @@ exports.startup = function() {
 	},0);
 
 	// Debounced scroll handler (captures scroll on any scrolling element)
-	var scrollTimer;
+	let scrollTimer;
 	window.addEventListener("scroll",function() {
 		if(scrollTimer !== undefined) {
 			return;
@@ -99,12 +99,12 @@ exports.startup = function() {
 
 	// Click handler — immediately focus the clicked tiddler
 	window.addEventListener("click",function(event) {
-		var storyRiver = document.querySelector(".tc-story-river");
+		const storyRiver = document.querySelector(".tc-story-river");
 		if(!storyRiver || !storyRiver.contains(event.target)) {
 			return;
 		}
-		var tiddlers = document.querySelectorAll(".tc-story-river .tc-tiddler-frame");
-		for(var i = tiddlers.length - 1; i >= 0; i--) {
+		const tiddlers = document.querySelectorAll(".tc-story-river .tc-tiddler-frame");
+		for(let i = tiddlers.length - 1; i >= 0; i--) {
 			if(tiddlers[i].contains(event.target)) {
 				update(tiddlers[i]);
 				return;
