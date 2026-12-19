@@ -131,7 +131,7 @@ RevealWidget.prototype.collectAttributes = function() {
 	// Detect legacy mode: true if no attributes start with $
 	this.legacyMode = this.isLegacyMode();
 	// Get the attributes for the appropriate mode
-	var prefix = this.legacyMode ? "" : "$";
+	const prefix = this.legacyMode ? "" : "$";
 	this.state = this.getAttribute(prefix + "state");
 	this.revealTag = this.getAttribute(prefix + "tag");
 	this.type = this.getAttribute(prefix + "type");

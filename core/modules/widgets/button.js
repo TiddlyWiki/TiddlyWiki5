@@ -234,7 +234,7 @@ ButtonWidget.prototype.collectAttributes = function() {
 	// Legacy buttons already accept $timestamp alongside unprefixed attributes.
 	this.legacyMode = this.isLegacyMode("$timestamp");
 	// Get attributes for the appropriate mode
-	var prefix = this.legacyMode ? "" : "$";
+	const prefix = this.legacyMode ? "" : "$";
 	this.actions = this.getAttribute(prefix + "actions");
 	this.to = this.getAttribute(prefix + "to");
 	this.message = this.getAttribute(prefix + "message");

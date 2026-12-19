@@ -97,12 +97,12 @@ TiddlerWidget.prototype.getTagClasses = function() {
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 TiddlerWidget.prototype.refresh = function(changedTiddlers) {
-	var changedAttributes = this.computeAttributes();
+	const changedAttributes = this.computeAttributes();
 	if(this.hasChangedAttributes(["tiddler"],changedAttributes)) {
 		this.refreshSelf();
 		return true;
 	} else {
-		var newTiddlerState = this.computeTiddlerState();
+		const newTiddlerState = this.computeTiddlerState();
 		if(newTiddlerState.hash !== this.tiddlerState.hash) {
 			this.refreshSelf();
 			return true;
