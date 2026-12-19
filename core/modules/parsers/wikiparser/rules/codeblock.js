@@ -28,9 +28,9 @@ Wiki text rule for code blocks. For example:
  *
  * @typedef {Object} ParseTreeCodeblockNode
  * @property {"codeblock"} type
- * @property {"codeblock"} [rule] - Added by the parser after the rule returns
- * @property {number} [start] - Start position in source text
- * @property {number} [end] - End position in source text
+ * @property {"codeblock"} rule - Added by the parser after the rule returns
+ * @property {number} start - Start position in source text
+ * @property {number} end - End position in source text
  * @property {{code: CodeblockAttribute, language: CodeblockAttribute}} attributes
  */
 
@@ -56,7 +56,7 @@ exports.init = function(parser) {
  * Parse the most recent code block match.
  *
  * @this {WikiRuleBase}
- * @returns {ParseTreeCodeblockNode[]} Array containing a single codeblock node
+ * @returns {Array<Pick<ParseTreeCodeblockNode, "type" | "attributes">>} Node before the parser adds source positions and the rule name
  */
 exports.parse = function() {
 	var reEnd = /(^|\r?\n)```$/mg;
