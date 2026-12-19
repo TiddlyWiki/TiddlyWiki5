@@ -14,11 +14,11 @@ exports.platforms = ["browser"];
 exports.after = ["rootwidget"];
 exports.synchronous = true;
 
-var CURRENT_TOUR_TITLE = "$:/config/CurrentTour";
-var CURRENT_STEP_TITLE = "$:/state/tour/step";
-var SHOW_TOUR_TITLE = "$:/config/ShowTour";
-var LAYOUT_TITLE = "$:/layout";
-var TUTORIAL_CENTER_LAYOUT_TITLE = "$:/plugins/tiddlywiki/tour/layouts/tutorial-center";
+const CURRENT_TOUR_TITLE = "$:/config/CurrentTour";
+const CURRENT_STEP_TITLE = "$:/state/tour/step";
+const SHOW_TOUR_TITLE = "$:/config/ShowTour";
+const LAYOUT_TITLE = "$:/layout";
+const TUTORIAL_CENTER_LAYOUT_TITLE = "$:/plugins/tiddlywiki/tour/layouts/tutorial-center";
 
 function makeProgressTitle(tourTitle,suffix) {
 	if(!tourTitle) {
