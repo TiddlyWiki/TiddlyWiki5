@@ -25,19 +25,19 @@ Syntax examples:
 "use strict";
 
 exports["in-tree-of"] = function(source,operator,options) {
-	var rootTiddler = operator.operands[0];
+	const rootTiddler = operator.operands[0];
 	// Second operand (optional): the field name to use as tree edges.
 	// Empty / absent means use the tag tree (getTiddlersWithTag).
-	var fieldName = operator.operands[1] || "";
+	const fieldName = operator.operands[1] || "";
 	// With the `:inclusive` suffix, the root tiddler itself is included in results if it appears in input
-	var isInclusive = operator.suffix === "inclusive";
+	const isInclusive = operator.suffix === "inclusive";
 	// With the `!` prefix, output tiddlers that are NOT in the tree instead
-	var isNotInTree = operator.prefix === "!";
+	const isNotInTree = operator.prefix === "!";
 
-	var sourceTitles = [];
-	var firstTiddler;
+	const sourceTitles = [];
+	let firstTiddler;
 
-	source(function(tiddler,title) {
+	source((tiddler,title) => {
 		sourceTitles.push(title);
 		if(firstTiddler === undefined) {
 			firstTiddler = tiddler;
@@ -48,34 +48,34 @@ exports["in-tree-of"] = function(source,operator,options) {
 	// When there is exactly one input and we are not inverting, check membership
 	// directly without building the full descendant Set.
 	if(sourceTitles.length === 1 && !isNotInTree) {
-		var theOnlyTiddlerTitle = sourceTitles[0];
+		const theOnlyTiddlerTitle = sourceTitles[0];
 		// A root is never its own descendant, even if it references itself or appears in a cycle
 		if(theOnlyTiddlerTitle === rootTiddler) {
 			return isInclusive ? [theOnlyTiddlerTitle] : [];
 		}
 		if(fieldName) {
 			// Field-tree fast path: check whether the root tiddler's field directly lists the input
-			var rootTiddlerObj = options.wiki.getTiddler(rootTiddler);
+			const rootTiddlerObj = options.wiki.getTiddler(rootTiddler);
 			if(rootTiddlerObj) {
-				var rootChildren = $tw.utils.parseStringArray(rootTiddlerObj.fields[fieldName]) || [];
-				if(rootChildren.indexOf(theOnlyTiddlerTitle) !== -1) {
+				const rootChildren = $tw.utils.parseStringArray(rootTiddlerObj.fields[fieldName]) || [];
+				if(rootChildren.includes(theOnlyTiddlerTitle)) {
 					return [theOnlyTiddlerTitle];
 				}
 			}
 		} else {
 			// Tag-tree fast path: check whether the input is directly tagged with the root
 			if(firstTiddler && firstTiddler.fields && firstTiddler.fields.tags &&
-					firstTiddler.fields.tags.indexOf(rootTiddler) !== -1) {
+					firstTiddler.fields.tags.includes(rootTiddler)) {
 				return [theOnlyTiddlerTitle];
 			}
 		}
 	}
 
 	// Retrieve the full Set of descendants (cached inside getTreeDescendants)
-	var descendants = $tw.utils.getTreeDescendants(options.wiki,rootTiddler,fieldName || undefined);
+	const descendants = $tw.utils.getTreeDescendants(options.wiki,rootTiddler,fieldName || undefined);
 
-	return sourceTitles.filter(function(title) {
-		var isInTree = descendants.has(title) || (isInclusive && title === rootTiddler);
+	return sourceTitles.filter((title) => {
+		const isInTree = descendants.has(title) || (isInclusive && title === rootTiddler);
 		return isNotInTree ? !isInTree : isInTree;
 	});
 };
