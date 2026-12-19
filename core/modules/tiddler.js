@@ -10,7 +10,7 @@ Extension methods for the $tw.Tiddler object (constructor and methods required a
 "use strict";
 
 exports.hasTag = function(tag) {
-	return this.fields.tags && this.fields.tags.indexOf(tag) !== -1;
+	return !!this.fields.tags && this.fields.tags.includes(tag);
 };
 
 exports.isPlugin = function() {
@@ -19,21 +19,6 @@ exports.isPlugin = function() {
 
 exports.isDraft = function() {
 	return this.hasField("draft.of");
-};
-
-exports.getFieldString = function(field,defaultValue) {
-	var value = this.fields[field];
-	// Check for a missing field
-	if(value === undefined || value === null) {
-		return defaultValue || "";
-	}
-	// Stringify the field with the associated tiddler field module (if any)
-	var fieldModule = $tw.Tiddler.fieldModules[field];
-	if(fieldModule && fieldModule.stringify) {
-		return fieldModule.stringify.call(this,value);
-	} else {
-		return value.toString();
-	}
 };
 
 /*

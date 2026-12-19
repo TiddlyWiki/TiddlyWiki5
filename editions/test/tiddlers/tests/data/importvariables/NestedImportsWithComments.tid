@@ -1,0 +1,28 @@
+title: ImportVariables/NestedImportsWithComments
+description: Comments before the pragmas of nested imported tiddlers
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Top
+<<base>> <<middle>>
++
+title: Base
+
+<!-- Comment in base -->
+\procedure base() elephant
++
+title: Middle
+
+<!-- Comment in middle -->
+\import Base
+\procedure middle() giraffe
++
+title: Top
+
+\import Middle
++
+title: ExpectedResult
+
+<p>elephant giraffe</p>

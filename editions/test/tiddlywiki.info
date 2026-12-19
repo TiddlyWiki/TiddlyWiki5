@@ -6,7 +6,8 @@
 		"tiddlywiki/extended-wikitext",
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
-		"tiddlywiki/markdown"
+		"tiddlywiki/markdown",
+		"tiddlywiki/freelinks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
