@@ -12,7 +12,8 @@ Tests markdown frontmatter deserializing and serializing.
 
 describe("markdown frontmatter tests", function() {
 	var markdownDeserializer = require("$:/plugins/tiddlywiki/markdown/serializer/deserializer.js"),
-		markdownSerializer = require("$:/plugins/tiddlywiki/markdown/serializer/serializer.js");
+		markdownSerializer = require("$:/plugins/tiddlywiki/markdown/serializer/serializer.js"),
+		frontmatterUtils = require("$:/plugins/tiddlywiki/markdown/serializer/frontmatter-utils.js");
 
 	it("should deserialize YAML-style frontmatter from markdown", function() {
 		var source = [
@@ -56,5 +57,61 @@ describe("markdown frontmatter tests", function() {
 		expect(output).toContain("tags:\n  - alpha\n  - beta gamma");
 		expect(output).toContain("aliases:\n  - Alias One");
 		expect(output).toContain("\n---\n\nBody");
+	});
+
+	it("should round-trip quoted strings and backslashes in scalar and list fields", function() {
+		var listItems = ['"quoted item"',"'single quoted item'","C:\\Temp\\file"],
+			fields = {
+				description: '"Literal outer quotes" and \\backslashes',
+				tags: $tw.utils.stringifyList(listItems)
+			},
+			yaml = frontmatterUtils.stringifyYamlLikeFields(fields),
+			parsed = frontmatterUtils.parseYamlLikeFields(yaml);
+		expect(yaml).toContain("description: " + JSON.stringify(fields.description));
+		expect(parsed.description).toBe(fields.description);
+		expect($tw.utils.parseStringArray(parsed.tags)).toEqual(listItems);
+	});
+
+	it("should round-trip newlines, carriage returns and CRLF in scalar values", function() {
+		var fields = {
+				lf: "line one\nline two",
+				cr: "line one\rline two",
+				crlf: "line one\r\nline two"
+			},
+			yaml = frontmatterUtils.stringifyYamlLikeFields(fields),
+			parsed = frontmatterUtils.parseYamlLikeFields(yaml);
+		expect(yaml).not.toContain("\r");
+		expect(yaml.split("\n").length).toBe(3);
+		expect(parsed.lf).toBe(fields.lf);
+		expect(parsed.cr).toBe(fields.cr);
+		expect(parsed.crlf).toBe(fields.crlf);
+	});
+
+	it("should parse CRLF frontmatter and preserve CRLF in the body", function() {
+		var source = "---\r\ndescription: \"line one\\r\\nline two\"\r\ntags:\r\n  - \"quoted item\"\r\n---\r\n\r\nBody\r\n";
+		var parsed = frontmatterUtils.parseFrontmatter(source);
+		expect(parsed.fields.description).toBe("line one\r\nline two");
+		expect($tw.utils.parseStringArray(parsed.fields.tags)).toEqual(["quoted item"]);
+		expect(parsed.body).toBe("Body\r\n");
+	});
+
+	it("should parse legacy unknown escapes and YAML single-quoted strings", function() {
+		var parsed = frontmatterUtils.parseYamlLikeFields([
+			"legacy: \"C:\\unknown\\path and \\q\"",
+			"single: 'it''s \\literal'",
+			"list:",
+			"  - 'single quoted'",
+			"  - \"C:\\\\Temp\""
+		].join("\n"));
+		expect(parsed.legacy).toBe("C:\\unknown\\path and \\q");
+		expect(parsed.single).toBe("it's \\literal");
+		expect($tw.utils.parseStringArray(parsed.list)).toEqual(["single quoted","C:\\Temp"]);
+	});
+
+	it("should reject frontmatter with non-exact delimiter lines", function() {
+		expect(frontmatterUtils.parseFrontmatter("----\ntitle: Test\n---\nBody")).toBeNull();
+		expect(frontmatterUtils.parseFrontmatter("--- \ntitle: Test\n---\nBody")).toBeNull();
+		expect(frontmatterUtils.parseFrontmatter("---\ntitle: Test\n----\nBody")).toBeNull();
+		expect(frontmatterUtils.parseFrontmatter("---\ntitle: Test\n--- trailing\nBody")).toBeNull();
 	});
 });

@@ -22,9 +22,12 @@ function parseScalarValue(value) {
 		return "";
 	}
 	if(trimmed.charAt(0) === '"' && trimmed.charAt(trimmed.length - 1) === '"' && trimmed.length >= 2) {
-		return trimmed.substring(1,trimmed.length - 1)
-			.replace(/\\"/g,'"')
-			.replace(/\\\\/g,"\\");
+		try {
+			return JSON.parse(trimmed);
+		} catch(error) {
+			return trimmed.substring(1,trimmed.length - 1)
+				.replace(/\\(["\\])/g,"$1");
+		}
 	}
 	if(trimmed.charAt(0) === "'" && trimmed.charAt(trimmed.length - 1) === "'" && trimmed.length >= 2) {
 		return trimmed.substring(1,trimmed.length - 1).replace(/''/g,"'");
@@ -35,7 +38,7 @@ function parseScalarValue(value) {
 function shouldQuoteValue(value) {
 	return value === "" ||
 		/^\s|\s$/.test(value) ||
-		/[:#\r\n]/.test(value) ||
+		/[:#\u0000-\u001f"'\\]/.test(value) ||
 		/^---$/.test(value) ||
 		/^(?:true|false|null|~|yes|no|on|off)$/i.test(value) ||
 		/^-?\d+(?:\.\d+)?$/.test(value);
@@ -43,13 +46,13 @@ function shouldQuoteValue(value) {
 
 function quoteValue(value) {
 	if(shouldQuoteValue(value)) {
-		return '"' + value.replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"';
+		return JSON.stringify(value);
 	}
 	return value;
 }
 
 exports.parseFrontmatter = function(text) {
-	const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n)?/.exec(text || "");
+	const match = /^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/.exec(text || "");
 	if(!match) {
 		return null;
 	}
