@@ -140,7 +140,7 @@ describe("Filter serialization unit tests", function () {
 	});
 
 	it("keeps an edited title containing both quotes, a closing bracket and percent escapes",function() {
-		const text = `A "title" with 'quotes' ] %5D 中文`,
+		const text = "A \"title\" with 'quotes' ] %5D 中文",
 			tree = $tw.wiki.parseFilter("=Original");
 		tree[0].operators[0].operands[0].text = text;
 		const serialized = $tw.utils.serializeFilterParseTree(tree);
