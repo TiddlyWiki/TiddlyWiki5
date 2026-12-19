@@ -452,6 +452,19 @@ describe("Core API Schema", function() {
 			root.invokeActionString('<$action-createtiddler $template="Template"/>',root,{},{});
 			expect(wiki.getTiddlerText("Template 1")).toBe("Example");
 		});
+
+		it("inherits tv-timestamp unless $timestamp is supplied", function() {
+			var wiki = new $tw.Wiki(),
+				root = wiki.makeWidget(null,{document: $tw.fakeDocument}),
+				fields = $tw.wiki.getTiddler("$:/docs/widgets/ActionCreateTiddlerWidget/attributes/$timestamp").fields;
+			expect(fields["default-source"]).toBe("tv-timestamp");
+			root.invokeActionString("<$let tv-timestamp='no'>" +
+				"<$action-createtiddler $basetitle='Inherited'/>" +
+				"<$action-createtiddler $basetitle='Explicit' $timestamp='yes'/>" +
+				"</$let>",root,{},{});
+			expect(wiki.getTiddler("Inherited").hasField("modified")).toBe(false);
+			expect(wiki.getTiddler("Explicit").hasField("modified")).toBe(true);
+		});
 	});
 
 	// ─── rendered widget attribute tables ────────────────────────────────────────
