@@ -17,6 +17,37 @@ var Modal = function(wiki) {
 };
 
 /*
+Get a customisation option for a modal
+A parameter from the message, named with the prefix "modal-" takes precedence over the field of the tiddler with the unprefixed name
+Returns undefined if neither is present
+*/
+Modal.prototype.getCustomisation = function(name,tiddler,params) {
+	var paramName = "modal-" + name;
+	if(params && paramName in params) {
+		return params[paramName];
+	}
+	if(tiddler.fields && name in tiddler.fields) {
+		return tiddler.fields[name];
+	}
+	return undefined;
+};
+
+/*
+Make a widget to render wikitext supplied as a message parameter
+*/
+Modal.prototype.makeParamWidget = function(text,options) {
+	var tree = this.wiki.parseText("text/vnd.tiddlywiki",text,{parseAsInline: true}).tree;
+	if(options.importPageMacros) {
+		tree = [this.wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType: "indirect",children: tree})];
+	}
+	return this.wiki.makeWidget({tree: [{
+		type: "element",
+		tag: "div",
+		children: tree
+	}]},options);
+};
+
+/*
 Display a modal dialogue
 	title: Title of tiddler to display
 	options: see below
@@ -24,6 +55,9 @@ Options include:
 	downloadLink: Text of a big download link to include
 	event: widget event
 	variables: from event.paramObject
+
+The following parameters in options.variables take precedence over the field of the same name, without the "modal-" prefix, in the tiddler being displayed:
+	modal-subtitle, modal-footer (wikitext), modal-class, modal-help, modal-mask-closable
 */
 Modal.prototype.display = function(title,options) {
 	options = options || {};
@@ -45,6 +79,10 @@ Modal.prototype.display = function(title,options) {
 		"tv-story-list": (options.event && options.event.widget ? options.event.widget.getVariable("tv-story-list") : ""),
 		"tv-history-list": (options.event && options.event.widget ? options.event.widget.getVariable("tv-history-list") : "")
 	},options.variables);
+	var params = options.variables || {},
+		customisation = function(name) {
+			return self.getCustomisation(name,tiddler,params);
+		};
 	var inherit = options.event && options.event.widget && variables.inherit === "yes";
 
 	// Create the wrapper divs
@@ -63,8 +101,9 @@ Modal.prototype.display = function(title,options) {
 	this.adjustPageClass();
 	// Add classes
 	$tw.utils.addClass(wrapper,"tc-modal-wrapper");
-	if(tiddler.fields && tiddler.fields.class) {
-		$tw.utils.addClass(wrapper,tiddler.fields.class);
+	var extraClass = customisation("class");
+	if(extraClass) {
+		$tw.utils.addClass(wrapper,extraClass);
 	}
 	$tw.utils.addClass(modalBackdrop,"tc-modal-backdrop");
 	$tw.utils.addClass(modalWrapper,"tc-modal");
@@ -122,21 +161,25 @@ Modal.prototype.display = function(title,options) {
 	navigatorWidgetNode.render(modalBody,null);
 
 	// Render the title of the message
-	var headerWidgetNode = this.wiki.makeTranscludeWidget(title,{
-		field: "subtitle",
-		mode: "inline",
-		children: [{
-			type: "text",
-			attributes: {
-				text: {
-					type: "string",
-					value: title
-				}}}],
+	var widgetOptions = {
 		parentWidget: navigatorWidgetNode,
 		document: this.srcDocument,
 		variables: variables,
 		importPageMacros: true
-	});
+	};
+	var headerWidgetNode = "modal-subtitle" in params ?
+			this.makeParamWidget(params["modal-subtitle"],widgetOptions) :
+			this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
+				field: "subtitle",
+				mode: "inline",
+				children: [{
+					type: "text",
+					attributes: {
+						text: {
+							type: "string",
+							value: title
+						}}}]
+			},widgetOptions));
 	headerWidgetNode.render(headerTitle,null);
 	// Render the body of the message
 	var bodyWidgetNode = this.wiki.makeTranscludeWidget(title,{
@@ -154,9 +197,10 @@ Modal.prototype.display = function(title,options) {
 		modalBody.appendChild(modalLink);
 	}
 	// Render the footer of the message
-	if(tiddler.fields && tiddler.fields.help) {
+	var help = customisation("help");
+	if(help) {
 		var link = this.srcDocument.createElement("a");
-		link.setAttribute("href",tiddler.fields.help);
+		link.setAttribute("href",help);
 		link.setAttribute("target","_blank");
 		link.setAttribute("rel","noopener noreferrer");
 		link.setAttribute("class","tc-tiddlylink-external");
@@ -164,30 +208,31 @@ Modal.prototype.display = function(title,options) {
 		modalFooterHelp.appendChild(link);
 		modalFooterHelp.style.float = "left";
 	}
-	var footerWidgetNode = this.wiki.makeTranscludeWidget(title,{
-		field: "footer",
-		mode: "inline",
-		children: [{
-			type: "button",
-			attributes: {
-				message: {
-					type: "string",
-					value: "tm-close-tiddler"
-				}
-			},
+	var footerWidgetNode;
+	if("modal-footer" in params) {
+		footerWidgetNode = this.makeParamWidget(params["modal-footer"],widgetOptions);
+	} else {
+		footerWidgetNode = this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
+			field: "footer",
+			mode: "inline",
 			children: [{
-				type: "text",
+				type: "button",
 				attributes: {
-					text: {
+					message: {
 						type: "string",
-						value: $tw.language.getString("Buttons/Close/Caption")
-					}}}
-			]}],
-		parentWidget: navigatorWidgetNode,
-		document: this.srcDocument,
-		variables: variables,
-		importPageMacros: true
-	});
+						value: "tm-close-tiddler"
+					}
+				},
+				children: [{
+					type: "text",
+					attributes: {
+						text: {
+							type: "string",
+							value: $tw.language.getString("Buttons/Close/Caption")
+						}}}
+				]}]
+		},widgetOptions));
+	}
 	footerWidgetNode.render(modalFooterButtons,null);
 	// Set up the refresh handler
 	refreshHandler = function(changes) {
@@ -226,7 +271,8 @@ Modal.prototype.display = function(title,options) {
 	bodyWidgetNode.addEventListener("tm-close-tiddler",closeHandler,false);
 	footerWidgetNode.addEventListener("tm-close-tiddler",closeHandler,false);
 	// Whether to close the modal dialog when the mask (area outside the modal) is clicked
-	if(tiddler.fields && (tiddler.fields["mask-closable"] === "yes" || tiddler.fields["mask-closable"] === "true" || tiddler.fields["mask-closable"] === "" || "mask-closable" in tiddler.fields === false)) {
+	var maskClosable = customisation("mask-closable");
+	if(maskClosable === undefined || maskClosable === "yes" || maskClosable === "true" || maskClosable === "") {
 		modalBackdrop.addEventListener("click",closeHandler,false);
 	}
 	// Set the initial styles for the message

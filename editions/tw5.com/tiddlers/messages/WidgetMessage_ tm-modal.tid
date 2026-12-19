@@ -9,11 +9,18 @@ type: text/vnd.tiddlywiki
 |param |Title of the tiddler to be displayed |
 |//{any other params}// |Any other parameters are made available as variables within the context of the widget message. |
 |rootwindow |<<.from-version 5.1.18>> ''yes'' or ''true'' will always display a modal in the wiki-root-window |
+|modal-subtitle |<<.from-version 5.5.0>> Overrides the `subtitle` field of the modal tiddler. Wikitext is allowed |
+|modal-footer |<<.from-version 5.5.0>> Overrides the `footer` field of the modal tiddler. Wikitext is allowed. Supply an empty value to display no footer buttons |
+|modal-class |<<.from-version 5.5.0>> Overrides the `class` field of the modal tiddler |
+|modal-help |<<.from-version 5.5.0>> Overrides the `help` field of the modal tiddler |
+|modal-mask-closable |<<.from-version 5.5.0>> Overrides the `mask-closable` field of the modal tiddler |
 |inherit |<<.from-version 5.5.0>> ''yes'' places the modal under the widget that sent the message, so it sees the same variables, including procedures and functions, and messages from the modal that its own navigator does not handle go up through that widget's ancestors. ''no'' (the default) keeps the modal under the root widget |
 
 The modal message is usually generated with the ButtonWidget. The modal message is handled by the TiddlyWiki core.
 
-[[Fields within the tiddler|Modals]] being displayed in the modal can be used to customise its appearance.
+[[Fields within the tiddler|Modals]] being displayed in the modal can be used to customise its appearance. The `modal-subtitle`, `modal-footer`, `modal-class`, `modal-help` and `modal-mask-closable` parameters of the message can be used to customise the modal in the same way. A parameter takes precedence over the field of the same name without the `modal-` prefix, so a single modal tiddler can be reused with different titles, footers and behaviour.
+
+Because these names are reserved for customising the modal, they are not intended to be used for passing values to the modal as variables.
 
 !! paramObject
 
@@ -37,6 +44,12 @@ Click me!
 
 
 <<.tip """<$macrocall $name=".from-version" version="5.1.18"/> if triggered from within a ''new window'', the above examples will be displayed within that window. The <$macrocall $name=".attr" _="rootwindow"/> attribute can be set to ''yes'' or ''true'' to inherit this behavior and to display the Modal within the ''root'' window""">>
+
+<$macrocall $name='wikitext-example-without-html'
+src='<$button>
+<$action-sendmessage $message="tm-modal" $param="SampleModal" modal-subtitle="Custom //subtitle//" modal-footer="<$button message=`tm-close-tiddler`>Dismiss</$button>" modal-mask-closable="no"/>
+Click me!
+</$button>'/>
 
 <<.tip """<$macrocall $name=".from-version" version="5.1.23"/> Links to tiddlers within a modal will open in the same story as the widget that sent the `tm-modal` message. You can override this by specifying values for the variables `tv-story-list` and `tv-history-list` when sending the `tm-modal` message.
 
