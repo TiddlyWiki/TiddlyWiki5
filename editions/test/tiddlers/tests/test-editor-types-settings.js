@@ -54,6 +54,36 @@ describe("Editor Types settings", function() {
 		expect(require("$:/core/modules/widgets/edit-shortcut.js")["edit-types"]).toBeUndefined();
 	});
 
+	it("should discover third-party editor types and retain an unregistered current mapping", function() {
+		var moduleName = "$:/plugins/test/editor-types/edit-third-party.js",
+			mappingTiddler = "$:/config/EditorTypeMappings/application/x-third-party",
+			previousModule = $tw.modules.titles[moduleName],
+			previousWidgetModule = $tw.modules.types.widget[moduleName];
+		try {
+			$tw.modules.define(moduleName, "widget", {"edit-types": ["third-party"]});
+			wiki.addTiddler({title: mappingTiddler, text: "unregistered"});
+			var widgetNode = makeEditorTypesWidget({mappingTiddler: mappingTiddler}),
+				editorTypes = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-filter")),
+				options = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-select-options"), leafWidget(widgetNode));
+			expect(editorTypes).toContain("third-party");
+			expect(editorTypes).not.toContain("unregistered");
+			expect(options).toContain("third-party");
+			expect(options).toContain("unregistered");
+		} finally {
+			wiki.deleteTiddler(mappingTiddler);
+			if(previousModule) {
+				$tw.modules.titles[moduleName] = previousModule;
+			} else {
+				delete $tw.modules.titles[moduleName];
+			}
+			if(previousWidgetModule) {
+				$tw.modules.types.widget[moduleName] = previousWidgetModule;
+			} else {
+				delete $tw.modules.types.widget[moduleName];
+			}
+		}
+	});
+
 	it("should combine current mapping with installed editor types for select options", function() {
 		var widgetNode = makeEditorTypesWidget({mappingTiddler: "$:/config/EditorTypeMappings/image/png"});
 		var results = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-select-options"), leafWidget(widgetNode));

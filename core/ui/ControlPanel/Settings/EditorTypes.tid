@@ -1,6 +1,6 @@
 title: $:/core/ui/ControlPanel/Settings/EditorTypes
 tags: $:/tags/ControlPanel/SettingsTab
-caption: Editor Types
+caption: {{$:/language/ControlPanel/EditorTypes/Caption}}
 list-after: $:/core/ui/ControlPanel/Settings/TiddlyWiki
 
 \procedure editor-types-filter() [[widget]modules[]moduleproperty[edit-types]jsonget[]]
