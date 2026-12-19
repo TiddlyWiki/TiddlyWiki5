@@ -9,7 +9,7 @@ must serialize without a source, reparse to the same kinds and serialize
 again to the same text.
 
 Reproduce a case in the browser F12 console (test edition, or any wiki with
-the wikitext-serialize and hard-line-breaks plugins):
+the wikitext-serialize plugin):
 
 	var f = $tw.utils.wikitextParseTree;
 	var tree = [f.heading(1,[f.text("Title")]), f.paragraph([f.text("text")])];
@@ -91,10 +91,8 @@ describe("wikitextParseTree factory and classification", function() {
 	});
 
 	it("should build a hard break", function() {
-		if(!$tw.modules.titles["$:/plugins/tiddlywiki/hard-line-breaks/ssnl.js"]) {
-			pending("needs the hard-line-breaks plugin");
-		}
-		roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],"a  \\\nb");
+		var hasSsnl = $tw.modules.titles["$:/plugins/tiddlywiki/hard-line-breaks/ssnl.js"];
+		roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],hasSsnl ? "a  \\\nb" : "a<br>b");
 	});
 
 	it("should build an html break and a hard line break region", function() {

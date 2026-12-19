@@ -232,6 +232,19 @@ describe("WikiAST serialization of editor-built trees", function () {
 		])).toBe("<div>\n\n\nfoo\n</div>");
 	});
 
+	it("writes inserted blank lines when source gaps cannot be reused", function () {
+		["A\n\nB","A\n\n\nB"].forEach(function(source) {
+			var tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: true}).tree;
+			expect(serialize(tree,{source: source})).toBe(source);
+			tree.splice(1,0,blankLine());
+			expect(serialize(tree,{source: source})).toBe(source.replace("B","\nB"));
+		});
+		var source = "A",
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source).tree;
+		tree.unshift(blankLine());
+		expect(serialize(tree,{source: source})).toBe("\n\nA");
+	});
+
 	it("should add a trailing line end only after a self-closing block widget", function () {
 		function astOnly(input) {
 			return serialize($tw.wiki.parseText("text/vnd.tiddlywiki",input).tree);

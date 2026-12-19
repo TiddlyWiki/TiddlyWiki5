@@ -35,8 +35,17 @@ exports["format-wikitext"] = function(event, operation) {
 			return;
 		}
 		
-		// Serialize back to wikitext (this reformats it)
-		var formattedWikitext = $tw.utils.serializeWikitextParseTree(parser.tree).trimEnd();
+		// The serializer supplies required block terminators; trailing whitespace
+		// can also be part of a paragraph's text.
+		var formattedWikitext = $tw.utils.serializeWikitextParseTree(parser.tree);
+		if(operation.selStart !== operation.selEnd && operation.selEnd < operation.text.length) {
+			// The selection's end isn't EOF. Keep its original boundary with the
+			// following text, including any part of a paragraph separator.
+			var boundary = text.slice(text.trimEnd().length);
+			if(boundary.includes("\n") || formattedWikitext.endsWith("\n")) {
+				formattedWikitext = formattedWikitext.trimEnd() + boundary;
+			}
+		}
 		
 		// Replace the selection or entire text
 		operation.replacement = formattedWikitext;

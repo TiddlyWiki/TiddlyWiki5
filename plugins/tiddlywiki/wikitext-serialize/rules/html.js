@@ -8,13 +8,25 @@ module-type: wikiruleserializer
 
 exports.name = "html";
 
+function getAttributes(tree) {
+	if(!tree.orderedAttributes && tree.attributes) {
+		// Hand-built attributes may carry their name only in the map key.
+		var attributes = Object.create(null);
+		$tw.utils.each(tree.attributes,function(attribute,name) {
+			attributes[name] = attribute.name ? attribute : $tw.utils.extend({},attribute,{name: name});
+		});
+		return $tw.utils.getOrderedAttributesFromParseTreeNode({attributes: attributes});
+	}
+	return $tw.utils.getOrderedAttributesFromParseTreeNode(tree);
+}
+
 /*
 Fragments that must survive in a sliced opening tag; a mutated attribute
 makes the slice untrustworthy
 */
-function attributeFragments(tree) {
-	var fragments = [tree.tag];
-	$tw.utils.each(tree.orderedAttributes,function(attribute) {
+function attributeFragments(tag,attributes) {
+	var fragments = [tag];
+	$tw.utils.each(attributes,function(attribute) {
 		fragments.push(attribute.name);
 		if(attribute.type === "string" && attribute.value !== "true") {
 			fragments.push(attribute.value);
@@ -33,14 +45,15 @@ exports.serialize = function(tree,serialize,options) {
 	options = options || {};
 	var source = options.source;
 	var tag = tree.tag;
+	var orderedAttributes = getAttributes(tree);
 	// Reproduce the opening tag from the source to preserve the attribute
 	// layout, e.g. attributes indented on their own lines
 	var openTag = null;
 	if(typeof tree.openTagStart === "number" && typeof tree.openTagEnd === "number") {
-		openTag = $tw.utils.serializeFromSource({start: tree.openTagStart, end: tree.openTagEnd},{source: source, fragments: attributeFragments(tree)});
+		openTag = $tw.utils.serializeFromSource({start: tree.openTagStart, end: tree.openTagEnd},{source: source, fragments: attributeFragments(tag,orderedAttributes)});
 	}
 	if(openTag === null) {
-		var attributes = (tree.orderedAttributes || []).map(function(attribute) {
+		var attributes = orderedAttributes.map(function(attribute) {
 			return $tw.utils.serializeAttribute(attribute,options);
 		}).join(" ");
 		openTag = "<" + tag + (attributes ? " " + attributes : "") + (tree.isSelfClosing ? "/>" : ">");

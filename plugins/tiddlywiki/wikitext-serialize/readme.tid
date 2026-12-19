@@ -28,7 +28,7 @@ $tw.utils.serializeWikitextParseTree([
 |`quoteBlock(children, {cite, classes})` |`<<<` with an optional closing citation |
 |`table(rows, {caption, classes})`, `tableRow(cells)`, `tableCell(children, {header, align, valign, colspan, rowspan})` |a table |
 |`horizontalRule()` |`---` |
-|`hardBreak()` |two spaces and a backslash before the line end; needs the hard-line-breaks plugin, without it nothing is written |
+|`hardBreak()` |two spaces and a backslash before the line end with the optional `ssnl` serializer, otherwise `<br>` |
 |`htmlBreak()` |`<br>`, the only break a table cell can hold |
 |`hardLineBreaksRegion(lines)` |a `"""` region; lines are arrays of inline nodes |
 |`emphasis(kind, children)` |bold, italic, underscore, strikethrough, superscript, subscript or code |
