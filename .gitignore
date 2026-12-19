@@ -19,3 +19,5 @@ test-output.txt
 .playwright-mcp
 # TiddlyWiki MPC
 .tw-mcp
+# Generated TypeScript declaration files (run `tsc` to regenerate)
+types/core/

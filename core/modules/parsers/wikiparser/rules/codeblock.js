@@ -13,17 +13,51 @@ Wiki text rule for code blocks. For example:
 
 \*/
 
+/**
+ * @typedef {import('../../base.js').ParseTreeAttribute} ParseTreeAttribute
+ * @typedef {import('../wikirulebase.js').WikiRuleBase} WikiRuleBase
+ * @typedef {import('../../base.js').Parser} Parser
+ */
+
+/**
+ * @typedef {ParseTreeAttribute & { type: "string", value: string }} CodeblockAttribute
+ */
+
+/**
+ * Parse tree node produced by the `codeblock` wiki rule.
+ *
+ * @typedef {Object} ParseTreeCodeblockNode
+ * @property {"codeblock"} type
+ * @property {"codeblock"} rule - Added by the parser after the rule returns
+ * @property {number} start - Start position in source text
+ * @property {number} end - End position in source text
+ * @property {{code: CodeblockAttribute, language: CodeblockAttribute}} attributes
+ */
+
 "use strict";
 
 exports.name = "codeblock";
 exports.types = {block: true};
 
+/**
+ * Initialise the codeblock rule with the given parser.
+ *
+ * @this {WikiRuleBase}
+ * @param {Parser} parser
+ * @returns {void}
+ */
 exports.init = function(parser) {
 	this.parser = parser;
 	// Regexp to match and get language if defined
 	this.matchRegExp = /```([\w./+-]*)\r?\n/mg;
 };
 
+/**
+ * Parse the most recent code block match.
+ *
+ * @this {WikiRuleBase}
+ * @returns {Array<Pick<ParseTreeCodeblockNode, "type" | "attributes">>} Node before the parser adds source positions and the rule name
+ */
 exports.parse = function() {
 	var reEnd = /(^|\r?\n)```$/mg;
 	var languageStart = this.parser.pos + 3,
