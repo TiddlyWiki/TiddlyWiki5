@@ -99,4 +99,162 @@ describe("module-alias field tests", () => {
 		});
 	});
 
+	// ─── module-alias field registration ────────────────────────────────────
+
+	describe("module-alias registration", () => {
+		const initialAliases = $tw.modules.aliases;
+		let originalTitles, originalTypes, originalAliases, sequence = 0;
+
+		const getTitle = (name) => "$:/test-module-alias/registration/" + name + "-" + sequence++;
+
+		beforeEach(() => {
+			originalTitles = $tw.modules.titles;
+			originalTypes = $tw.modules.types;
+			originalAliases = $tw.modules.aliases;
+			$tw.modules.titles = Object.create(null);
+			$tw.modules.types = Object.create(null);
+			$tw.modules.aliases = Object.create(null);
+		});
+
+		afterEach(() => {
+			$tw.modules.titles = originalTitles;
+			$tw.modules.types = originalTypes;
+			$tw.modules.aliases = originalAliases;
+		});
+
+		it("should use a null-prototype aliases map", () => {
+			expect(Object.getPrototypeOf(initialAliases)).toBeNull();
+		});
+
+		it("should register aliases for JavaScript, JSON and dictionary modules", () => {
+			const jsTitle = getTitle("javascript"),
+				jsonTitle = getTitle("json"),
+				dictionaryTitle = getTitle("dictionary"),
+				jsAlias = "test-alias-js-" + sequence,
+				jsonAlias = "test-alias-json-" + sequence,
+				dictionaryAlias = "test-alias-dictionary-" + sequence;
+			const wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{
+					title: jsTitle,
+					type: "application/javascript",
+					"module-type": "library",
+					"module-alias": jsAlias,
+					text: "exports.value = 'javascript';"
+				},
+				{
+					title: jsonTitle,
+					type: "application/json",
+					"module-type": "library",
+					"module-alias": jsonAlias,
+					text: "{\"value\":\"json\"}"
+				},
+				{
+					title: dictionaryTitle,
+					type: "application/x-tiddler-dictionary",
+					"module-type": "library",
+					"module-alias": dictionaryAlias,
+					text: "value: dictionary"
+				}
+			]);
+			wiki.defineTiddlerModules();
+			expect($tw.modules.aliases[jsAlias]).toBe(jsTitle);
+			expect($tw.modules.aliases[jsonAlias]).toBe(jsonTitle);
+			expect($tw.modules.aliases[dictionaryAlias]).toBe(dictionaryTitle);
+		});
+
+		it("should ignore module-alias fields on nonmodules", () => {
+			const tiddlerTitle = getTitle("nonmodule"),
+				unsupportedTitle = getTitle("unsupported"),
+				tiddlerAlias = "test-alias-nonmodule-" + sequence,
+				unsupportedAlias = "test-alias-unsupported-" + sequence;
+			const wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{
+					title: tiddlerTitle,
+					type: "text/vnd.tiddlywiki",
+					"module-alias": tiddlerAlias,
+					text: "Not a module"
+				},
+				{
+					title: unsupportedTitle,
+					type: "text/vnd.tiddlywiki",
+					"module-type": "library",
+					"module-alias": unsupportedAlias,
+					text: "Not a supported module type"
+				}
+			]);
+			wiki.defineTiddlerModules();
+			expect($tw.utils.hop($tw.modules.aliases,tiddlerAlias)).toBe(false);
+			expect($tw.utils.hop($tw.modules.aliases,unsupportedAlias)).toBe(false);
+		});
+
+		it("should ignore aliases from overridden shadow modules", () => {
+			const pluginTitle = getTitle("plugin"),
+				visibleTitle = getTitle("visible-shadow"),
+				overriddenTitle = getTitle("overridden-shadow"),
+				visibleAlias = "test-alias-visible-shadow-" + sequence,
+				overriddenAlias = "test-alias-overridden-shadow-" + sequence;
+			const wiki = new $tw.Wiki();
+			wiki.addTiddlers([
+				{
+					title: pluginTitle,
+					type: "application/json",
+					"plugin-type": "plugin",
+					text: JSON.stringify({tiddlers: {
+						[visibleTitle]: {
+							title: visibleTitle,
+							type: "application/javascript",
+							"module-type": "library",
+							"module-alias": visibleAlias,
+							text: "exports.value = 'visible';"
+						},
+						[overriddenTitle]: {
+							title: overriddenTitle,
+							type: "application/javascript",
+							"module-type": "library",
+							"module-alias": overriddenAlias,
+							text: "exports.value = 'shadow';"
+						}
+					}})
+				},
+				{title: overriddenTitle, text: "Ordinary override"}
+			]);
+			wiki.readPluginInfo();
+			wiki.registerPluginTiddlers("plugin");
+			wiki.unpackPluginTiddlers();
+			wiki.defineShadowModules();
+			wiki.defineTiddlerModules();
+			expect($tw.modules.aliases[visibleAlias]).toBe(visibleTitle);
+			expect($tw.utils.hop($tw.modules.aliases,overriddenAlias)).toBe(false);
+		});
+
+		it("should warn and use the latest module title for duplicate aliases", () => {
+			spyOn(console,"log");
+			const firstTitle = getTitle("duplicate-first"),
+				secondTitle = getTitle("duplicate-second"),
+				alias = "test-alias-duplicate-" + sequence;
+			const firstWiki = new $tw.Wiki(),
+				secondWiki = new $tw.Wiki();
+			firstWiki.addTiddler({
+				title: firstTitle,
+				type: "application/javascript",
+				"module-type": "library",
+				"module-alias": alias,
+				text: "exports.value = 'first';"
+			});
+			firstWiki.defineTiddlerModules();
+			secondWiki.addTiddler({
+				title: secondTitle,
+				type: "application/javascript",
+				"module-type": "library",
+				"module-alias": alias,
+				text: "exports.value = 'second';"
+			});
+			secondWiki.defineTiddlerModules();
+			expect($tw.modules.aliases[alias]).toBe(secondTitle);
+			expect(console.log).toHaveBeenCalledWith(`Warning: Module alias '${alias}' redefined from '${firstTitle}' to '${secondTitle}'`);
+		});
+	});
+
 });
