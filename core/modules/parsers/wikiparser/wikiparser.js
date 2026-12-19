@@ -135,6 +135,8 @@ WikiParser.prototype.loadRemoteTiddler = function(url) {
 
 /**
  * Disable any rules that have been turned off in the wiki configuration.
+ * Rules can export individual flags. Disabling the rule by name or disabling
+ * all of its flags removes the rule altogether.
  *
  * @param {Record<string, any>} proto - Rule class prototype object to modify in-place
  * @param {string} configPrefix - Config tiddler title prefix (e.g. `"$:/config/WikiParserRules/Block/"`)
@@ -537,7 +539,7 @@ WikiParser.prototype.parseClasses = function() {
  * @param {'only' | 'except'} type
  *   - `'only'`: keep only the named rules, remove all others
  *   - `'except'`: remove the named rules, keep all others
- * @param {string[]} [names=[]] - Rule names to include or exclude
+ * @param {string[]} [names=[]] - Rule or flag names to include or exclude
  * @returns {void}
  */
 WikiParser.prototype.amendRules = function(type,names) {
