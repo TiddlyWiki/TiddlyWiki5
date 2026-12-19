@@ -217,15 +217,12 @@ FileSystemAdaptor.prototype.saveTiddlerToFileWithRetry = function(tiddler,fileIn
 FileSystemAdaptor.prototype.loadDynamicStoreFile = function(store,filepath,fallbackFields) {
 	const filename = path.relative(store.directory,filepath),
 		fields = $tw.utils.extend({},store.fields || {},fallbackFields || {});
-	return $tw.loadTiddlersFromFileSpecification(
-		store.directory,
-		filename,
-		store.isTiddlerFile,
-		fields,
-		store.isEditableFile !== false,
-		".",
-		store.id
-	);
+	return $tw.loadTiddlersFromFileSpecification(store.directory,filename,{
+		isTiddlerFile: store.isTiddlerFile,
+		fields: fields,
+		isEditableFile: store.isEditableFile !== false,
+		dynamicStoreId: store.id
+	});
 };
 
 FileSystemAdaptor.prototype.getExternalAttachmentLocation = function(fileInfo) {

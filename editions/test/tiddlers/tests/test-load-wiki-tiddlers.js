@@ -9,7 +9,7 @@ Tests for loading wiki configuration supplied by an embedding application.
 "use strict";
 
 if($tw.node) {
-	var fs = require("fs"),
+	const fs = require("fs"),
 		os = require("os"),
 		path = require("path");
 

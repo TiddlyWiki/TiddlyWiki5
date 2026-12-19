@@ -95,7 +95,9 @@ if($tw.node) {
 				text = '{"tiddlers":{"Example":{"text":"Body"}}}\n';
 			fs.writeFileSync(filename,text);
 			fs.writeFileSync(filename + ".meta","title: Bundle\nplugin-type: plugin\n");
-			const loaded = $tw.loadTiddlersFromFileSpecification(storeDir,"bundle.json",true,{},true,".",storeDir);
+			const loaded = $tw.loadTiddlersFromFileSpecification(storeDir,"bundle.json",{
+				isTiddlerFile:true,isEditableFile:true,dynamicStoreId:storeDir
+			});
 			expect(loaded.tiddlers.length).toBe(1);
 			expect(loaded.tiddlers[0].title).toBe("Bundle");
 			expect(loaded.tiddlers[0].text).toBe(text);
@@ -107,9 +109,9 @@ if($tw.node) {
 				text = "title: Source\ntype: text/x-markdown\n\nExternal";
 			fs.writeFileSync(filename,text);
 			$tw.boot.dynamicStores = [];
-			const files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{directories:[{
+			const files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{filesInfo:{directories:[{
 					path:"content",isTiddlerFile:true,isEditableFile:false,dynamicStore:{watch:false,saveFilter:"[all[tiddlers]]"}
-				}]}), store = $tw.boot.dynamicStores[0];
+				}]}}), store = $tw.boot.dynamicStores[0];
 			expect(files[0].isEditableFile).toBe(false);
 			expect(files[0].filepath).toBe(filename);
 			adaptor.processFileEvent(store,filename,"add");
@@ -219,7 +221,7 @@ if($tw.node) {
 			if(process.platform !== "win32") {
 				fs.symlinkSync(filepath,path.join(injectedDirectory,"linked.md"));
 			}
-			const loaded = $tw.loadTiddlersFromSpecification(tmpRoot,$tw.boot.excludeRegExp,{
+			const filesInfo = {
 				directories: [{
 					path: "injected",
 					filesRegExp: "^.*\\.md$",
@@ -238,7 +240,8 @@ if($tw.node) {
 						followSymlinks: false
 					}
 				}]
-			});
+			};
+			const loaded = $tw.loadTiddlersFromSpecification(tmpRoot,$tw.boot.excludeRegExp,{filesInfo:filesInfo});
 			const store = $tw.boot.dynamicStores.filter(function(candidate) {
 				return candidate.id === injectedDirectory;
 			})[0];

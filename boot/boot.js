@@ -1963,8 +1963,9 @@ Load one file using the field and deserialisation rules used by a
 `tiddlywiki.files` specification. `filepath` is the directory containing the
 specification and `filename` is resolved relative to it.
 */
-$tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile,fields,isEditableFile,rootPath,dynamicStoreId) {
-	fields = fields || {};
+$tw.loadTiddlersFromFileSpecification = function(filepath,filename,options) {
+	const {isTiddlerFile,isEditableFile,dynamicStoreId,rootPath = "."} = options,
+		fields = options.fields || {};
 	let extInfo = $tw.config.fileExtensionInfo[path.extname(filename)],
 		type = (extInfo || {}).type || fields.type || "text/plain",
 		typeInfo = $tw.config.contentTypeInfo[type] || {},
@@ -2053,10 +2054,11 @@ $tw.loadTiddlersFromFileSpecification = function(filepath,filename,isTiddlerFile
 Load all the tiddlers defined by a `tiddlywiki.files` specification file
 filepath: pathname of the directory containing the specification file
 */
-$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
-	var tiddlers = [];
+$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,options) {
+	options = options || {};
+	const tiddlers = [];
 	// Read the specification unless it was supplied by the caller
-	filesInfo = filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
+	const filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
 		console.log("Warning: tiddlywiki.files in " + filepath + " invalid: " + e.message);
 		return {};
 	});
@@ -2105,7 +2107,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 			tidInfo.fields.text = {suffix: tidInfo.suffix};
 		}
 		tidInfo.fields = tidInfo.fields || {};
-		tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,tidInfo.file,tidInfo.isTiddlerFile,tidInfo.fields));
+		tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,tidInfo.file,tidInfo));
 	});
 	// Process any listed directories
 	$tw.utils.each(filesInfo.directories,function(dirSpec) {
@@ -2155,7 +2157,7 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 						});
 					}
 				}
-				var ignoredPathRegExp = null,
+				let ignoredPathRegExp = null,
 					ignoredPathRegExpText = dirSpec.ignoredPathRegExp ||
 						dirSpec.dynamicStore && dirSpec.dynamicStore.ignoredPathRegExp;
 				if(ignoredPathRegExpText) {
@@ -2175,7 +2177,10 @@ $tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,filesInfo) {
 					filename = path.basename(thisPath);
 					if(filename !== "tiddlywiki.files" && !metaRegExp.test(filename) && fileRegExp.test(filename)) {
 						dirSpec.fields = dirSpec.fields || {};
-						tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,thisPath,dirSpec.isTiddlerFile,dirSpec.fields,isEditableFile,dirSpec.path,dynamicStoreId));
+						tiddlers.push($tw.loadTiddlersFromFileSpecification(filepath,thisPath,{
+							isTiddlerFile: dirSpec.isTiddlerFile,fields: dirSpec.fields,
+							isEditableFile: isEditableFile,rootPath: dirSpec.path,dynamicStoreId: dynamicStoreId
+						}));
 					}
 				}
 			} else {
@@ -2323,7 +2328,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	options = options || {};
 	var parentPaths = options.parentPaths || [],
 		wikiInfoPath = path.resolve(wikiPath,$tw.config.wikiInfo),
-		wikiInfo = options.wikiInfo,
+		wikiInfo = options.wikiInfo && $tw.utils.extend({},options.wikiInfo),
 		pluginFields;
 	// Use options.wikiInfo when provided; otherwise load tiddlywiki.info from disk
 	if(!wikiInfo) {
@@ -2339,7 +2344,7 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	}
 	// Save the path to the tiddlers folder for the filesystemadaptor
 	var config = wikiInfo.config || {};
-	var tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
+	const tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
 	if($tw.boot.wikiPath == wikiPath) {
 		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,tiddlersLocation);
 	}
@@ -2388,9 +2393,9 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	$tw.modules.applyMethods("tiddlerdeserializer",$tw.Wiki.tiddlerDeserializerModules);
 	$tw.modules.applyMethods("tiddlerserializer",$tw.Wiki.tiddlerSerializerModules);
 	// Load the wiki files, registering them as writable
-	var resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
+	const resolvedWikiPath = path.resolve(wikiPath,tiddlersLocation),
 		tiddlerFiles = options.filesInfo ?
-			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,options.filesInfo) :
+			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
 			$tw.loadTiddlersFromPath(resolvedWikiPath);
 	$tw.utils.each(tiddlerFiles,function(tiddlerFile) {
 		if(!options.readOnly && tiddlerFile.filepath) {
