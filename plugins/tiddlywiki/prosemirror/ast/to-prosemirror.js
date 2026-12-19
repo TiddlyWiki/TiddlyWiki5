@@ -107,6 +107,21 @@ function makeOpaqueSegment(sourceText) {
 	};
 }
 
+// WikiText can parse a run of HTML containers as one paragraph, even
+// though the rendered containers need a block-level source editor.
+function isContainerParagraph(node) {
+	if(node.rule !== "parseblock" || !node.children) return false;
+	let hasContainer = false;
+	for(const child of node.children) {
+		if(child.type === "text" && !child.rule && !/\S/.test(child.text)) continue;
+		if(child.rule !== "html" || !/^(div|section|article|aside|nav|header|footer|main|figure|details)$/.test(child.tag)) return false;
+		const classes = child.attributes && child.attributes.class;
+		if(child.tag === "div" && classes && /(?:^|\s)markdown(?:\s|$)/.test(classes.value)) return false;
+		hasContainer = true;
+	}
+	return hasContainer;
+}
+
 function normalizeNodes(nodes) {
 	validationSchema = validationSchema || require("$:/plugins/tiddlywiki/prosemirror/core/schema.js").buildSchema();
 	const blocks = [];
@@ -204,8 +219,11 @@ function convertNodesWithSourceSafety(context, nodes, options) {
 			sourceText.substring(Math.min(nodeEnd, segmentEnd), segmentEnd), false);
 		let convertedNodes;
 		try {
+			const blocks = isContainerParagraph(nodes[index]) ?
+				[makeOpaqueSegment(sourceText.substring(nodeStart, nodeEnd))] :
+				convertNodes(context, [nodes[index]]);
 			convertedNodes = makeBlankParagraphs(leadingBlankParagraphs)
-				.concat(convertNodes(context, [nodes[index]]))
+				.concat(blocks)
 				.concat(makeBlankParagraphs(trailingBlankParagraphs));
 			// Validate actual editor content, including schema defaults and omitted
 			// unknown attrs, before testing serialization or fingerprinting it.

@@ -92,6 +92,16 @@ describe("ProseMirror source safety", () => {
 		expect(doc.firstChild.child(1).type.name).toBe("opaque_inline");
 	});
 
+	it("offers block source editing for standalone HTML cards but keeps mixed prose inline", () => {
+		const cards = '<div class="tc-cards"><$text text="A"/></div>\n<div>B</div>';
+		const doc = checkSource("Choose a card.\n\n" + cards + "\n\nAfter");
+		expect(doc.child(1).type.name).toBe("opaque_block");
+		expect(doc.child(1).attrs.rawText.trimEnd()).toBe(cards);
+		const mixed = checkSource("Before <div>Card</div> after");
+		expect(mixed.firstChild.type.name).toBe("paragraph");
+		expect(mixed.firstChild.child(1).type.name).toBe("opaque_inline");
+	});
+
 	[false,true].forEach((preserveSource) => {
 		it("keeps a paragraph after regenerated fallback code, source=" + preserveSource, () => {
 			let json = shared.parseWikiTextToDoc($tw.wiki,type,"```markdown\nbefore\n```\n\nAfter");

@@ -61,14 +61,21 @@ describe("ProseMirror opaque block sandbox", function() {
 
 	it("creates a temporary currentTiddler containing only the opaque block source", function() {
 		const wiki = makeWiki();
-		wiki.sourceTiddlers.Source = { fields: { title: "Source", caption: "Copied context", text: "whole document" } };
+		wiki.sourceTiddlers.Source = { fields: {
+			title: "Source", caption: "Copied context", text: "whole document",
+			"draft.of": "Original", "draft.title": "Renamed",
+			tags: ["Published"], list: ["First"], created: new Date(), modified: new Date(),
+			type: "application/json", "plugin-type": "plugin", "module-type": "library",
+			custom: "source only"
+		} };
 		const sandbox = new OpaqueSourceSandbox(wiki, function() {}, { sourceTitle: "Source" });
 		const title = sandbox.ensure("[ ] Local item");
 
 		expect(title.indexOf("$:/temp/")).toBe(0);
 		expect(wiki.texts[title]).toBe("[ ] Local item");
-		expect(wiki.lastAddedFields.caption).toBe("Copied context");
-		expect(wiki.lastAddedFields.text).toBe("[ ] Local item");
+		expect(wiki.lastAddedFields).toEqual({
+			title: title, type: "text/vnd.tiddlywiki", text: "[ ] Local item", caption: "Copied context"
+		});
 		expect(sandbox.getVariables()).toEqual({
 			currentTiddler: title,
 			prosemirrorSourceTiddler: "Source"
@@ -103,15 +110,53 @@ describe("ProseMirror opaque block sandbox", function() {
 		expect(received).toEqual([]);
 	});
 
-	it("removes its listener and temporary tiddler on destroy", function() {
+	it("ignores removal but forwards an intentional empty widget write after reuse", function() {
+		const wiki = makeWiki();
+		const received = [];
+		const sandbox = new OpaqueSourceSandbox(wiki, function(text) { received.push(text); });
+		const title = sandbox.ensure("first");
+
+		wiki.deleteTiddler(title);
+		wiki.fireChange(title);
+		expect(received).toEqual([]);
+		expect(wiki.listeners.length).toBe(0);
+		expect(sandbox.getVariables()).toEqual({});
+
+		const nextTitle = sandbox.ensure("second");
+		expect(wiki.listeners.length).toBe(1);
+		wiki.texts[nextTitle] = "";
+		wiki.fireChange(nextTitle);
+		expect(received).toEqual([""]);
+	});
+
+	it("recreates a missing tiddler even for empty source before change delivery", function() {
+		const wiki = makeWiki();
+		const sandbox = new OpaqueSourceSandbox(wiki, function() {});
+		const title = sandbox.ensure("first");
+		wiki.deleteTiddler(title);
+		expect(sandbox.ensure("")).toBe(title);
+		expect(wiki.texts[title]).toBe("");
+		expect(wiki.lastAddedFields).toEqual({ title: title, type: "text/vnd.tiddlywiki", text: "" });
+		expect(wiki.listeners.length).toBe(1);
+	});
+
+	it("destroys only once and can be reused with one listener", function() {
 		const wiki = makeWiki();
 		const sandbox = new OpaqueSourceSandbox(wiki, function() {});
 		const title = sandbox.ensure("temporary");
 
 		sandbox.destroy();
+		sandbox.destroy();
 
 		expect(wiki.listeners.length).toBe(0);
 		expect(wiki.deleted).toEqual([title]);
 		expect(sandbox.getVariables()).toEqual({});
+
+		const nextTitle = sandbox.ensure("new");
+		expect(wiki.texts[nextTitle]).toBe("new");
+		expect(wiki.listeners.length).toBe(1);
+		sandbox.destroy();
+		expect(wiki.listeners.length).toBe(0);
+		expect(wiki.deleted).toEqual([title, nextTitle]);
 	});
 });

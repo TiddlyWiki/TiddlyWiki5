@@ -67,13 +67,16 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 	}
 
 	renderViewMode() {
-		if(!this.contentEl) return;
+		// Committing source may replace this atom with ordinary paragraphs.
+		// Never recreate a sandbox after the transaction destroyed its view.
+		if(this._destroyed || !this.contentEl) return;
 		this._destroyRenderedWidget();
 		while(this.contentEl.firstChild) this.contentEl.removeChild(this.contentEl.firstChild);
 
 		const rawText = this.node.attrs.rawText || "";
 		const sourceType = this.parentWidget && (this.parentWidget.type || this.parentWidget.editType);
 		if(this.blockType === "opaque" && sourceType && sourceType !== "text/vnd.tiddlywiki") {
+			this.opaqueSandbox.destroy();
 			// An explicitly requested, unsupported MIME type is source-only. Do not
 			// interpret its text as WikiText merely to display a misleading preview.
 			const source = this.document.createElement("pre");
@@ -82,6 +85,7 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 			return;
 		}
 		if(!rawText) {
+			if(this.opaqueSandbox) this.opaqueSandbox.destroy();
 			const placeholder = this.document.createElement("div");
 			placeholder.className = "pm-nodeview-empty-placeholder";
 			placeholder.textContent = "(empty)";
@@ -105,11 +109,13 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 				document: this.document,
 				variables: variables
 			});
-			renderWidget.render(this.contentEl, null);
 			this.renderedWidget = renderWidget;
+			renderWidget.render(this.contentEl, null);
 			return;
 		} catch(e) {
-			// fall through to label fallback
+			this._destroyRenderedWidget();
+			if(this.opaqueSandbox) this.opaqueSandbox.destroy();
+			this.contentEl.textContent = "";
 		}
 
 		// Fallback: show first line as plain text
@@ -123,6 +129,7 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 	renderEditMode() {
 		if(!this.contentEl) return;
 		this._destroyRenderedWidget();
+		if(this.opaqueSandbox) this.opaqueSandbox.destroy();
 		this.labelEl = null;
 		while(this.contentEl.firstChild) this.contentEl.removeChild(this.contentEl.firstChild);
 

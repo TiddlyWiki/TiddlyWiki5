@@ -24,18 +24,24 @@ class OpaqueSourceSandbox {
 
 	ensure(sourceText) {
 		this.sourceText = sourceText || "";
-		if(!this.title) {
-			this.title = this.wiki.generateNewTitle(SANDBOX_BASE_TITLE, { prefix: "/" });
-			const sourceTiddler = this.sourceTitle && this.wiki.getTiddler(this.sourceTitle);
-			const fields = sourceTiddler ? Object.assign({}, sourceTiddler.fields) : {};
-			Object.assign(fields, {
+		const currentText = this.title ? this.wiki.getTiddlerText(this.title) : undefined;
+		if(currentText === undefined) {
+			if(!this.title) {
+				this.title = this.wiki.generateNewTitle(SANDBOX_BASE_TITLE, { prefix: "/" });
+				this.wiki.addEventListener("change", this._changeHandler);
+			}
+			const fields = {
 				title: this.title,
 				type: "text/vnd.tiddlywiki",
 				text: this.sourceText
-			});
+			};
+			// Other rendering context is available via prosemirrorSourceTiddler.
+			const source = this.sourceTitle && this.wiki.getTiddler(this.sourceTitle);
+			if(source && source.fields.caption !== undefined) {
+				fields.caption = source.fields.caption;
+			}
 			this.wiki.addTiddler(fields);
-			this.wiki.addEventListener("change", this._changeHandler);
-		} else if(this.wiki.getTiddlerText(this.title, "") !== this.sourceText) {
+		} else if(currentText !== this.sourceText) {
 			this.wiki.setText(this.title, "text", null, this.sourceText, {
 				suppressTimestamp: true
 			});
@@ -58,21 +64,28 @@ class OpaqueSourceSandbox {
 		if(!this.title || !changes || !changes[this.title]) {
 			return;
 		}
-		const nextText = this.wiki.getTiddlerText(this.title, "");
-		if(nextText !== this.sourceText) {
+		// Removal is not a widget writing an empty string.
+		const nextText = this.wiki.getTiddlerText(this.title);
+		if(nextText === undefined) {
+			this._detach();
+		} else if(typeof nextText === "string" && nextText !== this.sourceText) {
 			this.sourceText = nextText;
 			this.onTextChange(nextText);
 		}
 	}
 
-	destroy() {
-		if(!this.title) {
-			return;
-		}
+	_detach() {
 		this.wiki.removeEventListener("change", this._changeHandler);
-		this.wiki.deleteTiddler(this.title);
 		this.title = null;
 		this.sourceText = "";
+	}
+
+	destroy() {
+		const title = this.title;
+		if(title) {
+			this._detach();
+			this.wiki.deleteTiddler(title);
+		}
 	}
 }
 

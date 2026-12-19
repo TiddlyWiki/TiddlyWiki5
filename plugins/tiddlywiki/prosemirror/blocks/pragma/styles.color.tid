@@ -20,21 +20,40 @@ tags: $:/tags/Stylesheet
 	border-color: <<colour muted-foreground>>;
 }
 
-.pm-nodeview.pm-nodeview-opaque .pm-nodeview-header {
-	background: <<colour tag-background>>;
-	color: <<colour tag-foreground>>;
-}
-
 .pm-nodeview.pm-nodeview-opaque {
 	border-color: transparent;
-	border-style: dashed;
-	background: <<colour tiddler-editor-fields-even>>;
+	background: transparent;
 }
 
 .pm-nodeview.pm-nodeview-opaque:hover,
+.pm-nodeview.pm-nodeview-opaque:focus-within {
+	border-color: <<colour tiddler-editor-border>>;
+}
+
 .pm-nodeview.pm-nodeview-opaque.pm-nodeview-selected,
 .pm-nodeview.pm-nodeview-opaque.pm-nodeview-editing {
-	border-color: <<colour tag-background>>;
+	border-color: <<colour primary>>;
+}
+
+.pm-nodeview-opaque > .pm-nodeview-header {
+	background: <<colour tiddler-background>>;
+	color: <<colour foreground>>;
+	border: 1px solid <<colour tiddler-editor-border>>;
+}
+
+.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn {
+	color: inherit;
+	background: transparent;
+	border: none;
+}
+
+.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn:hover {
+	background: <<colour page-background>>;
+	color: <<colour primary>>;
+}
+
+.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn-delete:hover {
+	color: <<colour alert-highlight>>;
 }
 
 .pm-nodeview-label {
@@ -43,8 +62,4 @@ tags: $:/tags/Stylesheet
 
 .pm-nodeview.pm-nodeview-pragma:hover .pm-nodeview-label {
 	color: <<colour primary>>;
-}
-
-.pm-nodeview.pm-nodeview-opaque:hover .pm-nodeview-label {
-	color: <<colour tag-foreground>>;
 }

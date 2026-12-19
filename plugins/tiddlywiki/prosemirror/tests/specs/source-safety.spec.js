@@ -1,9 +1,57 @@
 "use strict";
 
 const { test, expect } = require("@playwright/test");
-const { setupProseMirrorTest } = require("../helpers.js");
+const { loadTestPage, setupProseMirrorTest } = require("../helpers.js");
 
 test.describe("ProseMirror Editor - Source safety", () => {
+	test("editing an HTML container in a real draft leaves no extra drafts or rendered blocks", async ({ page }) => {
+		await loadTestPage(page);
+		const title = "SourceSafeDraft";
+		const source = '<div class="test"><$text text="Card"/></div>';
+		const { edit, cancel } = await page.evaluate(({ title, source }) => {
+			$tw.wiki.addTiddler({ title, text: source, tags: ["Cards"], type: "text/vnd.tiddlywiki" });
+			$tw.wiki.setText("$:/config/EditorTypeMappings/text/vnd.tiddlywiki","text",null,"prosemirror");
+			$tw.wiki.setText("$:/StoryList","list",null,[title]);
+			return {
+				edit: $tw.wiki.getTiddlerText("$:/language/Buttons/Edit/Hint"),
+				cancel: $tw.wiki.getTiddlerText("$:/language/Buttons/Cancel/Hint")
+			};
+		},{ title, source });
+		const state = () => page.evaluate(() => ({
+			drafts: $tw.wiki.filterTiddlers("[all[tiddlers]has[draft.of]]"),
+			blocks: $tw.wiki.filterTiddlers("[all[tiddlers]prefix[$:/temp/ProseMirror/RenderedBlock]]")
+		}));
+		const frame = page.locator(`.tc-tiddler-frame[data-tiddler-title="${title}"]`);
+		await frame.getByRole("button",{ name: edit, exact: true }).click();
+		const editor = page.locator(".tc-tiddler-frame .ProseMirror");
+		const block = editor.locator(".pm-nodeview-opaque");
+		await expect(block.locator("div.test")).toHaveText("Card");
+		const draft = await page.evaluate(() => $tw.wiki.getTiddlerList("$:/StoryList")[0]);
+		expect(await page.evaluate((t) => $tw.wiki.getTiddler(t).fields["draft.of"],draft)).toBe(title);
+		const opened = await state();
+		expect(opened.drafts).toEqual([draft]);
+		expect(opened.blocks.length).toBeGreaterThan(0);
+
+		await block.hover();
+		const pencil = block.locator(".pm-nodeview-btn-edit");
+		await expect(pencil).toBeVisible();
+		await pencil.click();
+		const textarea = block.locator("textarea.pm-nodeview-editor");
+		await expect(textarea).toHaveValue(source);
+		await textarea.fill("Just plain text");
+		await textarea.press("Control+Enter");
+		await expect(editor.locator("p")).toHaveText("Just plain text");
+		await expect.poll(() => page.evaluate((t) => $tw.wiki.getTiddlerText(t),draft)).toBe("Just plain text");
+		await expect.poll(state).toEqual({ drafts: [draft], blocks: [] });
+
+		page.once("dialog",(dialog) => dialog.accept());
+		await page.locator(".tc-tiddler-frame").getByRole("button",{ name: cancel, exact: true }).click();
+		await expect(editor).toHaveCount(0);
+		await expect(frame).toBeVisible();
+		await expect.poll(state).toEqual({ drafts: [], blocks: [] });
+		expect(await page.evaluate((t) => $tw.wiki.getTiddlerText(t),title)).toBe(source);
+	});
+
 	test("companion serializer edits reach the source and the visual document", async ({ page }) => {
 		const title = "SourceSafeSerializerMutation";
 		const source = "<<now    'YYYY'>>\n\n```js\nkeep this suffix\n```\n\n* keep this suffix";
