@@ -1,0 +1,13 @@
+change-category: hackability
+change-type: enhancement
+created: 20261201170232000
+description: The WikiText parser can keep extra blank lines as line breaks
+github-contributors: linonetwo pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9871 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10091
+modified: 20261212001121000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+type: text/vnd.tiddlywiki
+title: $:/changenotes/5.5.0/#10091
+
+Setting `$:/config/Parser/PreserveBlankLines` to `yes`, or passing `preserveBlankLines: true` to `parseText()`, turns each blank line beyond the first into a `<br>` node with rule `blankline`, so `A`, two blank lines and `B` render as `<p>A</p><br><p>B</p>`. A WYSIWYG editor can then keep blank lines the user typed. Each `<br>` gets its own source position on its blank line, and a text of blank lines alone yields `<br>` nodes too. The option is off by default, so existing parse trees and rendering are unchanged. See [[Hidden Setting: Preserve Blank Lines]].

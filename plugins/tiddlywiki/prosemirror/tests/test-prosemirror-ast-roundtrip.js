@@ -540,6 +540,20 @@ if(!$tw.browser) {
 			expect(serializeSourceSafeDoc(pmAst)).toBe(input);
 		});
 
+		it("keeps inline breaks distinct from extra blank lines when both use br elements", () => {
+			const input = "A<br>B\n\n\nC";
+			const tree = $tw.wiki.parseText("text/vnd.tiddlywiki", input, { preserveBlankLines: true }).tree;
+			expect(tree[0].children[1]).toEqual(jasmine.objectContaining({ tag: "br", rule: "html" }));
+			expect(tree[1]).toEqual(jasmine.objectContaining({ tag: "br", rule: "blankline" }));
+			const doc = wikiAstToProseMirrorAst(tree, { sourceText: input });
+			expect(doc.content.map((node) => node.type)).toEqual(["paragraph", "paragraph", "paragraph"]);
+			expect(doc.content[0].content[1].type).toBe("hard_break");
+			expect(serializeProseMirrorNodes(doc.content, { atDocumentStart: true })).toBe(input);
+			const editable = parseWithSourceSafety(input);
+			editable.content[2].content[0].text = "Changed";
+			expect(serializeSourceSafeDoc(editable)).toBe("A<br>B\n\n\nChanged");
+		});
+
 		it("should make lossy syntax an opaque source block", () => {
 			const unsafeCases = [
 				"|caption|c\n|table-class|k\n|A|B|",

@@ -64,7 +64,7 @@ exports.serializeWikitextParseTree = function(tree,options) {
 			depth--;
 		} else if(tree) {
 			if(tree.rule === "blankline") {
-				// An empty paragraph from the preserveBlankLines parser option is
+				// A <br> from the preserveBlankLines parser option is
 				// one extra line, or two when it opens the text, since a single
 				// leading newline is no blank line; fidelity mode has it in the gaps
 				var leading = index === 0 && depth === 1;
