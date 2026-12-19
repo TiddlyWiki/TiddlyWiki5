@@ -375,6 +375,23 @@ Table utility classes
 	width: 1%;
 }
 
+/* Fits the first column to its text on one line, however long */
+.tc-first-col-nowrap td:nth-child(1) {
+	width: 1%;
+	white-space: nowrap;
+}
+
+/* Keeps a label like "Tags of a tiddler" on one line, where tc-first-col-min-width wraps it one word per line */
+.tc-first-col-narrow td:nth-child(1) {
+	width: 1%;
+	min-width: 14em;
+}
+
+/* Golden ratio split, so the second column stays dominant while longer labels wrap */
+.tc-first-col-golden td:nth-child(1) {
+	width: 38.2%;
+}
+
 /*
 ** Utility classes work well with tables but also for other containers
 */

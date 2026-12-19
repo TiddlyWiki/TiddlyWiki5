@@ -1,0 +1,15 @@
+change-category: usability
+change-type: enhancement
+created: 20261219111105000
+description: Add table classes that size the first column for labels
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10152
+modified: 20261219111105000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10152
+type: text/vnd.tiddlywiki
+
+* `tc-first-col-narrow` gives the first column 14em, so a short label stays on one line and longer text wraps
+* `tc-first-col-golden` gives the first column 38.2% of the table width
+* `tc-first-col-nowrap` makes the first column exactly as wide as its text
