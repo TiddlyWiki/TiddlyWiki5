@@ -108,8 +108,8 @@ if($tw.node) {
 			fs.writeFileSync(filename,text);
 			$tw.boot.dynamicStores = [];
 			var files = $tw.loadTiddlersFromSpecification(tmpRoot,null,{directories:[{
-				path:"content",isTiddlerFile:true,isEditableFile:false,dynamicStore:{watch:false,saveFilter:"[all[tiddlers]]"}
-			}]}), store = $tw.boot.dynamicStores[0];
+					path:"content",isTiddlerFile:true,isEditableFile:false,dynamicStore:{watch:false,saveFilter:"[all[tiddlers]]"}
+				}]}), store = $tw.boot.dynamicStores[0];
 			expect(files[0].isEditableFile).toBe(false);
 			expect(files[0].filepath).toBe(filename);
 			adaptor.processFileEvent(store,filename,"add");
