@@ -648,14 +648,13 @@ LoadTiddlerTask.prototype.toString = function() {
 LoadTiddlerTask.prototype.run = function(callback) {
 	var self = this;
 	this.syncer.logger.log("Dispatching 'load' task:",this.title);
-	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields) {
+	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields,details) {
 		// Check if this is a skinny draft that needs special handling
 		var localTiddler = self.syncer.wiki.getTiddler(self.title);
 		var isSkinnyDraft = localTiddler && localTiddler.hasField("_is_skinny") && localTiddler.hasField("draft.of");
 		
-		// httpRequest reports a localized message followed by ": <status>".
-		var missing = err && (err.status === 404 || err.statusCode === 404 ||
-			(typeof err === "string" && /(?:^|: )404$/.test(err)));
+		// Only the adaptor knows whether an error means the draft is absent.
+		const missing = details && details.code === "not-found";
 		if(err && !(isSkinnyDraft && missing)) {
 			return callback(err);
 		}

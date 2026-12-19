@@ -143,7 +143,9 @@ Loads a tiddler from the server.
 
 |!Parameter |!Description |
 |title |Title of tiddler to be retrieved |
-|callback |Callback function invoked with parameter `err,tiddlerFields` |
+|callback |Callback function invoked with parameters `err,tiddlerFields,details` |
+
+The optional third argument is an object providing machine-readable information without changing the error message or requiring callers to parse it. On failure, use `code: "not-found"` only if the adaptor knows the tiddler is absent. Other errors (including errors without details) are propagated. HTTP adaptors may include a numeric `status`; the TiddlyWeb adaptor also uses `http-error` and `network-error` for other failures.
 
 !! `deleteTiddler(title,callback,options)`
 

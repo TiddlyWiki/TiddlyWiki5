@@ -6,7 +6,8 @@ tags: [[$:/tags/test-spec]]
 "use strict";
 
 describe("Skinny draft loading",function() {
-	var Syncer = require("$:/core/modules/syncer.js").Syncer, syncer;
+	const Syncer = require("$:/core/modules/syncer.js").Syncer;
+	let syncer;
 
 	beforeEach(function() {
 		syncer = Object.create(Syncer.prototype);
@@ -20,16 +21,16 @@ describe("Skinny draft loading",function() {
 		syncer.enqueueDraftHydration = jasmine.createSpy();
 	});
 
-	function load(error,fields) {
-		var done = jasmine.createSpy();
-		syncer.syncadaptor = {loadTiddler: (title,callback) => callback(error,fields)};
+	function load(error,fields,details) {
+		const done = jasmine.createSpy();
+		syncer.syncadaptor = {loadTiddler: (title,callback) => callback(error,fields,details)};
 		syncer.chooseNextTask().run(done);
 		expect(done).toHaveBeenCalledTimes(1);
 		return done.calls.first().args[0];
 	}
 
 	it("keeps a deliberately emptied server draft",function() {
-		var fields = {title:"Draft",text:""};
+		const fields = {title:"Draft",text:""};
 		expect(load(null,fields)).toBeNull();
 		expect(syncer.storeTiddler).toHaveBeenCalledWith(fields);
 		expect(syncer.enqueueDraftHydration).not.toHaveBeenCalled();
@@ -41,8 +42,13 @@ describe("Skinny draft loading",function() {
 		expect(syncer.storeTiddler).not.toHaveBeenCalled();
 	});
 
-	it("hydrates a missing draft on 404",function() {
-		expect(load("HTTP error: 404")).toBeNull();
+	it("does not infer absence from a legacy error message",function() {
+		expect(load("HTTP error: 404")).toBe("HTTP error: 404");
+		expect(syncer.enqueueDraftHydration).not.toHaveBeenCalled();
+	});
+
+	it("hydrates a draft reported missing by a non-HTTP adaptor",function() {
+		expect(load("Missing",undefined,{code:"not-found"})).toBeNull();
 		expect(syncer.enqueueDraftHydration).toHaveBeenCalledTimes(1);
 	});
 
