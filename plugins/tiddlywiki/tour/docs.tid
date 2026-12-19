@@ -6,7 +6,7 @@ Tour definition tiddlers have the following fields:
 |tags |Must include $:/tags/Tour |
 |tour-tag |Name of tag used to define tour step sequence |
 |actualCompletion |Title of tiddler containing numeric completion count for this tour (recommended in `$:/state/tour/progress/...`) |
-|completedSteps |Title of tiddler containing completed step state; partial progress uses `list`, full completion is compacted to field `completed: yes` with empty list |
+|completedSteps |Title of the progress tiddler. Its `list` records the actual completed steps, so steps added later start incomplete. Legacy `completed: yes` records without a list are converted to a snapshot of the steps available when first read. |
 |logo |Title of tiddler containing logo of tour |
 |description |Brief description of the tour |
 |text |Longer description of the tour |

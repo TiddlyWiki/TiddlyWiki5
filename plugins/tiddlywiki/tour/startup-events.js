@@ -62,29 +62,25 @@ function getCompletedSteps(info) {
 	if(!info.completedStepsTitle) {
 		return [];
 	}
-	if($tw.wiki.getTextReference(info.completedStepsTitle + "!!completed","no") === "yes") {
-		return getOrderedSteps(info);
+	var state = $tw.wiki.getTiddler(info.completedStepsTitle),
+		steps = $tw.wiki.getTiddlerList(info.completedStepsTitle);
+	if(state && state.fields.completed === "yes" && !steps.length && !state.hasField("snapshot")) {
+		// Old versions only recorded a flag. Freeze the first known step list once.
+		steps = getOrderedSteps(info);
+		saveCompletedSteps(info,steps,true);
 	}
-	return $tw.wiki.getTiddlerList(info.completedStepsTitle);
+	return getValidCompletedSteps(info,steps);
 }
 
 function saveCompletedSteps(info,completedSteps,isCompleted) {
 	if(!info.completedStepsTitle) {
 		return;
 	}
-	var fields = {
-		title: info.completedStepsTitle,
-		completed: isCompleted ? "yes" : "no"
-	};
-	if(isCompleted) {
-		fields.list = [];
-	} else {
-		fields.list = completedSteps;
-	}
 	$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(info.completedStepsTitle),{
-		title: fields.title,
-		list: fields.list,
-		completed: fields.completed
+		title: info.completedStepsTitle,
+		list: completedSteps,
+		snapshot: "yes",
+		completed: isCompleted ? "yes" : "no"
 	}));
 }
 
@@ -170,6 +166,11 @@ function persistProgressFromCurrentStep() {
 		return;
 	}
 	completedSteps = getCompletedSteps(info);
+	// Do not infer completion of newly inserted steps from an older snapshot.
+	if($tw.wiki.getTextReference(info.completedStepsTitle + "!!completed","no") === "yes") {
+		persistCompletion(info,completedSteps.length);
+		return;
+	}
 	for(index = 0; index < stepIndex; index++) {
 		if(!completedSteps.includes(steps[index])) {
 			completedSteps.push(steps[index]);
@@ -194,7 +195,6 @@ function resumeTourFromSavedProgress() {
 		info = getTourInfo(tourTitle),
 		steps,
 		completedSteps,
-		highestCompletedIndex = -1,
 		targetIndex,
 		targetStepTitle,
 		index;
@@ -207,14 +207,11 @@ function resumeTourFromSavedProgress() {
 	}
 	completedSteps = getCompletedSteps(info);
 	for(index = 0; index < steps.length; index++) {
-		if(completedSteps.includes(steps[index])) {
-			highestCompletedIndex = index;
+		if(!completedSteps.includes(steps[index])) {
+			break;
 		}
 	}
-	if(highestCompletedIndex < 0) {
-		return;
-	}
-	targetIndex = Math.min(highestCompletedIndex + 1,steps.length - 1);
+	targetIndex = Math.min(index,steps.length - 1);
 	targetStepTitle = steps[targetIndex];
 	if(currentStepTitle === steps[0] && currentStepTitle !== targetStepTitle) {
 		$tw.wiki.addTiddler({

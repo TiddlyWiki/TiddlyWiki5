@@ -128,7 +128,7 @@ Select a tour:
 					</$button>
 					<$button class="tc-btn-invisible tc-tour-settings-tour-step-completion-button" tooltip="Toggle completion for this step">
 						<$action-sendmessage $message="tm-tour-toggle-step-completed" tour=<<currentTour>> step=<<currentStep>>/>
-						<$list filter="[<currentTourCompletedSteps>get[list]contains<currentStep>]" variable="ignore" emptyMessage="{{$:/core/images/checkbox-unchecked}}">
+						<$list filter="[<currentTourCompletedSteps>contains:list<currentStep>]" variable="ignore" emptyMessage="{{$:/core/images/checkbox-unchecked}}">
 							{{$:/core/images/checkbox-checked}}
 						</$list>
 					</$button>
