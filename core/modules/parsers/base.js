@@ -15,7 +15,7 @@
  * Represents a macro call parse tree node (used inside attribute values).
  *
  * @typedef {Object} IMacroCallParseTreeNode
- * @property {"macro"} type - Always "macro"
+ * @property {"macro"} type
  * @property {string} name - Name of the macro being called
  * @property {Array<{name: string, value: string}>} params - Macro parameters
  * @property {number} start - Start position in source text

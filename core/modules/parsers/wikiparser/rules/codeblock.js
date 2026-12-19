@@ -20,23 +20,18 @@ Wiki text rule for code blocks. For example:
  */
 
 /**
+ * @typedef {ParseTreeAttribute & { type: "string", value: string }} CodeblockAttribute
+ */
+
+/**
  * Parse tree node produced by the `codeblock` wiki rule.
  *
- * Example wiki text that produces this node:
- * ```
- * ```javascript
- * const x = 1;
- * ```
- * ```
- *
  * @typedef {Object} ParseTreeCodeblockNode
- * @property {"codeblock"} type - Widget type identifier
- * @property {"codeblock"} rule - Parse rule that generated this node
- * @property {number} start - Start position in source text
- * @property {number} end - End position in source text
- * @property {Object} attributes - Widget attributes
- * @property {ParseTreeAttribute & { type: "string", value: string }} attributes.code - The code content
- * @property {ParseTreeAttribute & { type: "string", value: string }} attributes.language - The language specifier (may be empty string)
+ * @property {"codeblock"} type
+ * @property {"codeblock"} [rule] - Added by the parser after the rule returns
+ * @property {number} [start] - Start position in source text
+ * @property {number} [end] - End position in source text
+ * @property {{code: CodeblockAttribute, language: CodeblockAttribute}} attributes
  */
 
 "use strict";
