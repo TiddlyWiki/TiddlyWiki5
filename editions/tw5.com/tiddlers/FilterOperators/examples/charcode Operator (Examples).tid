@@ -1,0 +1,6 @@
+created: 20210622214849214
+modified: 20210622214849214
+tags: [[charcode Operator]] [[Operator Examples]]
+title: charcode Operator (Examples)
+
+<<.operator-example 1 "[charcode[65]match[A]]">>

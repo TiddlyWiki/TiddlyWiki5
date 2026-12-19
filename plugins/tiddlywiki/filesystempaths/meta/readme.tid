@@ -1,0 +1,61 @@
+title: $:/plugins/tiddlywiki/filesystempaths/readme
+
+This plugin computes the file a Node.js save gives a tiddler, using [[$:/config/FileSystemPaths]], without needing Node.js. A wiki edited in the browser, such as the Docs PR Maker, can thus put new and changed tiddlers where the server would.
+
+!! Filter operators
+
+|!Filter |!Result |
+|`[<title>tiddlerfilepath[editions/tw5.com/tiddlers]]` |file path, with the operand as base folder |
+|`[<title>tiddlerfilepath:new[editions/tw5.com/tiddlers],<tags>]` |path of a tiddler not yet created |
+|`[<title>tiddlerfilepath:conflict[]]` |existing folder that differs from the computed one only in letter case |
+|`[<title>tiddlerfilepath:rule[]]` |what places the file: `pinned`, `collection`, `default` or `<line>: <rule>` |
+|`[<title>shorten[150],[_config]]` |`_config/<title>`, for use in [[$:/config/FileSystemPaths]] |
+
+`shorten` replaces the middle of a title over 150 characters with a hash: `_config/<first>/<second>/<hash>/<last>`. A title with fewer than three segments stays as it is.
+
+A tiddler listed in [[$:/config/OriginalTiddlerPaths]] keeps that path. A new tiddler goes to the folder of the pinned tiddlers that share its tag, unless most of the tiddlers with that tag that existed when the wiki started are not pinned.
+
+Folders that differ only in letter case are one folder on Windows and two on Linux, so they are reported as conflicts.
+
+!! Command
+
+```
+tiddlywiki editions/tw5.com --checkfilesystempaths '[prefix[$:/changenotes/]]'
+```
+
+Fails if a tiddler file is not where a save would put it, if two folders differ only in case, or if the browser computation differs from the server's.
+
+The optional filter selects tiddlers whose file name is free, so only their folder is checked. tw5.com uses it for change notes, which contributors name themselves.
+
+!! Settings
+
+|!Tiddler |!Meaning |
+|[[$:/config/FileSystemPaths/Base]] |base folder of paths shown in the UI, e.g. `editions/tw5.com/tiddlers` |
+|[[$:/config/FileSystemPaths/LikeThisButton]] |`yes` shows a "New tiddler like this one" button on each tiddler |
+
+!! New tiddler like this one
+
+The button creates a draft with the tags and the empty fields of the current tiddler. It takes the first of these options that puts the new tiddler into the same folder:
+
+# the tags that placed the current tiddler, or its first tag
+# all tags named in the rule that placed it
+# its title up to the last `/`, with the tags from above
+
+If none does, the first option is used. A [[dictionary tiddler|DictionaryTiddlers]] tagged <<tag $:/tags/FileSystemPaths/LikeThis>> configures an exception. The first one whose filter matches is used, and system tiddlers only have the button if one does:
+
+|!Name |!Meaning |
+|`filter` |selects current tiddlers, written like a rule in [[$:/config/FileSystemPaths]], e.g. `[prefix[SystemTag: ]]` |
+|`new-title` |title of the new tiddler, with [[substitution|substitute Operator]], where `currentTiddler` is the current tiddler |
+|`new-tags` |tags of the new tiddler |
+|`keep-fields` |fields that keep their value, in addition to `type` |
+|`set-<field>` |value of a field of the new tiddler, with substitution, e.g. `set-changenote: $(target)$` |
+|`ask` |question that the button asks first. The answer is in the variable `answer` |
+|`accept` |filter that cleans up the answer, e.g. `[trim[#]regexp[^\d+$]]`. No result means that the answer is not valid |
+|`choose` |label of a dropdown next to the question |
+|`choices` |filter for the dropdown, the first result is preselected. The selected one is in the variable `choice` |
+|`like` |filter that selects another tiddler as the original, e.g. `[<choice>]`. Its entry then decides the rest |
+|`exists` |filter that finds a tiddler that already stands for the answer, e.g. a change note for the same pull request in another version. Then nothing is created |
+|`target` |filter that finds the tiddler the new one belongs to. Its title is in the variable `target` |
+|`missing-like` |filter for a tiddler. If there is no target, a new tiddler like that one is created too, and its dropdown is shown |
+
+The template [[$:/plugins/tiddlywiki/filesystempaths/ui/file-info]] shows the file and the placing rule of the current tiddler.

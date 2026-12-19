@@ -3,7 +3,6 @@ created: 20160424181447704
 modified: 20230831201518773
 tags: Messages
 title: WidgetMessage: tm-open-window
-type: text/vnd.tiddlywiki
 
 The `tm-open-window` [[message|Messages]] opens a tiddler in a new //browser// window. If no parameters are specified, the current tiddler is opened in a new window. Similiar to `tm-modal` any additional parameters passed via the <<.param "paramObject">> are provided as variables to the new window.
 

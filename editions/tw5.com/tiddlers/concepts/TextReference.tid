@@ -2,7 +2,6 @@ created: 20130827075900000
 modified: 20230321130421587
 tags: Concepts
 title: TextReference
-type: text/vnd.tiddlywiki
 
 A TextReference is a general purpose way to describe a fragment of text as either a field of a tiddler, or an index within a [[data tiddler|DataTiddlers]].
 

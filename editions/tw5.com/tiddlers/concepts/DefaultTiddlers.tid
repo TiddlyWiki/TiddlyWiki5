@@ -2,7 +2,6 @@ created: 20180306113011255
 modified: 20180306161225140
 tags: Concepts
 title: DefaultTiddlers
-type: text/vnd.tiddlywiki
 
 "Default tiddlers" refers to the list of tiddlers that are opened at startup in the browser if the address bar does not include a [[permalink|PermaLinks]].
 

@@ -1,8 +1,7 @@
 created: 20141020111002211
 modified: 20160617125921235
-tags: Learning
+tags: Howto
 title: How to put the last modification date in a banner
-type: text/vnd.tiddlywiki
 
 Here's how to display the last modification date of a wiki in a banner in the corner of the window:
 

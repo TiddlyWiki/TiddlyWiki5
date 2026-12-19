@@ -3,7 +3,6 @@ list: [[SystemTag: $:/tags/AboveStory]] [[SystemTag: $:/tags/AdvancedSearch]] [[
 modified: 20210519160636964
 tags: Reference Concepts
 title: SystemTags
-type: text/vnd.tiddlywiki
 
 System tags are used to give special behaviour to tiddlers.
 

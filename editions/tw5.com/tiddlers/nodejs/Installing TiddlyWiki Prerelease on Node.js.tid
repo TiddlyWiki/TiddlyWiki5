@@ -2,7 +2,6 @@ created: 20150926162849519
 modified: 20191022095509822
 tags: [[TiddlyWiki on Node.js]]
 title: Installing TiddlyWiki Prerelease on Node.js
-type: text/vnd.tiddlywiki
 
 # Clone a local copy of the TiddlyWiki5 GitHub repository from https://github.com/TiddlyWiki/TiddlyWiki5
 # Open a command line terminal and change the current working directory to the root of the TiddlyWiki5 repo

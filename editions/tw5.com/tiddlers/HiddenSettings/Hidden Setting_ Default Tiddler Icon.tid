@@ -1,0 +1,6 @@
+created: 20200306145004925
+modified: 20200306145004925
+tags: [[Hidden Settings]]
+title: Hidden Setting: Default Tiddler Icon
+
+A default tiddler icon can be specified by creating a tiddler called $:/config/DefaultTiddlerIcon containing the title of the tiddler containing the icon.

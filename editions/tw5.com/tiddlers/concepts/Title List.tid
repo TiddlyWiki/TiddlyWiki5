@@ -2,7 +2,6 @@ created: 20150117152418000
 modified: 20231019155036098
 tags: Concepts
 title: Title List
-type: text/vnd.tiddlywiki
 
 A <<.def "title list">> is a line of text that presents one or more tiddler titles, strung together with a space between each one and the next.
 

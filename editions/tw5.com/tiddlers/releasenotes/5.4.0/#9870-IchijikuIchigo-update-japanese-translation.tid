@@ -1,0 +1,8 @@
+change-category: translation
+change-type: enhancement
+description: Update Japanese translation
+github-contributors: IchijikuIchigo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9870
+release: 5.4.1
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9870

@@ -1,0 +1,15 @@
+change-category: usability
+change-type: enhancement
+description: Import UI now conditionally displays file-type-specific import options
+github-contributors: linonetwo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9465
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9465
+
+The import UI now displays import options based on the file types being imported. Import options are only shown when relevant files are detected, an example is:
+
+```tid
+tags: $:/tags/ImportOptions
+condition: [match[text/x-markdown]] :or[match[text/markdown]]
+```

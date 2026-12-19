@@ -1,0 +1,6 @@
+created: 20180307153530187
+modified: 20180307153530187
+tags: Learning
+title: TaskManagementExampleDraggableTemplate
+
+<$checkbox tag="done"> <$link/></$checkbox>

@@ -2,7 +2,6 @@ created: 20180630194006239
 modified: 20211122004159427
 tags: WebServer
 title: WebServer Authorization
-type: text/vnd.tiddlywiki
 
 ''Authorization'' is the process of determining which resources may be accessed by a particular user. It occurs after [[authentication|WebServer Authentication]] has determined the identity of the user. TiddlyWiki's WebServer implements a simple authorization scheme which permits independent control of who has administrator access to the server, and read and write access to a wiki.
 

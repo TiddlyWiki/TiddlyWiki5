@@ -1,0 +1,10 @@
+change-category: widget
+change-type: bugfix
+description: Fix LetWidget to always set all staged variables on first render
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9494
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9494
+
+This PR corrects a bug where the LetWidget did not set variables if their value was the empty output of a filtered transclusion.

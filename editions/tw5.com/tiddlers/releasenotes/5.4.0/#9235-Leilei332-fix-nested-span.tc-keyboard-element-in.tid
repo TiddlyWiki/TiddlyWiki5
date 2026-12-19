@@ -1,0 +1,10 @@
+change-category: internal
+change-type: enhancement
+description: Fix nested `span.tc-keyboard` element in core
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9235 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9325
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9235
+
+Removes nested `<span class="tc-keyboard">` element in core search field.

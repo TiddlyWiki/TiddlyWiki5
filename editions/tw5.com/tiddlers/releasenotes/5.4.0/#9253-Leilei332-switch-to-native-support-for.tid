@@ -1,0 +1,10 @@
+change-category: internal
+change-type: performance
+description: Switch to native support for converting utf-8 between base64
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9253
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9253
+
+Replace `base64-utf8` module with `TextEncoder` method to convert between utf-8 and Base64.

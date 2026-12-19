@@ -1,0 +1,14 @@
+caption: after
+created: 20140512103123179
+modified: 20150203183205000
+op-input: a [[selection of titles|Title Selection]]
+op-output: the title that immediately follows <<.place T>> in the input
+op-parameter: one of those titles
+op-parameter-name: T
+op-purpose: find which input title follows a specified one
+tags: [[Filter Operators]] [[Order Operators]]
+title: after Operator
+
+If <<.place T>> is not present in the input, or is the last title there, then the output is empty.
+
+<<.operator-examples "after">>

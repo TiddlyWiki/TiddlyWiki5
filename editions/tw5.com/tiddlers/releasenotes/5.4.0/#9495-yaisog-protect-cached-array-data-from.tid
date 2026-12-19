@@ -1,0 +1,10 @@
+change-category: internal
+change-type: bugfix
+description: Protect cached array data from external mutation
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9495
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9495
+
+Functions returning cached tiddler lists now return shallow copies to prevent external code from inadvertently mutating the cache

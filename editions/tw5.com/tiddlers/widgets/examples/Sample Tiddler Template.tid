@@ -1,7 +1,7 @@
 created: 20230518124140604
 description: This example tiddler is used to illustrate some of the new features in Parameterized Transclusions
 modified: 20230518125337219
-tags: [[ParametersWidget Examples]] Demonstrations
+tags: [[ParametersWidget Examples]] Demonstrations [[Widget Examples]]
 title: Sample Tiddler Template
 
 <$parameters name=Jeremy age="21">

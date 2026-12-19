@@ -1,0 +1,10 @@
+change-category: usability
+change-type: bugfix
+description: Fix typo in CSS custom properties
+github-contributors: BurningTreeC
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9958
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.1/#9958
+
+Fixes a typo in the CSS custom properties

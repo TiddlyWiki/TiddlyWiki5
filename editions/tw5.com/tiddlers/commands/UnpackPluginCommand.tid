@@ -1,8 +1,7 @@
+caption: unpackplugin
 created: 20141029114305697
 modified: 20141029114305697
 tags: Commands
 title: UnpackPluginCommand
-type: text/vnd.tiddlywiki
-caption: unpackplugin
 
 {{$:/language/Help/unpackplugin}}

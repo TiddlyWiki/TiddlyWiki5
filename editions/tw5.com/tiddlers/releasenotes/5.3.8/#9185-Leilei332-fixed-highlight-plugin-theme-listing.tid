@@ -1,0 +1,8 @@
+change-category: plugin
+change-type: bugfix
+description: Fixed [[Highlight Plugin]] theme listing
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9185
+release: 5.3.8
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.3.8/#9185

@@ -1,0 +1,8 @@
+change-category: internal
+change-type: deprecation
+description: Render s tag instead of strike
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9131
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9131

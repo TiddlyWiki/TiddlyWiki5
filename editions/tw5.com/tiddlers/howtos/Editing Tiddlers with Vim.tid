@@ -1,8 +1,7 @@
-modified: 20160111190002
 created: 20140406210404245
-tags: Learning
+modified: 20160111190002000
+tags: Howto
 title: Editing Tiddlers with Vim
-type: text/vnd.tiddlywiki
 
 Devin Weaver has written a [[Vim|http://www.vim.org/]] plugin at https://github.com/sukima/vim-tiddlywiki
 

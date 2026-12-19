@@ -2,7 +2,6 @@ created: 20201123172925848
 modified: 20240801020629394
 tags: [[Customise TiddlyWiki]]
 title: Alternative page layouts
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.1.23">> You can have multiple alternative page layouts and switch between them. To see a list of available layouts and switch between them, use the keyboard shortcut <kbd><<displayshortcuts ((layout-switcher))>></kbd>.
 

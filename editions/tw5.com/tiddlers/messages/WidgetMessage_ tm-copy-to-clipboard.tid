@@ -3,7 +3,6 @@ created: 20171215150056004
 modified: 20240523174013095
 tags: Messages
 title: WidgetMessage: tm-copy-to-clipboard
-type: text/vnd.tiddlywiki
 
 The "copy to clipboard" message attempts to copy the specified text to the clipboard. If it succeeds, the tiddler [[$:/language/Notifications/CopiedToClipboard/Succeeded]] is displayed as a notification. If the browser doesn't permit the operation, the tiddler [[$:/language/Notifications/CopiedToClipboard/Failed]] is displayed instead.
 

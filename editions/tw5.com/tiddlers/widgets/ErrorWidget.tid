@@ -3,7 +3,6 @@ created: 20220909111836951
 modified: 20230419103154328
 tags: Widgets
 title: ErrorWidget
-type: text/vnd.tiddlywiki
 
 <<.from-version "5.2.4">> The <<.wlink ErrorWidget>> widget is used by the core to display error messages such as the recursion errors reported by the <<.wlink TranscludeWidget>> widget.
 

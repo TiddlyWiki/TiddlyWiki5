@@ -1,0 +1,10 @@
+change-category: widget
+change-type: enhancement
+description: Audio parser widget intercept
+github-contributors: well-noted
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9024
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9024
+
+Allow the audio parser to be intercepted by a widget, enabling plugin authors to extend audio handling with custom attributes

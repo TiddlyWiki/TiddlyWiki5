@@ -1,0 +1,10 @@
+change-category: usability
+change-type: bugfix
+description: Auto-height editor textareas no longer show a spurious scrollbar
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9980
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9980
+
+Auto-height textareas add a pixel to the height they measure, so the editor no longer shows a vertical scrollbar at some combinations of line count and browser zoom (fixes [[Issue #9972|https://github.com/TiddlyWiki/TiddlyWiki5/issues/9972]])

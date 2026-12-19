@@ -1,0 +1,10 @@
+change-category: internal
+change-type: feature
+description: Add stylesheet wiki information
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9565
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9565
+
+Extend wiki information tool to display stylesheet information.

@@ -2,7 +2,6 @@ created: 20130825144900000
 modified: 20150221215022000
 tags: Concepts
 title: Current Tiddler
-type: text/vnd.tiddlywiki
 
 The <<.def "current tiddler">> provides the context in which several aspects of WikiText are interpreted.
 

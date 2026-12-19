@@ -1,8 +1,7 @@
 created: 20220427174702859
 modified: 20220611104737314
-tags: [[JSON in TiddlyWiki]] Learning
+tags: [[JSON in TiddlyWiki]] Howto
 title: Reading data from JSON tiddlers
-type: text/vnd.tiddlywiki
 
 See [[JSON in TiddlyWiki]] for an overview of using JSON in TiddlyWiki.
 

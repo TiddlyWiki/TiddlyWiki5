@@ -1,0 +1,9 @@
+created: 20261217213611426
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityPeople
+type: application/x-tiddler-dictionary
+
+# The list of people creates a card of a person
+filter: [match[TiddlyWiki People]]
+like: [[@Jermolene]]

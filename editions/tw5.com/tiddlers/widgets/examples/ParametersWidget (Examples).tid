@@ -1,6 +1,6 @@
 created: 20230518124403282
 modified: 20230518135109977
-tags: ParametersWidget
+tags: ParametersWidget [[Widget Examples]]
 title: ParametersWidget (Examples)
 
 ''Example i'': Shows transclusion of [[Sample Tiddler Template]]. The template tiddler has two parameters `name` and `age` and here their default values are used.

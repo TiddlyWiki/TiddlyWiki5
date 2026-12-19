@@ -1,0 +1,16 @@
+created: 20261217213611426
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityTeam
+type: application/x-tiddler-dictionary
+
+# A card of a team. Only the icon is kept, the other fields stay empty
+filter: [tag[Community/Team]]
+ask: Name of the team
+accept: [trim[]!is[blank]search-replace:i:regexp[\s+team$],[]addsuffix[ Team]]
+new-title: $(answer)$
+new-tags: Community/Team
+exists: [tag[Community/Team]] :filter[match:caseinsensitive<answer>]
+keep-fields: icon
+set-leader:
+set-team:

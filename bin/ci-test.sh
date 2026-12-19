@@ -10,6 +10,9 @@ node ./tiddlywiki.js \
 	--test \
 	|| exit 1
 
+# every tw5.com tiddler file must sit where FileSystemPaths puts it; change notes only need the right folder
+node ./tiddlywiki.js ./editions/tw5.com --checkfilesystempaths '[prefix[$:/changenotes/]]' || exit 1
+
 if [ ! -x node_modules/.bin/playwright ]; then
 	npm install --no-save playwright @playwright/test || exit 1
 fi

@@ -1,0 +1,14 @@
+created: 20261217194612389
+modified: 20261217205827000
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/ImpactNotes
+type: application/x-tiddler-dictionary
+
+# An impact note belongs to the change note of a pull request. If that is missing, it is created too
+filter: [prefix[$:/changenotes/]search:title[/impacts/]]
+ask: GitHub PR number or URL
+accept: [trim[]search-replace::regexp[^.*/pull/(\d+).*$],[$1]trim[#]regexp[^\d+$]]
+target: [tag[$:/tags/ChangeNote]!has[draft.of]] :filter[split[/]last[]removeprefix[#]match<answer>]
+missing-like: [tag[$:/tags/ChangeNote]!has[draft.of]sortan[release]last[]]
+new-title: $(target)$/impacts/
+set-changenote: $(target)$

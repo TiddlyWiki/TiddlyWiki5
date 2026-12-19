@@ -1,0 +1,8 @@
+change-category: usability
+change-type: enhancement
+description: Improve switcher (UI) accessibility
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9347
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9347

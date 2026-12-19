@@ -2,7 +2,6 @@ created: 20170328211011767
 modified: 20260825210000000
 tags: [[list-links-draggable Macro]] [[Macro Examples]]
 title: list-links-draggable Macro (Examples)
-type: text/vnd.tiddlywiki
 
 Drag an item in either list to reorder it. The two calls differ only by the `class` parameter.
 

@@ -1,0 +1,10 @@
+change-category: internal
+change-type: bugfix
+description: Fix markup not included in external core edition
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9218 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9439
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9439
+
+Fix the problem that tiddlywiki's raw markup shadow tiddlers in `$:/core` is not included in HTML.

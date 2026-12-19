@@ -1,0 +1,8 @@
+( '"""' [:{/'anything but """'/}] '"""'
+| '"'   [:{/'anything but "'/}]   '"'
+| "'"   [:{/"anything but '"/}]   "'"
+| "[["  [:{/"anything but ]"/}]   "]]"
+| "`"   [:{/"anything but `"/}]   "`"
+| "```"   [:{/"anything but ```"/}]   "```"
+| {/"""anything but ' " or whitespace"""/}
+)

@@ -3,7 +3,6 @@ created: 20131219163923630
 modified: 20180626150505679
 tags: Commands $:/deprecated
 title: ServerCommand
-type: text/vnd.tiddlywiki
 
 <<.deprecated-since "5.1.18" "ListenCommand">>.
 

@@ -1,0 +1,10 @@
+change-category: internal
+change-type: performance
+description: Remove redundant code in format/json.js
+github-contributors: cdruan
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9358
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9358
+
+Remove redundant code in `core/modules/filters/format/json.js`.

@@ -1,7 +1,7 @@
-title: DeleteTiddlersCommand
-tags: Commands
+caption: deletetiddlers
 created: 20190530155418184
 modified: 20190530155418184
-caption: deletetiddlers
+tags: Commands
+title: DeleteTiddlersCommand
 
 {{$:/language/Help/deletetiddlers}}

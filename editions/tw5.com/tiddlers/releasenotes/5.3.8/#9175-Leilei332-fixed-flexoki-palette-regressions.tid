@@ -1,0 +1,8 @@
+change-category: plugin
+change-type: bugfix
+description: Fixed Flexoki palette regressions
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9175
+release: 5.3.8
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.3.8/#9175

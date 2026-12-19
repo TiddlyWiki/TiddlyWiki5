@@ -2,7 +2,6 @@ created: 20240309135835396
 modified: 20240309142156125
 tags: Concepts
 title: Bags and Recipes
-type: text/vnd.tiddlywiki
 
 The bags and recipes model is a reference architecture for how tiddlers can be shared between multiple wikis. It was first introduced by TiddlyWeb in 2008.
 

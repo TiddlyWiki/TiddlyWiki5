@@ -1,0 +1,10 @@
+change-category: usability
+change-type: enhancement
+description: Update default sidebar layout
+github-contributors: Jermolene
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9107 https://github.com/TiddlyWiki/TiddlyWiki5/issues/9757
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9107
+
+Changed default sidebar layout from ''fixed-fluid'' to ''fluid-fixed''

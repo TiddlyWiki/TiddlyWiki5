@@ -1,7 +1,7 @@
 created: 20150110182900000
 modified: 20150117152555000
-title: Technical Prose Style
 tags: [[Improving TiddlyWiki Documentation]]
+title: Technical Prose Style
 
 When writing an [[instruction tiddler|Instruction Tiddlers]], start by planning a route through the information you wish to present. This should be a simple, logical, direct progression of thoughts, with no backtracking or forward references. Use this approach even within individual sentences: always proceed from cause to effect, from the old or known to the new or unknown.
 

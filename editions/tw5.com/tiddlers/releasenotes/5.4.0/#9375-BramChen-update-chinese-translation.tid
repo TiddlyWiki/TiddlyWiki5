@@ -1,0 +1,11 @@
+change-category: translation
+change-type: enhancement
+description: Update Chinese translation
+github-contributors: BramChen
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9375 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9576 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9804
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9375
+
+* change camel-case hint text for chinese translations
+* add alerts ARIA message

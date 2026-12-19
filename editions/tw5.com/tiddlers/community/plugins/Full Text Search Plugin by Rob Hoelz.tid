@@ -2,7 +2,6 @@ created: 20171109171703588
 modified: 20210106151027452
 tags: [[Community Plugins]] plugins
 title: Full Text Search Plugin by Rob Hoelz
-type: text/vnd.tiddlywiki
 url: https://hoelz.ro/files/fts.html
 
 A plugin to integrate the popular [[lunr.js|https://lunrjs.com/]] search engine, giving TiddlyWiki much more sophisticated search capabilities:

@@ -1,0 +1,10 @@
+change-category: internal
+change-type: enhancement
+description: Refactor code for EditTemplate fields
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9582
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9582
+
+Refactored the EditTemplate fields.tid template to improve code maintainability and readability

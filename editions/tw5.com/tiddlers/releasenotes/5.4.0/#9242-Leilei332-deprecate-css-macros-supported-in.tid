@@ -1,0 +1,10 @@
+change-category: developer
+change-type: deprecation
+description: Deprecate CSS macros supported in 2017 baseline
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9242
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9242
+
+Mark CSS macros supported in 2017 baseline as deprecated. They are moved to [[$:/core/macros/deprecated]] now.

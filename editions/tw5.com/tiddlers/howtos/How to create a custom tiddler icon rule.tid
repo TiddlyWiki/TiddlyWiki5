@@ -1,8 +1,7 @@
 created: 20211204161649863
 modified: 20211206165129215
-tags: Learning Cascades [[Tiddler Icon Cascade]] [[Customise TiddlyWiki]]
+tags: Cascades [[Tiddler Icon Cascade]] [[Customise TiddlyWiki]] Howto
 title: How to create a custom tiddler icon rule
-type: text/vnd.tiddlywiki
 
 Here we show how to add a rule to the [[Tiddler Icon Cascade]] that causes tiddlers with the tag <<tag "TableOfContents">> to be given the "globe" icon <<.icon $:/core/images/globe>> and tiddlers with the tag <<tag "Working with TiddlyWiki">> to be given the "help" icon <<.icon $:/core/images/help>>.
 

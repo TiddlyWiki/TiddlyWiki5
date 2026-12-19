@@ -2,7 +2,6 @@ created: 20140206211715540
 modified: 20160610081543108
 tags: Features
 title: AutoSave
-type: text/vnd.tiddlywiki
 
 If there is a SavingMechanism available that supports it, TiddlyWiki will automatically trigger a save of the current document on clicking <<.icon $:/core/images/done-button>> ''ok'' or <<.icon $:/core/images/delete-button>> ''delete'' when editing a tiddler.
 

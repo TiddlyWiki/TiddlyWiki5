@@ -1,8 +1,7 @@
 created: 20180927081216605
 modified: 20180927084436111
-tags: [[Customise TiddlyWiki]]
+tags: [[Customise TiddlyWiki]] Howto
 title: Creating a splash screen
-type: text/vnd.tiddlywiki
 
 By default, TiddlyWiki displays a blank screen while it is loading. You can add a special "splash screen" that is displayed while the wiki loads.
 

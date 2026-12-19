@@ -1,0 +1,12 @@
+change-category: hackability
+change-type: bugfix
+created: 20261012000000000
+description: Accept MIME type names in fenced code blocks
+github-contributors: joshuafontany
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10052
+modified: 20261012000000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10052
+
+Fenced code blocks now accept language names containing `/`, `.`, or `+`, including the MIME types mapped by the Highlight plugin.

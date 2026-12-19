@@ -1,8 +1,7 @@
 created: 20240609152203076
 modified: 20240901142049810
-tags: 
+tags: Messages
 title: WidgetMessage: tm-http-request Examples
-type: text/vnd.tiddlywiki
 
 <$let store-fetched-output="""\procedure store-fetched-output()
 <$action-setfield $tiddler=Output status=<<status>> error=<<error>> data=<<data>> headers=<<headers>>/>

@@ -1,2 +1,2 @@
-title: $:/config/Server/ExternalFilters/[all[tiddlers]!is[system]sort[title]]
+title: $:/config/Server/ExternalFilters/[all[tiddlers]sort[title]]
 text: yes

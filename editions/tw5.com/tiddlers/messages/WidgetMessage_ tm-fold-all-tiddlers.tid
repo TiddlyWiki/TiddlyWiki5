@@ -3,7 +3,6 @@ created: 20160424230908388
 modified: 20191028113838596
 tags: Messages
 title: WidgetMessage: tm-fold-all-tiddlers
-type: text/vnd.tiddlywiki
 
 The `tm-fold-all-tiddlers` message folds all tiddlers in the current story list.
 

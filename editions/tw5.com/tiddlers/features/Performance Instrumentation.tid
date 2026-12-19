@@ -2,7 +2,6 @@ created: 20190316163428191
 modified: 20190510133455372
 tags: Features
 title: Performance Instrumentation
-type: text/vnd.tiddlywiki
 
 The core has built-in performance instrumentation for the refresh cycle. See “Performance Instrumentation” on the “Settings” tab of control panel. The wiki will need to be reloaded before it takes effect.
 

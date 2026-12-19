@@ -1,0 +1,10 @@
+background: linear-gradient(90deg,#fff1fe, #ffffff)
+button-color: #bf5fb6
+button-text: Find out more
+caption: Xememex
+icon: $:/core/images/star-filled
+link: Xememex
+tags: [[Getting Started]]
+title: Quick Start: Xememex
+
+For companies and teams, a multiuser ~TiddlyWiki from Intertwingled Innovations

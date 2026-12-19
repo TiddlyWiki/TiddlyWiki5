@@ -2,7 +2,6 @@ created: 20131129094452285
 modified: 20140912141658212
 tags: [[TiddlyWiki on Node.js]]
 title: Building TiddlyWikiClassic
-type: text/vnd.tiddlywiki
 
 TiddlyWiki5 can be used to build older 2.x.x versions of TiddlyWikiClassic from their constituent components. Doing so involves these features:
 

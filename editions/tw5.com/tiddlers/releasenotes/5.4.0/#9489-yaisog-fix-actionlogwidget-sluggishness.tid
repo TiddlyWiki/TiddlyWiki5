@@ -1,0 +1,10 @@
+change-category: widget
+change-type: bugfix
+description: Fix ActionLogWidget sluggishness
+github-contributors: yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9489
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9489
+
+PR #8972 introduced a change in the ActionLogWidget that could lead to a significant slowdown, which has been fixed.

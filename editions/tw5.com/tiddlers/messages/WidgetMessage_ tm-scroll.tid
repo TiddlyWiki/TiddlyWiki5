@@ -3,7 +3,6 @@ created: 20160425000906330
 modified: 20201014152456174
 tags: Messages
 title: WidgetMessage: tm-scroll
-type: text/vnd.tiddlywiki
 
 The `tm-scroll` message causes the surrounding scrollable container to scroll to the specified DOM node into view. The `tm-scroll` is handled in various places in the core itself, but can also be handled by a [[ScrollableWidget]].
 

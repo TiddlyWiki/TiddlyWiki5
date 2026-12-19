@@ -1,8 +1,7 @@
 created: 20130828190200000
 modified: 20241008031135403
-tags: [[TiddlyWiki on Node.js]]
+tags: [[TiddlyWiki on Node.js]] Howto
 title: Generating Static Sites with TiddlyWiki
-type: text/vnd.tiddlywiki
 
 TiddlyWiki5 can be used to generate static HTML representations of a TiddlyWiki that doesn't need JavaScript.
 This process requires that TiddlyWiki be installed on Node.js on your local system. See [[Installing TiddlyWiki on Node.js]] for 

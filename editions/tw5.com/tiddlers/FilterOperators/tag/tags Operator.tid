@@ -1,0 +1,13 @@
+caption: tags
+created: 20140410103123179
+modified: 20150203191657000
+op-input: a [[selection of titles|Title Selection]]
+op-output: all the tags carried by the input tiddlers
+op-parameter: none
+op-purpose: select all tags of the input tiddlers
+tags: [[Filter Operators]] [[Tag Operators]]
+title: tags Operator
+
+Each input title is processed in turn. The corresponding tiddler's tags are retrieved (in order of appearance in the <<.field tags>> field) and then [[dominantly appended|Dominant Append]] to the operator's output.
+
+<<.operator-examples "tags">>

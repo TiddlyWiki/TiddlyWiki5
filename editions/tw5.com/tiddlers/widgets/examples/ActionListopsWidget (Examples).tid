@@ -2,10 +2,8 @@ created: 20230301174431218
 list: efg hlm pqr
 modified: 20230805103601224
 myfield: 
-revision: 0
-tags: ActionListopsWidget
+tags: ActionListopsWidget [[Widget Examples]]
 title: ActionListopsWidget (Examples)
-type: text/vnd.tiddlywiki
 
 In this example we shall populate and then clear a list in an ordinary field (myfield) of this tiddler (the default).
 

@@ -1,8 +1,7 @@
 created: 20140122085818089
 modified: 20150608032039504
-tags: Learning
+tags: Howto
 title: Sharing a TiddlyWiki on Dropbox
-type: text/vnd.tiddlywiki
 
 You can work on a TiddlyWiki file in Dropbox and publish a URL that anyone can use to see a read-only view of the file.
 

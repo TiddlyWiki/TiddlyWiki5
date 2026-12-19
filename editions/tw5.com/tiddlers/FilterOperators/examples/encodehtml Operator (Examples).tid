@@ -1,0 +1,7 @@
+created: 20161017154758523
+modified: 20161017155350391
+tags: [[Operator Examples]] [[encodehtml Operator]]
+title: encodehtml Operator (Examples)
+
+<<.operator-example 1 "[[Title with <angle brackets>]] +[encodehtml[]]">>
+<<.operator-example 2 "[[Title with an & ampersand]] +[encodehtml[]]">>

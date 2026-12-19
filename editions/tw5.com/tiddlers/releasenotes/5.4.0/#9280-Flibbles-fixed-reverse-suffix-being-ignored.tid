@@ -1,0 +1,10 @@
+change-category: filters
+change-type: bugfix
+description: Fixed :reverse suffix being ignored by version sort filter
+github-contributors: Flibbles
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9280
+release: 5.4.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.0/#9280
+
+When using the version suffix with the sort filter, the reverse flag had no effect. Fixed.

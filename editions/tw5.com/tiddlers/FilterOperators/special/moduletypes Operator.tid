@@ -1,0 +1,11 @@
+caption: moduletypes
+created: 20140410103123179
+modified: 20150203185903000
+op-input: ignored
+op-output: the name of each known ~TiddlyWiki [[module type|ModuleType]], in alphabetical order
+op-parameter: none
+op-purpose: select the names of all ~TiddlyWiki module types
+tags: [[Filter Operators]] [[Special Operators]] [[Selection Constructors]]
+title: moduletypes Operator
+
+<<.operator-examples "moduletypes">>

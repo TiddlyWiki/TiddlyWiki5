@@ -2,7 +2,6 @@ created: 20180113144350185
 modified: 20180113153832195
 tags: Concepts
 title: SystemTiddlers
-type: text/vnd.tiddlywiki
 
 Tiddlers are classified as system tiddlers if their title starts with the special string `$:/`. The only difference from ordinary tiddlers is that they are hidden from most searches and lists in the sidebar. (In particular, system tiddlers are shown in the "More/System" list).
 

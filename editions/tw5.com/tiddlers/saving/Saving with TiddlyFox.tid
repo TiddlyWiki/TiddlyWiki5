@@ -8,6 +8,5 @@ method: save
 modified: 20230806001436106
 tags: Saving Firefox
 title: Saving with TiddlyFox
-type: text/vnd.tiddlywiki
 
 <<.deprecated-since "FireFox 57" "Saving with FireFox">>

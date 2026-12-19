@@ -3,7 +3,6 @@ created: 20140811112133701
 modified: 20261117120000000
 tags: Messages
 title: WidgetMessage: tm-modal
-type: text/vnd.tiddlywiki
 
 |!Name |!Description |
 |param |Title of the tiddler to be displayed |

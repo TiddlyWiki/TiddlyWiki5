@@ -1,8 +1,7 @@
 created: 20150417155912612
 modified: 20230803044412567
-tags: [[Customise TiddlyWiki]]
+tags: [[Customise TiddlyWiki]] Howto
 title: Setting a page background image
-type: text/vnd.tiddlywiki
 
 # Import your image as a tiddler (see [[Images in WikiText]])
 #* You can also use an [[external image|ExternalImages]]

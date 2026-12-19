@@ -1,0 +1,7 @@
+{
+	"title": "$:/plugins/tiddlywiki/filesystempaths",
+	"name": "FileSystemPaths",
+	"description": "Compute tiddler file paths in the browser and check them under Node.js",
+	"list": "readme",
+	"stability": "STABILITY_1_EXPERIMENTAL"
+}

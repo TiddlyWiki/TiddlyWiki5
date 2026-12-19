@@ -1,8 +1,7 @@
 created: 20140516150234142
 modified: 20140516150234142
-tags: [[Release 5.0.11-beta]]
+tags: [[Release 5.0.11-beta]] BetaReleaseNotes
 title: Notes for upgrading to 5.0.11-beta
-type: text/vnd.tiddlywiki
 
 Version 5.0.11-beta includes some changes that can break content from earlier releases of ~TiddlyWiki 5.
 

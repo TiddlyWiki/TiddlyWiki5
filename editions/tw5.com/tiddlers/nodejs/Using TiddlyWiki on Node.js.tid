@@ -2,7 +2,6 @@ created: 20131219100520659
 modified: 20241025051303991
 tags: [[TiddlyWiki on Node.js]]
 title: Using TiddlyWiki on Node.js
-type: text/vnd.tiddlywiki
 
 ~TiddlyWiki5 includes a set of commands for use on the command line to perform an extensive set of operations based on TiddlyWikiFolders, TiddlerFiles.
 

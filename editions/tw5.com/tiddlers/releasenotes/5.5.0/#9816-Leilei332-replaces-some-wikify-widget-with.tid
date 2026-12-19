@@ -1,0 +1,10 @@
+change-category: internal
+change-type: enhancement
+description: Replaces some wikify widget with call dynamic syntax
+github-contributors: Leilei332
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9816
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9816
+
+Replaces unnecessary wikify widget usage with call dynamic attribute syntax.

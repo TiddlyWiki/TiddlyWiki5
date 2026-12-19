@@ -1,0 +1,9 @@
+created: 20261217194612389
+modified: 20261217200222668
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/SystemTags
+type: application/x-tiddler-dictionary
+
+# Descriptions of system tags start with the tag name
+filter: [prefix[SystemTag: ]]
+new-title: SystemTag: $:/tags/

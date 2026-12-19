@@ -1,0 +1,9 @@
+created: 20261217194612389
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityProject
+type: application/x-tiddler-dictionary
+
+# Pages in the community/project folder of the repository
+filter: [match[TiddlyWiki Project]]
+new-tags: [[TiddlyWiki Project]]

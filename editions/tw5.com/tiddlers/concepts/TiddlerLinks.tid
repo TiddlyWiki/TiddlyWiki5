@@ -2,7 +2,6 @@ created: 20130825202900000
 modified: 20141231093344090
 tags: Concepts
 title: TiddlerLinks
-type: text/vnd.tiddlywiki
 
 Links are regions of a tiddler that can be clicked to cause navigation to a different tiddler. The navigation behaviour is determined by the current StoryView; the classic TiddlyWiki view displays the story as a linear sequence of tiddlers.
 

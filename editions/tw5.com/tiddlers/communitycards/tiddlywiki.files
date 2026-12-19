@@ -4,6 +4,7 @@
 			"path": "../../../../community",
 			"isTiddlerFile": true,
 			"isEditableFile": true,
+			"pinFilepath": true,
 			"filesRegExp": "^(?!readme\\.md$)(?!\\.DS_Store$).+",
 			"searchSubdirectories": true
 		}

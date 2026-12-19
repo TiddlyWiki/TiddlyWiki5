@@ -1,0 +1,34 @@
+title: $:/plugins/tiddlywiki/filesystempaths/ui/file-info
+
+\whitespace trim
+\function fsp.how()
+[<_rule>match[pinned]then[Pinned folder, see its tiddlywiki.files]]
+~[<_rule>match[collection]then[Folder of the pinned tiddlers sharing its tag]]
+~[<_rule>match[default]then[No rule, the title is the file name]]
+\end
+
+<$let
+	_path={{{ [<currentTiddler>tiddlerfilepath{$:/config/FileSystemPaths/Base}] }}}
+	_rule={{{ [<currentTiddler>tiddlerfilepath:rule[]] }}}
+	_line={{{ [<_rule>regexp[^\d+: ]split[: ]first[]] }}}
+>
+
+	<table class="tc-filesystempaths-file-info">
+		<tbody>
+			<tr>
+				<th>File</th>
+				<td><code><$text text=<<_path>>/></code></td>
+			</tr>
+			<tr>
+				<th>Placed by</th>
+				<td><%if [<_line>!is[blank]] %><$link to="$:/config/FileSystemPaths"><$text text={{{ [<_line>addprefix[Line ]addsuffix[ of $:/config/FileSystemPaths]] }}}/></$link><%else%><$text text=<<fsp.how>>/><%endif%></td>
+			</tr>
+			<%if [<_line>!is[blank]] %>
+				<tr>
+					<th>Rule</th>
+					<td><code><$text text={{{ [<_rule>split[: ]rest[]join[: ]] }}}/></code></td>
+				</tr>
+			<%endif%>
+		</tbody>
+	</table>
+</$let>

@@ -2,7 +2,6 @@ created: 20191012080221911
 modified: 20230803052515281
 tags: Mechanisms
 title: WikificationMechanism
-type: text/vnd.tiddlywiki
 
 "Wikification" is a general term for the dynamic process of converting tiddlers containing WikiText into the HTML DOM representation needed by the browser, and updating that representation if the underlying tiddlers change.
 

@@ -2,7 +2,6 @@ created: 20170328161210552
 modified: 20170406085836682
 tags: [[Importing Tiddlers]] [[Drag and Drop]] Mechanisms
 title: DragAndDropMechanism
-type: text/vnd.tiddlywiki
 
 This tiddler discusses the internal mechanisms that are used to implement drag and drop features in ~TiddlyWiki. See [[Drag and Drop]] for a general description of the features.
 

@@ -3,7 +3,6 @@ created: 20160424232749223
 modified: 20191028113537119
 tags: Messages
 title: WidgetMessage: tm-fold-tiddler
-type: text/vnd.tiddlywiki
 
 The `tm-fold-tiddler` message toggles the value of a state tiddler. It does so by setting the text of a state tiddler to either "<<.value "show">>" or "<<.value "hide">>", according to the fold state.
 

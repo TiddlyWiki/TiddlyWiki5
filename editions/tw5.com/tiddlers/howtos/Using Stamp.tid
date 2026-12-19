@@ -1,8 +1,7 @@
 created: 20160618090057124
 modified: 20230101114932775
-tags: [[Editor toolbar]]
+tags: [[Editor toolbar]] Howto
 title: Using Stamp
-type: text/vnd.tiddlywiki
 
 Snippets are pre-configured snippets of text which can be inserted into the editor by clicking the ''stamp'' (<<.icon $:/core/images/stamp>>) button on the [[toolbar|Editor toolbar]] and then on the required item.
 

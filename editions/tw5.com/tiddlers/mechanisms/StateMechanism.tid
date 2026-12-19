@@ -2,7 +2,6 @@ created: 20131228164411884
 modified: 20211127033939415
 tags: Mechanisms
 title: StateMechanism
-type: text/vnd.tiddlywiki
 
 The StateMechanism in TiddlyWiki is at the heart of how complex user interfaces can be built from WikiText.
 

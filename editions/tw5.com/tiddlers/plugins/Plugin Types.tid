@@ -2,7 +2,6 @@ created: 20190928081810311
 modified: 20211114222640985
 tags: PluginMechanism
 title: Plugin Types
-type: text/vnd.tiddlywiki
 
 Plugins have a `plugin-type` field that determines how it is treated. The following values are defined by the core:
 

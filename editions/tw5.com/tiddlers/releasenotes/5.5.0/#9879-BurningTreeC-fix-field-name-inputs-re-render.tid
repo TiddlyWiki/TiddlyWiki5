@@ -1,0 +1,10 @@
+change-category: usability
+change-type: bugfix
+description: Fix field-name inputs re-render
+github-contributors: BurningTreeC
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9879
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9879
+
+Fixes the field-name input re-rendering and therefor loosing focus when inserting a field-name that already exists

@@ -1,0 +1,11 @@
+created: 20261217194612389
+modified: 20261217213611426
+tags: $:/tags/FileSystemPaths/LikeThis
+title: $:/config/FileSystemPaths/LikeThis/CommunityTeams
+type: application/x-tiddler-dictionary
+
+# The list of teams creates a team like the chosen one
+filter: [match[Community/Team]]
+choose: Template
+choices: [tag[Community/Team]]
+like: [<choice>]

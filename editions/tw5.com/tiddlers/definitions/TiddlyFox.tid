@@ -2,7 +2,6 @@ created: 20130825161100000
 modified: 20241006202631647
 tags: Definitions
 title: TiddlyFox
-type: text/vnd.tiddlywiki
 
 TiddlyFox was an extension for older versions of Firefox that allowed standalone TiddlyWiki files to save their changes directly to the file system.
 

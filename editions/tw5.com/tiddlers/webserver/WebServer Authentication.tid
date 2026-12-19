@@ -2,7 +2,6 @@ created: 20180630193939007
 modified: 20180701184519624
 tags: WebServer
 title: WebServer Authentication
-type: text/vnd.tiddlywiki
 
 ''Authentication'' is the process of identifying the current user. TiddlyWiki supports three types of authentication:
 

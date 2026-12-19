@@ -2,7 +2,6 @@ created: 20230627093650105
 modified: 20230627094356394
 tags: Features
 title: Deserializers
-type: text/vnd.tiddlywiki
 
 Deserializer [[modules|Modules]] parse text in various formats into their JSON representation as tiddlers. The deserializer modules available in a wiki can be seen using the  [[deserializers operator|deserializers Operator]] and can be used with the [[deserialize Operator]].
 

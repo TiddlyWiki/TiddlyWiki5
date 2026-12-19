@@ -1,0 +1,10 @@
+change-category: usability
+change-type: bugfix
+description: Make tags in Edit Mode animate instantly when removing
+github-contributors: BurningTreeC
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9889
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.4.1/#9889
+
+Fixes an issue where tags of Tiddlers in Edit Mode don't animate instantly when they get removed

@@ -2,7 +2,6 @@ created: 20140213171818824
 modified: 20150207131000000
 tags: Mechanisms
 title: HistoryMechanism
-type: text/vnd.tiddlywiki
 
 The system tiddler [[$:/HistoryList]] keeps track of a list of tiddlers comprising the navigation history. Each time you click on a link to a tiddler, the title of the target tiddler is added to the top of the stack.
 

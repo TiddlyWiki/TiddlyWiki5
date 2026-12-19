@@ -2,7 +2,6 @@ created: 20150403110817298
 modified: 20210106151027409
 tags: [[Community Plugins]]
 title: Ace Editor Plugin by Joerg Plewe
-type: text/vnd.tiddlywiki
 url: http://innoq.tiddlyspot.com
 
 A plugin to integrate the [[Ace editor|https://github.com/ajaxorg/ace]] into TiddlyWiki.

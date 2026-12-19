@@ -1,0 +1,18 @@
+created: 20240313115309914
+list-after: $:/core/ui/EditTemplate/title
+modified: 20261211041126000
+tags: $:/tags/EditTemplate
+title: $:/ContributionBanner
+
+\procedure base-github() https://github.com/TiddlyWiki/TiddlyWiki5/edit/tiddlywiki-com/
+
+<$set name="draft-of" value={{{ [<currentTiddler>get[draft.of]] }}}>
+<$list filter="[<draft-of>is[tiddler]tiddlerfilepath{$:/config/FileSystemPaths/Base}split[/]encodeuricomponent[]join[/]]" variable="target" >
+<div class="tc-improvement-banner">
+{{$:/core/images/star-filled}} Can you help us improve this documentation? [[Find out how|Improving TiddlyWiki Documentation]] to
+<a href={{{ [<draft-of>encodeuricomponent[]addprefix[https://edit.tiddlywiki.com/#]] }}} class="tc-tiddlylink-external" target="_blank" rel="noopener noreferrer">edit this tiddler in Docs PR Maker</a>
+or
+<a href={{{ [<target>addprefix<base-github>] }}} class="tc-tiddlylink-external" target="_blank" rel="noopener noreferrer">edit it directly on ~GitHub</a>
+</div>
+</$list>
+</$set>
