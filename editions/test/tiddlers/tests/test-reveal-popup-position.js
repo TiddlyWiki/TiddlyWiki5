@@ -23,6 +23,7 @@ describe("Reveal popup positioning tests", function() {
 		parent.offsetWidth = parent.clientWidth;
 		parent.offsetHeight = parent.clientHeight;
 		return {
+			classList: {add: function() {}},
 			style: {setProperty: function(name,value) {this[name] = value;}},
 			ownerDocument: {
 				documentElement: {clientWidth: parent.clientWidth,clientHeight: parent.clientHeight},
@@ -158,6 +159,20 @@ describe("Reveal popup positioning tests", function() {
 			RevealWidget.prototype.positionPopup.call(state,node);
 			expect([node.style.left,node.style.top]).toEqual([x+"px",y+"px"]);
 		});
+	});
+
+	it("converts absolute coordinates through nested offset parents without moving the stored anchor",function() {
+		const node = createDomNode(120,80), parent = node.offsetParent;
+		parent.offsetLeft = 40;
+		parent.offsetTop = 10;
+		parent.offsetParent = {offsetLeft: 35,offsetTop: 20};
+		const anchor = $tw.utils.offsetPopup({left: 200,top: 100,width: 20,height: 20,absolute: true},node,1);
+		expect([anchor.left,anchor.top]).toEqual([275,130]);
+		for(const clamp of["none","auto"]) {
+			createRevealWidgetState(anchor,"below",clamp).positionPopup(node);
+			expect([node.style.left,node.style.top]).toEqual(["200px","120px"]);
+			expect([anchor.left,anchor.top]).toEqual([275,130]);
+		}
 	});
 
 	// clamp="none": raw coordinates placed without adjustment.

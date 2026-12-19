@@ -81,6 +81,63 @@ test("auto-clamped popups stay usable in a clipped editor",async ({page}) => {
 	await expect(menu).toBeHidden();
 });
 
+test("changing clamp repositions an open popup and stops the old watcher",async ({page}) => {
+	const positions = await page.evaluate(() => {
+		$tw.wiki.addTiddlers([{title: "Mode",text: "none"},{title: "Anchor",text: "(400,100,20,20)"}]);
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki","<$reveal type=\"popup\" stateTitle=\"Anchor\" clamp={{Mode}} style=\"width:100px\">Menu</$reveal>"),
+			widget = $tw.wiki.makeWidget(parser,{document});
+		widget.render(document.body,null);
+		const popup = () => document.querySelector(".tc-popup");
+		const results = [popup().style.left];
+		let auto;
+		for(const mode of["auto","none"]) {
+			$tw.wiki.setText("Mode","text",null,mode);
+			widget.refresh({Mode: {modified: true}});
+			results.push(popup().style.left);
+			if(mode === "auto") {
+				auto = popup();
+			}
+		}
+		auto.style.left = "37px";
+		window.dispatchEvent(new Event("resize"));
+		results.push(auto.style.left);
+		return results;
+	});
+	expect(positions[0]).toBe("400px");
+	expect(parseFloat(positions[1])).toBeLessThanOrEqual(320);
+	expect(positions[2]).toBe("400px");
+	expect(positions[3]).toBe("37px");
+});
+
+test("plugin attribute changes reposition an open popup without replacing its contents",async ({page}) => {
+	const events = await page.evaluate(() => {
+		const calls = [];
+		$tw.modules.define("$:/test/gap.js","popup-positioner",{
+			"test-panel"(widget,node) {
+				node.style.left = widget.getAttribute("gap") + "px";
+				return () => calls.push("stop panel");
+			},
+			"test-gap": {
+				after(result,state,options) {result.left = Number(options.widget.getAttribute("gap"));},
+				watch() {return () => calls.push("stop modifier");}
+			}
+		});
+		$tw.wiki.addTiddlers([{title: "Gap",text: "10"},{title: "Anchor",text: "(80,100,20,20)"}]);
+		const parser = $tw.wiki.parseText("text/vnd.tiddlywiki",`<$reveal type="popup" stateTitle="Anchor" clamp="test-panel" gap={{Gap}}>Panel</$reveal>
+<$reveal type="popup" stateTitle="Anchor" clamp="auto" popupModifiers="test-gap" gap={{Gap}}>Menu</$reveal>`),
+			widget = $tw.wiki.makeWidget(parser,{document});
+		widget.render(document.body,null);
+		const nodes = Array.from(document.querySelectorAll(".tc-popup"));
+		calls.push(...nodes.map((node) => node.style.left));
+		$tw.wiki.setText("Gap","text",null,"30");
+		widget.refresh({Gap: {modified: true}});
+		calls.push(...nodes.map((node) => node.isConnected && node.style.left));
+		widget.destroy();
+		return calls;
+	});
+	expect(events).toEqual(["10px","10px","stop panel","stop modifier","30px","30px","stop panel","stop modifier"]);
+});
+
 test("modifiers share auto placement, compose in order and dispose on close",async ({page}) => {
 	const result = await page.evaluate(() => {
 		const title = "$:/state/modifiers", events = [];

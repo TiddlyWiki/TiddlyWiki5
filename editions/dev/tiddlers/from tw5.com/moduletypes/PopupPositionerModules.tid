@@ -84,7 +84,7 @@ Use the export name to open a panel near the bottom left of the window:
 
 ! Lifecycle
 
-The function receives the reveal widget and its visible DOM element. `widget.popup` contains `left`, `top`, `width`, `height` and `absolute` in the [[popup coordinate system|https://tiddlywiki.com/#Coordinate%20Systems]]. These are coordinates, not a live reference to the button. A plugin can use `widget.getAttribute()` to read options such as an anchor element ID.
+The function receives the reveal widget and its visible DOM element. `widget.popup` contains `left`, `top`, `width`, `height` and `absolute` in the [[popup coordinate system|https://tiddlywiki.com/#Coordinate%20Systems]]. These are coordinates, not a live reference to the button. A plugin can use `widget.getAttribute()` to read options such as an anchor element ID. When a custom attribute changes, the widget runs cleanup and restarts positioning without replacing the popup contents. This also applies to modifiers.
 
 * Set the position and arrange any further updates. The built-in `auto` observers do not run for a custom positioner.
 * Return a cleanup function synchronously if the positioner installs listeners, observers or asynchronous work. Remove listeners and invalidate pending results in that function. Do not return a promise.
