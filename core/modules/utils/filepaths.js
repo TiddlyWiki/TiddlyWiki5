@@ -10,10 +10,22 @@ Tiddler file naming that needs no file system, shared by the Node.js saver and t
 "use strict";
 
 /*
+Make a widget with the global macros available to it
+*/
+exports.makeGlobalsImportWidget= function(wiki) {
+	let widget = wiki.makeWidget({tree: [
+		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+	]});
+	widget.render($tw.fakeDocument.createElement("div"),null);
+	return widget.children[0].children[0];
+};
+
+/*
 Get the file type, meta file flag and extension a tiddler is saved with
 Options include:
 	extFilters: optional array of filters to be used to generate the extension
 	wiki: optional wiki for evaluating the extFilters
+	widget: optional parent widget for evaluating the extFilters (defaults to a widget with the global macros imported)
 Returns {type, hasMetaFile, extension} plus encoding when an extension filter picks a non-tiddler type
 */
 exports.getTiddlerFileType = function(tiddler,options) {
@@ -46,7 +58,8 @@ exports.getTiddlerFileType = function(tiddler,options) {
 			// Check for extension overrides
 			metaExt = $tw.utils.generateTiddlerExtension(tiddler.fields.title,{
 				extFilters: options.extFilters,
-				wiki: options.wiki
+				wiki: options.wiki,
+				widget: options.widget
 			});
 			if(metaExt) {
 				if(metaExt === ".tid") {
@@ -77,20 +90,14 @@ Generate the file extension for saving a tiddler
 Options include:
 	extFilters: optional array of filters to be used to generate the extention
 	wiki: optional wiki for evaluating the extFilters
+	widget: optional parent widget for evaluating the extFilters (defaults to a widget with the global macros imported)
 */
 exports.generateTiddlerExtension = function(title,options) {
 	var extension;
 	// Check if any of the extFilters applies
 	if(options.extFilters && options.wiki) {
-		$tw.utils.each(options.extFilters,function(filter) {
-			if(!extension) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					extension = result[0];
-				}
-			}
-		});
+		// Evaluate as a cascade so that currentTiddler and the global macros are available
+		extension = options.wiki.filterCascade([title],options.extFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return extension;
 };
@@ -100,19 +107,13 @@ Get the base path the first matching pathFilter gives a tiddler, or undefined
 Options include:
 	pathFilters: optional array of filters to be used to generate the base path
 	wiki: optional wiki for evaluating the pathFilters
+	widget: optional parent widget for evaluating the pathFilters (defaults to a widget with the global macros imported)
 */
 exports.generateTiddlerPathFromFilters = function(title,options) {
 	var filepath;
 	if(options.pathFilters && options.wiki) {
-		$tw.utils.each(options.pathFilters,function(filter) {
-			if(!filepath) {
-				var source = options.wiki.makeTiddlerIterator([title]),
-					result = options.wiki.filterTiddlers(filter,null,source);
-				if(result.length > 0) {
-					filepath = result[0];
-				}
-			}
-		});
+		// Evaluate as a cascade so that currentTiddler and the global macros are available, as for the cascade filter run prefix
+		filepath = options.wiki.filterCascade([title],options.pathFilters,options.widget || $tw.utils.makeGlobalsImportWidget(options.wiki),{skipEmptyResults: true})[0];
 	}
 	return filepath;
 };

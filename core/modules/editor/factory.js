@@ -106,7 +106,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 				var data = self.wiki.getTiddlerData(self.editTitle,{});
 				if(data[self.editIndex] !== value) {
 					data[self.editIndex] = value;
-					self.wiki.setTiddlerData(self.editTitle,data);
+					self.wiki.setTiddlerData(self.editTitle,data,null,self.getTimestampOptions());
 				}
 			};
 		} else {
@@ -146,7 +146,8 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 						title: self.editTitle
 					};
 				updateFields[self.editField] = value;
-				self.wiki.addTiddler(new $tw.Tiddler(self.wiki.getCreationFields(),tiddler,updateFields,self.wiki.getModificationFields()));
+				const {creationFields, modificationFields} = self.getTimestampFields();
+				self.wiki.addTiddler(new $tw.Tiddler(creationFields,tiddler,updateFields,modificationFields));
 			};
 		}
 		if(this.editType) {
@@ -239,31 +240,14 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 	
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
-		var oldClasses = this.editClass.split(/\s+/).filter(Boolean),
-			newClasses,
-			// Engines that put the class on nodes other than domNode list them
-			domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
-
-		this.editClass = this.getAttribute("class","");
-		newClasses = this.editClass.split(/\s+/).filter(Boolean);
-
-		domNodes.forEach(function(domNode) {
-			var domNodeClasses = domNode.className.split(/\s+/).filter(Boolean);
-
-			// Remove classes assigned from the old value of the class attribute
-			domNodeClasses = domNodeClasses.filter(function(className) {
-				return !oldClasses.includes(className);
+		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+		let editClass;
+		domNodes.forEach((domNode) => {
+			editClass = this.applyDomNodeClasses(domNode,{
+				oldClassString: this.editClass || ""
 			});
-
-			// Add new classes from the updated class attribute
-			domNodeClasses = domNodeClasses.concat(
-				newClasses.filter(function(className) {
-					return !domNodeClasses.includes(className);
-				})
-			);
-
-			domNode.className = domNodeClasses.join(" ");
 		});
+		this.editClass = editClass;
 	};
 
 	/*

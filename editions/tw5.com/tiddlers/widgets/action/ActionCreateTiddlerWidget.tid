@@ -1,6 +1,6 @@
 caption: action-createtiddler
 created: 20161020152745942
-modified: 20240602153213986
+modified: 20261217110500000
 tags: Widgets ActionWidgets
 title: ActionCreateTiddlerWidget
 
@@ -21,7 +21,7 @@ The ''action-createtiddler'' widget is invisible.
 |$basetitle |The initial title that will be attempted. If a tiddler with that title already exists, then a numerical counter is added to the title and incremented until it is unique|
 |$savetitle |<<.deprecated-since "5.1.20" "ActionCreateTiddlerWidget Example 5">> A text reference identifying a field or index into which the title of the newly created tiddler will be stored after it is created |
 |$savedrafttitle |<<.deprecated-since "5.1.20" "ActionCreateTiddlerWidget Example 5">> A text reference identifying a field or index into which the draft title associated with the newly created tiddler will be stored after it is created. This is useful when using a sequence of action widgets to create a new tiddler, put it into edit mode, and position it within the list of its parent tag |
-|$timestamp |Specifies whether the timestamp(s) of the target tiddler will be updated (''modified'' and ''modifier'', plus ''created'' and ''creator'' for newly created tiddlers). Can be "yes" (the default) or "no" |
+|$timestamp |Optional. Defaults to "yes". Set to "no" to disable updating the timestamps (''modified'' and ''modifier'', plus ''created'' and ''creator'' where a tiddler is created) of tiddlers written by this widget, including those named by `$savetitle` and `$savedrafttitle`. <<.from-version "5.5.0">> The setting also applies to the content of the widget. If omitted, timestamps are also disabled when the <<.var tv-timestamp>> variable is "no". See [[tv-timestamp Variable]] |
 |$template |<<.from-version "5.1.22">> The title of a template tiddler, that will be used to create a new tiddler |
 |$overwrite |<<.from-version "5.1.22">> If set to "yes", it will overwrite existing tiddlers. ''Be careful!'' |
 |//{any attributes not starting with $}// |Each attribute name specifies a field to be created in the new tiddler  |

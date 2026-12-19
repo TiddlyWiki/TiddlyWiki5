@@ -1,6 +1,6 @@
 caption: action-confirm
 created: 20201115150255011
-modified: 20201115160335288
+modified: 20261217110500000
 tags: Widgets ActionWidgets
 title: ActionConfirmWidget
 
@@ -15,6 +15,7 @@ The ''action-confirm'' widget is invisible. Any content within it is only proces
 |!Attribute |!Description |
 |$message |Optional message displayed to the user when asking for confirmation.|
 |$prompt |Optional flag, set to "no" to disable the prompt for confirmation. Defaults to "yes" |
+|$timestamp |<<.from-version "5.5.0">> Optional. Defaults to "yes". Set to "no" to disable updating the timestamps (''modified'' and ''modifier'', plus ''created'' and ''creator'' where a tiddler is created) of tiddlers written by the action widgets within this widget. If omitted, timestamps are also disabled when the <<.var tv-timestamp>> variable is "no". See [[tv-timestamp Variable]] |
 
 ! Examples
 

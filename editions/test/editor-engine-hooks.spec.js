@@ -1,21 +1,27 @@
 "use strict";
 
 const {test, expect} = require("@playwright/test");
+const {execFileSync} = require("child_process");
 const {resolve} = require("path");
 const {pathToFileURL} = require("url");
 
-test.setTimeout(90000);
+const repoRoot = resolve(__dirname,"../..");
+let wikiUrl;
+
+// An empty wiki, because the page of the test edition first runs all Jasmine specs
+test.beforeAll(({browserName},testInfo) => {
+	const output = testInfo.outputPath(browserName + "-editor-wiki");
+	execFileSync(process.execPath,["tiddlywiki.js","editions/empty","--output",output,
+		"--render","$:/core/save/all","empty.html","text/plain"],{cwd: repoRoot});
+	wikiUrl = pathToFileURL(resolve(output,"empty.html")).href;
+});
 
 async function openEditor(page, toolbar) {
 	await page.route("http://**/*",(route) => route.abort());
 	await page.route("https://**/*",(route) => route.abort());
-	const url = pathToFileURL(resolve(__dirname,"output/test.html"));
-	// Run the engine contract in this page; other specs intentionally mutate
-	// global wiki state and should not race the native input fixtures below.
-	url.searchParams.set("spec","Edit-text widget engine contract");
-	await page.goto(url.href,{waitUntil: "domcontentloaded"});
-	await expect(page.locator(".tc-site-title")).toHaveText("TiddlyWiki5");
-	await expect(page.locator(".jasmine-overall-result.jasmine-passed")).toBeVisible({timeout: 60000});
+	await page.goto(wikiUrl,{waitUntil: "domcontentloaded"});
+	// Startup sets $:/StoryList before it renders the page, so wait for the page
+	await expect(page.locator(".tc-site-title")).toBeVisible();
 	await page.evaluate((toolbar) => {
 		$tw.wiki.addTiddler({title: "Engine hooks source", text: "initial"});
 		$tw.wiki.addTiddler({

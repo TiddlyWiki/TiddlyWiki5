@@ -6,7 +6,8 @@
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
 		"tiddlywiki/markdown",
-		"tiddlywiki/filesystempaths"
+		"tiddlywiki/filesystempaths",
+		"tiddlywiki/freelinks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

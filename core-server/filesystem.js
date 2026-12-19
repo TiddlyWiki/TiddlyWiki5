@@ -234,11 +234,33 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	extFilters: optional array of filters to be used to generate the base path
-	wiki: optional wiki for evaluating the pathFilters,
+	wiki: optional wiki for evaluating the pathFilters and extFilters,
+	widget: optional parent widget for evaluating the pathFilters and extFilters
 	fileInfo: an existing fileInfo to check against
 */
 exports.generateTiddlerFileInfo = function(tiddler,options) {
-	var fileInfo = {};
+
+	function hasNonEmptyFilters(filters) {
+		if(!filters || !filters.length) {
+			return false;
+		}
+		for(const filter of filters) {
+			if(filter && filter.trim() !== "") {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	var fileInfo = {},
+		hasExtFilters = hasNonEmptyFilters(options.extFilters),
+		hasPathFilters = hasNonEmptyFilters(options.pathFilters),
+		isPinnedPath = options.fileInfo && options.fileInfo.pinFilepath && options.fileInfo.originalpath,
+		widget = options.widget;
+	// The widget is shared by the path and extension filters and skipped altogether when no filters will be evaluated
+	if(!widget && options.wiki && (hasExtFilters || (hasPathFilters && !isPinnedPath))) {
+		widget = $tw.utils.makeGlobalsImportWidget(options.wiki);
+	}
 	// Propagate the isEditableFile flag
 	if(options.fileInfo && !!options.fileInfo.isEditableFile) {
 		fileInfo.isEditableFile = true;
@@ -250,8 +272,9 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 		fileInfo.pinFilepath = true;
 	}
 	var fileType = $tw.utils.getTiddlerFileType(tiddler,{
-		extFilters: options.extFilters,
-		wiki: options.wiki
+		extFilters: hasExtFilters ? options.extFilters : undefined,
+		wiki: options.wiki,
+		widget: widget
 	});
 	fileInfo.type = fileType.type;
 	fileInfo.hasMetaFile = fileType.hasMetaFile;
@@ -262,8 +285,9 @@ exports.generateTiddlerFileInfo = function(tiddler,options) {
 	fileInfo.filepath = $tw.utils.generateTiddlerFilepath(tiddler.fields.title,{
 		extension: fileType.extension,
 		directory: options.directory,
-		pathFilters: options.pathFilters,
+		pathFilters: hasPathFilters ? options.pathFilters : undefined,
 		wiki: options.wiki,
+		widget: widget,
 		fileInfo: options.fileInfo
 	});
 	return fileInfo;
@@ -276,6 +300,7 @@ Options include:
 	directory: absolute path of root directory to which we are saving
 	pathFilters: optional array of filters to be used to generate the base path
 	wiki: optional wiki for evaluating the pathFilters
+	widget: optional parent widget for evaluating the pathFilters (defaults to a widget with the global macros imported)
 	fileInfo: an existing fileInfo object to check against
 	fileInfo.overwrite: if true, turns off filename clash numbers (defaults to false)
 */
