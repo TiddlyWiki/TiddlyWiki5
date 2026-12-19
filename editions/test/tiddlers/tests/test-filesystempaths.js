@@ -131,6 +131,13 @@ describe("tiddlerfilepath of tiddlers that share a tag with pinned ones",functio
 		expect(wiki.filterTiddlers("[[Other Logo]tiddlerfilepath:new[],[picture]]")).toEqual(["../shared/Other Logo.tid"]);
 	});
 
+	// By hand: in tw5.com, run checkfilesystempaths. Expected: $:/tw5.com/releases/ViewTemplateBodyFilters stays in _system, not next to the pinned community card that shares its tag.
+	it("should keep a tiddler that existed at startup out of a pinned sibling's folder",function() {
+		wiki.addTiddler({title: "Photo", tags: "picture"});
+		filepath.recordExisting(wiki);
+		expect(path("Photo")).toBe("Photo.tid");
+	});
+
 	it("should not follow a pinned minority that existed at startup",function() {
 		wiki.addTiddlers([{title: "Photo 1", tags: "picture"},{title: "Photo 2", tags: "picture"},{title: "Photo 3", tags: "picture"}]);
 		filepath.recordExisting(wiki);

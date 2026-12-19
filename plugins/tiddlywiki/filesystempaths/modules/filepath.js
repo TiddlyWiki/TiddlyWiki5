@@ -62,6 +62,10 @@ function matchingRule(tiddler,wiki) {
 function pinnedCollectionDir(tiddler,wiki,otp) {
 	const tags = tiddler.fields.tags || [],
 		existing = existingTitles.get(wiki);
+	// A tiddler the wiki started with keeps the path its rules give it, as the server saves it
+	if(existing && existing.has(tiddler.fields.title)) {
+		return null;
+	}
 	for(const tag of tags) {
 		const members = wiki.getTiddlersWithTag(tag),
 			pinned = members.filter((t) => otp[t]),
