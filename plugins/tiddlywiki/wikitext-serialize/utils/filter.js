@@ -44,7 +44,9 @@ const serializeShorthandTitle = (operator, prefix) => {
 	const serializeQuotedFallback = () => {
 		const serialized = serializeQuoted('"') || serializeQuoted("'");
 		if(serialized === undefined && text.indexOf("]") !== -1) {
-			throw new Error("Unable to serialize filter title safely");
+			// Escape only the delimiter and literal percent signs. The core
+			// decoder restores the exact title without introducing a new syntax.
+			return `[title[${text.replace(/%/g,"%25").replace(/\]/g,"%5D")}]decodeuricomponent[]]`;
 		}
 		return serialized;
 	};
