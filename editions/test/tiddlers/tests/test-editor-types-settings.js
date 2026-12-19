@@ -11,18 +11,18 @@ Tests Editor Types settings: default mappings and dropdown option discovery.
 
 describe("Editor Types settings", function() {
 
-	var wiki = $tw.wiki;
+	const wiki = $tw.wiki;
 
 	function makeEditorTypesWidget(variables) {
-		var parser = wiki.parseText("text/vnd.tiddlywiki", wiki.getTiddlerText("$:/core/ui/ControlPanel/Settings/EditorTypes"));
-		var widgetNode = wiki.makeWidget(parser, {variables: variables || {}});
+		const parser = wiki.parseText("text/vnd.tiddlywiki", wiki.getTiddlerText("$:/core/ui/ControlPanel/Settings/EditorTypes"));
+		const widgetNode = wiki.makeWidget(parser, {variables: variables || {}});
 		$tw.fakeDocument.setSequenceNumber(0);
 		widgetNode.render($tw.fakeDocument.createElement("div"), null);
 		return widgetNode;
 	}
 
 	function leafWidget(widgetNode) {
-		var node = widgetNode;
+		let node = widgetNode;
 		while(node.children.length > 0) {
 			node = node.children[0];
 		}
@@ -39,8 +39,8 @@ describe("Editor Types settings", function() {
 	});
 
 	it("should discover editor types from widget module exports for dropdown options", function() {
-		var widgetNode = makeEditorTypesWidget();
-		var results = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-filter"));
+		const widgetNode = makeEditorTypesWidget();
+		const results = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-filter"));
 		expect(results).toContain("text");
 		expect(results).toContain("bitmap");
 		expect(results).toContain("binary");
@@ -55,21 +55,21 @@ describe("Editor Types settings", function() {
 	});
 
 	it("should discover third-party editor types and retain an unregistered current mapping", function() {
-		var moduleName = "$:/plugins/test/editor-types/edit-third-party.js",
+		const moduleName = "$:/plugins/test/editor-types/edit-third-party.js",
 			mappingTiddler = "$:/config/EditorTypeMappings/application/x-third-party",
 			previousModule = $tw.modules.titles[moduleName],
 			previousWidgetModule = $tw.modules.types.widget[moduleName];
 		try {
 			$tw.modules.define(moduleName, "widget", {"edit-types": ["third-party"]});
 			wiki.addTiddler({title: mappingTiddler, text: "unregistered"});
-			var widgetNode = makeEditorTypesWidget({mappingTiddler: mappingTiddler}),
+			const widgetNode = makeEditorTypesWidget({mappingTiddler: mappingTiddler}),
 				editorTypes = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-filter")),
 				options = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-select-options"), leafWidget(widgetNode));
 			expect(editorTypes).toContain("third-party");
 			expect(editorTypes).not.toContain("unregistered");
 			expect(options).toContain("third-party");
 			expect(options).toContain("unregistered");
-		} finally {
+		} finally{
 			wiki.deleteTiddler(mappingTiddler);
 			if(previousModule) {
 				$tw.modules.titles[moduleName] = previousModule;
@@ -85,8 +85,8 @@ describe("Editor Types settings", function() {
 	});
 
 	it("should combine current mapping with installed editor types for select options", function() {
-		var widgetNode = makeEditorTypesWidget({mappingTiddler: "$:/config/EditorTypeMappings/image/png"});
-		var results = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-select-options"), leafWidget(widgetNode));
+		const widgetNode = makeEditorTypesWidget({mappingTiddler: "$:/config/EditorTypeMappings/image/png"});
+		const results = wiki.filterTiddlers(getProcedureFilter(widgetNode, "editor-types-select-options"), leafWidget(widgetNode));
 		expect(results).toContain("bitmap");
 		expect(results.filter(function(title) { return title === "bitmap"; }).length).toBe(1);
 		expect(results.join(",")).toBe(results.slice().sort().join(","));
