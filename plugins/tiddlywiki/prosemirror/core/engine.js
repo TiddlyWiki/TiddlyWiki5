@@ -26,6 +26,11 @@ const {
 const { EditorState, TextSelection } = require("prosemirror-state");
 const { EditorView } = require("prosemirror-view");
 
+function isEditableEndpoint(node) {
+	const element = node.nodeType === 1 ? node : node.parentElement;
+	return element && element.isContentEditable;
+}
+
 // A click, End or an arrow key can move the DOM selection before the
 // browser delivers selectionchange. Read both ends before the next command
 // can replace stale text. Leave IME composition and table selections alone.
@@ -37,6 +42,11 @@ function syncSelectionBeforeKeydown(view, event) {
 	const native = view.dom.ownerDocument.getSelection();
 	if(!native || native.rangeCount !== 1 || !view.dom.contains(native.anchorNode) || !view.dom.contains(native.focusNode) ||
 		!(selection instanceof TextSelection || (native.isCollapsed && selection.node))) {
+		return false;
+	}
+	// A rendered widget replaces its paragraph with non-editable DOM. Its
+	// placeholder caret can map to the start even when typing ended at the end.
+	if(!isEditableEndpoint(native.anchorNode) || !isEditableEndpoint(native.focusNode)) {
 		return false;
 	}
 	const anchor = view.posAtDOM(native.anchorNode, native.anchorOffset, 1);
