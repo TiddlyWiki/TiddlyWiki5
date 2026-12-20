@@ -219,6 +219,13 @@ if(!$tw.browser) {
 			expect(result).toContain("myMacro");
 		});
 
+		it("keeps original parameter delimiters in the block source editor", () => {
+			const input = "<<myMacro  'param1' key:[[two words]]>>";
+			const tree = $tw.wiki.parseText("text/vnd.tiddlywiki",input).tree;
+			const doc = wikiAstToProseMirrorAst(tree,{ sourceText: input });
+			expect(doc.content[0].content[0].text).toBe(input);
+		});
+
 		it("should round-trip macro with positional filter argument", () => {
 			const input = '<<list-links "[tag[task]sort[title]]">>';
 			const result = roundTrip(input);

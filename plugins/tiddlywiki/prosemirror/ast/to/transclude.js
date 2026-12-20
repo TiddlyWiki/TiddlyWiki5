@@ -6,13 +6,19 @@ module-type: library
 
 "use strict";
 
-const buildOpaqueFromNode = require("$:/plugins/tiddlywiki/prosemirror/ast/to/shared.js").buildOpaqueFromNode;
+const { buildOpaqueFromNode, extractSourceText } = require("$:/plugins/tiddlywiki/prosemirror/ast/to/shared.js");
 const factory = $tw.utils.wikitextParseTree;
 
 module.exports = function transclude(context, node) {
 	// Only a block level macro call becomes a text paragraph; an inline one stays opaque
 	if(factory.kindOf(node) !== "macroCall" || !factory.isBlock(node)) {
 		return buildOpaqueFromNode(node, context);
+	}
+	// Keep the author's delimiters and parameter spacing in the source editor.
+	// Generated parse trees may lack source offsets and need reconstruction.
+	const original = (extractSourceText(node, context) || "").trim();
+	if(original.startsWith("<<") && original.endsWith(">>")) {
+		return { type: "paragraph", content: [{ type: "text", text: original }] };
 	}
 	let widgetText = "<<" + node.attributes.$variable.value;
 	if(node.orderedAttributes) {
