@@ -1,0 +1,12 @@
+change-category: nodejs
+change-type: enhancement
+description: Enabled browser caching by default for the HTTP server
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10081 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10153
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10153
+
+[[Browser caching|WebServer Parameter: use-browser-cache]] (`use-browser-cache=yes`) is now enabled by default for the HTTP server.
+
+Browsers can save bandwidth by re-using cached responses, after the server confirms that the content has not changed.
