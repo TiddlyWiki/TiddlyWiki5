@@ -60,10 +60,10 @@ exports.getTextReference = function(textRef,defaultText,currTiddlerTitle) {
 	}
 };
 
-exports.setTextReference = function(textRef,value,currTiddlerTitle) {
+exports.setTextReference = function(textRef,value,currTiddlerTitle,options) {
 	var tr = $tw.utils.parseTextReference(textRef),
 		title = tr.title || currTiddlerTitle;
-	this.setText(title,tr.field,tr.index,value);
+	this.setText(title,tr.field,tr.index,value,options);
 };
 
 exports.setText = function(title,field,index,value,options) {
@@ -268,39 +268,42 @@ exports.importTiddler = function(tiddler) {
 	return true;
 };
 
+exports.isTimestampDisabled = function() {
+	return this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() === "yes";
+};
+
 /*
 Return a hashmap of the fields that should be set when a tiddler is created
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getCreationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = {
-				created: new Date()
-			},
-			creator = this.getTiddlerText(USER_NAME_TITLE);
+exports.getCreationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	creator = this.getTiddlerText(USER_NAME_TITLE);
+		fields.created = new Date();
 		if(creator) {
 			fields.creator = creator;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
 Return a hashmap of the fields that should be set when a tiddler is modified
+Options include:
+	suppressTimestamp (optional, defaults to false)
 */
-exports.getModificationFields = function() {
-	if(this.getTiddlerText(TIMESTAMP_DISABLE_TITLE,"").toLowerCase() !== "yes") {
-		var fields = Object.create(null),
-			modifier = this.getTiddlerText(USER_NAME_TITLE);
+exports.getModificationFields = function(options = {}) {
+	let fields = Object.create(null);
+	if(!this.isTimestampDisabled() && !options.suppressTimestamp) {
+		let	modifier = this.getTiddlerText(USER_NAME_TITLE);
 		fields.modified = new Date();
 		if(modifier) {
 			fields.modifier = modifier;
 		}
-		return fields;
-	} else {
-		return {};
 	}
+	return fields;
 };
 
 /*
@@ -360,6 +363,64 @@ exports.makeTiddlerIterator = function(titles) {
 			callback(self.getTiddler(title),title);
 		});
 	};
+};
+
+/*
+Evaluate an array of filter strings as a cascade for an array of titles
+Each filter is run in turn with each title as the only input and the first non-empty result wins
+
+Returns an array where each member is the first item of the first matching filter,
+or options.defaultValue if none matched
+
+titles: array of tiddler titles
+filters: array of filter strings
+widget: parent widget (provides variables and global macros); defaults to $tw.rootWidget
+options: optional object with the following properties:
+    skipEmptyResults: if true, a filter whose first result is an empty string is treated as not having matched
+        if a subsequent filter produces a non-empty result.
+    defaultValue: value to return when no filter matches; defaults to undefined
+*/
+exports.filterCascade = function(titles,filters,widget,options) {
+	options = options || {};
+	if(!titles || titles.length === 0) {
+		return [];
+	}
+	const activeFilters = [];
+	for(let i=0; i<filters.length; i++) {
+		const filter = filters[i];
+		if(filter && $tw.utils.trim(filter) !== "") {
+			activeFilters.push(filter);
+		}
+	}
+	if(activeFilters.length === 0) {
+		return new Array(titles.length).fill(options.defaultValue);
+	}
+	widget = widget || $tw.rootWidget;
+	const outerCurrentTiddler = widget.getVariable("currentTiddler",{defaultValue:""}),
+		compiledFilters = [],
+		results = [];
+	for(let i=0; i<titles.length; i++) {
+		const title = titles[i],
+			fakeWidget = widget.makeFakeWidgetWithVariables({
+				"currentTiddler": "" + title,
+				"..currentTiddler": outerCurrentTiddler
+			});
+		let result;
+		for(let j=0; j<activeFilters.length; j++) {
+			if(!compiledFilters[j]) {
+				compiledFilters[j] = this.compileFilter(activeFilters[j]);
+			}
+			const output = compiledFilters[j](this.makeTiddlerIterator([title]),fakeWidget);
+			if(output.length !== 0) {
+				result = output[0];
+				if(!(options.skipEmptyResults && result === "")) {
+					break;
+				}
+			}
+		}
+		results.push(result === undefined ? options.defaultValue : result);
+	}
+	return results;
 };
 
 /*
@@ -543,7 +604,11 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 
 	if(!backlinks) {
 		backlinks = [];
-		this.forEachTiddler(function(title,tiddler) {
+		this.each(function(_tiddler,title) {
+			// Skip system tiddlers to match the back-indexer, which never records them as sources
+			if(self.isSystemTiddler(title)) {
+				return;
+			}
 			var links = self.getTiddlerLinks(title);
 			if(links.indexOf(targetTitle) !== -1) {
 				backlinks.push(title);
@@ -638,32 +703,39 @@ Return a hashmap of tiddler titles that are referenced but not defined. Each val
 */
 exports.getMissingTitles = function() {
 	var self = this,
-		missing = [];
-	// We should cache the missing tiddler list, even if we recreate it every time any tiddler is modified
-	this.forEachTiddler(function(title,tiddler) {
+		// A Set keeps the order links were found in, where Object.keys would move titles like "2026" to the front
+		missing = new Set();
+	this.each(function(tiddler,title) {
+		// Skip system tiddlers as link sources, matching the forEachTiddler scan this replaced
+		if(self.isSystemTiddler(title)) {
+			return;
+		}
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			if((!self.tiddlerExists(link) && !self.isShadowTiddler(link)) && missing.indexOf(link) === -1) {
-				missing.push(link);
+			if(!self.tiddlerExists(link) && !self.isShadowTiddler(link)) {
+				missing.add(link);
 			}
 		});
 	});
-	return missing;
+	return Array.from(missing);
 };
 
 exports.getOrphanTitles = function() {
 	var self = this,
-		orphans = this.getTiddlers();
+		linkedTitles = Object.create(null);
 	this.forEachTiddler(function(title,tiddler) {
 		var links = self.getTiddlerLinks(title);
 		$tw.utils.each(links,function(link) {
-			var p = orphans.indexOf(link);
-			if(p !== -1) {
-				orphans.splice(p,1);
-			}
+			linkedTitles[link] = true;
 		});
 	});
-	return orphans; // Todo
+	var orphans = [];
+	this.forEachTiddler(function(title,tiddler) {
+		if(!linkedTitles[title]) {
+			orphans.push(title);
+		}
+	});
+	return orphans;
 };
 
 /*
@@ -1661,7 +1733,7 @@ Find any existing draft of a specified tiddler
 */
 exports.findDraft = function(targetTitle) {
 	var draftTitle = undefined;
-	this.forEachTiddler({includeSystem: true},function(title,tiddler) {
+	this.each(function(tiddler,title) {
 		if(tiddler.fields["draft.title"] && tiddler.fields["draft.of"] === targetTitle) {
 			draftTitle = title;
 		}
