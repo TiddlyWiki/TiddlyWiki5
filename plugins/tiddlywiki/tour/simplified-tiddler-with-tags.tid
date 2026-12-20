@@ -3,6 +3,7 @@ title: $:/plugins/tiddlywiki/tour/simplified-tiddler-with-tags
 \whitespace trim
 \define tag-pill-styles()
 background-color:$(backgroundColor)$;
+fill:$(foregroundColor)$;
 color:$(foregroundColor)$;
 \end
 
@@ -66,7 +67,7 @@ color:$(foregroundColor)$;
 			element-attributes="""popup=<<qualify "$:/state/popup/tag">> dragFilter="[all[current]tagging[]]" tag='span'"""
 			prefix=<<prefix>>
 		/>
-		<$reveal state=<<qualify "$:/state/popup/tag">> type="popup" position="below" animate="yes" class="tc-drop-down">
+		<$reveal state=<<qualify "$:/state/popup/tag">> type="popup" position="below" class="tc-drop-down">
 			<$set name="tv-show-missing-links" value="yes">
 				<$transclude $variable="tag-pill-label-link" prefix=<<prefix>>/>
 			</$set>

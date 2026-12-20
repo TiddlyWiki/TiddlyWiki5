@@ -69,12 +69,12 @@ MessageCatcherWidget.prototype.render = function(parent,nextSibling) {
 				}
 			);
 		}
-	}
+	};
 	// Add the main event handler
 	addEventHandler(this.getAttribute("type"),this.getAttribute("actions"));
 	// Add any other event handlers
 	$tw.utils.each(this.attributes,function(value,key) {
-		if(key.charAt(0) === "$") {
+		if(key.charAt(0) === "$" && key !== "$timestamp") {
 			addEventHandler(key.slice(1),value);
 		}
 	});

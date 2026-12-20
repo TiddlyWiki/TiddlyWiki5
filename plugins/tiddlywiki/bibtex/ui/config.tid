@@ -1,0 +1,9 @@
+title: $:/plugins/tiddlywiki/bibtex/config
+caption: BibTeX
+tags: $:/tags/ControlPanel/SettingsTab
+
+<$checkbox tiddler="$:/config/SearchResults/Visibility/$:/plugins/tiddlywiki/bibtex/ui/search-results" field="text" checked="show" unchecked="hide" default="hide"> Show the "BibTeX" tab in the search results</$checkbox>
+
+<$checkbox tiddler="$:/config/BibTeX/Standard" field="text" checked="yes" unchecked="no" default="no"> <$link to="$:/config/BibTeX/Standard">Follow BibTeX's own rules and convert field values to plain text</$link></$checkbox>
+
+Both options are off by default. See the [[readme|$:/plugins/tiddlywiki/bibtex/readme]] for details.

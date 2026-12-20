@@ -43,7 +43,7 @@ Command.prototype.execute = function() {
 		namedParames,
 		tiddlerFilter,
 		options = {};
-	if (regFilter.test(this.params[1])) {  
+	if(regFilter.test(this.params[1])) {  
 		namedParames = this.commander.extractNamedParameters(this.params.slice(1));
 		tiddlerFilter = namedParames.filter || "[all[tiddlers]]";
 	} else {
@@ -177,24 +177,38 @@ WikiFolderMaker.prototype.saveCustomPlugin = function(pluginTiddler) {
 	$tw.utils.each(pluginTiddlers,function(tiddler,title) {
 		if(!tiddler.title) {
 			tiddler.title = title;
-		 }
+		}
 		self.saveTiddler(directory,new $tw.Tiddler(tiddler));
 	});
 };
 
 WikiFolderMaker.prototype.saveTiddler = function(directory,tiddler) {
-	var title = tiddler.fields.title, fileInfo, pathFilters, extFilters;
+	var pathFilters, extFilters;
 	if(this.wiki.tiddlerExists("$:/config/FileSystemPaths")) {
-		pathFilters = this.wiki.getTiddlerText("$:/config/FileSystemPaths","").split("\n");
+		pathFilters = this.wiki.getTiddlerText("$:/config/FileSystemPaths","").split("\n").filter(function(line) {
+			return $tw.utils.trim(line) !== "";
+		});
+		if(pathFilters.length === 0) {
+			pathFilters = undefined;
+		}
 	}
 	if(this.wiki.tiddlerExists("$:/config/FileSystemExtensions")) {
-		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n");
+		extFilters = this.wiki.getTiddlerText("$:/config/FileSystemExtensions","").split("\n").filter(function(line) {
+			return line.trim() !== "";
+		});
+		if(extFilters.length === 0) {
+			extFilters = undefined;
+		}
+	}
+	if((pathFilters || extFilters) && !this.pathFiltersWidget) {
+		this.pathFiltersWidget = $tw.utils.makeGlobalsImportWidget(this.wiki);
 	}
 	var fileInfo = $tw.utils.generateTiddlerFileInfo(tiddler,{
 		directory: path.resolve(this.wikiFolderPath,directory),
 		pathFilters: pathFilters,
 		extFilters: extFilters,
 		wiki: this.wiki,
+		widget: this.pathFiltersWidget,
 		fileInfo: {}
 	});
 	try {
