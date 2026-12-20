@@ -1,0 +1,15 @@
+change-category: usability
+change-type: enhancement
+created: 20260711015235000
+description: TOC expand/collapse buttons now have accessible names (WCAG 4.1.2)
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10110
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10110
+type: text/vnd.tiddlywiki
+
+* Each expand/collapse button of the `toc` macros is now named after its entry and reports `aria-expanded`, so screen readers announce the entry and its state instead of an empty button (fixes [[Issue #9794|https://github.com/TiddlyWiki/TiddlyWiki5/issues/9794]])
+* The name is the entry's rendered caption, falling back to the title, so a caption written in wikitext never reaches a screen reader as raw markup
+* The `toc` macros use the `<%if%>` conditional instead of `$reveal` for expand/collapse state, so each entry renders fewer DOM elements
+* TOC expand/collapse buttons carry `tc-toc-chevron`, their blank placeholders, now spans hidden from screen readers, carry `tc-toc-chevron-blank`, and item links carry `tc-toc-link`, giving custom CSS stable hooks
