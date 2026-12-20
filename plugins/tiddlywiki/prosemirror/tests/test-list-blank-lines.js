@@ -10,7 +10,7 @@ describe("ProseMirror list blank lines", () => {
 	const shared = require("$:/plugins/tiddlywiki/prosemirror/core/editor-shared.js");
 	const schema = require("$:/plugins/tiddlywiki/prosemirror/core/schema.js").buildSchema();
 	const { EditorState, TextSelection } = require("prosemirror-state");
-	const { createIndentListCommand, createDedentListCommand } = require("prosemirror-flat-list");
+	const { createIndentListCommand, createDedentListCommand, createSplitListCommand } = require("prosemirror-flat-list");
 
 	function parse(input) {
 		const doc = schema.nodeFromJSON(shared.parseWikiTextToDoc($tw.wiki,"text/vnd.tiddlywiki",input));
@@ -31,6 +31,24 @@ describe("ProseMirror list blank lines", () => {
 			const pos = doc.firstChild.nodeSize + 2;
 			const edited = EditorState.create({doc}).tr.insertText("Changed",pos,pos + 3).doc;
 			expect(shared.serializeDocJSON(edited.toJSON())).toBe(input.replace("Two","Changed"));
+		});
+
+		it("keeps compact " + marker + " items compact when splitting an item", () => {
+			const input = marker + " First\n" + marker + " Second";
+			const doc = parse(input);
+			let state = EditorState.create({doc, selection: TextSelection.create(doc,4)});
+			const dispatch = (tr) => { state = state.apply(tr); };
+			expect(createSplitListCommand()(state,dispatch)).toBe(true);
+			expect(shared.serializeDocJSON(state.doc.toJSON())).toBe(marker + " Fi\n" + marker + " rst\n" + marker + " Second");
+		});
+
+		it("keeps an existing blank line between " + marker + " items when splitting an item", () => {
+			const input = marker + " First\n\n" + marker + " Second";
+			const doc = parse(input);
+			let state = EditorState.create({doc, selection: TextSelection.create(doc,4)});
+			const dispatch = (tr) => { state = state.apply(tr); };
+			expect(createSplitListCommand()(state,dispatch)).toBe(true);
+			expect(shared.serializeDocJSON(state.doc.toJSON())).toBe(marker + " Fi\n" + marker + " rst\n\n" + marker + " Second");
 		});
 	});
 

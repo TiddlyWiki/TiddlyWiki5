@@ -126,13 +126,25 @@ function countTrailingNewlines(text) {
 	return match ? (match[0].match(/\r?\n/g) || []).length : 0;
 }
 
-function ensureCanonicalBoundary(output, previousNode, serializeNodes) {
+function listsShareSerializer(previousNode, nextNode) {
+	return previousNode && previousNode.type === "list" &&
+		nextNode && nextNode.type === "list" &&
+		previousNode.attrs && nextNode.attrs &&
+		previousNode.attrs.kind === nextNode.attrs.kind;
+}
+
+function ensureCanonicalBoundary(output, previousNode, nextNode, serializeNodes) {
 	if(!previousNode || !output) {
 		return output;
 	}
 	const previousCanonical = serializeNodes([stripSourceMetadata(previousNode)], { atDocumentStart: true });
 	const canonicalNewlines = countTrailingNewlines(previousCanonical);
-	const requiredNewlines = Math.max(2, canonicalNewlines);
+	// The list serializer owns separators between adjacent same-kind list
+	// nodes. Re-serialized pieces must use the same one-newline boundary unless
+	// the next item explicitly carries a preserved blank line.
+	const boundaryNewlines = listsShareSerializer(previousNode, nextNode) ?
+		(nextNode.attrs.blankLineBefore ? 2 : 1) : 2;
+	const requiredNewlines = Math.max(boundaryNewlines, canonicalNewlines);
 	const missingNewlines = Math.max(0, requiredNewlines - countTrailingNewlines(output));
 	return output + "\n".repeat(missingNewlines);
 }
@@ -170,7 +182,7 @@ function serializeWithPreservedSource(docJSON, serializeNodes) {
 	for(let index = 0; index < content.length;) {
 		const groupId = getGroupId(content[index]);
 		if(groupId === null) {
-			output = ensureCanonicalBoundary(output, content[index - 1], serializeNodes);
+			output = ensureCanonicalBoundary(output, content[index - 1], content[index], serializeNodes);
 			output += serializeNodes([stripSourceMetadata(content[index])], { atDocumentStart: index === 0 });
 			lastSegmentPreserved = segmentKeepsOwnEnding([content[index]]);
 			lastSegmentRegenerated = true;
@@ -185,13 +197,13 @@ function serializeWithPreservedSource(docJSON, serializeNodes) {
 		const group = content.slice(index, end);
 		if(isCompleteUnchangedGroup(group)) {
 			if(lastSegmentRegenerated) {
-				output = ensureCanonicalBoundary(output, content[index - 1], serializeNodes);
+				output = ensureCanonicalBoundary(output, content[index - 1], content[index], serializeNodes);
 			}
 			output += group[0].attrs.twSourceText;
 			lastSegmentPreserved = true;
 			lastSegmentRegenerated = false;
 		} else {
-			output = ensureCanonicalBoundary(output, content[index - 1], serializeNodes);
+			output = ensureCanonicalBoundary(output, content[index - 1], content[index], serializeNodes);
 			output += serializeNodes(stripSourceMetadata(group), { atDocumentStart: index === 0 });
 			lastSegmentPreserved = segmentKeepsOwnEnding(group);
 			// Editing a row in the final list should keep its existing line
