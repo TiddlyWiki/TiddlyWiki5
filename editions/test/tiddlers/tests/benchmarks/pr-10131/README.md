@@ -9,4 +9,4 @@ Benchmarks of four `core/modules/wiki.js` functions, each timed as v5.4.1 code a
 | `getMissingTitles` | [missing-benchmark-core.js](missing-benchmark-core.js) | [test-missing-benchmark.js](test-missing-benchmark.js) | [#9731](https://github.com/TiddlyWiki/TiddlyWiki5/pull/9731) |
 | `getTiddlerBacklinks` | [links-benchmark-core.js](links-benchmark-core.js) | [test-links-benchmark.js](test-links-benchmark.js) | [#9732](https://github.com/TiddlyWiki/TiddlyWiki5/pull/9732) |
 
-Until a change is merged, its benchmark reports "same", because the live core still has the v5.4.1 code.
+All four changes are merged, so on master each benchmark compares the v5.4.1 code with the improved core function.

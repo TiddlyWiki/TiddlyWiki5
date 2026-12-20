@@ -1,6 +1,6 @@
 # Benchmarks
 
-Benchmarks that time core code against a reference copy of older code. Each subfolder holds the benchmarks of one PR, for example [pr-10131](pr-10131/).
+Each benchmark measures how fast a core function runs, compared with a copy of the same function from an older release. Each subfolder holds the benchmarks of one PR, for example [pr-10131](pr-10131/).
 
 ## Running
 
@@ -12,7 +12,7 @@ From the repo root:
 
 ## Measuring a change that is not merged yet
 
-A benchmark times the live core, so on master it reports "same" until the change is merged. To measure a PR, run the benchmarks on a branch that has both the change and this folder, for example:
+To measure an unmerged PR, run its benchmark on a branch that also has the PR's change, otherwise it reports "same":
 
 ```
 git switch -c measure-pr upstream/master
