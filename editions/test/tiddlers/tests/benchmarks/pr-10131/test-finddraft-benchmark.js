@@ -19,9 +19,8 @@ describe("findDraft benchmark", function() {
 		return;
 	}
 
-	var results = require("finddraft-benchmark-core.js").run($tw);
-
 	it("returns the same drafts as the v5.4.1 code", function() {
+		var results = require("finddraft-benchmark-core.js").run($tw);
 		expect(results.correct).toBe(true);
 	});
 });

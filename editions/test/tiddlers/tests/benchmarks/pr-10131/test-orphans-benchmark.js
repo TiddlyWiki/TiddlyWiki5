@@ -19,9 +19,8 @@ describe("getOrphanTitles benchmark", function() {
 		return;
 	}
 
-	var results = require("orphans-benchmark-core.js").run($tw);
-
 	it("returns the same titles as the v5.4.1 code", function() {
+		var results = require("orphans-benchmark-core.js").run($tw);
 		expect(results.correct).toBe(true);
 	});
 });

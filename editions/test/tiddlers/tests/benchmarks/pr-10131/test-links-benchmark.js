@@ -19,9 +19,8 @@ describe("getTiddlerBacklinks benchmark", function() {
 		return;
 	}
 
-	var results = require("links-benchmark-core.js").run($tw);
-
 	it("returns the same backlinks as the v5.4.1 code", function() {
+		var results = require("links-benchmark-core.js").run($tw);
 		expect(results.correct).toBe(true);
 	});
 });

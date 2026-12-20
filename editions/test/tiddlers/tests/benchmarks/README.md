@@ -30,7 +30,7 @@ node editions/test/tiddlers/tests/benchmarks/run-benchmark.js
 
 ## Gotchas
 
-- Browser Jasmine does not reliably support `beforeAll`: run the benchmark at `describe` scope.
+- Browser Jasmine does not reliably support `beforeAll`: run the benchmark inside its `it()` block, so it only runs when its spec is selected.
 - Browsers can round `performance.now()` to 1 ms: time several iterations per sample.
 - Use a seeded random generator, so every run builds the same wiki.
 - A wiki built for Node and one filled in the browser must get identical tiddlers, or the numbers are not comparable.
