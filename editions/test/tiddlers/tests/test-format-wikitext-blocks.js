@@ -49,6 +49,46 @@ describe("format-wikitext block boundaries",function() {
 		});
 	});
 
+	it("does not add a block terminator to a selected inline macro in the middle or at EOF",function() {
+		var macro = "<<example>>";
+		["Before ","Before\n"].forEach(function(prefix) {
+			var text = prefix + macro;
+			expect(check(text + " after",prefix.length,text.length,macro)).toEqual(["parseblock"]);
+			expect(check(text,prefix.length,text.length,macro)).toEqual(["parseblock"]);
+			expect(check(text,0,text.length,text)).toEqual(["parseblock"]);
+			expect(check(text,2,2,text)).toEqual(["parseblock"]);
+		});
+	});
+
+	it("terminates a real final macro block even after a heading with just one newline",function() {
+		var macro = "<<example>>";
+		expect(check(macro,0,macro.length,macro + "\n")).toEqual(["macrocallblock"]);
+		["Before\n\n","! Heading\n"].forEach(function(prefix) {
+			var text = prefix + macro;
+			expect(check(text,prefix.length,text.length,macro + "\n").pop()).toBe("macrocallblock");
+		});
+	});
+
+	it("distinguishes final block and inline macros under a pragma",function() {
+		var prefix = "\\define test() hi\n", macro = "<<example>>";
+		check(prefix + macro,prefix.length,prefix.length + macro.length,macro + "\n");
+		prefix += "Before ";
+		check(prefix + macro,prefix.length,prefix.length + macro.length,macro);
+	});
+
+	it("keeps a whole or split paragraph separator at the start of a selection",function() {
+		["\n","\r\n"].forEach(function(eol) {
+			var prefix = "Before", text = prefix + eol + eol + widget;
+			for(var start = prefix.length; start < prefix.length + 2 * eol.length; start++) {
+				var expected = text.slice(start,text.length - widget.length) + formatted;
+				expect(check(text,start,text.length,expected)).toEqual(["parseblock","parseblock"]);
+				expect(check(text + " after",start,text.length,expected)).toEqual(["parseblock","parseblock"]);
+			}
+			expect(check(text,prefix.length,prefix.length + 2 * eol.length,eol + eol)).toEqual(["parseblock","parseblock"]);
+			expect(check(text + "\n",prefix.length,text.length + 1,eol + eol + formatted + "\n")).toEqual(["parseblock","html"]);
+		});
+	});
+
 	it("keeps the distinction between a soft break and a blank line after a selected widget",function() {
 		expect(check(widget + "\nAfter",0,widget.length + 1,formatted + "\n")).toEqual(["parseblock"]);
 		expect(check(widget + "\n\nAfter",0,widget.length + 1,formatted + "\n")).toEqual(["html","parseblock"]);

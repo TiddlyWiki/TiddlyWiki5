@@ -21,6 +21,18 @@ describe("WikiText HTML attribute serialization", function() {
 		expect(serialize([node])).toBe('<span 1st="first"></span>');
 	});
 
+	it("keeps a literal attribute containing every quote delimiter in a single element", function() {
+		var value = "Bob's [[link]] says \"你好\"",
+			node = {type: "element", rule: "html", tag: "span", attributes: {title: {type: "string", value: value}}},
+			source = serialize([node]),
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source,{parseAsInline: true}).tree;
+		expect(tree.length).toBe(1);
+		expect(tree[0].tag).toBe("span");
+		var attribute = tree[0].attributes.title;
+		expect(attribute.type).toBe("filtered");
+		expect($tw.wiki.filterTiddlers(attribute.filter)).toEqual([value]);
+	});
+
 	it("prefers the ordered list, even when empty", function() {
 		var node = {type: "element", rule: "html", tag: "input",
 			attributes: {hidden: {type: "string", value: "true"}},
