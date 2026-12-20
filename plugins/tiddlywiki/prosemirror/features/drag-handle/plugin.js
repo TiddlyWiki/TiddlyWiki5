@@ -19,6 +19,10 @@ const helpers = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/
 const commandRegistry = require("$:/plugins/tiddlywiki/editor-command-menu/registry.js");
 const CommandMenuView = require("$:/plugins/tiddlywiki/editor-command-menu/menu-view.js").CommandMenuView;
 const editorCommands = require("$:/plugins/tiddlywiki/prosemirror/core/editor-commands.js");
+const transfer = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/transfer.js");
+// Only local handles can supply a trusted editor node. External drops continue
+// through the normal clipboard parser, even if they advertise the same MIME.
+const localDrags = new WeakMap();
 
 const GUTTER_FLOATING_CLASS = "tw-prosemirror-gutter-floating";
 
@@ -158,6 +162,7 @@ class DragHandleController {
 	}
 
 	clearDragState() {
+		localDrags.delete(this.handle);
 		if(this.dragWrapper && this.dragWrapper.parentNode) {
 			this.dragWrapper.parentNode.removeChild(this.dragWrapper);
 		}
@@ -306,9 +311,19 @@ class DragHandleController {
 				doc.body.appendChild(this.dragWrapper);
 				if(e.dataTransfer) {
 					e.dataTransfer.setData("text/html", this.dragWrapper.innerHTML);
-					e.dataTransfer.setData("text/plain", this.currentBlockNode ? this.currentBlockNode.textContent : "");
+					e.dataTransfer.setData("text/plain", sel.node.textContent);
 					e.dataTransfer.setDragImage(this.dragWrapper, 0, 0);
-					e.dataTransfer.effectAllowed = "move";
+					e.dataTransfer.effectAllowed = "all";
+					try {
+						const data = transfer.blockData(this.currentView.state.doc, sel.from, sel.node, this.options);
+						const json = JSON.stringify(data);
+						e.dataTransfer.setData("text/plain", data.content.plainText);
+						e.dataTransfer.setData(transfer.WIKITEXT, data.content.text);
+						e.dataTransfer.setData(transfer.BLOCK_TYPE, json);
+						localDrags.set(el, { node: sel.node, json, view: this.currentView });
+					} catch(ex) {
+						// Keep native HTML/text and same-editor moves on restricted hosts.
+					}
 				}
 				this.currentView.dragging = { slice: slice, move: true };
 				this.draggingBlock = { pos: this.currentBlockPos, node: this.currentBlockNode };
@@ -563,6 +578,17 @@ class DragHandleController {
 	}
 
 	handleDrop(view, event, slice, move) {
+		const drag = localDrags.get($tw.dragInProgress);
+		if(drag && drag.view !== view && view.editable && event.dataTransfer &&
+			event.dataTransfer.getData(transfer.BLOCK_TYPE) === drag.json) {
+			const logic = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/drop-logic.js");
+			const target = logic.computeDropTarget(view, { left: event.clientX, top: event.clientY }, drag.node);
+			if(!target) return false;
+			const tr = logic.buildCopyTransaction(view, drag.node, target);
+			view.focus();
+			view.dispatch(tr.setMeta("uiEvent", "drop").scrollIntoView());
+			return true;
+		}
 		if(!move || !this.isDraggingFromHandle) return false;
 		return this.performDrop(view, event, slice);
 	}
@@ -636,6 +662,13 @@ function createDragHandlePlugin(options) {
 	const plugin = new Plugin({
 		props: {
 			handleDOMEvents: {
+				dragover: (view, event) => {
+					const drag = localDrags.get($tw.dragInProgress);
+					if(drag && drag.view !== view && event.dataTransfer && view.editable) {
+						event.dataTransfer.dropEffect = "copy";
+					}
+					return false;
+				},
 				mousemove: (view, event) => controller.handleMouseMove(view, event),
 				mouseleave: (view, event) => controller.handleMouseLeave(view, event),
 				scroll: (view) => controller.handleScroll(view)

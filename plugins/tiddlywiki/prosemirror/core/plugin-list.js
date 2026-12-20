@@ -73,7 +73,7 @@ function buildPlugins(schema, wiki, nodeViewHost, contentType) {
 		createCodeBlockNodeViewPlugin(),
 		createHardLineBreaksNodeViewPlugin(),
 		createTypedBlockNodeViewPlugin(),
-		createDragHandlePlugin({ wiki: wiki, contentType: contentType }),
+		createDragHandlePlugin({ wiki: wiki, widget: nodeViewHost && nodeViewHost.widget, contentType: contentType }),
 		createAutocompletePlugin(wiki),
 		createFindReplacePlugin(wiki),
 		...(automaticLinksEnabled(wiki) ? [createWikiWordPlugin()] : []),

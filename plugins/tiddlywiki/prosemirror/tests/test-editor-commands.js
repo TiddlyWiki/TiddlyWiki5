@@ -19,6 +19,7 @@ describe("ProseMirror semantic editor commands", function() {
 	const textOperations = require("$:/plugins/tiddlywiki/prosemirror/core/text-operations.js");
 	const editorShared = require("$:/plugins/tiddlywiki/prosemirror/core/editor-shared.js");
 	const dropLogic = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/drop-logic.js");
+	const transfer = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/transfer.js");
 	let schema;
 
 	function createView(docJSON, selection) {
@@ -119,6 +120,32 @@ describe("ProseMirror semantic editor commands", function() {
 		const context = { view: view, wiki: $tw.wiki, blockPos: secondPos, blockNode: second };
 		expect(commands.executeEditorCommand(context, command("duplicate-block"))).toBe(true);
 		expect(editorShared.serializeDocJSON(view.state.doc.toJSON())).toBe("One\n\nTwo\n\nTwo");
+	});
+
+	it("locates the dragged occurrence in the draft using WikiText offsets", function() {
+		const block = "🌍 ''bold''";
+		const text = block + "\r\n\r\n" + block;
+		const doc = createSourceView(text).state.doc;
+		const data = transfer.blockData(doc, doc.firstChild.nodeSize, doc.lastChild, {
+			widget: { editTitle: "Draft", editField: "caption" },
+			wiki: { getTiddler: () => ({ fields: { "draft.of": "Article" } }) }
+		});
+		expect(data.source.title).toBe("Article");
+		expect(data.source.field).toBe("caption");
+		expect(data.source.isDraft).toBe(true);
+		expect(data.content.text).toBe(block);
+		expect(data.content.plainText).toBe("🌍 bold");
+		expect(data.locator).toEqual({ start: text.lastIndexOf(block), end: text.length });
+	});
+
+	it("copies a formatted block into an empty editor without a placeholder or source edits", function() {
+		const text = "''bold'' [[link|Other]]";
+		const source = createSourceView(text + "\n\nTwo");
+		const target = createSourceView("");
+		target.dispatch(dropLogic.buildCopyTransaction(target, source.state.doc.firstChild, { insertPos: 0 }));
+		expect(target.state.doc.childCount).toBe(1);
+		expect(editorShared.serializeDocJSON(target.state.doc.toJSON())).toBe(text);
+		expect(editorShared.serializeDocJSON(source.state.doc.toJSON())).toBe(text + "\n\nTwo");
 	});
 
 	it("gives a reordered block a fresh serialization boundary", function() {

@@ -133,13 +133,26 @@ function buildMoveTransaction(view, source, target) {
 		return null;
 	}
 
-	let tr = view.state.tr.delete(sourceFrom, sourceTo);
-	let insertPos = tr.mapping.map(target.insertPos, target.insertPos > sourceFrom ? -1 : 1);
+	const tr = view.state.tr.delete(sourceFrom, sourceTo);
+	const insertPos = tr.mapping.map(target.insertPos, target.insertPos > sourceFrom ? -1 : 1);
+	return insertBlock(view, tr, source.node, target, insertPos);
+}
+
+function buildCopyTransaction(view, node, target) {
+	const tr = view.state.tr;
+	const doc = tr.doc;
+	if(doc.childCount === 1 && doc.firstChild.type.name === "paragraph" && !doc.firstChild.content.size) {
+		return tr.replaceWith(0, doc.content.size, view.state.schema.nodeFromJSON(stripSourceMetadata(node.toJSON())));
+	}
+	return insertBlock(view, tr, node, { dropContext: target.dropContext }, target.insertPos);
+}
+
+function insertBlock(view, tr, node, target, insertPos) {
 	let nodesToInsert;
-	const movedNode = view.state.schema.nodeFromJSON(stripSourceMetadata(source.node.toJSON()));
+	const movedNode = view.state.schema.nodeFromJSON(stripSourceMetadata(node.toJSON()));
 	if(target.unwrapList) {
 		nodesToInsert = movedNode.content;
-	} else if(target.dropContext === "inside-list" && source.node.type.name !== "list") {
+	} else if(target.dropContext === "inside-list" && node.type.name !== "list") {
 		// Wrap the dropped block into a list item so it becomes part of the list.
 		const listType = view.state.schema.nodes.list;
 		if(listType) {
@@ -169,4 +182,5 @@ exports.isInsideList = isInsideList;
 exports.findListAncestor = findListAncestor;
 exports.computeDropTarget = computeDropTarget;
 exports.buildMoveTransaction = buildMoveTransaction;
+exports.buildCopyTransaction = buildCopyTransaction;
 exports.getListContentBox = getListContentBox;
