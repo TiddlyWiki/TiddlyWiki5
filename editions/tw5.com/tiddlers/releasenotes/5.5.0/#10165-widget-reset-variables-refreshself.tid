@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#0000-widget-reset-variables-refreshself
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: widget
+description: Widgets that rebuild themselves on refresh no longer leak the variables set by their previous execution
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10165
+github-contributors: saqimtiaz
+
+A widget that is rebuilt in place now discards the variables set by its previous execution. Previously they leaked into the re-rendered children, so that after the `name` attribute of a [[SetWidget]] or [[WikifyWidget]] changed, the old variable name was still defined, and names that dropped out of the `$names` filter result of a [[SetMultipleVariablesWidget]] remained defined. The [[LetWidget]] now always sets its variables when its attributes are computed, so that it keeps working when it is rebuilt.
