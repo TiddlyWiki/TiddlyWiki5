@@ -1,5 +1,5 @@
 /*\
-title: $:/core/modules/commands/savefieldcontent.js
+title: $:/core/modules/commands/savebinaryfield.js
 type: application/javascript
 module-type: command
 
@@ -11,7 +11,7 @@ The field content is treated as base64-encoded binary data.
 "use strict";
 
 exports.info = {
-	name: "savefieldcontent",
+	name: "savebinaryfield",
 	synchronous: true
 };
 

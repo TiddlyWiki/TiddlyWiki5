@@ -50,7 +50,7 @@
 			"--render","TiddlyWiki2ReadMe","tw2/readme.md","text/html"],
 		"static": [
 			"--savetiddlers","[!is[system]is[image]]","static/images",
-			"--savefieldcontent","[tag[Community/Person]has[avatar]]","avatar","static/images/avatars",".jpg",
+			"--savebinaryfield","[tag[Community/Person]has[avatar]]","avatar","static/images/avatars",".jpg",
 			"--setfield","[!is[system]is[image]]","_canonical_uri","$:/core/templates/canonical-uri-static-index-image","text/plain",
 			"--setfield","[!is[system]is[image]]","text","","text/plain",
 			"--render","$:/core/templates/static.template.html","static.html","text/plain",
