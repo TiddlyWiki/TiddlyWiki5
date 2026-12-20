@@ -4,7 +4,7 @@ release: 5.5.0
 change-type: bugfix
 change-category: widget
 description: Widgets that rebuild themselves on refresh no longer keep stale message handlers, and report the rebuild to their parent
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/0000
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10164
 github-contributors: saqimtiaz
 
 Widgets that are re-rendered in place when one of their attributes changes (for example the [[MessageCatcherWidget]] when its `actions` attribute changes) previously kept the message handlers registered by their earlier render. The old handler ran in addition to the new one, and an emptied `actions` attribute left the old handler active. Message handlers are now cleared whenever a widget is destroyed, including when it is re-rendered.
