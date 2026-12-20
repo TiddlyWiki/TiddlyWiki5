@@ -64,11 +64,10 @@ exports.serializeWikitextParseTree = function(tree,options) {
 			depth--;
 		} else if(tree) {
 			if(tree.rule === "blankline") {
-				// A <br> from the preserveBlankLines parser option is
-				// one extra line, or two when it opens the text, since a single
-				// leading newline is no blank line; fidelity mode has it in the gaps
+				// A rebuilt block list needs its blank lines even when the caller
+				// supplied source: inserting a node can invalidate the old gaps.
 				var leading = index === 0 && depth === 1;
-				output.push(options.source ? "" : (leading ? "\n\n" : "\n"));
+				output.push(leading ? "\n\n" : "\n");
 			} else if(tree.type === "text" && !tree.rule) {
 				var text = tree.text;
 				if(options.source && typeof tree.start === "number" && typeof tree.end === "number" && matchesSource(tree)) {
@@ -87,6 +86,10 @@ exports.serializeWikitextParseTree = function(tree,options) {
 				// the tree-only path; their unchanged siblings retain fidelity.
 				var ruleOptions = matchesSource && !matchesSource(tree) ? $tw.utils.extend({},options,{source: undefined}) : options,
 					serializeOneRule = serializers[tree.rule];
+				// A missing optional break rule must not join the surrounding words.
+				if(!serializeOneRule && tree.type === "element" && tree.tag === "br") {
+					serializeOneRule = serializers.html;
+				}
 				if(serializeOneRule) {
 					output.push(serializeOneRule(tree,serialize,ruleOptions));
 				} else if(tree.rule === "parseblock") {
@@ -103,7 +106,7 @@ exports.serializeWikitextParseTree = function(tree,options) {
 		return output.join("");
 	}
 	var result = null;
-	if(options.source && $tw.utils.isArray(tree)) {
+	if(options.source && $tw.utils.isArray(tree) && matchesSource.matchesRootBlankLines()) {
 		// Stitch the root blocks with the true separators from the source,
 		// including indentation before the first block and the exact tail
 		result = exports.serializeStitched({start: 0, end: options.source.length, children: tree},serialize,{source: options.source});
@@ -273,7 +276,11 @@ exports.serializeStitched = function(tree,serialize,options) {
 			appendBoundary(source.substring(pos,child.start));
 		}
 		if(valid) {
-			result += serialize(child);
+			// The parser anchors a blank line at a zero-width position.
+			// Its newline is already included in the stitched source gap.
+			if(child.rule !== "blankline") {
+				result += serialize(child);
+			}
 			pos = effectiveEnd(child);
 		}
 		return valid;
@@ -348,8 +355,9 @@ exports.serializeAttribute = function(node,options) {
 	if(!node || typeof node !== "object" || !node.name || !node.type) {
 		return null;
 	}
-	// A numeric name marks a positional parameter; the name is not written out
-	var positional = parseInt(node.name) >= 0,
+	// Only macro positional parameters omit their names. HTML attributes
+	// may have numeric names or begin with digits.
+	var positional = node.isPositional,
 		assign = positional ? "" : (node.assignmentOperator || "="),
 		attributeString = positional ? "" : node.name;
 	if(node.type === "string") {
@@ -373,6 +381,10 @@ exports.serializeAttribute = function(node,options) {
 				style = "triple";
 			} else if(styleAllows("bracket",node.value)) {
 				style = "bracket";
+			} else if(!isMacroParameter) {
+				// No literal delimiter fits. A constant filter keeps the value
+				// out of WikiText syntax, including embedded links and quotes.
+				return attributeString + assign + "{{{[[" + $tw.utils.base64Encode(node.value) + "]decodebase64[]]}}}";
 			} else {
 				style = "double";
 			}

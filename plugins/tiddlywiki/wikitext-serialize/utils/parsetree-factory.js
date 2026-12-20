@@ -212,7 +212,7 @@ api.horizontalRule = function() {
 	return element("hr","horizrule");
 };
 
-// Two spaces and a backslash before the line end; needs the hard-line-breaks plugin
+// Prefer the ssnl form when available. The serializer falls back to a core <br>.
 api.hardBreak = function() {
 	return element("br","ssnl");
 };

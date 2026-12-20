@@ -53,18 +53,18 @@ function key(node) {
 exports.createSourceVerifier = function(source,tree,options) {
 	options = options || {};
 	var index = null,
+		original,
 		comparisons = new WeakMap(),
-		preserveBlankLines = false;
+		// After the last blankline is deleted only the caller knows the parse mode.
+		preserveBlankLines = options.preserveBlankLines === true;
 	walk(tree,function(node) {
 		if(node.rule === "blankline") preserveBlankLines = true;
 	});
-	return function(node) {
-		if(typeof node.start !== "number" || typeof node.end !== "number") return false;
-		if(comparisons.has(node)) return true;
+	function ensureIndex() {
 		if(index === null) {
 			index = new Map();
 			try {
-				var original = (options.wiki || $tw.wiki).parseText("text/vnd.tiddlywiki",source,{
+				original = (options.wiki || $tw.wiki).parseText("text/vnd.tiddlywiki",source,{
 					preserveBlankLines: preserveBlankLines,
 					parseAsInline: options.parseAsInline !== undefined ? options.parseAsInline : hasInlineRoot(tree)
 				}).tree;
@@ -78,10 +78,31 @@ exports.createSourceVerifier = function(source,tree,options) {
 				// An extension parser may no longer accept the source. Keep the
 				// current tree authoritative and use the tree-only serializers.
 				index.clear();
+				original = null;
 			}
 		}
+	}
+	function matchesSource(node) {
+		if(typeof node.start !== "number" || typeof node.end !== "number") return false;
+		if(comparisons.has(node)) return true;
+		ensureIndex();
 		return (index.get(key(node)) || []).some(function(originalNode) {
 			return equal(node,originalNode,comparisons);
 		});
+	}
+	matchesSource.matchesRootBlankLines = function() {
+		if(!preserveBlankLines) return true;
+		ensureIndex();
+		if(!original) return false;
+		// A per-node lookup cannot detect a missing or repeated zero-width anchor.
+		function isBlankLine(node) {
+			return node.rule === "blankline";
+		}
+		var before = original.filter(isBlankLine),
+			after = tree.filter(isBlankLine);
+		return before.length === after.length && before.every(function(node,i) {
+			return node.start === after[i].start && node.end === after[i].end;
+		});
 	};
+	return matchesSource;
 };
