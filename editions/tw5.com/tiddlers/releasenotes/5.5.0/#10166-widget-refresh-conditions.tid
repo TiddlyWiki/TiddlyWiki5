@@ -10,7 +10,7 @@ tags: $:/tags/ChangeNote
 title: $:/changenotes/5.5.0/#10166-widget-refresh-conditions
 type: text/vnd.tiddlywiki
 
-Several widgets cached attribute values when they were first rendered, so later changes to those attributes were ignored until the widget was rebuilt for some other reason. The values are now read when they are used, which also avoids discarding the widget's child DOM nodes:
+Several widgets cached attribute values when they were first rendered, so later changes to those attributes were ignored until the widget was rebuilt for some other reason. The values are now read when they are used, which also avoids discarding the widget's child DOM nodes and recreating them:
 
 * `actions` of the CheckboxWidget, KeyboardWidget, LinkCatcherWidget and SelectWidget, and `checkactions` and `uncheckactions` of the CheckboxWidget
 * `fallthrough` of the ScrollableWidget
@@ -18,7 +18,7 @@ Several widgets cached attribute values when they were first rendered, so later 
 
 The RevealWidget also now detects changes to its state tiddler when `state` is a text reference such as `Title!!field`, which previously prevented `updatePopupPosition` from working in that case.
 
-Changes to the following attributes were previously ignored, and now update the widget. Plain DOM attributes are patched in place where the widget has children or state worth keeping, and otherwise the widget is rebuilt:
+Changes to the following attributes were previously ignored, and now update the widget. Plain DOM attributes are updated in place where the widget has children or state worth keeping, and otherwise the widget is rebuilt:
 
 * `role` and `tabindex` of the ButtonWidget are updated in place; `tag` and `selectedAria` rebuild it
 * `multiple` and `size` of the SelectWidget rebuild it
@@ -28,3 +28,9 @@ Changes to the following attributes were previously ignored, and now update the 
 * `tag` of the RevealWidget rebuilds it. Changing its `style` attribute no longer discards the inline positioning styles of an open popup
 
 The `tabindex` attribute of the CheckboxWidget was never applied to the input element on first render, and now is.
+
+Changes to the following attributes were previously ignored for refresh:
+
+* `subtiddler` of the SetWidget and the ViewWidget
+* `mode` of the ViewWidget
+* `$names` and `$values` of the SetMultipleVariablesWidget, when they were taken from a tiddler or another value that changes. The widget compared the filters it had read when it was rendered, so a change to the attribute was never noticed

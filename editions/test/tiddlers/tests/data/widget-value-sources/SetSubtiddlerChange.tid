@@ -1,0 +1,29 @@
+title: Widgets/ValueSources/SetSubtiddlerChange
+description: The set widget refreshes when the subtiddler attribute changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$set name="v" tiddler="Bundle" subtiddler={{Source}} field="text" emptyValue="none"><<v>></$set>
++
+title: Source
+
+A
++
+title: Bundle
+type: application/json
+
+{"tiddlers":{"A":{"title":"A","text":"from A"},"B":{"title":"B","text":"from B"}}}
++
+title: Content
+
+Hello
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="B"/>
++
+title: ExpectedResult
+
+<p>from B</p>
