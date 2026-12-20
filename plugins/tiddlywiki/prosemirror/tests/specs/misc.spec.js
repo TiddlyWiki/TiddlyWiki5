@@ -29,7 +29,12 @@ test.describe("ProseMirror Editor - Find & Replace", () => {
 		await page.waitForTimeout(200);
 		await page.locator(".tc-prosemirror-find-input").fill("foo");
 		await page.waitForTimeout(200);
-		await page.locator(".tc-prosemirror-replace-input").fill("qux");
+		const replacement = page.locator(".tc-prosemirror-replace-input");
+		await replacement.fill("qux");
+		const accepted = await replacement.evaluate((input) => [{ isComposing: true }, { keyCode: 229 }].map((flags) => input.dispatchEvent(new KeyboardEvent("keydown", Object.assign({ key: "Enter", bubbles: true, cancelable: true }, flags)))
+		));
+		expect(accepted).toEqual([true, true]);
+		await expect(editor).toHaveText("foo bar foo baz");
 		await page.locator(".tc-prosemirror-find-replace-row").nth(1).locator("button").first().click();
 		await page.waitForTimeout(200);
 		await expect(editor).toContainText("qux");

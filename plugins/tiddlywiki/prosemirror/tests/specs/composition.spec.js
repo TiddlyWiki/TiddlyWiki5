@@ -3,6 +3,54 @@
 const { test, expect } = require("@playwright/test");
 const { setupProseMirrorTest } = require("../helpers.js");
 
+test("Enter after End keeps the bold text selected by redo", async ({ page }) => {
+	const title = "FastEndAfterRedo";
+	const editor = await setupProseMirrorTest(page,title,{ initialText: "中文 English", useReadmeTiddler: false });
+	await editor.click();
+	await editor.evaluate((root) => {
+		const text = root.querySelector("p").firstChild;
+		window.getSelection().setBaseAndExtent(text,10,text,3);
+	});
+	await page.waitForFunction(() => getSelection().toString() === "English");
+	await page.keyboard.press("Control+b");
+	await expect(editor.locator("strong")).toHaveText("English");
+	await page.keyboard.press("Control+z");
+	await expect(editor.locator("strong")).toHaveCount(0);
+	await page.keyboard.press("Control+Shift+z");
+	await expect(editor.locator("strong")).toHaveText("English");
+	// Deliver End's native caret move in the same task as Enter, before
+	// the browser has a chance to notify ProseMirror of the new selection.
+	await editor.evaluate((root) => {
+		root.addEventListener("keydown",() => {
+			window.getSelection().collapse(root.querySelector("strong").firstChild,7);
+		},{ capture: true, once: true });
+	});
+	await page.keyboard.press("Enter");
+	await page.keyboard.insertText("第二段");
+	await expect(editor.locator("p")).toHaveText(["中文 English","第二段"]);
+	await expect.poll(() => page.evaluate((t) => $tw.wiki.getTiddlerText(t),title)).toBe("中文 ''English''\n\n第二段");
+});
+
+test("rapid arrows, paragraph splits and deletion keep the surrounding text", async ({ page }) => {
+	const title = "RapidParagraphSplit";
+	const editor = await setupProseMirrorTest(page,title,{ initialText: "中文abcd", useReadmeTiddler: false });
+	await editor.click();
+	const keys = page.keyboard;
+	await keys.press("End");
+	await keys.press("ArrowLeft");
+	await keys.press("ArrowLeft");
+	await keys.press("Enter");
+	await keys.press("Enter");
+	await keys.press("Enter");
+	await keys.press("Backspace");
+	await keys.press("Backspace");
+	await keys.press("ArrowRight");
+	await keys.press("Delete");
+	await keys.insertText("尾");
+	await expect(editor.locator("p")).toHaveText(["中文ab","c尾"]);
+	await expect.poll(() => page.evaluate((t) => $tw.wiki.getTiddlerText(t),title)).toBe("中文ab\n\nc尾");
+});
+
 test("typing immediately after moving the caret to a list preserves the selected header", async ({ page }) => {
 	const title = "FastCaretChange";
 	const header = '<div class="hero">Welcome</div>';

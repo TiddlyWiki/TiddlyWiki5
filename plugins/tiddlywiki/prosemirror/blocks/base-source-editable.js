@@ -209,6 +209,7 @@ class BaseSourceEditableNodeView {
 		textarea.rows = rows;
 
 		textarea.addEventListener("keydown", (e) => {
+			if(e.isComposing || e.keyCode === 229) { return; }
 			if(e.key === "Escape") {
 				e.preventDefault();
 				this.cancelEdit();
@@ -241,6 +242,7 @@ class BaseSourceEditableNodeView {
 			input.placeholder = field.placeholder || "";
 
 			input.addEventListener("keydown", (e) => {
+				if(e.isComposing || e.keyCode === 229) { return; }
 				if(e.key === "Escape") {
 					e.preventDefault();
 					this.cancelEdit();

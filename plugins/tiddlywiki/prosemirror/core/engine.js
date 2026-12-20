@@ -26,19 +26,24 @@ const {
 const { EditorState, TextSelection } = require("prosemirror-state");
 const { EditorView } = require("prosemirror-view");
 
-// A click followed immediately by typing can precede the browser's
-// selectionchange. Don't let the old node selection replace an entire block
-// when the browser already has a text caret elsewhere in this editor.
-function syncCaretAfterNodeSelection(view, event) {
-	if(!view.state.selection.node || event.target !== view.dom || view.composing || event.isComposing) {
+// A click, End or an arrow key can move the DOM selection before the
+// browser delivers selectionchange. Read both ends before the next command
+// can replace stale text. Leave IME composition and table selections alone.
+function syncSelectionBeforeKeydown(view, event) {
+	if(event.target !== view.dom || view.composing || event.isComposing || event.keyCode === 229 || !view.hasFocus()) {
 		return false;
 	}
-	const caret = view.dom.ownerDocument.getSelection();
-	if(caret && caret.isCollapsed && caret.anchorNode && view.dom.contains(caret.anchorNode)) {
-		const pos = view.posAtDOM(caret.anchorNode, caret.anchorOffset);
-		if(pos >= 0 && view.state.doc.resolve(pos).parent.isTextblock) {
-			view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
-		}
+	const { doc, selection } = view.state;
+	const native = view.dom.ownerDocument.getSelection();
+	if(!native || native.rangeCount !== 1 || !view.dom.contains(native.anchorNode) || !view.dom.contains(native.focusNode) ||
+		!(selection instanceof TextSelection || (native.isCollapsed && selection.node))) {
+		return false;
+	}
+	const anchor = view.posAtDOM(native.anchorNode, native.anchorOffset, 1);
+	const head = native.isCollapsed ? anchor : view.posAtDOM(native.focusNode, native.focusOffset, 1);
+	if((anchor !== selection.anchor || head !== selection.head) && anchor >= 0 && head >= 0 &&
+		doc.resolve(anchor).parent.isTextblock && doc.resolve(head).parent.isTextblock) {
+		view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, anchor, head)));
 	}
 	return false;
 }
@@ -118,7 +123,7 @@ class ProseMirrorEngine {
 		const plugins = buildPlugins(this.schema, this.widget.wiki, this, this.type);
 
 		this.view = new EditorView(this._mount, {
-			handleDOMEvents: { keydown: syncCaretAfterNodeSelection },
+			handleDOMEvents: { keydown: syncSelectionBeforeKeydown },
 			state: EditorState.create({
 				doc: this.schema.nodeFromJSON(doc),
 				plugins
@@ -141,7 +146,8 @@ class ProseMirrorEngine {
 		};
 		this._keydownHandler = (event) => {
 			event.twEditor = true;
-			if(!event.defaultPrevented && this.widget.handleKeydownEvent) {
+			if(!event.defaultPrevented && !event.isComposing && event.keyCode !== 229 &&
+				!this.view.composing && this.widget.handleKeydownEvent) {
 				this.widget.handleKeydownEvent(event);
 			}
 			event.stopPropagation();

@@ -193,6 +193,7 @@ class FindReplaceView {
 			}));
 		});
 		searchInput.addEventListener("keydown", (e) => {
+			if(e.isComposing || e.keyCode === 229) { return; }
 			if(e.key === "Enter") {
 				e.preventDefault();
 				if(e.shiftKey) { this.findPrev(); } else { this.findNext(); }
@@ -271,6 +272,7 @@ class FindReplaceView {
 		replaceInput.placeholder = this.wiki.getTiddlerText(
 			"$:/plugins/tiddlywiki/prosemirror/language/FindReplace/ReplacePlaceholder", "Replace...");
 		replaceInput.addEventListener("keydown", (e) => {
+			if(e.isComposing || e.keyCode === 229) { return; }
 			if(e.key === "Enter") { e.preventDefault(); this.replaceOne(); }
 			if(e.key === "Escape") { e.preventDefault(); this.close(); }
 		});
