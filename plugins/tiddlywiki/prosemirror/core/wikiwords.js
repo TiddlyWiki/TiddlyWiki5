@@ -13,6 +13,10 @@ const primitives = $tw.config.textPrimitives;
 const blocked = new RegExp(primitives.blockPrefixLetters);
 const { Plugin } = require("prosemirror-state");
 
+function automaticLinksEnabled(wiki) {
+	return (wiki || $tw.wiki).getTiddlerText("$:/config/WikiParserRules/Inline/wikilink","enable") === "enable";
+}
+
 function wikiWords(text) {
 	const pattern = new RegExp(primitives.wikiLink,"g");
 	const words = [];
@@ -77,5 +81,6 @@ function refreshAutoLinks(transactions, oldState, state) {
 }
 
 exports.wikiWords = wikiWords;
+exports.automaticLinksEnabled = automaticLinksEnabled;
 exports.toggleSuppression = toggleSuppression;
 exports.createWikiWordPlugin = () => new Plugin({ appendTransaction: refreshAutoLinks });

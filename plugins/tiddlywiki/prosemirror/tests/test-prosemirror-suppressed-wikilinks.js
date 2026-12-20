@@ -92,6 +92,21 @@ describe("ProseMirror suppressed WikiLinks", () => {
 		}
 	});
 
+	it("only offers the suppression command when the editor wiki enables CamelCase links", () => {
+		const commands = require("$:/plugins/tiddlywiki/prosemirror/core/editor-commands.js");
+		const command = commands.createCommand("toggle-wikilink-suppression");
+		const wiki = new $tw.Wiki();
+		const doc = parse("~TiddlyWiki");
+		const state = EditorState.create({doc,selection: TextSelection.create(doc,4)});
+		const context = {wiki,view: {state}};
+		const title = "$:/config/WikiParserRules/Inline/wikilink";
+		wiki.addTiddler({title,text: "disable"});
+		expect(commands.canExecuteEditorCommand(context,command)).toBe(false);
+		expect(commands.executeEditorCommand(context,command)).toBe(false);
+		wiki.addTiddler({title,text: "enable"});
+		expect(commands.canExecuteEditorCommand(context,command)).toBe(true);
+	});
+
 	it("leaves literal tildes and malformed links editable", () => {
 		const source = "Before ~notalink and ~[[unfinished";
 		const paragraph = parse(source).firstChild;

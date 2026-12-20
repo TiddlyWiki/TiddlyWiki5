@@ -14,7 +14,7 @@ const { inputRules } = require("prosemirror-inputrules");
 const { createListPlugins, listKeymap } = require("prosemirror-flat-list");
 
 const { buildBaseSetupPlugins } = require("$:/plugins/tiddlywiki/prosemirror/core/base-setup.js");
-const { createWikiWordPlugin } = require("$:/plugins/tiddlywiki/prosemirror/core/wikiwords.js");
+const { automaticLinksEnabled, createWikiWordPlugin } = require("$:/plugins/tiddlywiki/prosemirror/core/wikiwords.js");
 const { placeholderPlugin } = require("$:/plugins/tiddlywiki/prosemirror/features/editor-placeholder.js");
 
 const { createWidgetBlockPlugin, createWidgetBlockNodeViewPlugin } = require("$:/plugins/tiddlywiki/prosemirror/blocks/widget/plugin.js");
@@ -76,7 +76,7 @@ function buildPlugins(schema, wiki, nodeViewHost, contentType) {
 		createDragHandlePlugin({ wiki: wiki, contentType: contentType }),
 		createAutocompletePlugin(wiki),
 		createFindReplacePlugin(wiki),
-		createWikiWordPlugin(),
+		...(automaticLinksEnabled(wiki) ? [createWikiWordPlugin()] : []),
 		createLinkClassesPlugin(wiki),
 		createLinkTooltipPlugin(nodeViewHost),
 		createBlockPlaceholderPlugin(wiki)

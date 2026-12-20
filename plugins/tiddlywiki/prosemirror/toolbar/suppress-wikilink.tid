@@ -2,7 +2,7 @@ title: $:/plugins/tiddlywiki/prosemirror/EditorToolbar/suppress-wikilink
 tags: $:/tags/EditorToolbar
 caption: {{$:/plugins/tiddlywiki/prosemirror/language/Buttons/SuppressWikiLink}}
 description: {{$:/plugins/tiddlywiki/prosemirror/language/Buttons/SuppressWikiLink/Hint}}
-condition: [<tv-editor-type>match[prosemirror]]
+condition: [<tv-editor-type>match[prosemirror]] :filter[{$:/config/WikiParserRules/Inline/wikilink}match[enable]]
 icon: $:/plugins/tiddlywiki/prosemirror/images/suppress-wikilink
 list-after: $:/core/ui/EditorToolbar/linkify
 

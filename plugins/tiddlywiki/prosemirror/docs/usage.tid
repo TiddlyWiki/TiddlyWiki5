@@ -26,7 +26,9 @@ The plugin deliberately maps only `text/vnd.tiddlywiki`. It does not claim Markd
 
 The standard TiddlyWiki editor toolbar remains available. Common formatting, link, transclusion, wrapping, excision and insertion operations are translated to ProseMirror transactions so they participate in the editor's selection and undo history.
 
-Place the cursor inside a ~WikiWord or select several words and click the `~W` toolbar button to toggle automatic links. For example, `~TiddlyWiki` displays as ordinary editable text. Click `~W` to restore the automatic link `TiddlyWiki`. Explicit `[[links]]` and inline code are left alone.
+With ''Control Panel > Settings > Camel Case Wiki Links'' enabled, place the cursor inside a ~WikiWord or select several words and click the `~W` toolbar button to toggle automatic links. Reload the wiki after changing the setting.
+
+With automatic links disabled, the button is hidden. Both `TiddlyWiki` and `~TiddlyWiki` display as ordinary editable text. Existing `~` prefixes are preserved in the source. Explicit `[[links]]` and inline code are left alone.
 
 Default keyboard shortcuts include:
 
