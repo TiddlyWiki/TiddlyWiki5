@@ -212,9 +212,9 @@ api.horizontalRule = function() {
 	return element("hr","horizrule");
 };
 
-// Prefer the ssnl form when available. The serializer falls back to a core <br>.
+// Prefer the hardbreak form of the extended-wikitext plugin when available. The serializer falls back to a core <br>.
 api.hardBreak = function() {
-	return element("br","ssnl");
+	return element("br","hardbreak");
 };
 
 // A <br> element, the only break a table cell can hold

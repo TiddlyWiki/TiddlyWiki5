@@ -91,8 +91,8 @@ describe("wikitextParseTree factory and classification", function() {
 	});
 
 	it("should build a hard break", function() {
-		var hasSsnl = $tw.modules.titles["$:/plugins/tiddlywiki/hard-line-breaks/ssnl.js"];
-		roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],hasSsnl ? "a  \\\nb" : "a<br>b");
+		var hasHardbreak = $tw.modules.titles["$:/plugins/tiddlywiki/extended-wikitext/hardbreak/serialize-hardbreak.js"];
+		roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],hasHardbreak ? "a  \\\nb" : "a<br>b");
 	});
 
 	it("should build an html break and a hard line break region", function() {
