@@ -20,7 +20,7 @@ The RevealWidget also now detects changes to its state tiddler when `state` is a
 
 Changes to the following attributes were previously ignored, and now update the widget. Plain DOM attributes are updated in place where the widget has children or state worth keeping, and otherwise the widget is rebuilt:
 
-* `role` and `tabindex` of the ButtonWidget are updated in place; `tag` and `selectedAria` rebuild it
+* `role` and `tabindex` of the ButtonWidget are updated in place; `tag` and `selectedAria` rebuild it, as does `set`. Also fixed assignment of classes for ButtonWidget to avoid erroneous whitespace.
 * `multiple` and `size` of the SelectWidget rebuild it
 * `tag` and `type` of the EditTextWidget rebuild it
 * `alt` and `loading` of the ImageWidget are updated in place
