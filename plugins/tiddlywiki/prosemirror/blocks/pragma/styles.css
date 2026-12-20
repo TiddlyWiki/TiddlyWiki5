@@ -36,6 +36,11 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 	padding: 0;
 }
 
+/* Match the narrow toolbar chevron while keeping the select hit area. */
+.pm-source-block > .pm-nodeview-header .pm-preview-types svg {
+	width: 0.5rem;
+}
+
 .pm-preview-types select {
 	position: absolute;
 	inset: 0;
