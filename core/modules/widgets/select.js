@@ -85,7 +85,7 @@ SelectWidget.prototype.handleChangeEvent = function(event) {
 		var value = this.getSelectValues();
 		value = $tw.utils.stringifyList(value);
 	}
-	this.wiki.setText(this.selectTitle,this.selectField,this.selectIndex,value);
+	this.wiki.setText(this.selectTitle,this.selectField,this.selectIndex,value,this.getTimestampOptions());
 	// Trigger actions
 	if(this.selectActions) {
 		this.invokeActionString(this.selectActions,this,event);

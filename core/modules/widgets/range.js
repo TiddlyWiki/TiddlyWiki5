@@ -94,6 +94,7 @@ RangeWidget.prototype.getActionVariables = function(options) {
 
 // actionsStart
 RangeWidget.prototype.handleMouseDownEvent = function(event) {
+	this.startValue = this.inputDomNode.value;
 	this.handleEvent(event);
 	// Trigger actions
 	if(this.actionsMouseDown) {
@@ -128,10 +129,11 @@ RangeWidget.prototype.handleInputEvent = function(event) {
 
 RangeWidget.prototype.handleEvent = function(event) {
 	if(this.getValue() !== this.inputDomNode.value) {
+		var options = this.getTimestampOptions();
 		if(this.tiddlerIndex) {
-			this.wiki.setText(this.tiddlerTitle,"",this.tiddlerIndex,this.inputDomNode.value);
+			this.wiki.setText(this.tiddlerTitle,"",this.tiddlerIndex,this.inputDomNode.value,options);
 		} else {
-			this.wiki.setText(this.tiddlerTitle,this.tiddlerField,null,this.inputDomNode.value);
+			this.wiki.setText(this.tiddlerTitle,this.tiddlerField,null,this.inputDomNode.value,options);
 		}
 	}
 };
