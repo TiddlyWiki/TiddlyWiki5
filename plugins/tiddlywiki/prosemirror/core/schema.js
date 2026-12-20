@@ -298,6 +298,8 @@ function buildSchema() {
 	// to a full URL. We store the raw href in data-tw-href and read it back in parseDOM.
 	const baseLinkSpec = basicSchema.spec.marks.get("link");
 	const extendedMarks = basicSchema.spec.marks.update("link", Object.assign({}, baseLinkSpec, {
+		attrs: Object.assign({}, baseLinkSpec.attrs, { twAuto: { default: false } }),
+		excludes: "link suppress_wikilink",
 		toDOM(node) {
 			const { href, title } = node.attrs;
 			const isExternal = /^(?:https?|ftp|mailto):/i.test(href);
@@ -305,6 +307,7 @@ function buildSchema() {
 				href: isExternal ? href : `#${encodeURIComponent(href)}`,
 				title,
 				"data-tw-href": href,
+				"data-tw-auto": node.attrs.twAuto ? "yes" : null,
 				class: isExternal ? "tc-tiddlylink tc-tiddlylink-external" : "tc-tiddlylink"
 			}, 0];
 		},
@@ -315,11 +318,17 @@ function buildSchema() {
 				const rawHref = dom.getAttribute("data-tw-href") || dom.getAttribute("href") || "";
 				return {
 					href: rawHref,
+					twAuto: dom.getAttribute("data-tw-auto") === "yes",
 					title: dom.getAttribute("title")
 				};
 			}
 		}]
 	})).append({
+		suppress_wikilink: {
+			inclusive: false,
+			parseDOM: [{ tag: "span[data-tw-suppress-wikilink]" }],
+			toDOM() { return ["span", { "data-tw-suppress-wikilink": "yes" }, 0]; }
+		},
 		underline: {
 			parseDOM: [{ tag: "u" }, { style: "text-decoration=underline" }],
 			toDOM() { return ["u", 0]; }

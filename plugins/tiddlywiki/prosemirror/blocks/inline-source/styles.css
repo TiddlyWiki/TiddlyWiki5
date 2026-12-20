@@ -14,12 +14,6 @@ tags: $:/tags/Stylesheet
 	vertical-align: baseline;
 }
 
-.pm-opaque-inline[data-suppressed-link] {
-	display: inline;
-	padding: 0;
-	border: 0;
-}
-
 .pm-opaque-inline.ProseMirror-selectednode {
 	outline: 2px solid currentColor;
 	outline-offset: 1px;

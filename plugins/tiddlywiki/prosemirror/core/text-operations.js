@@ -70,6 +70,10 @@ function handleTextOperation(engine, event) {
 		contentType: engine.type || "text/vnd.tiddlywiki"
 	};
 
+	if(param === "toggle-wikilink-suppression") {
+		return executeEditorCommand(commandContext, createCommand(param));
+	}
+
 	if(param === "wrap-selection") {
 		const markName = wrapSelectionToMark(paramObj.prefix, paramObj.suffix);
 		if(markName && schema.marks[markName]) {

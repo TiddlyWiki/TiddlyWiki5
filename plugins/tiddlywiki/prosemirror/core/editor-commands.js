@@ -19,6 +19,7 @@ const { scheduleEnterWidgetBlockEditModeNearSelection } = require("$:/plugins/ti
 const dragHelpers = require("$:/plugins/tiddlywiki/prosemirror/features/drag-handle/helpers.js");
 const { stripSourceMetadata } = require("$:/plugins/tiddlywiki/prosemirror/ast/source-preservation.js");
 const { serializeProseMirrorNodes } = require("$:/plugins/tiddlywiki/prosemirror/ast/serialize-wikitext.js");
+const { toggleSuppression } = require("$:/plugins/tiddlywiki/prosemirror/core/wikiwords.js");
 
 function getView(context) {
 	return context && context.view;
@@ -705,6 +706,7 @@ function dedentList(context, command, dispatch) {
 }
 
 const BUILTIN_HANDLERS = {
+	"toggle-wikilink-suppression": (context, command, dispatch) => runPmCommand(context, toggleSuppression, dispatch),
 	"toggle-mark": toggleMark,
 	"set-paragraph": setParagraph,
 	"toggle-heading": toggleHeading,

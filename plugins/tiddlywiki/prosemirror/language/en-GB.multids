@@ -7,6 +7,8 @@ Buttons/Cancel: Cancel
 Buttons/Delete: Delete
 Buttons/Edit: Edit
 Buttons/SaveChanges: Save changes
+Buttons/SuppressWikiLink: Toggle automatic links
+Buttons/SuppressWikiLink/Hint: Turn automatic linking on or off for the current or selected ~WikiWords
 ImagePicker/Title: Image
 Menu/AddOrRemoveLink: Add or remove link
 Menu/CreateLink: Create a link

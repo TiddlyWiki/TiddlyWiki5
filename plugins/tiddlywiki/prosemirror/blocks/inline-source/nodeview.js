@@ -50,18 +50,8 @@ class InlineSourceNodeView {
 		const rawText = this.node.attrs.rawText || "";
 		this.dom.title = rawText;
 		this.dom.setAttribute("aria-label", rawText || "Inline WikiText");
-		this.dom.removeAttribute("data-suppressed-link");
 		try {
 			const parser = this.wiki.parseText("text/vnd.tiddlywiki", rawText, { parseAsInline: true });
-			// A suppressed WikiWord is plain text. It needs neither a temporary
-			// tiddler nor the outline used for interactive widgets.
-			if(parser.tree.length === 1 && parser.tree[0].rule === "wikilinkprefix") {
-				this.sandbox.destroy();
-				this.dom.setAttribute("data-suppressed-link", "yes");
-				this.dom.setAttribute("aria-label", parser.tree[0].text);
-				this.content.textContent = parser.tree[0].text;
-				return;
-			}
 			this.sandbox.ensure(rawText);
 			const widget = this.wiki.makeWidget(parser, {
 				parentWidget: this.parentWidget || null,

@@ -13,7 +13,9 @@ function applyLinkMark(context, node, target) {
 	return content.map((childNode) => {
 		if(childNode.type === "text") {
 			const marks = (childNode.marks || []).slice();
-			marks.push({ type: "link", attrs: { href: target, title: null } });
+			const attrs = { href: target, title: null };
+			if(node.rule === "wikilink") attrs.twAuto = true;
+			marks.push({ type: "link", attrs: attrs });
 			const result = {};
 			for(const key in childNode) {
 				if(childNode.hasOwnProperty(key)) {

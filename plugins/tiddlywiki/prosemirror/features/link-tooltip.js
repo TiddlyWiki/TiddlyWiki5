@@ -11,6 +11,7 @@ Shows the link target and provides edit/open/unlink buttons.
 "use strict";
 
 const { Plugin, PluginKey } = require("prosemirror-state");
+const { toggleSuppression } = require("$:/plugins/tiddlywiki/prosemirror/core/wikiwords.js");
 
 const linkTooltipKey = new PluginKey("linkTooltip");
 
@@ -192,7 +193,11 @@ class LinkTooltip {
 			e.preventDefault();
 			if(!this._currentLink) return;
 			const { state } = this.view;
-			this.view.dispatch(state.tr.removeMark(this._currentLink.from, this._currentLink.to, state.schema.marks.link));
+			if(this._currentLink.mark.attrs.twAuto) {
+				toggleSuppression(state, (tr) => this.view.dispatch(tr));
+			} else {
+				this.view.dispatch(state.tr.removeMark(this._currentLink.from, this._currentLink.to, state.schema.marks.link));
+			}
 			this.view.focus();
 		});
 		btnGroup.appendChild(unlinkBtn);

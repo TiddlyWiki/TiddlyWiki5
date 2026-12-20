@@ -6,6 +6,19 @@ module-type: library
 
 "use strict";
 
+// A WikiWord mark splits a formatted phrase into several text runs in
+// ProseMirror. Keep the common outer formatting open across those runs.
+function appendInline(result, child) {
+	const previous = result[result.length - 1];
+	if(previous && child.type === "element" && child.rule === previous.rule &&
+		child.tag === previous.tag && child.rule !== "codeinline" &&
+		$tw.utils.wikitextParseTree.emphasisKind(child)) {
+		child.children.forEach((part) => appendInline(previous.children,part));
+	} else {
+		result.push(child);
+	}
+}
+
 function convertNodes(builders, nodes) {
 	if(nodes === undefined || nodes.length === 0) {
 		return [];
@@ -16,7 +29,11 @@ function convertNodes(builders, nodes) {
 	while(nodesCopy.length > 0) {
 		const node = nodesCopy.shift();
 		const convertedNodes = convertANode(builders, node, { nodes: nodesCopy });
-		result = result.concat(convertedNodes);
+		if(node.type === "text") {
+			convertedNodes.forEach((child) => appendInline(result,child));
+		} else {
+			result = result.concat(convertedNodes);
+		}
 	}
 	return result;
 }

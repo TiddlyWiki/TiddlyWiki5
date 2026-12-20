@@ -26,6 +26,8 @@ The plugin deliberately maps only `text/vnd.tiddlywiki`. It does not claim Markd
 
 The standard TiddlyWiki editor toolbar remains available. Common formatting, link, transclusion, wrapping, excision and insertion operations are translated to ProseMirror transactions so they participate in the editor's selection and undo history.
 
+Place the cursor inside a ~WikiWord or select several words and click the `~W` toolbar button to toggle automatic links. For example, `~TiddlyWiki` displays as ordinary editable text. Click `~W` to restore the automatic link `TiddlyWiki`. Explicit `[[links]]` and inline code are left alone.
+
 Default keyboard shortcuts include:
 
 |!Action |!Shortcut |
