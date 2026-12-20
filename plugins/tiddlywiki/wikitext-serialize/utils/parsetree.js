@@ -106,7 +106,7 @@ exports.serializeWikitextParseTree = function(tree,options) {
 		return output.join("");
 	}
 	var result = null;
-	if(options.source && $tw.utils.isArray(tree)) {
+	if(options.source && $tw.utils.isArray(tree) && matchesSource.matchesRootBlankLines()) {
 		// Stitch the root blocks with the true separators from the source,
 		// including indentation before the first block and the exact tail
 		result = exports.serializeStitched({start: 0, end: options.source.length, children: tree},serialize,{source: options.source});
@@ -381,6 +381,10 @@ exports.serializeAttribute = function(node,options) {
 				style = "triple";
 			} else if(styleAllows("bracket",node.value)) {
 				style = "bracket";
+			} else if(!isMacroParameter) {
+				// No literal delimiter fits. A constant filter keeps the value
+				// out of WikiText syntax, including embedded links and quotes.
+				return attributeString + assign + "{{{[[" + $tw.utils.base64Encode(node.value) + "]decodebase64[]]}}}";
 			} else {
 				style = "double";
 			}

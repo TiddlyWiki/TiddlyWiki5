@@ -245,6 +245,26 @@ describe("WikiAST serialization of editor-built trees", function () {
 		expect(serialize(tree,{source: source})).toBe("\n\nA");
 	});
 
+	it("does not replay the original gap after deleting or duplicating a positioned blank line", function () {
+		var source = "A\n\n\nB",
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: true}).tree,
+			blank = tree[1];
+		expect(serialize(tree,{source: source})).toBe(source);
+		tree.splice(1,0,blank);
+		expect(serialize(tree,{source: source})).toBe("A\n\n\n\nB");
+		tree.splice(1,2);
+		expect(serialize(tree,{source: source, preserveBlankLines: true})).toBe("A\n\nB");
+	});
+
+	it("keeps unrecorded gaps and unchanged positioned blank lines verbatim", function () {
+		var source = "A\r\n\r\n\r\n  B\n";
+		[false,true].forEach(function(preserveBlankLines) {
+			var tree = $tw.wiki.parseText("text/vnd.tiddlywiki",source,{preserveBlankLines: preserveBlankLines}).tree;
+			expect(serialize(tree,{source: source})).toBe(source);
+			expect(serialize(tree,{source: source, preserveBlankLines: preserveBlankLines})).toBe(source);
+		});
+	});
+
 	it("should add a trailing line end only after a self-closing block widget", function () {
 		function astOnly(input) {
 			return serialize($tw.wiki.parseText("text/vnd.tiddlywiki",input).tree);

@@ -4,6 +4,10 @@ This plugin turns a WikiText parse tree back into WikiText: `$tw.utils.serialize
 
 When a source-backed node has been edited, the serializer rebuilds that node from the current tree. Unchanged neighbouring nodes can still retain their original syntax. Source verification reparses the original text once per serialization and checks the complete node, including attributes and parameters; the tree-only editor path needs no verification parse. Supply `options.wiki` when the tree belongs to another wiki and `options.parseAsInline: true` when its source was parsed inline. Caller-owned trees and options remain unchanged.
 
+When editing a tree parsed with `preserveBlankLines: true`, pass the same option alongside `source` when serializing it. This lets the serializer distinguish deleting the last explicit blank line from parsing without blank-line nodes.
+
+HTML and widget attributes that contain every available quote delimiter use a constant `decodebase64` filter. The rendered attribute retains its literal value; the reparsed attribute has type `filtered`.
+
 !! Building trees: `$tw.utils.wikitextParseTree`
 
 An editor that writes WikiText builds its parse tree with the factory instead of spelling rule names and tags. Every node carries exactly what the serializer needs and no positions. The test `test-wikitext-parsetree-factory.js` shows every function with the text it produces.
