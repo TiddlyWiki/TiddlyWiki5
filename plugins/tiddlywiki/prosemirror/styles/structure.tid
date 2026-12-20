@@ -40,7 +40,7 @@ tags: $:/tags/Stylesheet
 	color: currentColor;
 }
 
-.ProseMirror p {
+.ProseMirror p:not(:where(.pm-source-block *)) {
 	margin: 0.5em 0;
 	min-height: 1.2em;
 	overflow-wrap: break-word;
@@ -48,11 +48,11 @@ tags: $:/tags/Stylesheet
 	max-width: 100%;
 }
 
-.ProseMirror p:first-child {
+.ProseMirror p:first-child:not(:where(.pm-source-block *)) {
 	margin-top: 0;
 }
 
-.ProseMirror p:last-child {
+.ProseMirror p:last-child:not(:where(.pm-source-block *)) {
 	margin-bottom: 0;
 }
 

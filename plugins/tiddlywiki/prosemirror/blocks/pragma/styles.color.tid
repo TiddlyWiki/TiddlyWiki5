@@ -20,39 +20,40 @@ tags: $:/tags/Stylesheet
 	border-color: <<colour muted-foreground>>;
 }
 
-.pm-nodeview.pm-nodeview-opaque {
+.pm-nodeview.pm-source-block {
 	border-color: transparent;
 	background: transparent;
 }
 
-.pm-nodeview.pm-nodeview-opaque:hover,
-.pm-nodeview.pm-nodeview-opaque:focus-within {
+.pm-nodeview.pm-source-block:hover,
+.pm-nodeview.pm-source-block:focus-within {
 	border-color: <<colour tiddler-editor-border>>;
 }
 
-.pm-nodeview.pm-nodeview-opaque.pm-nodeview-selected,
-.pm-nodeview.pm-nodeview-opaque.pm-nodeview-editing {
+.pm-nodeview.pm-source-block.pm-nodeview-selected,
+.pm-nodeview.pm-source-block.pm-nodeview-editing {
 	border-color: <<colour primary>>;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header {
+.pm-source-block > .pm-nodeview-header {
 	background: <<colour tiddler-background>>;
 	color: <<colour foreground>>;
 	border: 1px solid <<colour tiddler-editor-border>>;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn {
+.pm-source-block > .pm-nodeview-header .pm-nodeview-btn {
 	color: inherit;
 	background: transparent;
 	border: none;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn:hover {
+.pm-source-block > .pm-nodeview-header .pm-nodeview-btn:hover,
+.pm-source-block > .pm-nodeview-header [aria-expanded="true"] {
 	background: <<colour page-background>>;
 	color: <<colour primary>>;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn-delete:hover {
+.pm-source-block > .pm-nodeview-header .pm-nodeview-btn-delete:hover {
 	color: <<colour alert-highlight>>;
 }
 

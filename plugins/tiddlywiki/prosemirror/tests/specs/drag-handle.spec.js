@@ -136,6 +136,7 @@ test.describe("ProseMirror Editor - Drag Handle", () => {
 		const blockMenu = page.locator(".tc-editor-command-menu:visible");
 		await expect(blockMenu).toBeVisible();
 		await expect(blockMenu).toContainText("Insert block below");
+		await expect(blockMenu.locator(".tc-editor-command-menu-item", { hasText: "Insert block below" }).locator("svg")).toBeVisible();
 		await blockMenu.locator(".tc-editor-command-menu-item", { hasText: "Insert block below" }).click();
 		await page.keyboard.type("After first paragraph");
 		await expect(editor.locator("p").nth(1)).toContainText("After first paragraph");
@@ -153,6 +154,7 @@ test.describe("ProseMirror Editor - Drag Handle", () => {
 		const blockMenu = page.locator(".tc-editor-command-menu:visible");
 		await expect(blockMenu).toBeVisible();
 		await expect(blockMenu).toContainText("Insert block above");
+		await expect(blockMenu.locator(".tc-editor-command-menu-item", { hasText: "Insert block above" }).locator("svg")).toBeVisible();
 		await blockMenu.locator(".tc-editor-command-menu-item", { hasText: "Insert block above" }).click();
 		await page.keyboard.type("Between first and second");
 		const paragraphs = await editor.locator("p").allTextContents();

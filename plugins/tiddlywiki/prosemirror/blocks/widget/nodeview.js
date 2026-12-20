@@ -21,6 +21,7 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 		this.renderedTWWidget = null;
 
 		this._createDOM();
+		if(this.widgetInfo) this.installBlockActions();
 		this._updateContent();
 	}
 
@@ -37,7 +38,7 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 			container.appendChild(header);
 
 			const content = this.document.createElement("div");
-			content.className = "pm-nodeview-content";
+			content.className = "pm-nodeview-content tc-tiddler-body";
 			content.contentEditable = "false";
 			container.appendChild(content);
 
@@ -62,14 +63,6 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 	_updateContent() {
 		if(!this.widgetContent || !this.widgetInfo) return;
 
-		try {
-			while(this.widgetContent.firstChild) {
-				this.widgetContent.removeChild(this.widgetContent.firstChild);
-			}
-		} catch(e) {
-			// ignore
-		}
-
 		if(this.isEditMode) {
 			this.renderEditMode();
 		} else {
@@ -78,7 +71,8 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 	}
 
 	renderViewMode() {
-		if(!this.widgetContent) return;
+		if(!this.widgetContent || this._destroyed) return;
+		this._clearContent();
 		try {
 			const widgetText = this.widgetInfo.rawText;
 			let preamble = "";
@@ -89,10 +83,6 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 			const parseTree = $tw.wiki.parseText("text/vnd.tiddlywiki", fullText).tree;
 
 			const Widget = require("$:/core/modules/widgets/widget.js").widget;
-			if(this.renderedTWWidget) {
-				try { this.renderedTWWidget.destroy(); } catch(e) { /* ignore */ }
-				this.renderedTWWidget = null;
-			}
 			const tempWidget = new Widget({
 				type: "element",
 				tag: "div",
@@ -130,7 +120,7 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 
 	renderEditMode() {
 		if(!this.widgetContent) return;
-		while(this.widgetContent.firstChild) this.widgetContent.removeChild(this.widgetContent.firstChild);
+		this._clearContent();
 
 		const textarea = this.createEditTextarea(this.widgetInfo.rawText, 3);
 		this.widgetContent.appendChild(textarea);
@@ -155,7 +145,6 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 			this._replaceNodeText(trimmedText);
 		}
 
-		this._updateContent();
 	}
 
 	_replaceNodeText(newText) {
@@ -163,7 +152,7 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 		if(typeof pos !== "number") return;
 
 		const newPara = this.view.state.schema.nodes.paragraph.create(null,
-			this.view.state.schema.text(newText));
+			newText ? this.view.state.schema.text(newText) : null);
 
 		const tr = this.view.state.tr.replaceRangeWith(pos, pos + this.node.nodeSize, newPara);
 		this.view.dispatch(tr);
@@ -190,12 +179,17 @@ class WidgetBlockNodeView extends BaseSourceEditableNodeView {
 		return true;
 	}
 
-	destroy() {
+	_clearContent() {
 		if(this.renderedTWWidget) {
 			try { this.renderedTWWidget.destroy(); } catch(e) { /* ignore */ }
 			this.renderedTWWidget = null;
 		}
+		if(this.widgetContent) this.widgetContent.textContent = "";
+	}
+
+	destroy() {
 		super.destroy();
+		this._clearContent();
 	}
 
 	usesExternalRenderedContent() {

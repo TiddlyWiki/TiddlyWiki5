@@ -8,56 +8,77 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 
 \*/
 
-.pm-nodeview.pm-nodeview-opaque {
+.pm-nodeview.pm-source-block {
 	border-width: 1px;
 	border-style: solid;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header {
+.pm-source-block > .pm-nodeview-content {
+	white-space: normal;
+}
+
+.pm-source-block > .pm-nodeview-header {
 	top: 3px;
 	bottom: auto;
 	padding: 1px;
 	border-radius: 6px;
-	box-shadow: 0 1px 4px rgba(0,0,0,0.12);
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-title {
+.pm-source-block > .pm-nodeview-header .pm-nodeview-title,
+.pm-source-block:not(.pm-nodeview-editing) .pm-nodeview-btn-preview,
+.pm-source-block.pm-nodeview-editing .pm-nodeview-btn-insert,
+.pm-source-block.pm-nodeview-editing > .pm-block-footer {
 	display: none;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn {
+.pm-source-block > .pm-block-footer {
+	position: static;
+	width: fit-content;
+	margin-top: 3px;
+}
+
+.pm-source-block > .pm-nodeview-header .pm-nodeview-btn {
 	width: 28px;
 	height: 28px;
 }
 
-.pm-nodeview-opaque > .pm-nodeview-header .pm-nodeview-btn svg {
+.pm-source-block > .pm-nodeview-header .pm-nodeview-btn svg {
 	width: 18px;
 	height: 18px;
 }
 
-.pm-nodeview-opaque:focus-within > .pm-nodeview-header {
+.pm-source-block:focus-within > .pm-nodeview-header {
 	opacity: 1;
 	pointer-events: auto;
 }
 
-.pm-nodeview-opaque.pm-nodeview-editing > .pm-nodeview-header {
+.pm-source-block.pm-nodeview-editing > .pm-nodeview-header {
 	position: static;
-	width: fit-content;
+	border: none;
+	background: transparent;
+}
+
+.pm-source-block .pm-nodeview-buttons {
 	margin-inline-start: auto;
 }
 
+.pm-block-preview {
+	max-height: 40vh;
+	overflow: auto;
+}
+
 @media (hover: none) {
-	.pm-nodeview-opaque > .pm-nodeview-header {
+	.pm-source-block > .pm-nodeview-header {
 		opacity: 1;
 		pointer-events: auto;
 	}
 
-	.pm-nodeview-opaque.pm-nodeview-editing > .pm-nodeview-header .pm-nodeview-btn {
+	.pm-source-block.pm-nodeview-editing > .pm-nodeview-header .pm-nodeview-btn {
 		width: 36px;
 		height: 36px;
 	}
 
-	.pm-nodeview-opaque .pm-nodeview-editor {
+	.pm-source-block .pm-nodeview-editor {
 		font-size: 16px;
 	}
 }

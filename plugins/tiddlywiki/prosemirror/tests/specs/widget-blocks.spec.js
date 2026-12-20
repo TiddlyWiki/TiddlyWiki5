@@ -138,6 +138,25 @@ test.describe("ProseMirror Editor - Widget Blocks", () => {
 			]
 		});
 
+		await test.step("preview is explicit and cancelling restores exactly one rendered list", async () => {
+			const block = editor.locator(".pm-nodeview-widget").first();
+			const content = block.locator(".pm-nodeview-content");
+			const links = await content.locator("a").count();
+			await expect(content).toHaveCSS("white-space","normal");
+			await block.hover();
+			await block.locator(".pm-nodeview-btn-edit").click();
+			const source = content.locator("textarea");
+			await source.fill("Uncommitted text");
+			await expect(content.locator(".pm-block-preview")).toHaveCount(0);
+			await block.locator(".pm-nodeview-btn-preview").click();
+			await expect(content.locator(".pm-block-preview")).toHaveText("Uncommitted text");
+			await source.fill("Another edit");
+			await expect(content.locator(".pm-block-preview")).toHaveCount(0);
+			await block.locator(".pm-nodeview-btn-cancel").click();
+			await expect(content.locator("textarea")).toHaveCount(0);
+			await expect(content.locator("a")).toHaveCount(links);
+		});
+
 		await test.step("links inside list-links widget remain clickable", async () => {
 			const firstLink = editor.locator(".pm-nodeview-widget .pm-nodeview-content a").first();
 			await expect(firstLink).toBeVisible({ timeout: 5000 });
@@ -188,6 +207,17 @@ test.describe("ProseMirror Editor - Widget Blocks", () => {
 			// highlighttext colour).  With color:currentColor it should match the
 			// link's normal colour instead.
 			expect(selectedWidgetStyles.linkSelectionColor).not.toBe("rgb(255, 255, 255)");
+		});
+
+		await test.step("a tall widget offers an editable paragraph below its last link", async () => {
+			const block = editor.locator(".pm-nodeview-widget").first();
+			await block.locator(".pm-nodeview-content").evaluate((element) => { element.style.minHeight = "400px"; });
+			const footer = block.locator(".pm-block-footer");
+			await footer.hover();
+			await expect(footer.locator(".pm-nodeview-btn-edit-bottom")).toBeVisible();
+			await footer.locator(".pm-nodeview-btn-insert").click();
+			await page.keyboard.insertText("After the list");
+			await expect(editor.locator(".pm-nodeview-widget + p")).toHaveText("After the list");
 		});
 	});
 

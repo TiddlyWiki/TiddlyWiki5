@@ -59,6 +59,7 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 			this.installRenderedContentSelectionGuards();
 		}
 		this.dom = container;
+		if(this.blockType === "opaque") this.installBlockActions();
 
 		this.renderViewMode();
 		if(this.blockType === "opaque" && this.node.attrs.autoEdit) {

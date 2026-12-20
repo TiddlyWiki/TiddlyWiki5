@@ -132,9 +132,9 @@ class BaseSourceEditableNodeView {
 			e.stopImmediatePropagation();
 		}, true);
 
-		buttons.appendChild(editBtn);
 		buttons.appendChild(deleteBtn);
 		buttons.appendChild(cancelBtn);
+		buttons.appendChild(editBtn);
 		header.appendChild(title);
 		header.appendChild(buttons);
 
@@ -157,6 +157,11 @@ class BaseSourceEditableNodeView {
 		return btn;
 	}
 
+	installBlockActions() {
+		const BlockActions = require("$:/plugins/tiddlywiki/prosemirror/blocks/block-actions.js").BlockActions;
+		this.blockActions = new BlockActions(this);
+	}
+
 	enterEditMode() {
 		if(this.isEditMode) return;
 		this.isEditMode = true;
@@ -167,13 +172,14 @@ class BaseSourceEditableNodeView {
 
 		if(this.deleteBtn) this.deleteBtn.style.display = "";
 		if(this.cancelBtn) this.cancelBtn.style.display = "";
-		if(this.editBtn.parentNode) this.editBtn.parentNode.appendChild(this.editBtn);
 
 		this.renderEditMode();
+		if(this.blockActions) this.blockActions.startEditing();
 	}
 
 	cancelEdit() {
 		if(!this.isEditMode) return;
+		if(this.blockActions) this.blockActions.closePreview();
 		this.isEditMode = false;
 		if(this.dom) this.dom.classList.remove("pm-nodeview-editing");
 
@@ -188,6 +194,7 @@ class BaseSourceEditableNodeView {
 
 	commitEdit() {
 		if(!this.isEditMode) return;
+		if(this.blockActions) this.blockActions.closePreview();
 		const editValue = this.getEditValue();
 		this.isEditMode = false;
 		if(this.dom) this.dom.classList.remove("pm-nodeview-editing");
@@ -324,6 +331,7 @@ class BaseSourceEditableNodeView {
 
 	destroy() {
 		this._destroyed = true;
+		if(this.blockActions) this.blockActions.destroy();
 		if(this.window) {
 			this._pendingTimeouts.forEach((id) => this.window.clearTimeout(id));
 			this._pendingAnimationFrames.forEach((id) => this.window.cancelAnimationFrame(id));
