@@ -51,7 +51,7 @@ code-body: yes
 	tv-config-toolbar-text="yes"
 	tv-config-toolbar-class="tc-btn-invisible"
 >
-	<$reveal state=`$(tf.state)$-more` type="popup" position="belowleft" animate="yes">
+	<$reveal state=`$(tf.state)$-more` type="popup" position="belowleft">
 		<div class="tc-drop-down">
 			<$list filter="[all[shadows+tiddlers]tag[$:/tags/TestCase/Actions]!has[draft.of]]"
 				variable="listItem"

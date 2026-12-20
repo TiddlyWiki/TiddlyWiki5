@@ -3,7 +3,10 @@
 	"plugins": [
 		"tiddlywiki/jasmine",
 		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/geospatial"
+		"tiddlywiki/geospatial",
+		"tiddlywiki/bibtex",
+		"tiddlywiki/markdown",
+		"tiddlywiki/freelinks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
@@ -11,7 +14,11 @@
 	],
 	"build": {
 		"index": [
-			"--rendertiddler","$:/core/save/all","test.html","text/plain",
-			"--test"]
+			"--rendertiddler",
+			"$:/core/save/all",
+			"test.html",
+			"text/plain",
+			"--test"
+		]
 	}
 }

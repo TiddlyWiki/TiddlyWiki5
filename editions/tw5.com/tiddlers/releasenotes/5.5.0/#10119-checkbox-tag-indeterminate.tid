@@ -1,0 +1,13 @@
+change-category: widget
+change-type: bugfix
+created: 20261213221639000
+description: Fixed a tag mode checkbox showing as partly selected when its tiddler has no tags
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10119
+modified: 20261213221639000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10119
+type: text/vnd.tiddlywiki
+
+A checkbox widget in `tag` mode showed as partly selected after its tiddler changed, if that tiddler had no tags. It now shows as unchecked.
