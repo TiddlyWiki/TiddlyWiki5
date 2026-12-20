@@ -1,3 +1,0 @@
-title: $:/plugins/tiddlywiki/bibtex/ui/search-filter
-
-[has:field[bibtex-entry-type]search:-created,modified,creator,modifier<userInput>sort[title]limit[250]]
