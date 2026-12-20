@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#0000-widget-listeners-refreshself
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: widget
+description: Widgets that rebuild themselves on refresh no longer keep stale message handlers, and report the rebuild to their parent
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/0000
+github-contributors: saqimtiaz
+
+Widgets that are re-rendered in place when one of their attributes changes (for example the [[MessageCatcherWidget]] when its `actions` attribute changes) previously kept the message handlers registered by their earlier render. The old handler ran in addition to the new one, and an emptied `actions` attribute left the old handler active. Message handlers are now cleared whenever a widget is destroyed, including when it is re-rendered.
+
+`Widget.prototype.refreshSelf()` now returns `true`, so widgets that use `return this.refreshSelf()` from `refresh()` correctly report that they were rebuilt. Previously the [[ElementWidget]], when replaced by a `th-rendering-element` hook, returned `undefined`, so a parent that depends on the return value could miss the change.
