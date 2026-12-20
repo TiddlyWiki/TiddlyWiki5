@@ -139,10 +139,6 @@ describe("Wikitext blank line preservation", function() {
 				return text.replace(/\n/g,lineEnd);
 			}
 
-			function blankLineStarts(tree) {
-				return tree.filter(function(node) { return node.rule === "blankline"; }).map(function(node) { return node.start; });
-			}
-
 			//	var starts = function(tree) { return tree.filter(function(n) { return n.rule === "blankline"; }).map(function(n) { return n.start; }); };
 			//	starts(parse("\n\n\nA")) -> [1,2]
 			//	starts(parse("A\n\n\n\nB")) -> [3,4]
@@ -171,7 +167,9 @@ describe("Wikitext blank line preservation", function() {
 					["<<<\n\n\nInside\n<<<", [4,5]]
 				].forEach(function(testCase) {
 					var expected = testCase[1].map(function(offset) { return source(testCase[0].slice(0,offset)).length; });
-					expect(blankLineStarts(parse(source(testCase[0]))[0].children)).toEqual(expected);
+					var blanks = parse(source(testCase[0]))[0].children.filter(function(node) { return node.rule === "blankline"; });
+					expect(blanks.map(function(node) { return node.start; })).toEqual(expected);
+					expect(blanks.map(function(node) { return node.end; })).toEqual(expected);
 				});
 			});
 
