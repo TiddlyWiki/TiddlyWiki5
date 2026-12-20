@@ -1,0 +1,8 @@
+title: $:/changenotes/5.5.0/#10142/impacts/reveal-animate-without-retain
+changenote: $:/changenotes/5.5.0/#10142
+tags: $:/tags/ImpactNote
+impact-type: compatibility-break
+description: Reveal widgets that set `animate="yes"` without `retain="yes"` will now animate
+
+Up to v5.4.1 a [[RevealWidget]] that set `animate="yes"` without `retain="yes"` did not animate. Any such widget will now animate open and close, which can be remedied by removing the `animate="yes"` attribute.
+
