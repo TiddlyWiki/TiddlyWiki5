@@ -1110,6 +1110,29 @@ $tw.Tiddler.prototype.isEqual = function(tiddler,excludeFields) {
 	return differences.length === 0;
 };
 
+$tw.Tiddler.prototype.getFieldString = function(field,defaultValue) {
+	var value = this.fields[field];
+	// Check for a missing field
+	if(value === undefined || value === null) {
+		return defaultValue || "";
+	}
+	// Stringify the field with the associated tiddler field module (if any)
+	var fieldModule = $tw.Tiddler.fieldModules[field];
+	if(fieldModule && fieldModule.stringify) {
+		return fieldModule.stringify.call(this,value);
+	} else {
+		return value.toString();
+	}
+};
+
+$tw.Tiddler.prototype.toJSON = function() {
+	let fields = new Object(null);
+	for(const field in this.fields) {
+		fields[field] = this.getFieldString(field);
+	}
+	return fields;
+};
+
 /*
 Register and install the built in tiddler field modules
 */
@@ -2808,7 +2831,12 @@ $tw.hooks.invokeHook = function(hookName /*, value,... */) {
 	var args = Array.prototype.slice.call(arguments,1);
 	if($tw.utils.hop($tw.hooks.names,hookName)) {
 		for(var i = 0; i < $tw.hooks.names[hookName].length; i++) {
+			var previousValue = args[0];
 			args[0] = $tw.hooks.names[hookName][i].apply(null,args);
+			// Warn if a hook function forgets return when it is of pipe mode
+			if(args[0] === undefined && previousValue !== undefined) {
+				console.warn("Hook '" + hookName + "' handler at index " + i + " returned undefined. Expected the handler to return the value for the next hook in the chain. Handler function:", $tw.hooks.names[hookName][i]);
+			}
 		}
 	}
 	return args[0];

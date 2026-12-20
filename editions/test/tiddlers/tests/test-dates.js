@@ -3,7 +3,8 @@ title: test-dates.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests date parsing, date stringification and every template token listed in DateFormat.
+Tests date parsing, date stringification, every template token listed in DateFormat and
+the days filter operator.
 
 Dates are built with the local time Date constructor, so the local time tokens give the
 same answer whatever timezone the runner uses. The two assertions that must talk about
@@ -376,6 +377,45 @@ describe("Date formatting", function() {
 			expect(fds(earlyMorning,"ddddd")).toBe("182");
 		});
 
+	});
+
+});
+
+// https://github.com/TiddlyWiki/TiddlyWiki5/issues/9376
+describe("days filter operator", function() {
+
+	it("should count calendar days across a summer time transition", function() {
+		// A day of a fixed 24 hours put the boundary an hour off midnight once the range crossed
+		// a transition, which moved the boundary day. Only a timezone that observes summer time
+		// showed it, for example TZ=Europe/Vienna
+		var wiki = new $tw.Wiki(),
+			now = new Date(),
+			wrong = [];
+		// Tiddler "-5" is due at noon five calendar days ago
+		for(var k = -370; k <= 370; k++) {
+			var noon = new Date(now.getFullYear(),now.getMonth(),now.getDate() + k,12);
+			wiki.addTiddler({title: String(k), due: $tw.utils.stringifyDate(noon)});
+		}
+		var check = function(filter,isMatch) {
+			var actual = wiki.filterTiddlers(filter).sort().join(),
+				expected = [];
+			for(var k = -370; k <= 370; k++) {
+				if(isMatch(k)) {
+					expected.push(String(k));
+				}
+			}
+			if(actual !== expected.sort().join()) {
+				wrong.push(filter);
+			}
+		};
+		for(var d = 1; d <= 366; d++) {
+			// [days:due[-7]] is the last 7 days onwards, [!days:due[-7]] is 7 or more days ago
+			check("[days:due[-" + d + "]]",function(k) { return k >= -d; });
+			check("[!days:due[-" + d + "]]",function(k) { return k <= -d; });
+			check("[days:due[" + d + "]]",function(k) { return k <= d; });
+			check("[!days:due[" + d + "]]",function(k) { return k >= d; });
+		}
+		expect(wrong).toEqual([]);
 	});
 
 });
