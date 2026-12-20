@@ -18,7 +18,7 @@ description: Generate QR code for this tiddler
 <%endif%>
 </$button>
 </span>
-<$reveal state=<<qualify "$:/state/popup/qrcode">> type="popup" position="below" animate="yes">
+<$reveal state=<<qualify "$:/state/popup/qrcode">> type="popup" position="below">
     <div class="tc-drop-down">
 
     {{$:/plugins/tiddlywiki/qrcode/ViewToolbarButton||description}}

@@ -4,7 +4,9 @@ release: 5.5.0
 tags: $:/tags/ChangeNote
 change-type: enhancement
 change-category: translation
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9933
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9933 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10121
 github-contributors: BramChen
 
 * Add `WikiInformation/Generate/Caption` in `ControlPanel.multids`
+* update Help/default
+* add help text for test comand
