@@ -4,6 +4,11 @@ The BibTeX plugin provides a deserializer that can convert bibliographic entries
 
 You can use it in the browser by dragging and dropping a `.bib` file into the TiddlyWiki window. Under Node.js, use the `--load` command to load a `.bib` file.
 
+The ''config'' tab of this plugin, also found under [[Control Panel|$:/ControlPanel]] > Settings > BibTeX, has two options. Both are off by default:
+
+* ''Show the "BibTeX" tab in the search results''. The tab searches every field of the imported entries except `created`, `modified`, `creator` and `modifier`
+* ''Follow BibTeX's own rules and convert field values to plain text'', described below
+
 The conversion is as follows:
 
 * `title` comes from citationKey
@@ -13,9 +18,7 @@ The conversion is as follows:
 
 A bad entry does not stop the import. The other entries are imported, and the tiddler "BibTeX import error" lists the line and problem of each bad one.
 
-<$checkbox tiddler="$:/config/BibTeX/Standard" field="text" checked="yes" unchecked="no" default="no"> Follow BibTeX's own rules and convert field values to plain text</$checkbox>
-
-This option is off by default, and applies to later imports only. When it is on:
+The option ''Follow BibTeX's own rules and convert field values to plain text'' applies to later imports only. When it is on:
 
 * braces are removed, so `The {TeX}book` becomes `The TeXbook`
 * accents and special letters are decoded, so `M{\"u}ller` becomes `Müller` and `Stra{\ss}e` becomes `Straße`
@@ -25,8 +28,6 @@ This option is off by default, and applies to later imports only. When it is on:
 * `url`, `doi` and `eprint` are kept as written
 * `bibtex-entry-type` and the title are cleaned up, so `@BOOK` gives `book`
 * braces count as they do in BibTeX, so a quote inside braces belongs to the value in `"x {"}y"`, and `\}` closes a value in `{x\}}`
-
-The plugin adds a "BibTeX" tab to the search results, which searches every field of the imported entries except `created`, `modified`, `creator` and `modifier`. The tab appears whenever the plugin is installed, even if the wiki has no entries.
 
 The `citeAPA` template cites an entry in running text, as a link to its tiddler with the title as tooltip: `{{Dalgaard2001||citeAPA}}` shows `(Dalgaard, 2001)`.
 
