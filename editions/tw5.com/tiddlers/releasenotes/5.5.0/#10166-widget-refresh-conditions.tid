@@ -3,11 +3,11 @@ change-type: bugfix
 created: 20261220135300000
 description: Fix several widgets ignoring changes to attributes after they were first rendered, and the checkbox `tabindex` attribute
 github-contributors: saqimtiaz
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10200
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10166
 modified: 20261220135300000
 release: 5.5.0
 tags: $:/tags/ChangeNote
-title: $:/changenotes/5.5.0/#10200-widget-refresh-conditions
+title: $:/changenotes/5.5.0/#10166-widget-refresh-conditions
 type: text/vnd.tiddlywiki
 
 Several widgets cached attribute values when they were first rendered, so later changes to those attributes were ignored until the widget was rebuilt for some other reason. The values are now read when they are used, which also avoids discarding the widget's child DOM nodes:
