@@ -20,6 +20,8 @@ const commandRegistry = require("$:/plugins/tiddlywiki/editor-command-menu/regis
 const CommandMenuView = require("$:/plugins/tiddlywiki/editor-command-menu/menu-view.js").CommandMenuView;
 const editorCommands = require("$:/plugins/tiddlywiki/prosemirror/core/editor-commands.js");
 
+const GUTTER_FLOATING_CLASS = "tw-prosemirror-gutter-floating";
+
 class DragHandleController {
 	constructor(options) {
 		this.options = options || {};
@@ -39,6 +41,8 @@ class DragHandleController {
 		this.isDraggingFromHandle = false;
 		this.removeDocumentMousemove = null;
 		this.removeDocumentDragEvents = null;
+		this.removeWindowResize = null;
+		this.resizeObserver = null;
 
 		this._suppressNextClick = false;
 		this._touchStartX = 0;
@@ -50,6 +54,7 @@ class DragHandleController {
 		this.onDocumentDragOver = this.onDocumentDragOver.bind(this);
 		this.onDocumentDrop = this.onDocumentDrop.bind(this);
 		this.closeOnOutsideClick = this.closeOnOutsideClick.bind(this);
+		this.onLayoutChange = this.onLayoutChange.bind(this);
 	}
 
 	safeTimeout(fn, delay) {
@@ -70,6 +75,45 @@ class DragHandleController {
 		if(win) win.clearTimeout(id);
 		const index = this.pendingTimers.indexOf(id);
 		if(index !== -1) this.pendingTimers.splice(index, 1);
+	}
+
+	updateHandleGutter(view) {
+		if(!view || !view.dom) return;
+		const doc = this.ownerDocument || view.dom.ownerDocument;
+		const win = doc && doc.defaultView;
+		if(!win) return;
+		const box = view.dom.getBoundingClientRect();
+		if(box.width === 0 && box.height === 0) return;
+		const viewportWidth = doc.documentElement.clientWidth || win.innerWidth;
+		const leadingRoom = helpers.isRTL(doc) ? viewportWidth - box.right : box.left;
+		// Keep the in-flow gutter when the handle would leave the viewport or
+		// this embedded editor's document boundary. With enough room, align the
+		// document with the editor box and let the handle float in the margin.
+		view.dom.classList.toggle(GUTTER_FLOATING_CLASS, leadingRoom >= helpers.HANDLE_GUTTER);
+	}
+
+	onLayoutChange() {
+		this.updateHandleGutter(this.currentView);
+	}
+
+	attachLayoutListeners() {
+		const doc = this.ownerDocument || (this.currentView && this.currentView.dom.ownerDocument);
+		const win = doc && doc.defaultView;
+		if(!win) return;
+		if(!this.removeWindowResize) {
+			win.addEventListener("resize", this.onLayoutChange);
+			this.removeWindowResize = () => win.removeEventListener("resize", this.onLayoutChange);
+		}
+		if(!this.resizeObserver && this.currentView && this.currentView.dom && typeof win.ResizeObserver === "function") {
+			this.resizeObserver = new win.ResizeObserver(() => {
+				if(this.layoutFrame) return;
+				this.layoutFrame = win.requestAnimationFrame(() => {
+					this.layoutFrame = null;
+					if(!this.destroyed) this.onLayoutChange();
+				});
+			});
+			this.resizeObserver.observe(this.currentView.dom);
+		}
 	}
 
 	isPointerNearHandle(event) {
@@ -312,6 +356,7 @@ class DragHandleController {
 
 	showHandle(view, info) {
 		if(this.destroyed) return;
+		this.updateHandleGutter(view);
 		// A delayed leave from the previous block/menu must not hide a handle
 		// that has since been shown for the current pointer position.
 		this.clearSafeTimeout(this.hideTimer);
@@ -332,18 +377,18 @@ class DragHandleController {
 		const win = doc.defaultView;
 		if(!win) return;
 		const rtl = helpers.isRTL(doc);
-		const handleWidth = this.handle.offsetWidth || 20;
-		const handleGap = 6;
-		const editorGutter = 8;
+		const handleWidth = this.handle.offsetWidth || helpers.HANDLE_WIDTH;
+		const handleGap = helpers.HANDLE_GAP;
+		const viewportRight = doc.documentElement.clientWidth || win.innerWidth;
 		if(rtl) {
 			const desiredRight = box.right + handleGap + handleWidth;
-			const maxRight = editorBox.right + handleWidth + editorGutter;
+			const maxRight = Math.min(editorBox.right + helpers.HANDLE_GUTTER, viewportRight);
 			const handleRight = Math.min(maxRight, desiredRight) + (win.scrollX || 0);
 			this.handle.style.left = "";
 			this.handle.style.right = (win.innerWidth - handleRight) + "px";
 		} else {
 			const desiredLeft = box.left - handleWidth - handleGap;
-			const minLeft = editorBox.left - handleWidth - editorGutter;
+			const minLeft = Math.max(editorBox.left - helpers.HANDLE_GUTTER, 0);
 			const handleLeft = Math.max(minLeft, desiredLeft) + (win.scrollX || 0);
 			this.handle.style.right = "";
 			this.handle.style.left = handleLeft + "px";
@@ -487,7 +532,8 @@ class DragHandleController {
 		return false;
 	}
 
-	handleScroll() {
+	handleScroll(view) {
+		this.updateHandleGutter(view);
 		if(!this.menuVisible) this.hideHandle();
 		return false;
 	}
@@ -566,6 +612,15 @@ class DragHandleController {
 			this.removeDocumentDragEvents();
 			this.removeDocumentDragEvents = null;
 		}
+		if(this.resizeObserver) {
+			this.resizeObserver.disconnect();
+			this.resizeObserver = null;
+		}
+		if(this.layoutFrame) this.ownerDocument.defaultView.cancelAnimationFrame(this.layoutFrame);
+		if(this.removeWindowResize) {
+			this.removeWindowResize();
+			this.removeWindowResize = null;
+		}
 		this.clearDragState();
 		this.handle = null;
 		this.menuEl = null;
@@ -583,13 +638,15 @@ function createDragHandlePlugin(options) {
 			handleDOMEvents: {
 				mousemove: (view, event) => controller.handleMouseMove(view, event),
 				mouseleave: (view, event) => controller.handleMouseLeave(view, event),
-				scroll: () => controller.handleScroll()
+				scroll: (view) => controller.handleScroll(view)
 			},
 			handleDrop: (view, event, slice, move) => controller.handleDrop(view, event, slice, move)
 		},
 		view: function(view) {
 			controller.currentView = view;
 			controller.ownerDocument = view.dom.ownerDocument;
+			controller.updateHandleGutter(view);
+			controller.attachLayoutListeners();
 			controller.attachDocumentMousemove();
 			return {
 				update: (view) => controller.update(view),

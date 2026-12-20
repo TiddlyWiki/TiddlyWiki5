@@ -121,13 +121,17 @@ test.describe("ProseMirror Editor - Lists", () => {
 			};
 
 			const sampleTexts = { ul1: "This is an unordered list", ul2: "It has two items", ol1: "This is a numbered list", ol2: "And a third item" };
-			const out = { ok: true, textStart: {}, gaps: {} };
+			const wrapper = editorRoot.closest(".tc-prosemirror-wrapper");
+			const editorBox = editorRoot.getBoundingClientRect();
+			const out = { ok: true, textStart: {}, gaps: {}, editorInset: null, listIndent: null };
 			for(const [key, text] of Object.entries(sampleTexts)) {
 				out.textStart[key] = {
 					editorX: rangeLeft(findTextMatch(editorRoot, text)),
 					renderedX: rangeLeft(findTextMatch(body, text, ".tc-prosemirror-container,textarea"))
 				};
 			}
+			out.editorInset = wrapper ? editorBox.left - wrapper.getBoundingClientRect().left : null;
+			out.listIndent = out.textStart.ul1.editorX === null ? null : out.textStart.ul1.editorX - editorBox.left;
 			const eUl1 = findTextMatch(editorRoot, sampleTexts.ul1);
 			const eUl2 = findTextMatch(editorRoot, sampleTexts.ul2);
 			const eOl1 = findTextMatch(editorRoot, sampleTexts.ol1);
@@ -154,6 +158,10 @@ test.describe("ProseMirror Editor - Lists", () => {
 		}
 		expect(Math.abs(metrics.gaps.ul.editor - metrics.gaps.ul.rendered)).toBeLessThanOrEqual(1);
 		expect(Math.abs(metrics.gaps.listSwitch.editor - metrics.gaps.listSwitch.rendered)).toBeLessThanOrEqual(1);
+		expect(metrics.editorInset).not.toBeNull();
+		expect(Math.abs(metrics.editorInset)).toBeLessThanOrEqual(1);
+		expect(metrics.listIndent).not.toBeNull();
+		expect(Math.abs(metrics.listIndent - 40)).toBeLessThanOrEqual(1);
 	});
 
 	test("should support list indentation with Tab", async ({ page }) => {

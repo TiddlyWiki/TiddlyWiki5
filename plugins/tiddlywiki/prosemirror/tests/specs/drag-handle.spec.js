@@ -44,10 +44,19 @@ test.describe("ProseMirror Editor - Drag Handle", () => {
 		const dragHandle = page.locator(".tc-prosemirror-drag-handle");
 		await expect(dragHandle).toBeVisible();
 		await expect(dragHandle).toHaveAttribute("draggable", "true");
+		const editorBox = await editor.boundingBox();
+		const blockBox = await firstP.boundingBox();
+		const handleBox = await dragHandle.boundingBox();
+		expect(editorBox).toBeTruthy();
+		expect(blockBox).toBeTruthy();
+		expect(handleBox).toBeTruthy();
+		expect(Math.abs(blockBox.x - editorBox.x)).toBeLessThanOrEqual(1);
+		expect(handleBox.width).toBe(20);
+		expect(handleBox.height).toBe(24);
+		expect(Math.abs(blockBox.x - (handleBox.x + handleBox.width) - 6)).toBeLessThanOrEqual(1);
 
 		// The leading handle gutter may include (0,0) after scrollIntoView.
 		// Move explicitly beyond the editor's trailing hit zone instead.
-		const editorBox = await editor.boundingBox();
 		const outsideX = page.viewportSize().width - 1;
 		expect(outsideX).toBeGreaterThan(editorBox.x + editorBox.width + 24);
 		await page.mouse.move(outsideX, 0);
@@ -56,18 +65,26 @@ test.describe("ProseMirror Editor - Drag Handle", () => {
 	});
 
 	test("drag handle should remain reachable while moving from block to handle", async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 720 });
 		const editor = await setupProseMirrorTest(page, null, {
-			initialText: "First paragraph\n\nSecond paragraph"
+			initialText: "First paragraph\n\n* List item"
 		});
 		const firstP = editor.locator("p").first();
 		await firstP.hover();
 		await page.waitForTimeout(250);
 		const dragHandle = page.locator(".tc-prosemirror-drag-handle");
 		await expect(dragHandle).toBeVisible();
+		const editorBox = await editor.boundingBox();
 		const blockBox = await firstP.boundingBox();
+		const listBox = await editor.locator(".prosemirror-flat-list").first().boundingBox();
 		const handleBox = await dragHandle.boundingBox();
+		expect(editorBox).toBeTruthy();
 		expect(blockBox).toBeTruthy();
+		expect(listBox).toBeTruthy();
 		expect(handleBox).toBeTruthy();
+		expect(Math.abs(blockBox.x - editorBox.x - 28)).toBeLessThanOrEqual(1);
+		expect(Math.abs(listBox.x - editorBox.x - 40)).toBeLessThanOrEqual(1);
+		expect(handleBox.x).toBeGreaterThanOrEqual(0);
 		await page.mouse.move(blockBox.x + 8, blockBox.y + blockBox.height / 2);
 		await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2, { steps: 8 });
 		await page.waitForTimeout(150);

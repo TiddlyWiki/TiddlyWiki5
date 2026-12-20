@@ -12,8 +12,17 @@ tags: $:/tags/Stylesheet
 /* === ProseMirror content area === */
 
 .ProseMirror {
-	padding-left: 28px;
+	--pm-editor-gutter: 28px;
+	padding-inline-start: var(--pm-editor-gutter);
+	padding-inline-end: 0;
 	position: relative;
+}
+
+/* Keep the 28px in-flow gutter as the safe default for narrow or embedded
+ * editors. The drag-handle plugin enables floating mode only when the editor
+ * has enough leading room for the handle to remain reachable. */
+.ProseMirror.tw-prosemirror-gutter-floating {
+	--pm-editor-gutter: 0px;
 }
 
 .ProseMirror.tw-prosemirror-empty::before {
@@ -57,14 +66,15 @@ tags: $:/tags/Stylesheet
 }
 
 /* TiddlyWiki list geometry is an adapter, not a patch to vendored CSS.
- * The editor's handle gutter already supplies 28px of the first indent. */
+ * Top-level lists start from the wrapper edge, so subtract any in-flow editor
+ * gutter from their first indent. */
 .tc-prosemirror-container .ProseMirror .prosemirror-flat-list {
 	margin-left: 0;
 	margin-inline-start: var(--pm-list-indent,40px);
 }
 
 .tc-prosemirror-container .ProseMirror > .prosemirror-flat-list {
-	margin-inline-start: calc(var(--pm-list-indent,40px) - 28px);
+	margin-inline-start: calc(var(--pm-list-indent,40px) - var(--pm-editor-gutter,28px));
 }
 
 .tc-prosemirror-container .ProseMirror .prosemirror-flat-list[data-list-kind="bullet"] + .prosemirror-flat-list[data-list-kind="ordered"],
@@ -94,6 +104,11 @@ html[dir="rtl"] .tc-prosemirror-container .ProseMirror .prosemirror-flat-list > 
 	margin: 0.5em 0;
 	padding: 0 15px;
 	border-left: 5px solid transparent;
+}
+
+/* Keep the rendered quote inset while compensating for an in-flow gutter. */
+.ProseMirror > blockquote {
+	margin-inline-start: calc(25px - var(--pm-editor-gutter,28px));
 }
 
 .ProseMirror pre {
@@ -159,8 +174,6 @@ html[dir="rtl"] .tc-prosemirror-container .ProseMirror .prosemirror-flat-list > 
 html[dir="rtl"] .ProseMirror {
 	direction: rtl;
 	text-align: right;
-	padding-left: 0;
-	padding-right: 28px;
 }
 
 /* === Definition List layout === */

@@ -9,6 +9,9 @@ Shared helpers for the ProseMirror drag handle feature.
 
 "use strict";
 
+const HANDLE_GUTTER = 28;
+const HANDLE_WIDTH = 20;
+const HANDLE_GAP = 6;
 const HANDLE_POINTER_BRIDGE = 28;
 const HANDLE_HIT_GUTTER = 96;
 const HANDLE_HIT_TRAILING = 24;
@@ -205,6 +208,9 @@ function resolveCurrentBlock(view, origPos, origNode) {
 	return null;
 }
 
+exports.HANDLE_GUTTER = HANDLE_GUTTER;
+exports.HANDLE_WIDTH = HANDLE_WIDTH;
+exports.HANDLE_GAP = HANDLE_GAP;
 exports.HANDLE_POINTER_BRIDGE = HANDLE_POINTER_BRIDGE;
 exports.HANDLE_HIT_GUTTER = HANDLE_HIT_GUTTER;
 exports.lang = lang;
