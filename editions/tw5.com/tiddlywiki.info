@@ -9,9 +9,7 @@
 		"tiddlywiki/railroad",
 		"tiddlywiki/tour",
 		"tiddlywiki/dom-to-image",
-		"tiddlywiki/highlight",
-		"tiddlywiki/freelinks",
-		"tiddlywiki/extended-wikitext"
+		"tiddlywiki/highlight"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
