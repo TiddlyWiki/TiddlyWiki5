@@ -102,14 +102,16 @@ KeyboardWidget.prototype.execute = function() {
 			});
 		}	
 	}
+	this.setTimestampVariable();
 	// Make child widgets
 	this.makeChildWidgets();
 };
 
 KeyboardWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-keyboard");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-keyboard"
+	});
 };
 
 /*
@@ -117,7 +119,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 KeyboardWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag) {
+	if(changedAttributes.message || changedAttributes.param || changedAttributes.key || changedAttributes.tag || changedAttributes["$timestamp"]) {
 		this.refreshSelf();
 		return true;
 	} else if(changedAttributes["class"]) {

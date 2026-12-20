@@ -1,0 +1,371 @@
+title: Timestamp/ActionSetMultipleFields
+description: $action-setmultiplefields respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: fields/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: fields/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: indexes/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: indexes/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+type: application/json
+
+{"key":"old"}
++
+title: Output
+
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
+
+<pre>
+$action-setmultiplefields $fields
+  existing tiddler
+    no attribute, no variable: <<state "fields/default/existing" "blue" "color">>
+    $timestamp=yes: <<state "fields/attr-yes/existing" "blue" "color">>
+    $timestamp=no: <<state "fields/attr-no/existing" "blue" "color">>
+    $timestamp= (empty): <<state "fields/attr-empty/existing" "blue" "color">>
+    $timestamp=Yes (only yes counts): <<state "fields/attr-other/existing" "blue" "color">>
+    tv-timestamp=no: <<state "fields/var-no/existing" "blue" "color">>
+    tv-timestamp= (empty): <<state "fields/var-empty/existing" "blue" "color">>
+    tv-timestamp=no and $timestamp=yes: <<state "fields/var-no-attr-yes/existing" "blue" "color">>
+    tv-timestamp=yes and $timestamp=no: <<state "fields/var-yes-attr-no/existing" "blue" "color">>
+  new tiddler
+    no attribute, no variable: <<state "fields/default/new" "blue" "color">>
+    $timestamp=yes: <<state "fields/attr-yes/new" "blue" "color">>
+    $timestamp=no: <<state "fields/attr-no/new" "blue" "color">>
+    $timestamp= (empty): <<state "fields/attr-empty/new" "blue" "color">>
+    $timestamp=Yes (only yes counts): <<state "fields/attr-other/new" "blue" "color">>
+    tv-timestamp=no: <<state "fields/var-no/new" "blue" "color">>
+    tv-timestamp= (empty): <<state "fields/var-empty/new" "blue" "color">>
+    tv-timestamp=no and $timestamp=yes: <<state "fields/var-no-attr-yes/new" "blue" "color">>
+    tv-timestamp=yes and $timestamp=no: <<state "fields/var-yes-attr-no/new" "blue" "color">>
+
+$action-setmultiplefields $indexes
+  existing tiddler
+    no attribute, no variable: <<state-index "indexes/default/existing" "new" "key">>
+    $timestamp=yes: <<state-index "indexes/attr-yes/existing" "new" "key">>
+    $timestamp=no: <<state-index "indexes/attr-no/existing" "new" "key">>
+    $timestamp= (empty): <<state-index "indexes/attr-empty/existing" "new" "key">>
+    $timestamp=Yes (only yes counts): <<state-index "indexes/attr-other/existing" "new" "key">>
+    tv-timestamp=no: <<state-index "indexes/var-no/existing" "new" "key">>
+    tv-timestamp= (empty): <<state-index "indexes/var-empty/existing" "new" "key">>
+    tv-timestamp=no and $timestamp=yes: <<state-index "indexes/var-no-attr-yes/existing" "new" "key">>
+    tv-timestamp=yes and $timestamp=no: <<state-index "indexes/var-yes-attr-no/existing" "new" "key">>
+  new tiddler
+    no attribute, no variable: <<state-index "indexes/default/new" "new" "key">>
+    $timestamp=yes: <<state-index "indexes/attr-yes/new" "new" "key">>
+    $timestamp=no: <<state-index "indexes/attr-no/new" "new" "key">>
+    $timestamp= (empty): <<state-index "indexes/attr-empty/new" "new" "key">>
+    $timestamp=Yes (only yes counts): <<state-index "indexes/attr-other/new" "new" "key">>
+    tv-timestamp=no: <<state-index "indexes/var-no/new" "new" "key">>
+    tv-timestamp= (empty): <<state-index "indexes/var-empty/new" "new" "key">>
+    tv-timestamp=no and $timestamp=yes: <<state-index "indexes/var-no-attr-yes/new" "new" "key">>
+    tv-timestamp=yes and $timestamp=no: <<state-index "indexes/var-yes-attr-no/new" "new" "key">>
+</pre>
++
+title: Actions
+
+<!-- $action-setmultiplefields $fields, existing tiddler, no attribute, no variable -->
+<$action-setmultiplefields $tiddler="fields/default/existing" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, existing tiddler, $timestamp=yes -->
+<$action-setmultiplefields $tiddler="fields/attr-yes/existing" $timestamp="yes" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, existing tiddler, $timestamp=no -->
+<$action-setmultiplefields $tiddler="fields/attr-no/existing" $timestamp="no" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, existing tiddler, $timestamp= (empty) -->
+<$action-setmultiplefields $tiddler="fields/attr-empty/existing" $timestamp="" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, existing tiddler, $timestamp=Yes (only yes counts) -->
+<$action-setmultiplefields $tiddler="fields/attr-other/existing" $timestamp="Yes" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, existing tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no/existing" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, existing tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="fields/var-empty/existing" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, existing tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no-attr-yes/existing" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, existing tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="fields/var-yes-attr-no/existing" $timestamp="no" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, new tiddler, no attribute, no variable -->
+<$action-setmultiplefields $tiddler="fields/default/new" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, new tiddler, $timestamp=yes -->
+<$action-setmultiplefields $tiddler="fields/attr-yes/new" $timestamp="yes" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, new tiddler, $timestamp=no -->
+<$action-setmultiplefields $tiddler="fields/attr-no/new" $timestamp="no" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, new tiddler, $timestamp= (empty) -->
+<$action-setmultiplefields $tiddler="fields/attr-empty/new" $timestamp="" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, new tiddler, $timestamp=Yes (only yes counts) -->
+<$action-setmultiplefields $tiddler="fields/attr-other/new" $timestamp="Yes" $fields="color" $values="blue"/>
+<!-- $action-setmultiplefields $fields, new tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no/new" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, new tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="fields/var-empty/new" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, new tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="fields/var-no-attr-yes/new" $timestamp="yes" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $fields, new tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="fields/var-yes-attr-no/new" $timestamp="no" $fields="color" $values="blue"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, existing tiddler, no attribute, no variable -->
+<$action-setmultiplefields $tiddler="indexes/default/existing" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, existing tiddler, $timestamp=yes -->
+<$action-setmultiplefields $tiddler="indexes/attr-yes/existing" $timestamp="yes" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, existing tiddler, $timestamp=no -->
+<$action-setmultiplefields $tiddler="indexes/attr-no/existing" $timestamp="no" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, existing tiddler, $timestamp= (empty) -->
+<$action-setmultiplefields $tiddler="indexes/attr-empty/existing" $timestamp="" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, existing tiddler, $timestamp=Yes (only yes counts) -->
+<$action-setmultiplefields $tiddler="indexes/attr-other/existing" $timestamp="Yes" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, existing tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no/existing" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, existing tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="indexes/var-empty/existing" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, existing tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no-attr-yes/existing" $timestamp="yes" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, existing tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="indexes/var-yes-attr-no/existing" $timestamp="no" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, new tiddler, no attribute, no variable -->
+<$action-setmultiplefields $tiddler="indexes/default/new" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, new tiddler, $timestamp=yes -->
+<$action-setmultiplefields $tiddler="indexes/attr-yes/new" $timestamp="yes" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, new tiddler, $timestamp=no -->
+<$action-setmultiplefields $tiddler="indexes/attr-no/new" $timestamp="no" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, new tiddler, $timestamp= (empty) -->
+<$action-setmultiplefields $tiddler="indexes/attr-empty/new" $timestamp="" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, new tiddler, $timestamp=Yes (only yes counts) -->
+<$action-setmultiplefields $tiddler="indexes/attr-other/new" $timestamp="Yes" $indexes="key" $values="new"/>
+<!-- $action-setmultiplefields $indexes, new tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no/new" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, new tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-setmultiplefields $tiddler="indexes/var-empty/new" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, new tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-setmultiplefields $tiddler="indexes/var-no-attr-yes/new" $timestamp="yes" $indexes="key" $values="new"/>
+</$let>
+<!-- $action-setmultiplefields $indexes, new tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-setmultiplefields $tiddler="indexes/var-yes-attr-no/new" $timestamp="no" $indexes="key" $values="new"/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>
+$action-setmultiplefields $fields
+  existing tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+  new tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+
+$action-setmultiplefields $indexes
+  existing tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+  new tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+</pre></p>

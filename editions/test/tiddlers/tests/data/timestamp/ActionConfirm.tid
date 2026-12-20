@@ -1,0 +1,211 @@
+title: Timestamp/ActionConfirm
+description: $action-confirm passes $timestamp on to the actions it contains
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: child/default
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/inherit-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/inherit-empty
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/inherit-yes-over-var
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/var-passes-through
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/child-yes-over-outer-no
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: child/child-no-over-outer-yes
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: nested
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: sibling
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+
+old
++
+title: inherit/setmultiplefields
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+color: red
+old
++
+title: inherit/deletefield
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+color: red
+old
++
+title: inherit/listops
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: Output
+
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
+
+<pre>
+A child $action-setfield inside $action-confirm
+  no attribute on the wrapper or the child: <<state "child/default" "new" "text">>
+  wrapper $timestamp=no: <<state "child/inherit-no" "new" "text">>
+  wrapper $timestamp= (empty): <<state "child/inherit-empty" "new" "text">>
+  tv-timestamp=no outside, wrapper $timestamp=yes: <<state "child/inherit-yes-over-var" "new" "text">>
+  tv-timestamp=no outside, no attribute on the wrapper: <<state "child/var-passes-through" "new" "text">>
+  wrapper $timestamp=no, child $timestamp=yes: <<state "child/child-yes-over-outer-no" "new" "text">>
+  wrapper $timestamp=yes, child $timestamp=no: <<state "child/child-no-over-outer-yes" "new" "text">>
+  nested $action-confirm inside wrapper $timestamp=no: <<state "nested" "new" "text">>
+  sibling after a wrapper with $timestamp=no: <<state "sibling" "new" "text">>
+
+Other action widgets inside $action-confirm with $timestamp=no
+  $action-setmultiplefields: <<state "inherit/setmultiplefields" "blue" "color">>
+  $action-deletefield: <<state "inherit/deletefield" "(none)" "color">>
+  $action-listops: <<state "inherit/listops" "x y" "tags">>
+  $action-createtiddler (new tiddler): <<state "inherit/createtiddler" "new" "text">>
+</pre>
++
+title: Actions
+
+<!-- $action-confirm, no attribute on the wrapper or the child -->
+<$action-confirm $prompt="no">
+<$action-setfield $tiddler="child/default" text="new"/>
+</$action-confirm>
+<!-- $action-confirm, wrapper $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-setfield $tiddler="child/inherit-no" text="new"/>
+</$action-confirm>
+<!-- $action-confirm, wrapper $timestamp= (empty) -->
+<$action-confirm $prompt="no" $timestamp="">
+<$action-setfield $tiddler="child/inherit-empty" text="new"/>
+</$action-confirm>
+<!-- $action-confirm, tv-timestamp=no outside, wrapper $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-confirm $prompt="no" $timestamp="yes">
+<$action-setfield $tiddler="child/inherit-yes-over-var" text="new"/>
+</$action-confirm>
+</$let>
+<!-- $action-confirm, tv-timestamp=no outside, no attribute on the wrapper -->
+<$let tv-timestamp="no">
+<$action-confirm $prompt="no">
+<$action-setfield $tiddler="child/var-passes-through" text="new"/>
+</$action-confirm>
+</$let>
+<!-- $action-confirm, wrapper $timestamp=no, child $timestamp=yes -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-setfield $tiddler="child/child-yes-over-outer-no" $timestamp="yes" text="new"/>
+</$action-confirm>
+<!-- $action-confirm, wrapper $timestamp=yes, child $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="yes">
+<$action-setfield $tiddler="child/child-no-over-outer-yes" $timestamp="no" text="new"/>
+</$action-confirm>
+<!-- $action-confirm $timestamp=no containing another $action-confirm without an attribute, then a sibling -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-confirm $prompt="no">
+<$action-setfield $tiddler="nested" text="new"/>
+</$action-confirm>
+</$action-confirm>
+<$action-setfield $tiddler="sibling" text="new"/>
+<!-- $action-setmultiplefields inside $action-confirm $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-setmultiplefields $tiddler="inherit/setmultiplefields" $fields="color" $values="blue"/>
+</$action-confirm>
+<!-- $action-deletefield inside $action-confirm $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-deletefield $tiddler="inherit/deletefield" $field="color"/>
+</$action-confirm>
+<!-- $action-listops inside $action-confirm $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-listops $tiddler="inherit/listops" $tags="y"/>
+</$action-confirm>
+<!-- $action-createtiddler (new tiddler) inside $action-confirm $timestamp=no -->
+<$action-confirm $prompt="no" $timestamp="no">
+<$action-createtiddler $basetitle="inherit/createtiddler" text="new"/>
+</$action-confirm>
++
+title: ExpectedResult
+
+<p><pre>
+A child $action-setfield inside $action-confirm
+  no attribute on the wrapper or the child: STAMPED
+  wrapper $timestamp=no: no timestamp
+  wrapper $timestamp= (empty): no timestamp
+  tv-timestamp=no outside, wrapper $timestamp=yes: STAMPED
+  tv-timestamp=no outside, no attribute on the wrapper: no timestamp
+  wrapper $timestamp=no, child $timestamp=yes: STAMPED
+  wrapper $timestamp=yes, child $timestamp=no: no timestamp
+  nested $action-confirm inside wrapper $timestamp=no: no timestamp
+  sibling after a wrapper with $timestamp=no: STAMPED
+
+Other action widgets inside $action-confirm with $timestamp=no
+  $action-setmultiplefields: no timestamp
+  $action-deletefield: no timestamp
+  $action-listops: no timestamp
+  $action-createtiddler (new tiddler): no timestamp
+</pre></p>

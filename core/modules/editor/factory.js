@@ -54,6 +54,10 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 		// Create our element
 		var editInfo = this.getEditInfo(),
 			Engine = this.editShowToolbar ? toolbarEngine : nonToolbarEngine;
+		// Destroy previous engine if re-rendering (e.g. during refreshSelf)
+		if(this.engine && typeof this.engine.destroy === "function") {
+			this.engine.destroy();
+		}
 		this.engine = new Engine({
 			widget: this,
 			value: editInfo.value,
@@ -78,6 +82,16 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 
 	/*
+	Dispose editor resources when the widget is destroyed or rerendered
+	*/
+	EditTextWidget.prototype.onDestroy = function() {
+		if(this.engine && typeof this.engine.destroy === "function") {
+			this.engine.destroy();
+		}
+		this.engine = null;
+	};
+
+	/*
 	Get the tiddler being edited and current value
 	*/
 	EditTextWidget.prototype.getEditInfo = function() {
@@ -92,7 +106,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 				var data = self.wiki.getTiddlerData(self.editTitle,{});
 				if(data[self.editIndex] !== value) {
 					data[self.editIndex] = value;
-					self.wiki.setTiddlerData(self.editTitle,data);
+					self.wiki.setTiddlerData(self.editTitle,data,null,self.getTimestampOptions());
 				}
 			};
 		} else {
@@ -132,7 +146,8 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 						title: self.editTitle
 					};
 				updateFields[self.editField] = value;
-				self.wiki.addTiddler(new $tw.Tiddler(self.wiki.getCreationFields(),tiddler,updateFields,self.wiki.getModificationFields()));
+				const {creationFields, modificationFields} = self.getTimestampFields();
+				self.wiki.addTiddler(new $tw.Tiddler(creationFields,tiddler,updateFields,modificationFields));
 			};
 		}
 		if(this.editType) {
@@ -145,6 +160,19 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	Handle an edit text operation message from the toolbar
 	*/
 	EditTextWidget.prototype.handleEditTextOperationMessage = function(event) {
+		// A structured editor can handle operations without converting its
+		// selection to text offsets. `true` means handled, `false` means explicitly
+		// declined, and `undefined` delegates to the legacy text operation path.
+		if(typeof this.engine.handleEditTextOperation === "function") {
+			var handled = this.engine.handleEditTextOperation(event);
+			if(handled !== undefined) {
+				if(handled) {
+					this.engine.fixHeight();
+					this.saveChanges(this.engine.getText());
+				}
+				return;
+			}
+		}
 		// Prepare information about the operation
 		var operation = this.engine.createTextOperation();
 		// Invoke the handler for the selected operation
@@ -210,6 +238,17 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 		this.editShowToolbar = this.wiki.getTiddlerText(ENABLE_TOOLBAR_TITLE,"yes");
 		this.editShowToolbar = (this.editShowToolbar === "yes") && !!(this.children && this.children.length > 0) && (!this.document.isTiddlyWikiFakeDom);
 	};
+	
+	EditTextWidget.prototype.updateDomNodeClasses = function() {
+		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+		let editClass;
+		domNodes.forEach((domNode) => {
+			editClass = this.applyDomNodeClasses(domNode,{
+				oldClassString: this.editClass || ""
+			});
+		});
+		this.editClass = editClass;
+	};
 
 	/*
 	Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
@@ -217,7 +256,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	EditTextWidget.prototype.refresh = function(changedTiddlers) {
 		var changedAttributes = this.computeAttributes();
 		// Completely rerender if any of our attributes have changed
-		if(changedAttributes.tiddler || changedAttributes.field || changedAttributes.index || changedAttributes["default"] || changedAttributes["class"] || changedAttributes.placeholder || changedAttributes.size || changedAttributes.autoHeight || changedAttributes.minHeight || changedAttributes.focusPopup ||  changedAttributes.rows || changedAttributes.tabindex || changedAttributes.cancelPopups || changedAttributes.inputActions || changedAttributes.refreshTitle || changedAttributes.autocomplete || changedTiddlers[HEIGHT_MODE_TITLE] || changedTiddlers[ENABLE_TOOLBAR_TITLE] || changedTiddlers["$:/palette"] || changedAttributes.disabled || changedAttributes.fileDrop) {
+		if(changedAttributes.tiddler || changedAttributes.field || changedAttributes.index || changedAttributes["default"] || changedAttributes.placeholder || changedAttributes.size || changedAttributes.autoHeight || changedAttributes.minHeight || changedAttributes.focusPopup ||  changedAttributes.rows || changedAttributes.tabindex || changedAttributes.cancelPopups || changedAttributes.inputActions || changedAttributes.refreshTitle || changedAttributes.autocomplete || changedTiddlers[HEIGHT_MODE_TITLE] || changedTiddlers[ENABLE_TOOLBAR_TITLE] || changedTiddlers["$:/palette"] || changedAttributes.disabled || changedAttributes.fileDrop) {
 			this.refreshSelf();
 			return true;
 		} else if(changedTiddlers[this.editRefreshTitle]) {
@@ -225,6 +264,9 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 		} else if(changedTiddlers[this.editTitle]) {
 			var editInfo = this.getEditInfo();
 			this.updateEditor(editInfo.value,editInfo.type);
+		}
+		if(changedAttributes["class"]) {
+			this.updateDomNodeClasses();
 		}
 		this.engine.fixHeight();
 		if(this.editShowToolbar) {

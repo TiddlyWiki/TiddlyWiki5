@@ -16,12 +16,14 @@ This is a widget invocation
 
 }}}
 
+HTML elements and widgets can be switched off individually using the names "html/element" and "html/widget"
 \*/
 
 "use strict";
 
 exports.name = "html";
 exports.types = {inline: true, block: true};
+exports.flags = ["html/element","html/widget"];
 
 exports.init = function(parser) {
 	this.parser = parser;
@@ -166,7 +168,7 @@ exports.parseTag = function(source,pos,options) {
 
 exports.findNextTag = function(source,pos,options) {
 	// A regexp for finding candidate HTML tags
-	var reLookahead = /<([a-zA-Z\-\$\.]+)/g;
+	var reLookahead = /<([a-zA-Z\-$./]+)/g;
 	// Find the next candidate
 	reLookahead.lastIndex = pos;
 	var match = reLookahead.exec(source);
@@ -186,6 +188,10 @@ exports.findNextTag = function(source,pos,options) {
 };
 
 exports.isLegalTag = function(tag) {
+	// Reject kinds of tag that have been switched off. Test the tag name because <$element> has the type "element"
+	if(this.disabledFlags && this.disabledFlags.includes(tag.tag.startsWith("$") ? "html/widget" : "html/element")) {
+		return false;
+	}
 	// Widgets are always OK
 	if(tag.type !== "element") {
 		return true;
