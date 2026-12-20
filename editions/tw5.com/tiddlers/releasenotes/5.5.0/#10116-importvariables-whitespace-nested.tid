@@ -1,0 +1,14 @@
+change-category: widget
+change-type: bugfix
+created: 20261213180004000
+description: Fix importing indented $set widgets
+github-contributors: pmario saqimtiaz yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10116 https://github.com/TiddlyWiki/TiddlyWiki5/issues/8519
+modified: 20261213180004000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10116
+type: text/vnd.tiddlywiki
+
+* Nested `$set` widgets are imported when they are indented or separated by blank lines or comments, also without `\whitespace trim`
+* The last imported definition of a name wins, also when it follows a `$set` widget of that name

@@ -6,4 +6,139 @@ tags: SystemTags
 title: SystemTag: $:/tags/EditPreview
 type: text/vnd.tiddlywiki
 
+\procedure test-titles() [[CustomPreview Manual Test]] [[Preview review]] AlwaysPreview CustomContentPreview CustomEditorPreview ToggledPreview [[$:/CustomPreviewTest/edit-test.custom]]
+
+\procedure create-test-previews()
+<$action-createtiddler $basetitle="CustomPreview Manual Test" $overwrite="yes" text="""\procedure mapping-tiddler() $:/config/EditorTypeMappings/text/custom
+\procedure toggle-tiddler() $:/temp/CustomPreviewTest/ShowToggled
+
+\procedure toggle-preview()
+\whitespace trim
+<$button>
+	<$action-setfield $tiddler=<<toggle-tiddler>> text={{{ [<toggle-tiddler>get[text]match[yes]then[no]else[yes]] }}}/>
+	<%if [<toggle-tiddler>get[text]match[yes]] %>Hide Toggled preview<%else%>Show Toggled preview<%endif%>
+</$button>
+\end toggle-preview
+
+\procedure edit-actions()
+<%if [[Preview review]!is[tiddler]] %>
+	<$action-deletetiddler $tiddler="Draft of 'Preview review'"/>
+	<$action-setfield $tiddler="Preview review" type="text/custom" text="Edit this custom content-type example."/>
+<%endif%>
+<$action-sendmessage $message="tm-edit-tiddler" $param="Preview review"/>
+\end edit-actions
+
+The mapping picks the editor for `text/custom` tiddlers, and so the value of `tv-editor-type`. The `test.custom` editor shows the line "Editor: test.custom" above its toolbar.
+
+Editor for `text/custom` tiddlers: <$button><$action-deletetiddler $tiddler=<<mapping-tiddler>>/>text (default)</$button> <$button><$action-setfield $tiddler=<<mapping-tiddler>> text="test.custom"/>test.custom</$button>
+
+`tv-editor-type`: <code><$text text={{{ [<mapping-tiddler>get[text]trim[]else[text]] }}}/></code>
+
+Condition of Toggled preview element: <<toggle-preview>>
+
+# Pick an editor above.
+# <$button actions=<<edit-actions>>>Edit Preview review</$button> (recreates it if it was deleted)
+# Open ''Choose preview type'' in the editor toolbar and compare the entries with the table below.
+# Pick each entry, enable ''Show preview pane'' and check its content. Reopen the dropdown: the ✓ is on the entry just picked, and only there.
+# With the editor still open, switch the editor. The "Editor: test.custom" line appears or disappears, the dropdown follows and the typed text stays.
+# With the editor still open, click ''Show Toggled preview'' and reopen the dropdown: Toggled preview is listed. Click ''Hide Toggled preview'': it is gone.
+
+|!Editor |!Entries in ''Choose preview type'' |
+|text (default) |output, differences from shadow (if any), differences from current, Always caption, text/custom content preview |
+|test.custom |the same, plus Custom editor preview |
+
+Toggled preview is listed in addition while its condition is switched on.
+
+|!Entry |!Preview pane shows |!Shown in editor |
+|Always caption |Always preview content |Every editor, including the default text editor (no condition) |
+|text/custom content preview |Custom content-type preview content |Every editor, for tiddlers of type `text/custom` |
+|Custom editor preview |Custom editor preview content |Only the `test.custom` editor |
+|Toggled preview |Toggled preview content |Every editor, while its condition is switched on |
+
+The `test.custom` editor is the text editor wrapped in a custom widget, defined in [[$:/CustomPreviewTest/edit-test.custom]].
+
+!! Test tiddlers
+
+* [[Preview review]]
+* [[AlwaysPreview]]
+* [[CustomContentPreview]]
+* [[CustomEditorPreview]]
+* [[ToggledPreview]]
+* [[$:/CustomPreviewTest/edit-test.custom]]
+
+Delete them with the ''Delete Test Previews'' button in [[SystemTag: $:/tags/EditPreview]]."""/>
+<$action-createtiddler
+	$basetitle="Preview review"
+	$overwrite="yes"
+	type="text/custom"
+	text="Edit this custom content-type example."
+/>
+<$action-createtiddler
+	$basetitle="AlwaysPreview"
+	$overwrite="yes"
+	tags="$:/tags/EditPreview"
+	caption="Always caption"
+	text="Always preview content"
+/>
+<$action-createtiddler
+	$basetitle="CustomContentPreview"
+	$overwrite="yes"
+	tags="$:/tags/EditPreview"
+	caption="text/custom content preview"
+	condition="[<targetTiddler>type[text/custom]]"
+	text="Custom content-type preview content"
+/>
+<$action-createtiddler
+	$basetitle="CustomEditorPreview"
+	$overwrite="yes"
+	tags="$:/tags/EditPreview"
+	caption="Custom editor preview"
+	condition="[<tv-editor-type>match[test.custom]]"
+	text="Custom editor preview content"
+/>
+<$action-createtiddler
+	$basetitle="ToggledPreview"
+	$overwrite="yes"
+	tags="$:/tags/EditPreview"
+	caption="Toggled preview"
+	condition="[{$:/temp/CustomPreviewTest/ShowToggled}match[yes]]"
+	text="Toggled preview content"
+/>
+<$action-createtiddler $basetitle="$:/CustomPreviewTest/edit-test.custom" $overwrite="yes" tags="$:/tags/Global" text="""\widget $edit-test.custom()
+\whitespace trim
+<div class="tc-muted">Editor: test.custom</div>
+<$parameters $params="@params">
+	<$genesis $type="$edit-text" $remappable="no" $names="[<@params>jsonindexes[]]" $values="[<@params>jsonindexes[]] :map[<@params>jsonget<currentTiddler>]">
+		<$slot $name="ts-raw"/>
+	</$genesis>
+</$parameters>
+\end $edit-test.custom"""/>
+<$action-listops $tiddler="$:/StoryList" $subfilter="+[insertbefore[CustomPreview Manual Test],<storyTiddler>]"/>
+<$action-navigate $to="CustomPreview Manual Test"/>
+\end create-test-previews
+
+\procedure delete-test-previews()
+<$list filter="[all[tiddlers]has[draft.of]] :filter[enlist<test-titles>match{!!draft.of}]">
+	<$action-deletetiddler $tiddler=<<currentTiddler>>/>
+	<$action-listops $tiddler="$:/StoryList" $subfilter="-[<currentTiddler>]"/>
+</$list>
+<$list filter="[enlist<test-titles>] [[$:/config/EditorTypeMappings/text/custom]] [[$:/temp/CustomPreviewTest/ShowToggled]]">
+	<$action-deletetiddler $tiddler=<<currentTiddler>>/>
+	<$action-listops $tiddler="$:/StoryList" $subfilter="-[<currentTiddler>]"/>
+</$list>
+<$action-deletetiddler $filter="[enlist<test-titles>match{$:/state/editpreviewtype}] :then[[$:/state/editpreviewtype]]"/>
+\end delete-test-previews
+
 The [[system tag|SystemTags]] `$:/tags/EditPreview` marks custom preview panes
+
+<<.from-version "5.5.0">> A preview pane may have a `condition` field holding a filter. The pane is listed in the editor's ''Choose preview type'' dropdown only if the filter returns a result. The filter receives the editor name as input and can use these variables:
+
+|!Variable |!Holds |
+|[[tv-editor-type|tv-editor-type Variable]] |The name of the editor, for example `text` |
+|`targetTiddler` |The title of the tiddler being edited, usually its draft |
+
+For example, `[<tv-editor-type>match[codemirror]]` limits a pane to the ~CodeMirror editor, and `[<targetTiddler>type[text/x-markdown]]` limits it to Markdown tiddlers. A pane without a `condition` field is always listed.
+
+''Create Test Previews'' adds example preview panes with conditions and opens a tiddler to try them with. ''Delete Test Previews'' removes them again.
+
+<$button actions=<<create-test-previews>>>Create Test Previews</$button> <$button actions=<<delete-test-previews>>>Delete Test Previews</$button>
