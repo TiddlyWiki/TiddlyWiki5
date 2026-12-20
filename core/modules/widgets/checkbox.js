@@ -37,6 +37,7 @@ CheckboxWidget.prototype.render = function(parent,nextSibling) {
 	this.inputDomNode = this.document.createElement("input");
 	this.inputDomNode.setAttribute("type","checkbox");
 	isChecked = this.getValue();
+	this.currentValue = isChecked;
 	if(isChecked) {
 		this.inputDomNode.setAttribute("checked","true");
 		$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
@@ -322,16 +323,20 @@ CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
-		var refreshed = false;
-		if(changedTiddlers[this.checkboxTitle]) {
+		var refreshed = false,
+			titleChanged = !!changedTiddlers[this.checkboxTitle];
+		if(titleChanged || this.checkboxFilter) {
 			var isChecked = this.getValue();
-			this.inputDomNode.checked = !!isChecked;
-			this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
-			refreshed = true;
-			if(isChecked) {
-				$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
-			} else {
-				$tw.utils.removeClass(this.labelDomNode,"tc-checkbox-checked");
+			if(titleChanged || isChecked !== this.currentValue) {
+				this.currentValue = isChecked;
+				this.inputDomNode.checked = !!isChecked;
+				this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
+				refreshed = true;
+				if(isChecked) {
+					$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
+				} else {
+					$tw.utils.removeClass(this.labelDomNode,"tc-checkbox-checked");
+				}
 			}
 		}
 		this.assignAttributes(this.inputDomNode,{
