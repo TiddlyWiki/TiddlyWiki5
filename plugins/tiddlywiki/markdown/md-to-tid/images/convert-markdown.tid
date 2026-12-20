@@ -2,6 +2,7 @@ title: $:/plugins/tiddlywiki/markdown/md-to-tid/images/convert-markdown
 tags: $:/tags/Image
 
 \parameters (size:"22pt")
+\whitespace trim
 <svg width=<<size>> height=<<size>> xmlns="http://www.w3.org/2000/svg" class="tc-image-convert-markdown tc-image-button" viewBox="0 0 24 24" fill="none">
   <path id="md-box" fill="currentColor" fill-rule="evenodd" d="M 1.65,1.65 L 11.55,1.65 A 0.55,0.55 0 0 1 12.1,2.2 L 12.1,11 A 0.55,0.55 0 0 1 11.55,11.55 L 1.65,11.55 A 0.55,0.55 0 0 1 1.1,11 L 1.1,2.2 A 0.55,0.55 0 0 1 1.65,1.65 Z M 2.2215209,8.520882 V 4.6791179 H 3.351451 L 4.4813809,6.0915315 5.611311,4.6791179 h 1.12993 V 8.520882 H 5.611311 V 6.3175171 L 4.4813809,7.7299301 3.3514508,6.3175171 V 8.520882 Z m 7.0620635,0 L 7.5886893,6.6564967 H 8.7186194 V 4.6791179 H 9.84855 v 1.9773788 h 1.129929 z" />
   <path id="line" d="m 12.2,5.8 q 4.6,0 4.6,6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
