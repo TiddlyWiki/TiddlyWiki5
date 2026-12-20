@@ -1,7 +1,7 @@
 change-category: widget
 change-type: bugfix
 created: 20261220135300000
-description: Fix several widgets ignoring changes to attributes after they were first rendered
+description: Fix several widgets ignoring changes to attributes after they were first rendered, and the checkbox `tabindex` attribute
 github-contributors: saqimtiaz
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10200
 modified: 20261220135300000
@@ -17,3 +17,14 @@ Several widgets cached attribute values when they were first rendered, so later 
 * `retain`, `clamp` and `updatePopupPosition` of the RevealWidget
 
 The RevealWidget also now detects changes to its state tiddler when `state` is a text reference such as `Title!!field`, which previously prevented `updatePopupPosition` from working in that case.
+
+Changes to the following attributes were previously ignored, and now update the widget. Plain DOM attributes are patched in place where the widget has children or state worth keeping, and otherwise the widget is rebuilt:
+
+* `role` and `tabindex` of the ButtonWidget are updated in place; `tag` and `selectedAria` rebuild it
+* `multiple` and `size` of the SelectWidget rebuild it
+* `tag` and `type` of the EditTextWidget rebuild it
+* `alt` and `loading` of the ImageWidget are updated in place
+* `style` of the AudioWidget is updated in place
+* `tag` of the RevealWidget rebuilds it. Changing its `style` attribute no longer discards the inline positioning styles of an open popup
+
+The `tabindex` attribute of the CheckboxWidget was never applied to the input element on first render, and now is.

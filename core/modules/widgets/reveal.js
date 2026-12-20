@@ -231,7 +231,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
+	if(changedAttributes.state || changedAttributes.tag || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
 		this.refreshSelf();
 		return true;
 	} else {
@@ -248,7 +248,11 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 			this.positionPopup(this.domNode);
 		}
 		if(changedAttributes.style) {
-			this.domNode.style = this.getAttribute("style","");
+			this.domNode.setAttribute("style",this.getAttribute("style",""));
+			// Setting the style attribute discards the inline positioning styles, so apply them again
+			if(!this.domNode.isTiddlyWikiFakeDom && this.type === "popup" && this.isOpen) {
+				this.positionPopup(this.domNode);
+			}
 		}
 		if(changedAttributes["class"]) {
 			this.assignDomNodeClasses();

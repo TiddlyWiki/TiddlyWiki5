@@ -1,0 +1,20 @@
+title: Widgets/Attributes/ButtonTagChange
+description: Refreshing ButtonTagChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$button tag={{Source}}>x</$button>
++
+title: Source
+
+span
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="div"/>
++
+title: ExpectedResult
+
+<p><div class="">x</div></p>

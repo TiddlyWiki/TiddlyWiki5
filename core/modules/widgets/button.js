@@ -268,16 +268,36 @@ ButtonWidget.prototype.updateDomNodeClasses = function() {
 };
 
 /*
+Set or remove an attribute of the DOM node depending on whether it has a value
+*/
+ButtonWidget.prototype.updateDomNodeAttribute = function(name,value) {
+	if(value) {
+		this.domNodes[0].setAttribute(name,value);
+	} else {
+		this.domNodes[0].removeAttribute(name);
+	}
+};
+
+/*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 ButtonWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.tooltip || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes["$timestamp"]) {
+	if(changedAttributes.tooltip || changedAttributes.tag || changedAttributes.selectedAria || changedAttributes.actions || changedAttributes.to || changedAttributes.message || changedAttributes.param || changedAttributes.set || changedAttributes.setTo || changedAttributes.popup || changedAttributes.hover || changedAttributes.selectedClass || changedAttributes.style || changedAttributes.dragFilter || changedAttributes.dragTiddler || (this.set && changedTiddlers[this.set]) || (this.setTitle && changedTiddlers[this.setTitle]) || (this.popup && changedTiddlers[this.popup]) || (this.popupTitle && changedTiddlers[this.popupTitle]) || changedAttributes.popupAbsCoords || changedAttributes.setTitle || changedAttributes.setField || changedAttributes.setIndex || changedAttributes.popupTitle || changedAttributes.disabled || changedAttributes["default"] || changedAttributes["$timestamp"]) {
 		this.refreshSelf();
 		return true;
 	} else {
 		if(changedAttributes["class"]) {
 			this.updateDomNodeClasses();
+		}
+		// Patch the plain DOM attributes in place to keep the state of the child DOM nodes
+		if(changedAttributes.role) {
+			this.role = this.getAttribute("role");
+			this.updateDomNodeAttribute("role",this.role);
+		}
+		if(changedAttributes.tabindex) {
+			this.tabIndex = this.getAttribute("tabindex");
+			this.updateDomNodeAttribute("tabindex",this.tabIndex);
 		}
 		this.assignAttributes(this.domNodes[0],{
 			changedAttributes: changedAttributes,

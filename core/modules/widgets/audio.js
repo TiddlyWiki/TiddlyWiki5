@@ -92,6 +92,9 @@ AudioWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
+		if(changedAttributes.style) {
+			this.domNodes[0].setAttribute("style",this.getAttribute("style","width: 100%; object-fit: contain"));
+		}
 		return false;
 	}
 };

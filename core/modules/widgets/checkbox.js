@@ -306,7 +306,7 @@ CheckboxWidget.prototype.execute = function() {
 	this.checkboxClass = this.getAttribute("class","");
 	this.checkboxInvertTag = this.getAttribute("invertTag","");
 	this.isDisabled = this.getAttribute("disabled","no");
-	this.tabIndex = this.getAttribute();
+	this.tabIndex = this.getAttribute("tabindex");
 	this.setTimestampVariable();
 	// Make the child widgets
 	this.makeChildWidgets();
