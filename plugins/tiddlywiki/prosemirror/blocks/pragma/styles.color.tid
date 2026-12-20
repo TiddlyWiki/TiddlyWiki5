@@ -4,22 +4,6 @@ tags: $:/tags/Stylesheet
 
 \rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock
 
-.pm-nodeview.pm-nodeview-pragma .pm-nodeview-header {
-	background: <<colour muted-foreground>>;
-}
-
-.pm-nodeview.pm-nodeview-pragma {
-	border-color: transparent;
-	border-style: dashed;
-	background: <<colour page-background>>;
-}
-
-.pm-nodeview.pm-nodeview-pragma:hover,
-.pm-nodeview.pm-nodeview-pragma.pm-nodeview-selected,
-.pm-nodeview.pm-nodeview-pragma.pm-nodeview-editing {
-	border-color: <<colour muted-foreground>>;
-}
-
 .pm-nodeview.pm-source-block {
 	border-color: transparent;
 	background: transparent;
@@ -33,28 +17,6 @@ tags: $:/tags/Stylesheet
 .pm-nodeview.pm-source-block.pm-nodeview-selected,
 .pm-nodeview.pm-source-block.pm-nodeview-editing {
 	border-color: <<colour primary>>;
-}
-
-.pm-source-block > .pm-nodeview-header {
-	background: <<colour tiddler-background>>;
-	color: <<colour foreground>>;
-	border: 1px solid <<colour tiddler-editor-border>>;
-}
-
-.pm-source-block > .pm-nodeview-header .pm-nodeview-btn {
-	color: inherit;
-	background: transparent;
-	border: none;
-}
-
-.pm-source-block > .pm-nodeview-header .pm-nodeview-btn:hover,
-.pm-source-block > .pm-nodeview-header [aria-expanded="true"] {
-	background: <<colour page-background>>;
-	color: <<colour primary>>;
-}
-
-.pm-source-block > .pm-nodeview-header .pm-nodeview-btn-delete:hover {
-	color: <<colour alert-highlight>>;
 }
 
 .pm-nodeview-label {

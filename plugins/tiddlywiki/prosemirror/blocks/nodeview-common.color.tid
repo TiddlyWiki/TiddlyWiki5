@@ -11,27 +11,25 @@ tags: $:/tags/Stylesheet
 }
 
 .pm-nodeview-header {
-	background: <<colour primary>>;
-	color: <<colour background>>;
+	background: <<colour tiddler-background>>;
+	color: <<colour foreground>>;
+	border: 1px solid <<colour tiddler-editor-border>>;
 }
 
 .pm-nodeview-btn {
-	background: rgba(255, 255, 255, 0.2);
-	border: 1px solid rgba(255, 255, 255, 0.4);
-	color: <<colour background>>;
+	background: transparent;
+	border: none;
+	color: inherit;
 }
 
-.pm-nodeview-btn:hover {
-	background: rgba(255, 255, 255, 0.35);
-}
-
-.pm-nodeview-btn:active {
-	background: rgba(255, 255, 255, 0.45);
+.pm-nodeview-btn:hover,
+.pm-nodeview-btn[aria-expanded="true"] {
+	background: <<colour page-background>>;
+	color: <<colour primary>>;
 }
 
 .pm-nodeview-btn-delete:hover {
-	background: <<colour alert-highlight>>;
-	border-color: <<colour alert-highlight>>;
+	color: <<colour alert-highlight>>;
 }
 
 .pm-nodeview-empty-placeholder {

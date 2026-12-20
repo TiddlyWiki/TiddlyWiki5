@@ -128,7 +128,14 @@ test.describe("ProseMirror Editor - Source safety", () => {
 		const editor = await setupProseMirrorTest(page,title,{
 			useReadmeTiddler: false, initialText: "Before <<now>> after"
 		});
-		await expect(editor.locator(".pm-opaque-inline")).toHaveCount(1);
+		const inline = editor.locator(".pm-opaque-inline");
+		await expect(inline).toHaveCount(1);
+		await inline.hover();
+		await inline.locator(".pm-nodeview-btn-edit").click();
+		await expect(inline.locator("textarea")).toHaveValue("<<now>>");
+		await inline.locator("textarea").fill("discard");
+		await inline.locator(".pm-nodeview-btn-cancel").click();
+		await expect(inline.locator("textarea")).toHaveCount(0);
 		await editor.locator("p").click();
 		await page.keyboard.press("End");
 		await page.keyboard.type("X");

@@ -8,6 +8,9 @@ module-type: library
 
 const serializeWithPreservedSource = require("$:/plugins/tiddlywiki/prosemirror/ast/source-preservation.js").serializeWithPreservedSource;
 const serializeProseMirrorNodes = require("$:/plugins/tiddlywiki/prosemirror/ast/serialize-wikitext.js").serializeProseMirrorNodes;
+// Temporary source views must be cancellable without reparsing the source
+// or persisting editor-only state in the document.
+const originalNodes = new WeakMap();
 
 function getNodeWikiText(node) {
 	return serializeWithPreservedSource({ type: "doc", content: [node.toJSON()] },serializeProseMirrorNodes);
@@ -29,10 +32,12 @@ function replaceNodeWithOpaqueSource(view, getPos, node) {
 		parseTreeJson: null,
 		autoEdit: true
 	});
-	view.dispatch(view.state.tr.replaceWith(pos, pos + node.nodeSize, opaqueNode));
+	originalNodes.set(opaqueNode,node);
+	view.dispatch(view.state.tr.replaceWith(pos, pos + node.nodeSize, opaqueNode).setMeta("addToHistory",false));
 	view.focus();
 	return true;
 }
 
 exports.getNodeWikiText = getNodeWikiText;
+exports.getOriginalNode = (node) => originalNodes.get(node);
 exports.replaceNodeWithOpaqueSource = replaceNodeWithOpaqueSource;

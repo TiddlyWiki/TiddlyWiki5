@@ -17,6 +17,7 @@ const parseWikiTextToDoc = require("$:/plugins/tiddlywiki/prosemirror/core/edito
 const OpaqueSourceSandbox = require("$:/plugins/tiddlywiki/prosemirror/blocks/opaque-sandbox.js").OpaqueSourceSandbox;
 const closeHistory = require("prosemirror-history").closeHistory;
 const restoreSourceBoundary = require("$:/plugins/tiddlywiki/prosemirror/ast/source-preservation.js").restoreSourceBoundary;
+const { getOriginalNode } = require("$:/plugins/tiddlywiki/prosemirror/blocks/source-utils.js");
 
 class SourceBlockNodeView extends BaseSourceEditableNodeView {
 	constructor(node, view, getPos, blockType, parentWidget) {
@@ -59,7 +60,7 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 			this.installRenderedContentSelectionGuards();
 		}
 		this.dom = container;
-		if(this.blockType === "opaque") this.installBlockActions();
+		this.installBlockActions();
 
 		this.renderViewMode();
 		if(this.blockType === "opaque" && this.node.attrs.autoEdit) {
@@ -83,6 +84,13 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 			const source = this.document.createElement("pre");
 			source.textContent = rawText;
 			this.contentEl.appendChild(source);
+			return;
+		}
+		if(this.blockType === "pragma" && rawText) {
+			this.labelEl = this.document.createElement("span");
+			this.labelEl.className = "pm-nodeview-label";
+			this.labelEl.textContent = this.node.attrs.firstLine || rawText.split("\n")[0];
+			this.contentEl.appendChild(this.labelEl);
 			return;
 		}
 		if(!rawText) {
@@ -151,6 +159,14 @@ class SourceBlockNodeView extends BaseSourceEditableNodeView {
 			try { this.renderedWidget.destroy(); } catch(e) { /* ignore */ }
 			this.renderedWidget = null;
 		}
+	}
+
+	cancelEdit() {
+		const original = getOriginalNode(this.node);
+		const pos = this.getPos();
+		if(!original || typeof pos !== "number") return super.cancelEdit();
+		this.view.dispatch(this.view.state.tr.replaceWith(pos,pos + this.node.nodeSize,original).setMeta("addToHistory",false));
+		this.view.focus();
 	}
 
 	saveEdit(newText, options) {

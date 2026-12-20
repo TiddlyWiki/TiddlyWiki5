@@ -8,25 +8,13 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 
 \*/
 
-.pm-nodeview.pm-source-block {
-	border-width: 1px;
-	border-style: solid;
-}
-
 .pm-source-block > .pm-nodeview-content {
 	white-space: normal;
 }
 
-.pm-source-block > .pm-nodeview-header {
-	top: 3px;
-	bottom: auto;
-	padding: 1px;
-	border-radius: 6px;
-}
-
 .pm-source-block > .pm-nodeview-header .pm-nodeview-title,
 .pm-source-block:not(.pm-nodeview-editing) .pm-nodeview-btn-preview,
-.pm-source-block.pm-nodeview-editing .pm-nodeview-btn-insert,
+.pm-source-block:not(.pm-nodeview-editing) .pm-preview-types,
 .pm-source-block.pm-nodeview-editing > .pm-block-footer {
 	display: none;
 }
@@ -37,34 +25,27 @@ Uses the unified pm-nodeview pattern from blocks/nodeview-common.
 	margin-top: 3px;
 }
 
-.pm-source-block > .pm-nodeview-header .pm-nodeview-btn {
-	width: 28px;
-	height: 28px;
-}
-
-.pm-source-block > .pm-nodeview-header .pm-nodeview-btn svg {
-	width: 18px;
-	height: 18px;
-}
-
-.pm-source-block:focus-within > .pm-nodeview-header {
-	opacity: 1;
-	pointer-events: auto;
-}
-
-.pm-source-block.pm-nodeview-editing > .pm-nodeview-header {
-	position: static;
-	border: none;
-	background: transparent;
-}
-
-.pm-source-block .pm-nodeview-buttons {
-	margin-inline-start: auto;
-}
-
 .pm-block-preview {
 	max-height: 40vh;
 	overflow: auto;
+}
+
+.pm-source-block > .pm-nodeview-header .pm-preview-types {
+	position: relative;
+	width: 1.5em;
+	padding: 0;
+}
+
+.pm-preview-types select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.pm-preview-types:focus-within {
+	outline: 1px solid currentColor;
 }
 
 @media (hover: none) {

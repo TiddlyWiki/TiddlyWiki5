@@ -13,17 +13,13 @@ part of the editable ProseMirror document.
 const OpaqueSourceSandbox = require("$:/plugins/tiddlywiki/prosemirror/blocks/opaque-sandbox.js").OpaqueSourceSandbox;
 const parseWikiTextToDoc = require("$:/plugins/tiddlywiki/prosemirror/core/editor-shared.js").parseWikiTextToDoc;
 const closeHistory = require("prosemirror-history").closeHistory;
+const { BaseSourceEditableNodeView } = require("$:/plugins/tiddlywiki/prosemirror/blocks/base-source-editable.js");
 
-class InlineSourceNodeView {
+class InlineSourceNodeView extends BaseSourceEditableNodeView {
 	constructor(node, view, getPos, parentWidget) {
-		this.node = node;
-		this.view = view;
-		this.getPos = getPos;
-		this.parentWidget = parentWidget;
-		this.document = view.dom.ownerDocument;
+		super(node, view, getPos, parentWidget);
 		this.wiki = (parentWidget && parentWidget.wiki) || $tw.wiki;
 		this.renderedWidget = null;
-		this._destroyed = false;
 		const sourceTitle = parentWidget && parentWidget.widget && parentWidget.widget.editTitle;
 		this.sandbox = new OpaqueSourceSandbox(this.wiki, (nextText) => {
 			if(!this._destroyed && this.view && !this.view.isDestroyed &&
@@ -32,16 +28,31 @@ class InlineSourceNodeView {
 			}
 		}, { sourceTitle: sourceTitle });
 		this.dom = this.document.createElement("span");
-		this.dom.className = "pm-opaque-inline";
+		this.dom.className = "pm-nodeview pm-opaque-inline";
 		this.dom.setAttribute("contenteditable", "false");
+		this.dom.appendChild(this.createHeader("Inline WikiText"));
 		this.content = this.document.createElement("span");
-		this.content.className = "pm-opaque-inline-content";
-		this.content.setAttribute("aria-hidden", "true");
+		this.content.className = "pm-nodeview-content pm-opaque-inline-content";
+		this.contentContainer = this.content;
 		this.dom.appendChild(this.content);
-		this.render();
+		this.installBlockActions();
+		this.renderViewMode();
 	}
 
-	render() {
+	renderEditMode() {
+		this.destroyRenderedWidget();
+		this.sandbox.destroy();
+		this.content.textContent = "";
+		const textarea = this.createEditTextarea(this.node.attrs.rawText || "");
+		this.content.appendChild(textarea);
+		this.scheduleTimeout(() => { textarea.focus(); });
+	}
+
+	saveEdit(text) {
+		if(text !== this.node.attrs.rawText) this.saveSandboxText(text);
+	}
+
+	renderViewMode() {
 		if(this._destroyed) return;
 		this.destroyRenderedWidget();
 		while(this.content.firstChild) {
@@ -114,8 +125,8 @@ class InlineSourceNodeView {
 		const changed = node.attrs.rawText !== this.node.attrs.rawText ||
 			node.attrs.parseTreeJson !== this.node.attrs.parseTreeJson;
 		this.node = node;
-		if(changed) {
-			this.render();
+		if(changed && !this.isEditMode) {
+			this.renderViewMode();
 		}
 		return true;
 	}
@@ -133,6 +144,7 @@ class InlineSourceNodeView {
 	}
 
 	stopEvent(event) {
+		if(this.isEditMode || this.shouldStopControlEvent(event)) return true;
 		if(!event || !event.target || typeof event.target.closest !== "function" ||
 			!this.content.contains(event.target)) {
 			return false;
@@ -146,7 +158,7 @@ class InlineSourceNodeView {
 	}
 
 	destroy() {
-		this._destroyed = true;
+		super.destroy();
 		this.destroyRenderedWidget();
 		this.sandbox.destroy();
 	}

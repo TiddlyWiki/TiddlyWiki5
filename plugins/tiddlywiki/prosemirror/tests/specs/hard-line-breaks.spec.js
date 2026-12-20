@@ -54,5 +54,10 @@ test.describe("ProseMirror Editor - Hard Line Breaks Block", () => {
 		await expect(textarea).toBeVisible({ timeout: 5000 });
 		await expect(textarea).toBeFocused();
 		await expect(textarea).toHaveValue(/Line one/);
+		await textarea.fill("discard this change");
+		await textarea.press("Escape");
+		await expect(block).toBeVisible();
+		await expect(block).toContainText("Line one");
+		await expect(opaqueBlock).toHaveCount(0);
 	});
 });

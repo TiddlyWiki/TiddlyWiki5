@@ -9,7 +9,7 @@ Shared structural styles for ProseMirror nodeviews.
 
 .pm-nodeview {
 	position: relative;
-	border: 2px dashed transparent;
+	border: 1px solid transparent;
 	border-radius: 4px;
 	padding: 4px;
 	margin: 2px 0;
@@ -18,16 +18,16 @@ Shared structural styles for ProseMirror nodeviews.
 
 .pm-nodeview-header {
 	position: absolute;
-	bottom: 0;
+	top: 3px;
 	right: 0;
-	padding: 2px 6px;
+	padding: 1px;
 	display: flex;
 	gap: 4px;
 	align-items: center;
 	font-size: 11px;
 	font-weight: bold;
 	user-select: none;
-	border-radius: 4px 0 0 0;
+	border-radius: 6px;
 	opacity: 0;
 	pointer-events: none;
 	white-space: nowrap;
@@ -36,11 +36,18 @@ Shared structural styles for ProseMirror nodeviews.
 	line-height: 1.2;
 }
 
-.pm-nodeview:hover .pm-nodeview-header,
-.pm-nodeview.pm-nodeview-selected .pm-nodeview-header,
-.pm-nodeview.pm-nodeview-editing .pm-nodeview-header {
+.pm-nodeview:hover > .pm-nodeview-header,
+.pm-nodeview:focus-within > .pm-nodeview-header,
+.pm-nodeview.pm-nodeview-selected > .pm-nodeview-header,
+.pm-nodeview.pm-nodeview-editing > .pm-nodeview-header {
 	opacity: 1;
 	pointer-events: auto;
+}
+
+.pm-nodeview.pm-nodeview-editing > .pm-nodeview-header {
+	position: static;
+	border: none;
+	background: transparent;
 }
 
 .pm-nodeview-title {
@@ -53,6 +60,7 @@ Shared structural styles for ProseMirror nodeviews.
 
 .pm-nodeview-buttons {
 	display: flex;
+	margin-inline-start: auto;
 	gap: 3px;
 	align-items: center;
 }
@@ -65,14 +73,14 @@ Shared structural styles for ProseMirror nodeviews.
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 20px;
-	height: 20px;
+	width: 28px;
+	height: 28px;
 	line-height: 1;
 }
 
 .pm-nodeview-btn svg {
-	width: 14px;
-	height: 14px;
+	width: 18px;
+	height: 18px;
 	fill: currentColor;
 }
 

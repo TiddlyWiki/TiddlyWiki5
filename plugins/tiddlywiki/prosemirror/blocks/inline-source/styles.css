@@ -5,13 +5,38 @@ tags: $:/tags/Stylesheet
 
 \*/
 
-.pm-opaque-inline {
+.pm-nodeview.pm-opaque-inline {
 	display: inline-block;
 	max-width: 100%;
 	padding: 0 0.16em;
-	border: 1px solid currentColor;
-	border-radius: 0.25em;
+	margin: 0;
 	vertical-align: baseline;
+}
+
+.pm-opaque-inline.pm-nodeview-editing {
+	width: 100%;
+}
+
+/* The wrapper clips content outside the first line. Leave the transcluded
+ * link/button clickable and keep the pencil inside the line box. */
+.pm-opaque-inline:not(.pm-nodeview-editing):not(:has(> .pm-block-footer)) {
+	padding-inline-end: 1.8em;
+}
+
+.pm-opaque-inline:not(.pm-nodeview-editing):not(:has(> .pm-block-footer)) > .pm-nodeview-header {
+	top: 0;
+	padding: 0;
+}
+
+.pm-opaque-inline:not(.pm-nodeview-editing):not(:has(> .pm-block-footer)) .pm-nodeview-btn {
+	width: 1.5em;
+	height: 1.5em;
+	padding: 1px;
+	font-size: 13px;
+}
+
+.pm-opaque-inline > .pm-opaque-inline-content {
+	display: block;
 }
 
 .pm-opaque-inline.ProseMirror-selectednode {

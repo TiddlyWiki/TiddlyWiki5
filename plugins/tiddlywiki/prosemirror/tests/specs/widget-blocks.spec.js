@@ -148,8 +148,12 @@ test.describe("ProseMirror Editor - Widget Blocks", () => {
 			const source = content.locator("textarea");
 			await source.fill("Uncommitted text");
 			await expect(content.locator(".pm-block-preview")).toHaveCount(0);
+			await expect(block.locator(".pm-nodeview-btn-preview svg")).toHaveClass(/preview-closed/);
 			await block.locator(".pm-nodeview-btn-preview").click();
+			await expect(block.locator(".pm-nodeview-btn-preview svg")).toHaveClass(/preview-open/);
 			await expect(content.locator(".pm-block-preview")).toHaveText("Uncommitted text");
+			await block.locator(".pm-preview-types select").selectOption("$:/core/ui/EditTemplate/body/preview/diffs-current");
+			await expect(content.locator(".pm-block-preview")).toContainText("list-links");
 			await source.fill("Another edit");
 			await expect(content.locator(".pm-block-preview")).toHaveCount(0);
 			await block.locator(".pm-nodeview-btn-cancel").click();
