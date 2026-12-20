@@ -86,9 +86,10 @@ SelectWidget.prototype.handleChangeEvent = function(event) {
 		value = $tw.utils.stringifyList(value);
 	}
 	this.wiki.setText(this.selectTitle,this.selectField,this.selectIndex,value,this.getTimestampOptions());
-	// Trigger actions
-	if(this.selectActions) {
-		this.invokeActionString(this.selectActions,this,event);
+	// Trigger actions. Read at the time of use so that changes to the attribute are picked up without rebuilding the widget
+	var actions = this.getAttribute("actions");
+	if(actions) {
+		this.invokeActionString(actions,this,event);
 	}
 };
 
@@ -169,7 +170,6 @@ Compute the internal state of the widget
 */
 SelectWidget.prototype.execute = function() {
 	// Get our parameters
-	this.selectActions = this.getAttribute("actions");
 	this.selectTitle = this.getAttribute("tiddler",this.getVariable("currentTiddler"));
 	this.selectField = this.getAttribute("field","text");
 	this.selectIndex = this.getAttribute("index");

@@ -91,7 +91,8 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 	}
 	// if requested, clamp the popup so that it will always be fully inside its parent (the first upstream element with position:relative), as long as the popup is smaller than its parent
 	// if position is absolute then clamping is done to the canvas boundary, since there is no "parent"
-	if(this.clampToParent !== "none") {
+	var clampToParent = this.getAttribute("clamp","none");
+	if(clampToParent !== "none") {
 		if(this.popup.absolute) {
 			var parentWidth = window.innerWidth,
 				parentHeight = window.innerHeight;
@@ -101,10 +102,10 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 		}
 		var right = left + domNode.offsetWidth,
 			bottom = top + domNode.offsetHeight;
-		if((this.clampToParent === "both" || this.clampToParent === "right") && right > parentWidth) {
+		if((clampToParent === "both" || clampToParent === "right") && right > parentWidth) {
 			left = parentWidth - domNode.offsetWidth;
 		}
-		if((this.clampToParent === "both" || this.clampToParent === "bottom") && bottom > parentHeight) {
+		if((clampToParent === "both" || clampToParent === "bottom") && bottom > parentHeight) {
 			top = parentHeight - domNode.offsetHeight;
 		}
 		// clamping on left and top sides is taken care of by positionAllowNegative
@@ -139,11 +140,8 @@ RevealWidget.prototype.execute = function() {
 	this.style = this.getAttribute("style","");
 	this["default"] = this.getAttribute("default","");
 	this.animate = this.getAttribute("animate","no");
-	this.retain = this.getAttribute("retain","no");
 	this.openAnimation = this.animate === "no" ? undefined : "open";
 	this.closeAnimation = this.animate === "no" ? undefined : "close";
-	this.updatePopupPosition = this.getAttribute("updatePopupPosition","no") === "yes";
-	this.clampToParent = this.getAttribute("clamp","none");
 	// Compute the title of the state tiddler and read it
 	this.stateTiddlerTitle = this.state;
 	this.stateTitle = this.getAttribute("stateTitle");
@@ -240,13 +238,13 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		var currentlyOpen = this.isOpen;
 		this.readState();
 		if(this.isOpen !== currentlyOpen) {
-			if(this.retain === "yes" || (this.animate !== "no" && $tw.anim)) {
+			if(this.getAttribute("retain","no") === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
 			} else {
 				this.refreshSelf();
 				return true;
 			}
-		} else if(this.type === "popup" && this.isOpen && this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])) {
+		} else if(this.type === "popup" && this.isOpen && this.getAttribute("updatePopupPosition","no") === "yes" && this.hasStateChanged(changedTiddlers)) {
 			this.positionPopup(this.domNode);
 		}
 		if(changedAttributes.style) {
@@ -257,6 +255,17 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		}
 		return this.refreshChildren(changedTiddlers);
 	}
+};
+
+/*
+The state attribute is a text reference so check whether the tiddler has changed
+*/
+RevealWidget.prototype.hasStateChanged = function(changedTiddlers) {
+	var stateTitle = this.stateTitle;
+	if(!stateTitle && this.state) {
+		stateTitle = $tw.utils.parseTextReference(this.state).title || this.getVariable("currentTiddler");
+	}
+	return !!stateTitle && !!changedTiddlers[stateTitle];
 };
 
 /*
@@ -287,7 +296,7 @@ RevealWidget.prototype.updateState = function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
 			if(!self.isOpen) {
-				if(self.retain === "yes") {
+				if(self.getAttribute("retain","no") === "yes") {
 					domNode.setAttribute("hidden","true");
 				} else if(self.isStillRendered(domNode)) {
 					self.refreshSelf();

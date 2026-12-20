@@ -1,0 +1,19 @@
+change-category: widget
+change-type: bugfix
+created: 20261220135300000
+description: Fix several widgets ignoring changes to attributes after they were first rendered
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10200
+modified: 20261220135300000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10200-widget-refresh-conditions
+type: text/vnd.tiddlywiki
+
+Several widgets cached attribute values when they were first rendered, so later changes to those attributes were ignored until the widget was rebuilt for some other reason. The values are now read when they are used, which also avoids discarding the widget's child DOM nodes:
+
+* `actions` of the CheckboxWidget, KeyboardWidget, LinkCatcherWidget and SelectWidget, and `checkactions` and `uncheckactions` of the CheckboxWidget
+* `fallthrough` of the ScrollableWidget
+* `retain`, `clamp` and `updatePopupPosition` of the RevealWidget
+
+The RevealWidget also now detects changes to its state tiddler when `state` is a text reference such as `Title!!field`, which previously prevented `updatePopupPosition` from working in that case.
