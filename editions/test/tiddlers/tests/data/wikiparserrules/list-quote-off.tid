@@ -1,0 +1,39 @@
+title: WikiParserRules/list-quote-off
+description: list/quote switched off by config, which a pragma must not disturb or leak
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list/quote
+
+disable
++
+title: Output
+
+{{Config}}
+
+{{Pragma}}
+
+{{NoPragma}}
++
+title: Config
+
+*# a
+
+> b
++
+title: Pragma
+
+\rules except list/ordered
+*# a
+
+> b
++
+title: NoPragma
+
+*# a
+
+> b
++
+title: ExpectedResult
+
+<ul><li><ol><li>a</li></ol></li></ul><p>&gt; b</p><ul><li># a</li></ul><p>&gt; b</p><ul><li><ol><li>a</li></ol></li></ul><p>&gt; b</p>

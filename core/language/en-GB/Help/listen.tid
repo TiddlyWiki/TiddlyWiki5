@@ -36,7 +36,7 @@ All parameters are optional with safe defaults, and can be specified in any orde
   tls-key                    pathname of TLS key file
   debug-level                set to "debug" for request details (default: "none")
   gzip                       set to "yes" for gzip compression (default: "no")
-  use-browser-cache          set to "yes" to allow browser caching (default: "no")
+  use-browser-cache          set to "no" to disable browser caching (default: "yes")
 ```
 
 For information on opening up your instance to the entire local network, and possible security concerns, see the WebServer tiddler at TiddlyWiki.com.

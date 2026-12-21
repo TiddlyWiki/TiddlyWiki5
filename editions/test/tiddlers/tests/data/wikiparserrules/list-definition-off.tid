@@ -1,0 +1,36 @@
+title: WikiParserRules/list-definition-off
+description: list/definition switched off by config
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list/definition
+
+disable
++
+title: Output
+
+{{Definition}}
+
+{{Mixed}}
+
+{{Unordered}}
++
+title: Definition
+
+; a
+
+: b
++
+title: Mixed
+
+*; a
+
+*: b
++
+title: Unordered
+
+* a
++
+title: ExpectedResult
+
+<p>; a</p><p>: b</p><ul><li>; a</li><li>: b</li></ul><ul><li>a</li></ul>

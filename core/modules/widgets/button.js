@@ -37,13 +37,11 @@ ButtonWidget.prototype.render = function(parent,nextSibling) {
 	this.computeAttributes();
 	this.execute();
 	// Create element
-	if(this.buttonTag && $tw.config.htmlUnsafeElements.indexOf(this.buttonTag) === -1) {
-		tag = this.buttonTag;
-	}
+	tag = $tw.utils.makeTagNameSafe(this.buttonTag,tag);
 	domNode = this.document.createElement(tag);
 	this.domNode = domNode;
 	// Assign classes
-	var classes = this["class"].split(" ") || [],
+	var classes = this["class"] ? this["class"].split(" ") : [],
 		isPoppedUp = (this.popup || this.popupTitle) && this.isPoppedUp();
 	if(this.selectedClass) {
 		if((this.set || this.setTitle) && this.setTo) {
@@ -281,25 +279,45 @@ ButtonWidget.prototype.updateDomNodeClasses = function() {
 };
 
 /*
+Set or remove an attribute of the DOM node depending on whether it has a value
+*/
+ButtonWidget.prototype.updateDomNodeAttribute = function(name,value) {
+	if(value) {
+		this.domNodes[0].setAttribute(name,value);
+	} else {
+		this.domNodes[0].removeAttribute(name);
+	}
+};
+
+/*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 ButtonWidget.prototype.refresh = function(changedTiddlers) {
-	var changedAttributes = this.computeAttributes();
+	var changedAttributes = this.computeAttributes(),
+		setTitle = this.set && ($tw.utils.parseTextReference(this.set).title || this.getVariable("currentTiddler"));
 	if(this.hasChangedAttributes([
 		"tooltip","actions","to","message","param","set","setTo","popup","hover",
 		"selectedClass","style","dragFilter","dragTiddler","popupAbsCoords",
-		"setTitle","setField","setIndex","popupTitle","disabled","default","selectedAria",
-		"role","tag","tabindex"
+		"setTitle","setField","setIndex","popupTitle","disabled","default","selectedAria","tag"
 	],changedAttributes) || changedAttributes["$timestamp"] ||
+	   (setTitle && changedTiddlers[setTitle]) ||
 	   (this.setTitle && changedTiddlers[this.setTitle]) ||
-	   (this.set && changedTiddlers[this.set]) || 
-	   (this.popup && changedTiddlers[this.popup]) || 
+	   (this.popup && changedTiddlers[this.popup]) ||
 	   (this.popupTitle && changedTiddlers[this.popupTitle])) {
 		this.refreshSelf();
 		return true;
 	} else {
 		if(this.hasChangedAttributes(["class"],changedAttributes)) {
 			this.updateDomNodeClasses();
+		}
+		// Patch the plain DOM attributes in place to keep the state of the child DOM nodes
+		if(this.hasChangedAttributes(["role"],changedAttributes)) {
+			this.role = this.getAttribute(this.legacyMode ? "role" : "$role");
+			this.updateDomNodeAttribute("role",this.role);
+		}
+		if(this.hasChangedAttributes(["tabindex"],changedAttributes)) {
+			this.tabIndex = this.getAttribute(this.legacyMode ? "tabindex" : "$tabindex");
+			this.updateDomNodeAttribute("tabindex",this.tabIndex);
 		}
 		this.assignAttributes(this.domNodes[0],{
 			changedAttributes: changedAttributes,
