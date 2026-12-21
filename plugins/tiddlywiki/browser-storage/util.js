@@ -11,6 +11,7 @@ Utility methods for browser-storage plugin
 
 function BrowserStorageUtil(wiki,options) {
 	this.options = options || {};
+	this.logger = this.options.logger || new $tw.utils.Logger("browser-storage");
 	this.wiki = wiki;
 	this.cachedTiddlers = [];
 	this.QUOTA_EXCEEDED_ALERT_TITLE = "$:/config/BrowserStorage/QuotaExceededAlert";
@@ -40,7 +41,7 @@ BrowserStorageUtil.prototype.addCachedTiddlers = function() {
 };
 
 BrowserStorageUtil.prototype.removeTiddlerFromLocalStorage = function(title) {
-	this.logger.log("Removing", title);
+	this.logger.log("Removing",title);
 	window.localStorage.removeItem(this.options.prefix + title);
 };
 
@@ -64,7 +65,7 @@ BrowserStorageUtil.prototype.saveTiddlerToLocalStorage = function(title) {
 					// No point in keeping old values around for this tiddler
 					window.localStorage.removeItem(this.options.prefix + title);
 				} else {
-					this.logger.log("Error:",e);
+					this.logger.error("Error:",e);
 				}
 			}
 		} else {
