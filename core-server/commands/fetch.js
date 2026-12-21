@@ -160,8 +160,10 @@ Command.prototype.processBody = function(body,type,options,url) {
 				self.commander.log("Importing " + title);
 				newTiddler = tiddler;
 			}
-			self.commander.wiki.importTiddler(newTiddler);
-			count++;
+			if(newTiddler) {
+				self.commander.wiki.importTiddler(newTiddler);
+				count++;
+			}
 		}
 	});
 	self.commander.log("Imported " + count + " tiddlers");
