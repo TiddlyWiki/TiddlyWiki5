@@ -3,8 +3,7 @@ title: $:/core/modules/macros/jsstring.js
 type: application/javascript
 module-type: macro
 
-Macro to return a string. Replaces \r, \n, \t strings with their character codes.
-All existing CRLF's are removed, which allows us to make the wikitext more readable.
+Macro to return a string with JavaScript escape sequences such as \n replaced by the characters they stand for
 
 \*/
 
@@ -16,14 +15,9 @@ exports.params = [
 	{name: "text"}
 ];
 
-// TODO .. may be it should also use the config.js lookup table
-
 exports.run = function(text) {
-	$tw.utils.each($tw.config.escapeStringLookup,function(code, key) {
-		var str = String.fromCharCode($tw.utils.parseInt(code));
-		var s = $tw.utils.escapeRegExp(key);
-		var x = new RegExp(s,"g");
-		text = text.replace(x,str);
+	// One left to right pass, so the escaped backslash in "\\n" is consumed before its "n"
+	return text.replace(/\\[\s\S]/g,function(sequence) {
+		return $tw.utils.hop($tw.config.escapeStringLookup,sequence) ? String.fromCharCode($tw.config.escapeStringLookup[sequence]) : sequence;
 	});
-	return text;
 };

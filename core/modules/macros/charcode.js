@@ -20,10 +20,12 @@ exports.params = [
 exports.run = function(codes) {
 	var tokens = codes.trim().split(/\s+/), // Character tokens are a whitespace separated list
 		results = [];
-	$tw.utils.each(tokens,function(name) {
-		var code = $tw.config.charNameLookup[name.toLowerCase()] || $tw.config.escapeStringLookup[name.toLowerCase()] || name;
-		if(code !== "") {
-			results.push(String.fromCharCode($tw.utils.parseInt(code)));
+	$tw.utils.each(tokens,function(token) {
+		var name = token.toLowerCase(),
+			code = $tw.utils.hop($tw.config.charNameLookup,name) ? $tw.config.charNameLookup[name] :
+				($tw.utils.hop($tw.config.escapeStringLookup,name) ? $tw.config.escapeStringLookup[name] : parseInt(token,10));
+		if(!isNaN(code)) {
+			results.push(String.fromCharCode(code));
 		}
 	});
 	return results.join("");
