@@ -1,0 +1,26 @@
+title: $:/plugins/tiddlywiki/internals/TiddlerInfo/Advanced/ModuleSources
+tags: $:/tags/TiddlerInfo/Advanced
+list-after: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
+
+\whitespace trim
+<$let moduleTitle=<<currentTiddler>> shadowSource={{{ [all[current]shadowsource[]] }}}>
+
+<$set name="providers" filter="[all[tiddlers]has[plugin-type]type[application/json]!is[draft]] :filter[<moduleTitle>subtiddlerfields<currentTiddler>]">
+
+<%if [enlist<providers>] :filter[<moduleTitle>subtiddlerfields<currentTiddler>match[module-type]] [<moduleTitle>has[module-type]] %>
+<div>''{{$:/plugins/tiddlywiki/internals/language/en-GB/ModuleSources}}''</div>
+<%if [<moduleTitle>is[tiddler]] %>
+<details>
+	<summary><%if [<moduleTitle>is[shadow]] %>{{$:/plugins/tiddlywiki/internals/language/en-GB/Override}}<%else%>{{$:/plugins/tiddlywiki/internals/language/en-GB/Ordinary}}<%endif%></summary>
+	<pre><code><$view tiddler=<<moduleTitle>> format="text"/></code></pre>
+</details>
+<%endif%>
+<$list filter="[enlist<providers>]" variable="plugin">
+<details>
+	<summary><$link to=<<plugin>>/><%if [<plugin>has[version]] %>&nbsp;<$view tiddler=<<plugin>> field="version"/><%endif%><%if [<plugin>match<shadowSource>] %>&nbsp;{{$:/plugins/tiddlywiki/internals/language/en-GB/ShadowSource}}<%endif%></summary>
+	<pre><code><$view tiddler=<<plugin>> subtiddler=<<moduleTitle>> format="text"/></code></pre>
+</details>
+</$list>
+<%endif%>
+</$set>
+</$let>

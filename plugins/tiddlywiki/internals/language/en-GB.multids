@@ -1,0 +1,6 @@
+title: $:/plugins/tiddlywiki/internals/language/en-GB/
+
+ModuleSources: Module sources
+Ordinary: Ordinary tiddler
+Override: Ordinary tiddler (overrides the shadow)
+ShadowSource: (shadow source)
