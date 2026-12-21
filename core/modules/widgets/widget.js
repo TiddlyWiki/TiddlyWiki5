@@ -775,6 +775,7 @@ Widget.prototype.refreshSelf = function() {
 	var nextSibling = this.findNextSiblingDomNode();
 	this.removeChildDomNodes();
 	this.render(this.parentDomNode,nextSibling);
+	return true;
 };
 
 /*
@@ -873,7 +874,7 @@ Widget.prototype.destroy = function(options) {
 	if(typeof this.onDestroy === "function") {
 		this.onDestroy();
 	}
-	
+	this.eventListeners = {};
 	// Remove our DOM nodes if needed
 	if(removeDOMNodes) {
 		this.removeLocalDomNodes();	
