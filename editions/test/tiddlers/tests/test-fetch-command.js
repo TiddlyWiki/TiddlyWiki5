@@ -5,9 +5,14 @@ tags: [[$:/tags/test-spec]]
 
 Tests the import step of the --fetch command, which is node-only.
 
-Reproduce from the CLI by serving [{"title":"Alpha"},{"title":"Beta"}] as application/json and running:
+Reproduce from the CLI in two terminals:
 
-	tiddlywiki editions/empty --verbose --fetch file http://127.0.0.1:<port>/ "[all[tiddlers]]" "[prefix[Alpha]addprefix[imported/]]"
+	Terminal 1:
+		node ./tiddlywiki.js editions/tw5.com-server --listen port=8098
+	Terminal 2:
+		node ./tiddlywiki.js editions/empty --verbose --fetch file http://127.0.0.1:8098/recipes/default/tiddlers.json "[[HelloThere]] [[Community]]" "[prefix[Hello]]"
+
+Expected: "Imported 1 tiddlers"; Community is skipped because the transform filter drops it.
 
 \*/
 
