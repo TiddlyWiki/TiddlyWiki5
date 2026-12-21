@@ -29,6 +29,8 @@ The boot kernel includes:
 
 Each module is an ordinary CommonJS module, using the `require()` function to access other modules and the `exports` global to return JavaScript values. The boot kernel smooths over the differences between `Node.js` and the browser, allowing the same plugin modules to execute in both environments.
 
+The boot kernel unpacks registered plugins into shadow tiddlers before defining their modules. See [[Plugin Ordering|https://tiddlywiki.com/#Plugin%20Ordering]] for how a shadow tiddler is selected and [[Module Aliases]] for how `require()` resolves alternative names.
+
 In the browser, `core/boot.js` is packed into a template HTML file that contains the following elements in order:
 
 * Ordinary and system tiddlers, packed as HTML `<DIV>` elements
