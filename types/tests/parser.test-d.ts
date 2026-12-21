@@ -6,6 +6,7 @@ import type {
   ParseTreeCodeblockNode, ParseTreeHtmlNode, ParseTreeHeadingNode, ParseTreeListNode,
   ParseTreeListItemNode, ParseTreeQuoteBlockNode, ParseTreeAttribute, WikiRuleBase, WikiASTNode
 } from '../ast';
+import type { init as initCodeblock } from '../core/modules/parsers/wikiparser/rules/codeblock';
 
 type AssertEqual<T, U> = [T] extends [U] ? ([U] extends [T] ? true : never) : never;
 declare function assertType<T>(_val: AssertEqual<T, true>): void;
@@ -32,6 +33,14 @@ const codeNode: ParseTreeCodeblockNode = {
   }
 };
 void codeNode;
+
+// The parser type must survive declaration emit through the rule's import.
+type RuleParser = Parameters<typeof initCodeblock>[0];
+const parser: RuleParser = { type: 'text/vnd.tiddlywiki', source: 'x', tree: [codeNode] };
+// @ts-expect-error — the parser source is text
+parser.source = 123;
+// @ts-expect-error — a parse tree cannot contain a bare string
+parser.tree.push('text');
 
 assertType<AssertEqual<ParseTreeHtmlNode['type'], 'element'>>(true);
 assertType<AssertEqual<ParseTreeHtmlNode['rule'], 'html'>>(true);

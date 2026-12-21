@@ -4,8 +4,7 @@
     "strict": true,
     "noImplicitAny": true,
     "lib": ["ES2020", "DOM"],
-    "module": "CommonJS",
-    "moduleResolution": "node10"
+    "module": "Node16"
   },
   "include": ["./**/*.ts"]
 }

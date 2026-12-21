@@ -14,6 +14,16 @@ Widget base class
  */
 
 /**
+ * Public surface of a widget created by `wiki.makeWidget()`.
+ * @typedef {Object} WidgetInstance
+ * @property {ParseTreeNode} parseTreeNode
+ * @property {WidgetInstance[]} children
+ * @property {WidgetInstance} [parentWidget]
+ * @property {(parent: Node, nextSibling: Node | null) => void} render
+ * @property {(changedTiddlers: Record<string, unknown>) => boolean} refresh
+ */
+
+/**
  * Widget class — creates a renderable widget object for a parse tree node.
  *
  * Subclasses override `render()`, `execute()`, and other lifecycle methods.
@@ -25,7 +35,7 @@ Widget base class
  *   and you must call `initialise()` manually.
  * @param {Object} [options] - Widget options
  * @param {Object} [options.wiki] - Mandatory reference to the wiki associated with this render tree
- * @param {Widget} [options.parentWidget] - Optional parent renderer node for the context chain
+ * @param {WidgetInstance} [options.parentWidget] - Optional parent renderer node for the context chain
  * @param {Document} [options.document] - Optional document object to use instead of the global document
  */
 function Widget(parseTreeNode,options) {
@@ -39,7 +49,7 @@ function Widget(parseTreeNode,options) {
  * @param {ParseTreeNode} [parseTreeNode] - Reference to the parse tree node
  * @param {Object} [options]
  * @param {Object} [options.wiki] - Reference to the wiki associated with this render tree
- * @param {Widget} [options.parentWidget] - Optional parent widget for context chain
+ * @param {WidgetInstance} [options.parentWidget] - Optional parent widget for context chain
  * @param {Document} [options.document] - Optional document object
  * @returns {void}
  */
@@ -1064,4 +1074,4 @@ Widget.prototype.applyDomNodeClasses = function(domNode,options) {
 	return appliedClassString;
 };
 
-exports.widget = Widget;
+exports.widget = /** @type {typeof Widget & (new (...args: Parameters<typeof Widget>) => WidgetInstance)} */ (Widget);

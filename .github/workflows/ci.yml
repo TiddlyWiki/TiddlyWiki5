@@ -40,8 +40,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "${{ env.NODE_VERSION }}"
+      - run: npm ci --ignore-scripts
       - name: Check sources, generate declarations and run type tests
-        run: npx --yes -p typescript@5.8.3 npm run typecheck
+        run: npm run typecheck
   build-prerelease:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'

@@ -46,3 +46,14 @@ const _result3 = wikiLike.getTiddlerText("MyTiddler", 42);
 
 void _result1; void _result2; void _result3;
 
+// makeWidget accepts a parse tree or null and returns a typed widget instance.
+const rootWidget = wikiLike.makeWidget(null);
+const childWidget = wikiLike.makeWidget({tree: [{type: 'widget'}]}, {parentWidget: rootWidget});
+childWidget.render(document.body, null);
+const _widgetType: string = childWidget.parseTreeNode.type;
+const _refreshed: boolean = rootWidget.refresh({});
+// @ts-expect-error — parse tree nodes require a string type
+wikiLike.makeWidget({tree: [{type: 123}]});
+// @ts-expect-error — the widget must not be inferred as any
+childWidget.render(123, null);
+

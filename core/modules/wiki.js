@@ -1256,15 +1256,14 @@ exports.getSubstitutedText = function(text,thisWidget,options) {
 	});
 };
 
-/*
-Make a widget tree for a parse tree
-parser: parser object
-options: see below
-Options include:
-document: optional document to use
-variables: hashmap of variables to set
-parentWidget: optional parent widget for the root node
-*/
+/**
+ * Make a widget tree for a parse tree.
+ * @param {Pick<import('./parsers/base.js').Parser, 'tree'> | null} parser - Pass null for an empty widget
+ * @param {Object} [options]
+ * @param {Document} [options.document] - Document to render into
+ * @param {Record<string, unknown>} [options.variables] - Variables to set
+ * @param {import('./widgets/widget.js').WidgetInstance} [options.parentWidget] - Parent of the root widget
+ */
 exports.makeWidget = function(parser,options) {
 	options = options || {};
 	var widgetNode = {

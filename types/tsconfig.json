@@ -3,7 +3,6 @@
     "paths": {
       "$:/core/*": ["../core/*"]
     },
-    "baseUrl": "..",
     "rootDir": "..",
     "noEmit": true,
     "noImplicitAny": false,

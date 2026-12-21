@@ -3,9 +3,8 @@
     "paths": {
       // Allow `import('$:/core/modules/...')` instead of `import('../../core/modules/...')`.
       // Only works inside this project when editor/tsc reads this tsconfig.
-      "$:/core/*": ["core/*"]
+      "$:/core/*": ["./core/*"]
     },
-    "baseUrl": ".",
     "rootDir": ".",
     "noImplicitAny": false,
     "strict": false,

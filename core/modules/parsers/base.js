@@ -47,38 +47,10 @@
  */
 
 /**
- * Base class type for TiddlyWiki parsers.
+ * Common shape of a TiddlyWiki parser instance.
  *
- * Provides the common shape shared by WikiParser and other parsers.
- * This constructor is used for JSDoc `@extends` references only.
- *
- * @class
- * @param {string} type - Content MIME type of the text to be parsed
- * @param {string} text - Source text to be parsed
- * @param {Object} options - Parser options
- * @param {boolean} [options.parseAsInline=false] - If true, parse as inline run
- * @param {Object} options.wiki - Reference to the wiki store in use
- * @param {string} [options._canonical_uri] - Optional URI of content if text is missing or empty
- * @param {boolean} [options.configTrimWhiteSpace=false] - If true, trim whitespace
+ * @typedef {Object} Parser
+ * @property {ParseTreeNode[]} tree - Result parse tree
+ * @property {string} source - Original source text
+ * @property {string} type - Source MIME type
  */
-function Parser(type, text, options) {
-	/**
-   * Result parse tree.
-   * @type {ParseTreeNode[]}
-   */
-	this.tree = [];
-
-	/**
-   * Original source text (unmodified).
-   * @type {string}
-   */
-	this.source = text;
-
-	/**
-   * Source MIME type.
-   * @type {string}
-   */
-	this.type = type;
-}
-
-exports.Parser = Parser;
