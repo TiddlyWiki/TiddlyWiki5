@@ -1,0 +1,16 @@
+title: $:/changenotes/5.5.0/#10172
+created: 20261220230240000
+modified: 20261220230240000
+description: New savebinaryfield command writes a base64 field as binary files
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: feature
+change-category: nodejs
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10172
+github-contributors: pmario
+
+The new [[SaveBinaryFieldCommand]] decodes a base64 field of the selected tiddlers and writes it to one file per tiddler. For example, this writes the `avatar` field of every community member to `static/images/avatars/%40pmario.jpg` and so on:
+
+```
+--savebinaryfield "[tag[Community/Person]has[avatar]]" avatar static/images/avatars .jpg
+```
