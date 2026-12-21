@@ -1,5 +1,8 @@
 title: $:/language/Help/server
-description: (deprecated: see 'listen' command) Provides an HTTP server interface to TiddlyWiki
+tags: $:/deprecated
+description: Provides an HTTP server interface to TiddlyWiki (use `--listen` instead)
+
+(Note: The `--server` command is deprecated in favour of the new, more flexible `--listen` command)
 
 Legacy command to serve a wiki over HTTP.
 

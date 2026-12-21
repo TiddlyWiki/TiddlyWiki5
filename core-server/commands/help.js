@@ -20,8 +20,27 @@ var Command = function(params,commander) {
 };
 
 Command.prototype.execute = function() {
-	var subhelp = this.params[0] || "default",
-		helpBase = "$:/language/Help/",
+	var self = this,
+		subhelp = this.params[0] || "default",
+		text;
+	if(subhelp === "all") {
+		// The same lists as the overview in $:/language/Help/default, deprecated commands last
+		var listFilter = "[commands[]] [all[shadows+tiddlers]removeprefix[$:/language/Help/]] -default -notfound +[sort[title]]",
+			wiki = this.commander.wiki,
+			names = wiki.filterTiddlers(listFilter + " :filter[addprefix[$:/language/Help/]!tag[$:/deprecated]]")
+				.concat(wiki.filterTiddlers(listFilter + " :filter[addprefix[$:/language/Help/]tag[$:/deprecated]]"));
+		text = this.renderHelp("default");
+		$tw.utils.each(names,function(name) {
+			text += "\n## --" + name + "\n" + self.renderHelp(name);
+		});
+	} else {
+		text = this.renderHelp(subhelp);
+	}
+	this.commander.streams.output.write(text);
+};
+
+Command.prototype.renderHelp = function(subhelp) {
+	var helpBase = "$:/language/Help/",
 		text;
 	if(!this.commander.wiki.getTiddler(helpBase + subhelp)) {
 		subhelp = "notfound";
@@ -40,7 +59,7 @@ Command.prototype.execute = function() {
 	if(!/\n$/.test(text)) {
 		text = text + "\n";
 	}
-	this.commander.streams.output.write(text);
+	return text;
 };
 
 exports.Command = Command;

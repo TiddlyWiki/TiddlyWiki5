@@ -1,5 +1,6 @@
 title: $:/language/Help/savetiddlers
-description: Saves a group of raw tiddlers to a directory
+tags: $:/deprecated
+description: Saves a group of raw tiddlers to a directory (use `--save` instead)
 
 (Note: The `--savetiddlers` command is deprecated in favour of the new, more flexible `--save` command)
 

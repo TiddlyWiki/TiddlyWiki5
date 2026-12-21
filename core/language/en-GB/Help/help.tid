@@ -7,4 +7,4 @@ Displays help text for a command:
 --help [<command>]
 ```
 
-If the command name is omitted then a list of available commands is displayed.
+If the command name is omitted then a list of available commands is displayed. Use `all` as the command name to display the list followed by the help for every command.
