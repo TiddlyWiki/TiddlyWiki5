@@ -35,7 +35,7 @@ Modal.prototype.getCustomisation = function(name,tiddler,params) {
 /*
 Make a widget to render wikitext supplied as a message parameter
 */
-Modal.prototype.makeParamWidget = function(text,options) {
+Modal.prototype.makeWidgetForParameter = function(text,options) {
 	var tree = this.wiki.parseText("text/vnd.tiddlywiki",text,{parseAsInline: true}).tree;
 	if(options.importPageMacros) {
 		tree = [this.wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType: "indirect",children: tree})];
@@ -168,7 +168,7 @@ Modal.prototype.display = function(title,options) {
 		importPageMacros: true
 	};
 	var headerWidgetNode = "modal-subtitle" in params ?
-		this.makeParamWidget(params["modal-subtitle"],widgetOptions) :
+		this.makeWidgetForParameter(params["modal-subtitle"],widgetOptions) :
 		this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
 			field: "subtitle",
 			mode: "inline",
@@ -210,7 +210,7 @@ Modal.prototype.display = function(title,options) {
 	}
 	var footerWidgetNode;
 	if("modal-footer" in params) {
-		footerWidgetNode = this.makeParamWidget(params["modal-footer"],widgetOptions);
+		footerWidgetNode = this.makeWidgetForParameter(params["modal-footer"],widgetOptions);
 	} else {
 		footerWidgetNode = this.wiki.makeTranscludeWidget(title,$tw.utils.extend({
 			field: "footer",

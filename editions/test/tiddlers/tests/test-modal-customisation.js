@@ -65,7 +65,7 @@ describe("Modal customisation tests", function() {
 	});
 
 	it("should render wikitext supplied as a parameter", function() {
-		var widget = modal.makeParamWidget("''bold'' text",{variables: {}}),
+		var widget = modal.makeWidgetForParameter("''bold'' text",{variables: {}}),
 			container = $tw.fakeDocument.createElement("div");
 		widget.render(container,null);
 		expect(container.innerHTML).toBe("<div><strong>bold</strong> text</div>");
