@@ -7,7 +7,7 @@ release: 5.5.0
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9883 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10184
 github-contributors: superuser-does
 
-The Vanilla theme now uses the existing Markdown style for all horizontal rules `<hr>` elements. Horizontal rules were previously unstyled in Vanilla.
+The Vanilla theme now uses the existing Markdown style for all horizontal rule (`<hr>`) elements. Horizontal rules were previously unstyled in Vanilla.
 
 ```css
 hr {
