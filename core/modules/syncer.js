@@ -152,7 +152,7 @@ Show a generic network error alert
 Syncer.prototype.displayError = function(msg,err) {
 	if(err === ($tw.language.getString("Error/XMLHttpRequest") + ": 0")) {
 		this.loggerConnection.alert($tw.language.getString("Error/NetworkErrorAlert"));
-		this.logger.log(msg + ":",err);
+		this.logger.error(msg + ":",err);
 	} else {
 		this.logger.alert(msg + ":",err);
 	}
