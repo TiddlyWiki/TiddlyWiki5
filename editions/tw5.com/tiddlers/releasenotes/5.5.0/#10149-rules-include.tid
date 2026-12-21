@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10149
+description: The rules pragma can switch rules on for one tiddler
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10149
+
+`\rules include` switches rules and their flags on for one tiddler, also those switched off in the `$:/config/WikiParserRules/` settings. Naming a rule switches on all of its flags. See [[the discussion|https://github.com/TiddlyWiki/TiddlyWiki5/issues/10148]].

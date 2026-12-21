@@ -31,7 +31,7 @@ Command.prototype.execute = function() {
 		tiddlerFilter = this.params[0],
 		filenameFilter = this.params[1] || "[is[tiddler]]",
 		tiddlers = wiki.filterTiddlers(tiddlerFilter);
-	this.globalsWidget = $tw.utils.makeGlobalsImportWidget(this.wiki);
+	this.globalsWidget = $tw.utils.makeGlobalsImportWidget(wiki);
 	$tw.utils.each(tiddlers,function(title) {
 		if(!result) {
 			var tiddler = self.commander.wiki.getTiddler(title);

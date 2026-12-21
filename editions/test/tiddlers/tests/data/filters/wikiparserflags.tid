@@ -11,6 +11,8 @@ title: Output
 
 {{HtmlFlags}}
 
+{{ListFlags}}
+
 {{NoFlags}}
 +
 title: RuleNamesIncludeHtml
@@ -19,11 +21,15 @@ title: RuleNamesIncludeHtml
 +
 title: RuleNamesExcludeFlags
 
-<$text text={{{ [wikiparserrules[block]prefix[html/]] [wikiparserrules[inline]prefix[html/]] +[join[ ]] }}}/>
+<$text text={{{ [wikiparserrules[block]prefix[html/]] [wikiparserrules[inline]prefix[html/]] [wikiparserrules[block]prefix[list/]] +[join[ ]] }}}/>
 +
 title: HtmlFlags
 
 <$text text={{{ [[html]] [[wikilink]] +[wikiparserflags[]] +[join[ ]] }}}/>
++
+title: ListFlags
+
+<$text text={{{ [[list]] +[wikiparserflags[]] +[join[ ]] }}}/>
 +
 title: NoFlags
 
@@ -31,4 +37,4 @@ title: NoFlags
 +
 title: ExpectedResult
 
-<p>html</p><p></p><p>html/element html/widget</p><p></p>
+<p>html</p><p></p><p>html/element html/widget</p><p>list/unordered list/ordered list/definition list/quote</p><p></p>

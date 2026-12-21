@@ -1,0 +1,20 @@
+title: Widgets/Attributes/ButtonTabindexChange
+description: Refreshing ButtonTabindexChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$button tabindex={{Source}}>x</$button>
++
+title: Source
+
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="3"/>
++
+title: ExpectedResult
+
+<p><button class="" tabindex="3">x</button></p>

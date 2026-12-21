@@ -3,6 +3,6 @@
 	"name": "BibTeX",
 	"description": "BibTeX importer",
 	"author": "Henrik Muehe and Mikola Lysenko",
-	"list": "readme license",
+	"list": "readme config license",
 	"stability": "STABILITY_2_STABLE"
 }
