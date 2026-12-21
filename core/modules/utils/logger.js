@@ -150,8 +150,8 @@ Logger.prototype.alert = function(/* args */) {
 				alertFields.count = undefined;
 			}
 			$tw.wiki.addTiddler(new $tw.Tiddler(alertFields));
-			// Log the alert as well
-			this.log.apply(this,Array.prototype.slice.call(arguments,0));
+			// Log the alert as an error, as Node does below
+			this.error.apply(this,Array.prototype.slice.call(arguments,0));
 		} else {
 			// Print an orange message to the console if not in the browser
 			console.error("\x1b[1;33m" + text + "\x1b[0m");
