@@ -774,6 +774,8 @@ Rebuild a previously rendered widget
 Widget.prototype.refreshSelf = function() {
 	var nextSibling = this.findNextSiblingDomNode();
 	this.removeChildDomNodes();
+	// Discard the variables set by the previous execution so that they do not leak into the re-rendered children
+	this.variables = Object.create(this.parentWidget ? this.parentWidget.variables : null);
 	this.render(this.parentDomNode,nextSibling);
 	return true;
 };
