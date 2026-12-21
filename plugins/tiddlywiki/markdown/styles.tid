@@ -9,12 +9,6 @@ code-body: yes
 span.markdown {
 	display: inline;
 }
-.markdown hr {
-  margin-top: 20px;
-  margin-bottom: 20px;
-  border: 0;
-  border-top: 1px solid <<colour muted-foreground>>;
-}
 .markdown .footnotes {
 	font-size: 0.9em;
 	line-height: 1.32;
