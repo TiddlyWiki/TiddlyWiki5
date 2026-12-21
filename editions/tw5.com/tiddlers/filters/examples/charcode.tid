@@ -5,3 +5,17 @@ title: charcode Operator (Examples)
 type: text/vnd.tiddlywiki
 
 <<.operator-example 1 "[charcode[65]match[A]]">>
+<<.operator-example 2 "[charcode[doublequote]] [[Hello]] =[charcode[doublequote]] +[join[]]">>
+<<.operator-example 3 "[charcode[singlequote],[space],[backslash]]">>
+<<.operator-example 4 "[charcode[CR],[LF]length[]]" "names are not case sensitive">>
+<<.operator-example 5 "[charcode[\t],[tab],[9]length[]]" "an escape sequence, a name and a code for the same character">>
+
+Use a function to pass characters as a filter parameter:
+
+<$macrocall $name="wikitext-example-without-html"
+src="""\function crlf() [charcode[cr],[lf]]
+
+<$codeblock code={{{ [[one two three]split[ ]join<crlf>] }}}/>
+"""/>
+
+See also the [[charcode Macro (Examples)]].

@@ -3,9 +3,9 @@ created: 20210622214425635
 modified: 20210622214425635
 op-input: ignored
 op-output: a string formed from concatenating the characters specified by the numeric codes given in the parameter(s)
-op-parameter: numeric character code
+op-parameter: numeric character code, character name or escape sequence
 op-parameter-name: C
-op-purpose: generates string characters from their numeric character codes
+op-purpose: generates string characters from their numeric character codes or names
 tags: [[Filter Operators]]
 title: charcode Operator
 type: text/vnd.tiddlywiki
@@ -13,5 +13,7 @@ type: text/vnd.tiddlywiki
 <<.from-version "5.2.0">>
 
 This operator returns a string formed from concatenating the characters specified by the numeric codes given in one or more parameters. It is useful for generating special characters such as tab (`charcode[9]`) or new line (`charcode[13],[10]`).
+
+<<.from-version "5.5.0">> A parameter can also be a character name such as `lf` or an escape sequence such as `\n`. The <<.mlink charcode>> macro lists them, see also its [[examples|charcode Macro (Examples)]].
 
 <<.operator-examples "charcode">>

@@ -34,3 +34,33 @@ exports.htmlVoidElements = "area,base,br,col,command,embed,hr,img,input,keygen,l
 exports.htmlBlockElements = "address,article,aside,audio,blockquote,canvas,dd,details,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hgroup,hr,li,nav,ol,p,pre,section,summary,table,tfoot,ul,video".split(",");
 
 exports.htmlUnsafeElements = "script".split(",");
+
+// Character name lookups used in charcode operator and macro
+exports.charNameLookup = {
+	"null": 0,
+	"backspace": 8,
+	"tab": 9,
+	"lf": 10,
+	"vtab": 11,
+	"ff": 12,
+	"cr": 13,
+	"space": 32,
+	"doublequote": 34,
+	"singlequote": 39,
+	"backslash": 92
+};
+
+// Escape sequence lookups used in charcode operator and macro
+exports.escapeStringLookup = {
+	"\\0": 0,
+	"\\b": 8,
+	"\\t": 9,
+	"\\n": 10,
+	"\\v": 11,
+	"\\f": 12,
+	"\\r": 13,
+	// no escape for space
+	"\\\"": 34,
+	"\\'": 39,
+	"\\\\": 92
+};

@@ -1105,6 +1105,13 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[charcode[9]]").join(" ")).toBe(String.fromCharCode(9));
 			expect(wiki.filterTiddlers("[charcode[9],[10]]").join(" ")).toBe(String.fromCharCode(9) + String.fromCharCode(10));
 			expect(wiki.filterTiddlers("[charcode[]]").join(" ")).toBe("");
+			expect(wiki.filterTiddlers("[charcode[LF],[tab]]").join(" ")).toBe("\n\t");
+			expect(wiki.filterTiddlers("[charcode[\\n],[\\\"]]").join(" ")).toBe("\n\"");
+			expect(wiki.filterTiddlers("[charcode[null],[foo],[65]]").join(" ")).toBe("\0A");
+		});
+
+		it("should handle the charcode macro as a filter parameter", function() {
+			expect(wiki.filterTiddlers("[[a b]split[ ]join<charcode \"lf foo 65\">]").join(" ")).toBe("a\nAb");
 		});
 		
 		it("should handle the levenshtein operator", function() {

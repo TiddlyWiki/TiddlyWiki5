@@ -243,8 +243,11 @@ exports.pad = function(source,operator,options) {
 exports.charcode = function(source,operator,options) {
 	var chars = [];
 	$tw.utils.each(operator.operands,function(operand) {
-		if(operand !== "") {
-			chars.push(String.fromCharCode($tw.utils.parseInt(operand)));
+		var name = operand.toLowerCase(),
+			code = $tw.utils.hop($tw.config.charNameLookup,name) ? $tw.config.charNameLookup[name] :
+				($tw.utils.hop($tw.config.escapeStringLookup,name) ? $tw.config.escapeStringLookup[name] : parseInt(operand,10));
+		if(!isNaN(code)) {
+			chars.push(String.fromCharCode(code));
 		}
 	});
 	return [chars.join("")];
