@@ -1,0 +1,20 @@
+title: Widgets/Attributes/ButtonRoleChange
+description: Refreshing ButtonRoleChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$button role={{Source}}>x</$button>
++
+title: Source
+
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="tab"/>
++
+title: ExpectedResult
+
+<p><button class="" role="tab">x</button></p>

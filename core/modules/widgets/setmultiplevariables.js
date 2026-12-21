@@ -61,6 +61,7 @@ SetMultipleVariablesWidget.prototype.setVariables = function() {
 Refresh the widget by ensuring our attributes are up to date
 */
 SetMultipleVariablesWidget.prototype.refresh = function(changedTiddlers) {
+	this.computeAttributes();
 	var filterNames = this.getAttribute("$names",""),
 		filterValues = this.getAttribute("$values",""),
 		variableNames = this.wiki.filterTiddlers(filterNames,this),

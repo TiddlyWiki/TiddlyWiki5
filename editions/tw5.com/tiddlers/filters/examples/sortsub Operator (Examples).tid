@@ -13,6 +13,7 @@ type: text/vnd.tiddlywiki
 	compare-by-title-length="[length[]]"
 	compare-by-text-length="[get[text]else[]length[]]"
 	compare-by-newest-of-modified-and-created-dates="[get[modified]else[19700101]]"
+	compare-by-title="[<currentTiddler>]"
 >
 
 These examples make use of the following variables:
@@ -21,6 +22,7 @@ These examples make use of the following variables:
 <<show-variable compare-by-title-length>>
 <<show-variable compare-by-text-length>>
 <<show-variable compare-by-newest-of-modified-and-created-dates>>
+<<show-variable compare-by-title>>
 </ul>
 
 <<.operator-example 1 "[sortsub:number<compare-by-title-length>limit[10]]">>
@@ -28,6 +30,8 @@ These examples make use of the following variables:
 <<.operator-example 3 "[sortsub:number<compare-by-text-length>limit[10]]">>
 <<.operator-example 4 "[!sortsub:number<compare-by-text-length>limit[10]]">>
 <<.operator-example 5 "[tag[Field Operators]sortsub:date<compare-by-newest-of-modified-and-created-dates>]">>
+<<.operator-example 6 "[[b]] [[A]] [[a]] [[B]] +[sortsub:string<compare-by-title>]" "case-sensitive (default)">>
+<<.operator-example 7 "[[b]] [[A]] [[a]] [[B]] +[sortsub:string:caseinsensitive<compare-by-title>]" "case-insensitive">>
 
 {{How to remove stop words}}
 

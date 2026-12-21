@@ -1,0 +1,25 @@
+title: Filters/sortsub
+description: sortsub operator with the case sensitivity flag
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$let titleKey="[<currentTiddler>]">
+<ol>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[sortsub:string<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[sortsub:string:casesensitive<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[sortsub:string:caseinsensitive<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[!sortsub:string:caseinsensitive<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[!sortsub:string<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[sortsub<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[b]] [[A]] [[a]] [[B]] +[sortsub::caseinsensitive<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[10]] [[9]] [[1]] +[sortsub:number:caseinsensitive<titleKey>join[,]] }}}/></li>
+<li><$text text={{{ [[10]] [[9]] [[1]] +[sortsub:string:caseinsensitive<titleKey>join[,]] }}}/></li>
+</ol>
+</$let>
++
+title: ExpectedResult
+
+<p><ol><li>A,B,a,b</li><li>A,B,a,b</li><li>A,a,b,B</li><li>b,B,A,a</li><li>b,a,B,A</li><li>A,B,a,b</li><li>A,a,b,B</li><li>1,9,10</li><li>1,10,9</li></ol></p>

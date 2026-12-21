@@ -1,0 +1,20 @@
+title: ListWidget/JoinAttributeChange
+description: List widget refreshes when the join attribute changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="1 2 3" join={{Source}}><<currentTiddler>></$list>
++
+title: Source
+
+,
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="-"/>
++
+title: ExpectedResult
+
+<p>1-2-3</p>
