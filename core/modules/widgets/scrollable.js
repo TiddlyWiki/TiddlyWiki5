@@ -34,7 +34,7 @@ Handle a scroll event
 */
 ScrollableWidget.prototype.handleScrollEvent = function(event) {
 	// Pass the scroll event through if our offsetsize is larger than our scrollsize
-	if(this.outerDomNode.scrollWidth <= this.outerDomNode.offsetWidth && this.outerDomNode.scrollHeight <= this.outerDomNode.offsetHeight && this.fallthrough === "yes") {
+	if(this.outerDomNode.scrollWidth <= this.outerDomNode.offsetWidth && this.outerDomNode.scrollHeight <= this.outerDomNode.offsetHeight && this.getAttribute("fallthrough","yes") === "yes") {
 		return true;
 	}
 	var options = {};
@@ -224,7 +224,6 @@ Compute the internal state of the widget
 ScrollableWidget.prototype.execute = function() {
 	// Get attributes
 	this.scrollableBind = this.getAttribute("bind");
-	this.fallthrough = this.getAttribute("fallthrough","yes");
 	this["class"] = this.getAttribute("class");
 	// Make child widgets
 	this.makeChildWidgets();
