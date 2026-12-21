@@ -1,0 +1,21 @@
+created: 20260914140000000
+modified: 20260914140000000
+tags: OfficialPlugins
+title: Extended WikiText Plugin
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The Extended WikiText plugin adds optional ~WikiText rules that the core does not include. All rules are disabled by default. Enable them in the [[plugin settings|$:/plugins/tiddlywiki/extended-wikitext/settings]] or in $:/ControlPanel under ''Info'' → ''Advanced'' → ''Parsing'', then save and reload the wiki.
+
+The plugin can be installed from the plugin library, see [[Installing a plugin from the plugin library]].
+
+!! Hard line breaks
+
+{{Hard Linebreaks with Two Spaces}}
+
+!! Arrows
+
+{{Arrows in WikiText}}
+
+!! Typographic symbols
+
+{{Typographic Symbols in WikiText}}

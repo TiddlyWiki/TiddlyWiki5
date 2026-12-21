@@ -4,6 +4,7 @@
 		"tiddlywiki/jasmine",
 		"tiddlywiki/markdown",
 		"tiddlywiki/wikitext-serialize",
+		"tiddlywiki/extended-wikitext",
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
 		"tiddlywiki/markdown",
