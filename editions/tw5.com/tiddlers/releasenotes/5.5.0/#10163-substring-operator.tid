@@ -1,0 +1,12 @@
+change-category: filters
+change-type: enhancement
+created: 20261221000000000
+description: New [[substring Operator]]
+github-contributors: saqimtiaz
+github-links: https\://github.com/TiddlyWiki/TiddlyWiki5/pull/10163
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10163-substring-operator
+
+* Added the new [[substring Operator]], which extracts part of each input title. Character positions are 1-based, with the first character at position 1. The operator supports extracting a substring by start position and length (`substring[1],[40]`), the first `n` characters (`substring:start[40]`), or the last `n` characters (`substring:end[40]`).
+* Start positions below 1 are treated as 1, while positions past the end of the title return an empty string. Lengths larger than the remaining available characters are clamped to the available length, while lengths below 1 return an empty string.
