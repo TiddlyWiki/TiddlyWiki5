@@ -1,7 +1,7 @@
 title: $:/language/Help/savewikifolder
 description: Saves a wiki to a new wiki folder
 
-<<.from-version "5.1.20">> Saves the current wiki as a wiki folder, including tiddlers, plugins and configuration:
+<<.from-version "5.1.20">> Saves the current wiki as a wiki folder, including tiddlers and plugins. The new `tiddlywiki.info` file only lists plugins, themes and languages; build targets and other settings from the `tiddlywiki.info` of the current wiki are not copied:
 
 ```
 --savewikifolder <wikifolderpath> [<filter>] [ [<name>=<value>] ]*

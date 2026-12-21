@@ -32,7 +32,7 @@ You might use `"^Framework handles edgecases$"` to match the full name exactly, 
 
 Jasmine runs the tests in random order. The seed of each run is printed in the output, so the same order can be reproduced with the ''seed'' parameter.
 
-If any tests fail or are skipped, all following commands are ignored. If you have any commands which must be executed regardless of test results, execute them first.
+If any test fails, or the run is incomplete because a focused test (`fit` or `fdescribe`) was found or no tests are defined, all following commands are ignored. Pending tests and tests excluded by ''spec'' do not stop the run. If you have any commands which must be executed regardless of test results, execute them first.
 
 Examples:
 
@@ -51,5 +51,5 @@ Examples:
 
   Save a wiki that runs the tests in the browser, then run them on the console:
 
-    --rendertiddler $:/core/save/all test.html text/plain --test
+    --render $:/core/save/all test.html text/plain --test
 ```

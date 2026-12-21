@@ -1,10 +1,10 @@
 title: $:/language/Help/save
-description: Saves individual raw tiddlers to files
+description: Saves individual tiddlers to files
 
-Saves individual tiddlers identified by a filter in their raw text or binary format to the specified files.
+Saves individual tiddlers identified by a filter to files, in the formats used by wiki folders: wikitext tiddlers become `.tid` files that include their fields, and other tiddlers are saved in their raw text or binary format together with a `.meta` file holding their fields.
 
 ```
---save <tiddler-filter> <filename-filter>
+--save <tiddler-filter> [<filename-filter>]
 ```
 
 ```
@@ -18,6 +18,7 @@ By default, the filename is resolved relative to the `output` subdirectory of th
 Notes:
 
 * The output directory is not cleared of any existing files
+* The file extension of the tiddler type is appended to the filename unless the filename already ends with it, and characters that are not allowed in filenames are replaced
 * Any missing directories in the path to the filename are automatically created.
 * When saving a tiddler with spaces in its title, take care to use both the quotes required by your shell and also TiddlyWiki's double square brackets: `--save "[[Motovun Jack.jpg]]"`
 * The filename filter is evaluated with the selected items being set to the title of the tiddler currently being saved, allowing the title to be used as the basis for computing the filename. For example `[encodeuricomponent[]addprefix[static/]]` applies URI encoding to each title, and then adds the prefix `static/`

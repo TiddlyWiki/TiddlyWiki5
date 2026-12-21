@@ -1,0 +1,28 @@
+title: $:/language/Help/savelibrarytiddlers
+description: Saves the plugins of a library bundle as separate JSON files
+
+Saves each plugin in a library bundle tiddler as a separate JSON file, and optionally records a catalogue of the plugins in a tiddler. It is used together with the `--makelibrary` command to build a plugin library.
+
+```
+--savelibrarytiddlers <tiddler> <tiddler-filter> <pathname> [<skinnylisting>]
+```
+
+The parameters are:
+
+```
+  tiddler         title of the bundle tiddler, usually created by --makelibrary
+  tiddler-filter  filter selecting the plugins of the bundle to save; blank
+                  selects all of them
+  pathname        folder for the JSON files, relative to the output folder;
+                  must end with "/"
+  skinnylisting   title of a tiddler to receive a JSON catalogue of the saved
+                  plugins (optional)
+```
+
+Each plugin is saved as a file named after its URL encoded title plus `.json`. The catalogue lists the fields of each plugin without its text, plus `readme`, `requires-reload` and `icon`. It is stored as a tiddler, so a later command must save it to a file.
+
+Example:
+
+```
+--makelibrary $:/UpgradeLibrary --savelibrarytiddlers $:/UpgradeLibrary "[prefix[$:/]]" recipes/library/tiddlers/ $:/UpgradeLibrary/List
+```

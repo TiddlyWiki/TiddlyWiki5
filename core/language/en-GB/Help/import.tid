@@ -17,8 +17,8 @@ The deserializers in the core include:
 * text/html
 * text/plain
 
-The title of the imported tiddler defaults to the filename.
+The title of the imported tiddler defaults to the filepath exactly as given, including any directories. It is only used by deserializers that do not take titles from the file, such as text/plain.
 
-The encoding defaults to "utf8", but can be "base64" for importing binary files.
+The encoding defaults to "utf8". With "base64" the text of the tiddler holds the base64 data, but its type is still "text/plain". A binary file such as an image only works once the tiddler gets its correct type.
 
 Note that TiddlyWiki will not import an older version of an already loaded plugin.
