@@ -93,6 +93,7 @@ ImageWidget.prototype.render = function(parent,nextSibling) {
 	}
 	// Create the element and assign the attributes
 	var domNode = this.document.createElement(tag);
+	this.imageTag = tag;
 	domNode.setAttribute("src",src);
 	if(this.imageClass) {
 		domNode.setAttribute("class",this.imageClass);
@@ -157,6 +158,17 @@ ImageWidget.prototype.execute = function() {
 };
 
 /*
+Set or remove an attribute of the DOM node depending on whether it has a value
+*/
+ImageWidget.prototype.updateDomNodeAttribute = function(name,value) {
+	if(value) {
+		this.domNodes[0].setAttribute(name,value);
+	} else {
+		this.domNodes[0].removeAttribute(name);
+	}
+};
+
+/*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 ImageWidget.prototype.refresh = function(changedTiddlers) {
@@ -175,6 +187,12 @@ ImageWidget.prototype.refresh = function(changedTiddlers) {
 		}
 		if(changedAttributes.height) {
 			this.domNodes[0].setAttribute("height",this.getAttribute("height"));
+		}
+		if(changedAttributes.alt) {
+			this.updateDomNodeAttribute("alt",this.getAttribute("alt"));
+		}
+		if(changedAttributes.loading && this.imageTag === "img") {
+			this.updateDomNodeAttribute("loading",this.getAttribute("loading"));
 		}
 	}
 	else {

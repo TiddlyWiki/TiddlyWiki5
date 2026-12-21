@@ -11,6 +11,8 @@ title: escapecss Operator
 type: text/vnd.tiddlywiki
 from-version: 5.1.20
 
+<<.deprecated-since 5.5.0 "escape Operator">> Use the <<.olink escape>> operator instead: `[escapecss[]]` is equivalent to `[escape:css[]]`.
+
 See Mozilla Developer Network for details of the [[CSS.escape()|https://developer.mozilla.org/docs/Web/API/CSS/escape]] operation.
 
 <<.operator-examples "escapecss">>

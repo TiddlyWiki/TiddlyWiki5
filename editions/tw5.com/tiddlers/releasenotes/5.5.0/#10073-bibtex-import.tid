@@ -16,5 +16,5 @@ The importer also accepts `@string` macros, parentheses around an entry, entries
 New additions:
 
 * With `$:/config/BibTeX/Standard` set to `yes`, the importer follows BibTeX's own brace rules and converts field values to plain text, so `{ACM}` becomes `ACM` and `M{\"u}ller` becomes `Müller`. It is off by default
-* A "BibTeX" tab in the search results searches all fields of imported entries. It appears whenever the plugin is installed
+* A "BibTeX" tab in the search results searches all fields of imported entries. It is off by default, and the plugin's config tab turns it on
 * `{{Dalgaard2001||citeAPA}}` shows `(Dalgaard, 2001)` as a link to the entry

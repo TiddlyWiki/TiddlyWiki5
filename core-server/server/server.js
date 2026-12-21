@@ -185,7 +185,7 @@ Server.prototype.defaultVariables = {
 	"system-tiddler-render-template": "$:/core/templates/wikified-tiddler",
 	"debug-level": "none",
 	"gzip": "no",
-	"use-browser-cache": "no"
+	"use-browser-cache": "yes"
 };
 
 Server.prototype.get = function(name) {

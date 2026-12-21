@@ -1,0 +1,29 @@
+title: $:/plugins/tiddlywiki/extended-wikitext/settings
+
+\procedure toggle(rule,label,default:"disable")
+<$let _config=`$:/config/WikiParserRules/Inline/$(rule)$`>
+<$checkbox
+	tiddler=<<_config>>
+	field="text"
+	checked="enable"
+	unchecked="disable"
+	default=<<default>>
+	actions="<%if [<_config>get[text]match<default>] %><$action-deletetiddler $tiddler=<<_config>>/><%endif%>"
+/> <$link to=<<_config>> ><<label>></$link> (<code><<rule>></code>)
+</$let>
+\end
+
+The rules are disabled by default. Tick a rule to enable it in every tiddler, then save and reload the wiki.
+
+A change writes `enable` or `disable` into the config tiddler `$:/config/WikiParserRules/Inline/<rule>`. Setting a rule back to its default deletes that tiddler, so the plugin's default applies again.
+
+The tiddler is the same one $:/ControlPanel uses under ''Info'' → ''Advanced'' → ''Parsing''. Click a label to open its config tiddler.
+
+* <<toggle hardbreak "Hard line breaks">>
+* <<toggle arrow "Single arrows">>
+* <<toggle doublearrow "Double arrows">>
+* <<toggle copyright "Copyright sign">>
+* <<toggle plusminus "Plus-minus sign">>
+* <<toggle trademark "Trademark sign">>
+* <<toggle registered "Registered sign">>
+* <<toggle ellipsis "Ellipsis">>
