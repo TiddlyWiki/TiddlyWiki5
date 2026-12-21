@@ -1,11 +1,3 @@
 title: $:/config/
 
 markdown/linkify: true
-WikiParserRules/Inline/hardbreak: enable
-WikiParserRules/Inline/arrow: enable
-WikiParserRules/Inline/doublearrow: enable
-WikiParserRules/Inline/copyright: enable
-WikiParserRules/Inline/plusminus: enable
-WikiParserRules/Inline/trademark: enable
-WikiParserRules/Inline/registered: enable
-WikiParserRules/Inline/ellipsis: enable
