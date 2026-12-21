@@ -1,0 +1,17 @@
+created: 20261221004339000
+modified: 20261221004339000
+tags: [[jsstring Macro]] [[Macro Examples]]
+title: jsstring Macro (Examples)
+type: text/vnd.tiddlywiki
+
+Line breaks and indentation:
+
+<$macrocall $name=".example" n="1" eg="""<$codeblock code=<<jsstring "line 1\n\tindented line 2">>/>"""/>
+
+Turn words into links:
+
+<$macrocall $name=".example" n="2" eg="""<$text text={{{ [[convert to links]split[ ]addprefix<jsstring "[[">addsuffix<jsstring "]]">join[ ]] }}}/>"""/>
+
+Append a double quote:
+
+<$macrocall $name=".example" n="3" eg="""<$text text={{{ [[Hello]addsuffix<jsstring '\"'>] }}}/>"""/>

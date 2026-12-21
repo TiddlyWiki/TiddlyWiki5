@@ -1,0 +1,19 @@
+created: 20261221004339000
+modified: 20261221004339000
+tags: [[charcode Macro]] [[Macro Examples]]
+title: charcode Macro (Examples)
+type: text/vnd.tiddlywiki
+
+Join a list with line breaks:
+
+<$macrocall $name=".example" n="1" eg="""<$codeblock code={{{ [[one two three]split[ ]join<charcode lf>] }}}/>"""/>
+
+Join a list with tabs:
+
+<$macrocall $name=".example" n="2" eg="""<$codeblock code={{{ [[name value]split[ ]join<charcode tab>] }}}/>"""/>
+
+Wrap a title in double quotes:
+
+<$macrocall $name=".example" n="3" eg="""<$text text={{{ [[Hello]addprefix<charcode doublequote>addsuffix<charcode doublequote>] }}}/>"""/>
+
+See also the [[charcode Operator (Examples)]].

@@ -1,0 +1,15 @@
+caption: jsstring
+created: 20261221004339000
+modified: 20261221004339000
+tags: Macros [[Core Macros]]
+title: jsstring Macro
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.def jsstring>> [[macro|Macros]] returns its text with JavaScript style escape sequences such as `\n` replaced by the characters they stand for. Other text passes through unchanged, which makes it useful for filter parameters containing characters like `[[` or quotes that a filter cannot hold directly.
+
+!! Parameters
+
+; text
+: The text to convert. The escape sequences are listed in the <<.mlink charcode>> macro
+
+<<.macro-examples "jsstring">>

@@ -1,0 +1,32 @@
+caption: charcode
+created: 20261221004339000
+modified: 20261221004339000
+tags: Macros [[Core Macros]]
+title: charcode Macro
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.def charcode>> [[macro|Macros]] returns the characters given by a list of character names, escape sequences or numeric character codes. It is useful in filter parameters and attribute values, for example to join a list with line breaks.
+
+Wikitext collapses whitespace, so `<<charcode lf>>` on its own shows nothing. Use the macro as a filter parameter or an attribute value.
+
+!! Parameters
+
+; codes
+: A whitespace separated list of character names, escape sequences or numeric character codes. Names are not case sensitive
+
+|!Name |!Escape sequence |!Code |!Character |
+|`null` |`\0` |0 |null |
+|`backspace` |`\b` |8 |backspace |
+|`tab` |`\t` |9 |tab |
+|`lf` |`\n` |10 |line feed |
+|`vtab` |`\v` |11 |vertical tab |
+|`ff` |`\f` |12 |form feed |
+|`cr` |`\r` |13 |carriage return |
+|`space` | |32 |space |
+|`doublequote` |`\"` |34 |`"` |
+|`singlequote` |`\'` |39 |`'` |
+|`backslash` |`\\` |92 |`\` |
+
+The [[charcode Operator]] accepts the same names and escape sequences, see its [[examples|charcode Operator (Examples)]]. The <<.mlink jsstring>> macro replaces escape sequences within a longer text.
+
+<<.macro-examples "charcode">>
