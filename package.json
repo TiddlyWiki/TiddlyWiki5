@@ -37,7 +37,10 @@
   "scripts": {
     "start": "node ./tiddlywiki.js ./editions/tw5.com-server --listen",
     "dev": "node ./tiddlywiki.js ./editions/tw5.com-server --listen",
+
     "test": "node ./tiddlywiki.js ./editions/test --verbose --version --build index",
+    "test:bench": "node ./tiddlywiki.js ./editions/test --test spec=[Bb]enchmark",
+    "test:nobench": "node ./tiddlywiki.js ./editions/test --test \"spec=^(?!.*[Bb]enchmark)\"",
 
     "lazy": "node ./tiddlywiki.js ./editions/tw5.com-server --listen root-tiddler=$:/core/save/lazy-all",
     "watch": "node --watch-path=./core --watch-preserve-output ./tiddlywiki.js ./editions/tw5.com-server --listen",
