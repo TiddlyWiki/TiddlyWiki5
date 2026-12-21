@@ -1,0 +1,17 @@
+change-category: hackability
+change-type: feature
+created: 20261221010408000
+description: New charcode and jsstring macros, and character names for the charcode operator
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/6626
+modified: 20261221010408000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#6626
+type: text/vnd.tiddlywiki
+
+* <<.mlink charcode>> returns characters given by names such as `lf` or `doublequote`, escape sequences such as `\n`, or numeric codes, for example `join<charcode lf>`
+* <<.mlink jsstring>> replaces escape sequences such as `\n` and `\t` in a text, and passes characters like `[[` that a filter cannot hold directly
+* The <<.olink charcode>> operator accepts the same names and escape sequences. An operand that is neither a name nor a number now returns nothing instead of a NUL character
+
+Fixed issues: [[#4697|https://github.com/TiddlyWiki/TiddlyWiki5/issues/4697]], [[#6284|https://github.com/TiddlyWiki/TiddlyWiki5/issues/6284]]
