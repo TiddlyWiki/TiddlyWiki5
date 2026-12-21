@@ -86,6 +86,9 @@ const _badAttrType: ParseTreeAttribute['type'] = 'bad-type';
 declare const ruleBase: WikiRuleBase;
 const _ruleName: string = ruleBase.name;
 void _ruleName;
+const _disabledFlags: string[] | undefined = ruleBase.disabledFlags;
+// @ts-expect-error — flags are named, not numbered
+const _badFlags: WikiRuleBase["flags"] = [1];
 
 void _badCodeType;
 void _badCodeRule;

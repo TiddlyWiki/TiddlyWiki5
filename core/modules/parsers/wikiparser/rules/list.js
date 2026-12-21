@@ -107,6 +107,7 @@ var listTypes = {
 };
 exports.listTypes = listTypes;
 
+/** @type {(this: WikiRuleBase & {appliedFlags?: string[]}, startPos: number) => number | undefined} */
 exports.findNextMatch = function(startPos) {
 	// Flags can change after init(), so rebuild the regexp when they do. It only matches the markers that are
 	// switched on, which leaves everything from the first other marker to be parsed as the content of the line
