@@ -1,7 +1,0 @@
-{
-	"title": "$:/plugins/tiddlywiki/extended-wikitext",
-	"name": "Extended WikiText",
-	"description": "Optional wikitext rules: hard line breaks and arrows",
-	"list": "readme settings",
-	"stability": "STABILITY_1_EXPERIMENTAL"
-}
