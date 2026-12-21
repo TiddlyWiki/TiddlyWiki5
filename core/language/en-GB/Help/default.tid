@@ -27,7 +27,7 @@ Available commands:
 
 <$transclude $variable="commandList" filter="[commands[]] [all[shadows+tiddlers]removeprefix[$:/language/Help/]] -default -notfound +[sort[title]] :filter[addprefix[$:/language/Help/]!tag[$:/deprecated]]"/>
 
-Deprecated commands:
+Deprecated commands, which still work and still have their own help:
 
 <$transclude $variable="commandList" filter="[commands[]] [all[shadows+tiddlers]removeprefix[$:/language/Help/]] -default -notfound +[sort[title]] :filter[addprefix[$:/language/Help/]tag[$:/deprecated]]"/>
 

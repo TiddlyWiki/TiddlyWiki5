@@ -22,7 +22,7 @@ The parameters are:
                     (default: "text/plain")
   root-serve-type   content type to serve the root tiddler
                     (default: "text/html")
-  username          default username for signing edits
+  username          username for basic authentication, also used to sign edits
   password          password for basic authentication
   host              hostname to serve from (default: "127.0.0.1")
   path-prefix       prefix for paths
