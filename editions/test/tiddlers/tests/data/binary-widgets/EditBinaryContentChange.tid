@@ -1,0 +1,29 @@
+title: EditBinary/ContentChange
+description: The edit-binary widget refreshes when the content of its tiddler changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$edit-binary tiddler="Bin"/>
++
+title: Bin
+type: image/png
+
+AAAA
++
+title: $:/core/ui/BinaryWarning
+
+warning
++
+title: $:/core/images/export-button
+
+icon
++
+title: Actions
+
+<$action-setfield $tiddler="Bin" $field="text" $value="BBBB"/>
++
+title: ExpectedResult
+
+<p><div class="tc-binary-warning"><p>warning</p><a download="" href="data:image/png;base64,BBBB" title="">icon</a></div></p>
