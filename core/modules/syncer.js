@@ -69,7 +69,8 @@ function Syncer(options) {
 	this.readTiddlerInfo();
 	this.titlesToBeLoaded = {}; // Hashmap of titles of tiddlers that need loading from the server
 	this.titlesHaveBeenLazyLoaded = {}; // Hashmap of titles of tiddlers that have already been lazily loaded from the server
-	this.draftsFallenBackToOriginal = Object.create(null); // Drafts waiting for the original because no draft body was available
+	this.pendingDrafts = Object.create(null); // Local skinny drafts waiting for their original, indexed by original title
+	this.remoteDrafts = new WeakSet(); // Remote loads may precede the first tiddlerInfo entry
 	// Timers
 	this.taskTimerId = null; // Timer for task dispatch
 	// Number of outstanding requests
@@ -256,15 +257,6 @@ Syncer.prototype.storeTiddler = function(tiddlerFields) {
 	// Save the tiddler
 	var tiddler = new $tw.Tiddler(tiddlerFields);
 	this.wiki.addTiddler(tiddler);
-	// A draft loaded from the server supersedes any pending fallback.
-	if(tiddlerFields.text !== undefined) {
-		delete this.draftsFallenBackToOriginal[tiddlerFields.title];
-		const draftTitle = this.wiki.findDraft(tiddlerFields.title),
-			draftTiddler = draftTitle && this.wiki.getTiddler(draftTitle);
-		if(draftTiddler && draftTiddler.hasField("_is_skinny") && this.draftsFallenBackToOriginal[draftTitle]) {
-			this.hydrateDraft(draftTiddler,tiddler);
-		}
-	}
 	// Save the tiddler revision and changeCount details
 	this.tiddlerInfo[tiddlerFields.title] = {
 		revision: this.getTiddlerRevision(tiddlerFields.title),
@@ -332,44 +324,45 @@ Syncer.prototype.handleLazyLoadEvent = function(title) {
 	if(!this.syncadaptor.supportsLazyLoading) {
 		return;
 	}
-	// Don't lazy load the same tiddler twice
-	if(!this.titlesHaveBeenLazyLoaded[title]) {
-		// Don't lazy load if the tiddler isn't included in the sync filter
-		if(this.getSyncedTiddlers().indexOf(title) !== -1) {
-			// Mark the tiddler as needing loading, and having already been lazily loaded
-			this.titlesToBeLoaded[title] = true;
-			this.titlesHaveBeenLazyLoaded[title] = true;
-			this.processTaskQueue();
+	const tiddler = this.wiki.getTiddler(title),
+		localDraft = tiddler && tiddler.hasField("draft.of") && tiddler.hasField("_is_skinny") && this.isLocalDraft(tiddler);
+	// Only a new local draft inherits its original's missing text. A draft
+	// received from the server must load its own body, even if it is empty.
+	if(localDraft) {
+		title = tiddler.fields["draft.of"];
+		const original = this.wiki.getTiddler(title);
+		if(!original) {
+			return;
+		}
+		if(!original.hasField("_is_skinny")) {
+			this.hydrateDraft(tiddler,original);
+			return;
 		}
 	}
+	if(!this.titlesHaveBeenLazyLoaded[title] && this.getSyncedTiddlers().indexOf(title) === -1) {
+		return;
+	}
+	// Share any outstanding request for the original with the draft.
+	if(localDraft) {
+		this.pendingDrafts[title] = tiddler;
+	}
+	if(!this.titlesHaveBeenLazyLoaded[title]) {
+		this.titlesToBeLoaded[title] = true;
+		this.titlesHaveBeenLazyLoaded[title] = true;
+		this.processTaskQueue();
+	}
+};
+
+Syncer.prototype.isLocalDraft = function(draft) {
+	const title = draft.fields.title;
+	return !$tw.utils.hop(this.tiddlerInfo,title) && !this.titlesToBeLoaded[title] && !this.remoteDrafts.has(draft);
 };
 
 Syncer.prototype.hydrateDraft = function(draft,original) {
 	const title = draft.fields.title;
-	this.wiki.addTiddler(new $tw.Tiddler(original,{
-		title: title,
-		"draft.title": draft.fields["draft.title"],
-		"draft.of": draft.fields["draft.of"],
-		_is_skinny: undefined
-	}));
-	this.titlesHaveBeenLazyLoaded[title] = true;
-	delete this.draftsFallenBackToOriginal[title];
-};
-
-// A missing body is different from a deliberately empty string.
-Syncer.prototype.enqueueDraftHydration = function(draftTitle,draftTiddler) {
-	const originalTitle = draftTiddler.fields["draft.of"];
-	const originalTiddler = this.wiki.getTiddler(originalTitle);
-	// If original is already loaded, hydrate immediately
-	if(originalTiddler && originalTiddler.fields.text !== undefined) {
-		this.hydrateDraft(draftTiddler,originalTiddler);
-	} else {
-		// Original not loaded yet - mark draft for hydration when original loads
-		this.draftsFallenBackToOriginal[draftTitle] = true;
-		if(!this.titlesHaveBeenLazyLoaded[originalTitle]) {
-			this.titlesToBeLoaded[originalTitle] = true;
-			this.titlesHaveBeenLazyLoaded[originalTitle] = true;
-		}
+	// The user may have cancelled or replaced the draft during the request.
+	if(this.wiki.getTiddler(title) === draft && this.isLocalDraft(draft)) {
+		this.wiki.addTiddler(new $tw.Tiddler(draft,{text: original.fields.text || "",_is_skinny: undefined}));
 	}
 };
 
@@ -641,27 +634,28 @@ LoadTiddlerTask.prototype.toString = function() {
 };
 
 LoadTiddlerTask.prototype.run = function(callback) {
-	var self = this;
-	this.syncer.logger.log("Dispatching 'load' task:",this.title);
-	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields,details) {
-		// Check if this is a skinny draft that needs special handling
-		const localTiddler = self.syncer.wiki.getTiddler(self.title);
-		const isSkinnyDraft = localTiddler && localTiddler.hasField("_is_skinny") && localTiddler.hasField("draft.of");
-		
-		// Only the adaptor knows whether an error means the draft is absent.
-		const missing = details && details.code === "not-found";
-		if(err && !(isSkinnyDraft && missing)) {
+	const syncer = this.syncer, title = this.title,
+		local = syncer.wiki.getTiddler(title),
+		isDraft = local && local.hasField("draft.of") && local.hasField("_is_skinny");
+	if(isDraft) {
+		syncer.remoteDrafts.add(local);
+		syncer.titlesHaveBeenLazyLoaded[title] = true;
+	}
+	syncer.logger.log("Dispatching 'load' task:",title);
+	syncer.syncadaptor.loadTiddler(title,function(err,tiddlerFields) {
+		const draft = syncer.pendingDrafts[title];
+		delete syncer.pendingDrafts[title];
+		if(err || !tiddlerFields || ((draft || isDraft) && $tw.utils.hop(tiddlerFields,"_is_skinny"))) {
+			delete syncer.titlesHaveBeenLazyLoaded[title];
 			return callback(err);
 		}
-		// A deliberately cleared draft has a valid, empty text field.
-		if(isSkinnyDraft && (missing || !tiddlerFields || tiddlerFields.text === undefined)) {
-			self.syncer.enqueueDraftHydration(self.title,localTiddler);
+		if(isDraft && syncer.wiki.getTiddler(title) !== local) {
+			delete syncer.titlesHaveBeenLazyLoaded[title];
 			return callback(null);
 		}
-		
-		// Store the loaded tiddler
-		if(tiddlerFields) {
-			self.syncer.storeTiddler(tiddlerFields);
+		syncer.storeTiddler(tiddlerFields);
+		if(draft && tiddlerFields.title === title) {
+			syncer.hydrateDraft(draft,syncer.wiki.getTiddler(title));
 		}
 		callback(null);
 	});

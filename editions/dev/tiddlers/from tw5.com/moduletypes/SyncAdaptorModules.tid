@@ -145,7 +145,9 @@ Loads a tiddler from the server.
 |title |Title of tiddler to be retrieved |
 |callback |Callback function invoked with parameters `err,tiddlerFields,details` |
 
-The optional third argument is an object providing machine-readable information without changing the error message or requiring callers to parse it. On failure, use `code: "not-found"` only if the adaptor knows the tiddler is absent. Other errors (including errors without details) are propagated. HTTP adaptors may include a numeric `status`; the TiddlyWeb adaptor also uses `http-error` and `network-error` for other failures.
+On failure the adaptor may pass a third argument with details for the caller. For example, the ~TiddlyWeb adaptor supplies `{code: "http-error", status: 404}` for an HTTP 404 response and `code: "network-error"` when there is no HTTP response. An adaptor that does not use HTTP may omit `status`.
+
+A 404 can mean that the route rather than the tiddler is missing. The syncer loads the original for a new local skinny draft and the draft itself for a draft already known to the server. A failed load never substitutes the original for a saved draft.
 
 !! `deleteTiddler(title,callback,options)`
 

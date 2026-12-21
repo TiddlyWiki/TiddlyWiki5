@@ -1,5 +1,5 @@
 title: $:/changenotes/5.5.0/#9491
-description: Show loading indicator editing a lazy-loaded tiddler
+description: Wait for the text of a lazy-loaded tiddler before editing
 release: 5.5.0
 tags: $:/tags/ChangeNote
 change-type: bugfix
@@ -7,4 +7,4 @@ change-category: usability
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9491
 github-contributors: linonetwo
 
-When editing a tiddler that is still being lazy-loaded, the editor now blocks input and put text into draft when loaded.
+The editor waits for a new draft to load its original text. Reopening an existing draft loads its own text, even when it has been deliberately cleared.

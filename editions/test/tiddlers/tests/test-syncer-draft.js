@@ -6,76 +6,159 @@ tags: [[$:/tags/test-spec]]
 "use strict";
 
 describe("Skinny draft loading",function() {
-	const Syncer = require("$:/core/modules/syncer.js").Syncer;
-	let syncer;
+	const Syncer = require("$:/core/modules/syncer.js").Syncer,
+		original = {title:"Original",text:"Saved journal",tags:["Journal"]},
+		draft = {title:"Draft","draft.of":"Original","draft.title":"Renamed"},
+		skinnyDraft = Object.assign({},draft,{_is_skinny:""});
+	let wiki, syncer, loads, saves, finishLoad;
 
-	beforeEach(function() {
-		syncer = Object.create(Syncer.prototype);
-		syncer.wiki = new $tw.Wiki();
-		syncer.wiki.addTiddler({title:"Draft","draft.of":"Original","draft.title":"Renamed",_is_skinny:"yes"});
-		syncer.tiddlerInfo = {};
-		syncer.titlesToBeLoaded = {Draft:true};
-		syncer.getSyncedTiddlers = () => ["Draft"];
-		syncer.logger = {log: jasmine.createSpy()};
-		syncer.storeTiddler = jasmine.createSpy();
-		syncer.enqueueDraftHydration = jasmine.createSpy();
-	});
-
-	function load(error,fields,details) {
-		const done = jasmine.createSpy();
-		syncer.syncadaptor = {loadTiddler: (title,callback) => callback(error,fields,details)};
-		syncer.chooseNextTask().run(done);
-		expect(done).toHaveBeenCalledTimes(1);
-		return done.calls.first().args[0];
+	function loadedDraft(text) {
+		return Object.assign({},draft,{text:text});
 	}
 
-	it("keeps a deliberately emptied server draft",function() {
-		const fields = {title:"Draft",text:""};
-		expect(load(null,fields)).toBeNull();
-		expect(syncer.storeTiddler).toHaveBeenCalledWith(fields);
-		expect(syncer.enqueueDraftHydration).not.toHaveBeenCalled();
+	beforeEach(function() {
+		wiki = new $tw.Wiki();
+		wiki.addTiddler({title:"$:/config/SyncFilter",text:"[!is[system]]"});
+		wiki.addTiddler({title:"Original",_is_skinny:""});
+		loads = [];
+		saves = [];
+		finishLoad = undefined;
+		syncer = new Syncer({
+			wiki: wiki, disableUI: true, logging: false,
+			syncadaptor: {
+				supportsLazyLoading: true,
+				getTiddlerInfo: () => ({}),
+				loadTiddler: function(title,callback) {
+					loads.push(title);
+					finishLoad = callback;
+				},
+				saveTiddler: function(tiddler,callback) {
+					saves.push(tiddler);
+					callback(null);
+				}
+			}
+		});
+		syncer.triggerTimeout = jasmine.createSpy();
+		syncer.displayError = jasmine.createSpy();
+		// disableUI avoids global browser listeners, so wire just the wiki's lazy load event.
+		wiki.addEventListener("lazyLoad",syncer.handleLazyLoadEvent.bind(syncer));
+		wiki.addTiddler(new $tw.Tiddler(skinnyDraft,{text:"",tags:["Journal","Local"]}));
 	});
 
-	it("reports a server error without replacing the draft",function() {
-		expect(load("HTTP error: 503")).toBe("HTTP error: 503");
-		expect(syncer.enqueueDraftHydration).not.toHaveBeenCalled();
-		expect(syncer.storeTiddler).not.toHaveBeenCalled();
+	afterEach(function() {
+		wiki.clearTiddlerEventQueue();
 	});
 
-	it("does not infer absence from a legacy error message",function() {
-		expect(load("HTTP error: 404")).toBe("HTTP error: 404");
-		expect(syncer.enqueueDraftHydration).not.toHaveBeenCalled();
+	["before","after"].forEach(function(when) {
+		it("saves a new draft once when the original arrives " + when + " the editor requests it",function() {
+			wiki.getTiddlerText("Original");
+			if(when === "before") {
+				finishLoad(null,original);
+			}
+			wiki.getTiddlerText("Draft");
+			if(when === "after") {
+				expect(saves).toEqual([]);
+				finishLoad(null,original);
+			}
+			syncer.processTaskQueue();
+			const saved = wiki.getTiddler("Draft");
+			expect(loads).toEqual(["Original"]);
+			expect(saves).toEqual([saved]);
+			expect(saved.fields.text).toBe(original.text);
+			expect(saved.fields.tags).toEqual(["Journal","Local"]);
+			expect(saved.fields["draft.title"]).toBe("Renamed");
+			expect(saved.hasField("_is_skinny")).toBe(false);
+		});
 	});
 
-	it("hydrates a draft reported missing by a non-HTTP adaptor",function() {
-		expect(load("Missing",undefined,{code:"not-found"})).toBeNull();
-		expect(syncer.enqueueDraftHydration).toHaveBeenCalledTimes(1);
+	it("keeps an intentionally empty server draft even when the original arrives first",function() {
+		syncer.storeTiddler(skinnyDraft);
+		wiki.getTiddlerText("Original");
+		wiki.getTiddlerText("Draft");
+		finishLoad(null,original);
+		expect(loads).toEqual(["Original","Draft"]);
+		expect(wiki.getTiddler("Draft").hasField("_is_skinny")).toBe(true);
+		finishLoad(null,loadedDraft(""));
+		expect(wiki.getTiddlerText("Draft")).toBe("");
+		expect(saves).toEqual([]);
 	});
 
-	it("hydrates a draft whose body is absent",function() {
-		expect(load(null,{title:"Draft"})).toBeNull();
-		expect(syncer.enqueueDraftHydration).toHaveBeenCalledTimes(1);
+	it("defers to a remote draft queued while the original is loading",function() {
+		wiki.getTiddlerText("Draft");
+		syncer.enqueueLoadTiddler("Draft");
+		finishLoad(null,original);
+		expect(loads).toEqual(["Original","Draft"]);
+		finishLoad(null,loadedDraft("Remote edits"));
+		expect(wiki.getTiddlerText("Draft")).toBe("Remote edits");
+		expect(saves).toEqual([]);
 	});
 
-	it("uses the same draft metadata whether the original arrives immediately or later",function() {
-		const draft = syncer.wiki.getTiddler("Draft"),
-			original = {title:"Original",text:"Body"};
-		syncer.draftsFallenBackToOriginal = Object.create(null);
-		syncer.titlesHaveBeenLazyLoaded = {};
-		syncer.syncadaptor = {getTiddlerInfo: () => ({})};
-		syncer.getTiddlerRevision = () => "1";
-		delete syncer.enqueueDraftHydration;
-		delete syncer.storeTiddler;
-		syncer.enqueueDraftHydration("Draft",draft);
-		expect(syncer.draftsFallenBackToOriginal.Draft).toBe(true);
+	it("keeps an in-flight remote draft authoritative before its first revision arrives",function() {
 		syncer.storeTiddler(original);
-		const restored = syncer.wiki.getTiddler("Draft");
-		expect(restored.fields.text).toBe("Body");
-		expect(restored.fields["draft.title"]).toBe("Renamed");
-		expect(restored.hasField("_is_skinny")).toBe(false);
-		expect(syncer.draftsFallenBackToOriginal.Draft).toBeUndefined();
-		syncer.wiki.addTiddler(draft);
-		syncer.enqueueDraftHydration("Draft",draft);
-		expect(syncer.wiki.getTiddler("Draft").fields).toEqual(restored.fields);
+		syncer.enqueueLoadTiddler("Draft");
+		wiki.getTiddlerText("Draft");
+		expect(wiki.getTiddler("Draft").hasField("_is_skinny")).toBe(true);
+		finishLoad("Not found",undefined,{code:"not-found",status:null});
+		wiki.getTiddlerText("Draft");
+		expect(loads).toEqual(["Draft","Draft"]);
+		finishLoad(null,loadedDraft("Remote edits"));
+		expect(wiki.getTiddlerText("Draft")).toBe("Remote edits");
+		expect(saves).toEqual([]);
+	});
+
+	it("does not save an empty draft if the response is still skinny",function() {
+		wiki.getTiddlerText("Draft");
+		finishLoad(null,{title:"Original",_is_skinny:""});
+		expect(wiki.getTiddler("Draft").hasField("_is_skinny")).toBe(true);
+		expect(saves).toEqual([]);
+		wiki.getTiddlerText("Draft");
+		finishLoad(null,original);
+		expect(wiki.getTiddlerText("Draft")).toBe(original.text);
+	});
+
+	["HTTP error: 404",new Error("Offline")].forEach(function(error) {
+		it("reports " + error + " and retries the server draft instead of copying the original",function() {
+			syncer.storeTiddler(original);
+			syncer.storeTiddler(skinnyDraft);
+			const pending = wiki.getTiddler("Draft");
+			wiki.getTiddlerText("Draft");
+			finishLoad(error);
+			expect(syncer.displayError.calls.first().args[1]).toBe(error);
+			expect(wiki.getTiddler("Draft")).toBe(pending);
+			wiki.getTiddlerText("Draft");
+			expect(loads).toEqual(["Draft","Draft"]);
+			finishLoad(null,loadedDraft("Recovered"));
+			expect(wiki.getTiddlerText("Draft")).toBe("Recovered");
+			expect(saves).toEqual([]);
+		});
+	});
+
+	it("leaves a new draft unsaved until a retry loads its original",function() {
+		wiki.getTiddlerText("Draft");
+		finishLoad("HTTP error: 503");
+		expect(wiki.getTiddler("Draft").hasField("_is_skinny")).toBe(true);
+		expect(saves).toEqual([]);
+		wiki.getTiddlerText("Draft");
+		expect(loads).toEqual(["Original","Original"]);
+		finishLoad(null,original);
+		expect(wiki.getTiddlerText("Draft")).toBe(original.text);
+		expect(saves).toEqual([wiki.getTiddler("Draft")]);
+	});
+
+	it("does not recreate a cancelled draft when the original arrives",function() {
+		wiki.getTiddlerText("Draft");
+		wiki.deleteTiddler("Draft");
+		finishLoad(null,original);
+		expect(wiki.tiddlerExists("Draft")).toBe(false);
+		expect(saves).toEqual([]);
+	});
+
+	it("ignores a stale response after the server draft has been replaced",function() {
+		syncer.storeTiddler(skinnyDraft);
+		wiki.getTiddlerText("Draft");
+		syncer.storeTiddler(loadedDraft("Newer edits"));
+		finishLoad(null,loadedDraft("Stale edits"));
+		expect(wiki.getTiddlerText("Draft")).toBe("Newer edits");
+		expect(saves).toEqual([]);
 	});
 });

@@ -246,7 +246,7 @@ TiddlyWebAdaptor.prototype.loadTiddler = function(title,callback) {
 			if(err) {
 				const status = request && request.status;
 				return callback(err,undefined,{
-					code: status === 404 ? "not-found" : (status ? "http-error" : "network-error"),
+					code: status ? "http-error" : "network-error",
 					status: status
 				});
 			}
