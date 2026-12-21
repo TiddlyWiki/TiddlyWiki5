@@ -1,5 +1,6 @@
 title: $:/language/Help/savetiddler
-description: Saves a raw tiddler to a file
+tags: $:/deprecated
+description: Saves a raw tiddler to a file (use `--save` instead)
 
 (Note: The `--savetiddler` command is deprecated in favour of the new, more flexible `--save` command)
 

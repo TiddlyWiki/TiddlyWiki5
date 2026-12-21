@@ -1,5 +1,6 @@
 title: $:/language/Help/rendertiddler
-description: Render an individual tiddler as a specified ContentType
+tags: $:/deprecated
+description: Render an individual tiddler as a specified ContentType (use `--render` instead)
 
 (Note: The `--rendertiddler` command is deprecated in favour of the new, more flexible `--render` command)
 

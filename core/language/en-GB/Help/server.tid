@@ -1,5 +1,8 @@
 title: $:/language/Help/server
-description: (deprecated: see 'listen' command) Provides an HTTP server interface to TiddlyWiki
+tags: $:/deprecated
+description: Provides an HTTP server interface to TiddlyWiki (use `--listen` instead)
+
+(Note: The `--server` command is deprecated in favour of the new, more flexible `--listen` command)
 
 Legacy command to serve a wiki over HTTP.
 
@@ -19,7 +22,7 @@ The parameters are:
                     (default: "text/plain")
   root-serve-type   content type to serve the root tiddler
                     (default: "text/html")
-  username          default username for signing edits
+  username          username for basic authentication, also used to sign edits
   password          password for basic authentication
   host              hostname to serve from (default: "127.0.0.1")
   path-prefix       prefix for paths
