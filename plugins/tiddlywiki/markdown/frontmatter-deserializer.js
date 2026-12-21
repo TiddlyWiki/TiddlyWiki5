@@ -19,8 +19,7 @@ format. Values that cannot be parsed are dropped.
 \*/
 "use strict";
 
-const yaml = require("$:/plugins/tiddlywiki/markdown/yaml.js"),
-	values = require("$:/plugins/tiddlywiki/markdown/frontmatter-values.js");
+var yaml = require("$:/plugins/tiddlywiki/markdown/yaml.js");
 
 function deserialize(text,fields) {
 	var result = Object.create(null),
@@ -111,7 +110,7 @@ function fieldValueToString(key,value) {
 	}
 	if(Array.isArray(value)) {
 		// Check if this field has a stringify method (i.e. it's a list field)
-		if($tw.utils.hop(values.listFields,key) || ($tw.Tiddler.fieldModules[key] && $tw.Tiddler.fieldModules[key].stringify)) {
+		if($tw.Tiddler.fieldModules[key] && $tw.Tiddler.fieldModules[key].stringify) {
 			return $tw.utils.stringifyList(value.map(listItemToString));
 		}
 		return JSON.stringify(value);

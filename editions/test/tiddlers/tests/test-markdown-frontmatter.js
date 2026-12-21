@@ -140,13 +140,6 @@ describe("markdown YAML frontmatter", function() {
 
 	describe("frontmatter deserializer", function() {
 		var ds = deserializer["text/x-markdown"];
-		it("round-trips Obsidian aliases and CSS classes",function() {
-			const fields = ds("---\naliases: [\"One, Two\", 'it''s nice']\ncssclasses: [wide, blue]\n---\nBody",{title:"Note"})[0];
-			expect($tw.utils.parseStringArray(fields.aliases)).toEqual(["One, Two","it's nice"]);
-			expect(fields.cssclasses).toBe("wide blue");
-			const saved = serializer["text/x-markdown"](new $tw.Tiddler(fields));
-			expect(ds(saved,{})[0].aliases).toBe(fields.aliases);
-		});
 
 		it("extracts simple frontmatter into fields", function() {
 			var result = ds("---\ntitle: Foo\ntags: [a, b]\n---\n\nBody text.",{});
