@@ -19,9 +19,8 @@ describe("LinkedList benchmark", function() {
 		return;
 	}
 
-	var results = require("linkedlist-benchmark-core.js").run($tw);
-
 	it("returns the same results with and without the fast path", function() {
+		var results = require("linkedlist-benchmark-core.js").run($tw);
 		expect(results.correct).toBe(true);
 	});
 });

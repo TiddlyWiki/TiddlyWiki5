@@ -3,7 +3,7 @@ title: test-widget-handler-attributes.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests that attributes only used inside event handlers (or at positioning time) are read live, so that changing them
+Tests that attributes only used inside event handlers (or animation callbacks) are read live, so that changing them
 takes effect without rebuilding the widget. These need JS specs because they dispatch into the rendered widget tree.
 
 \*/
@@ -207,27 +207,6 @@ describe("Handler-time widget attributes", function() {
 			expect(domNode.getAttribute("hidden")).toBe("true");
 		});
 
-		it("reads updatePopupPosition live",function() {
-			var wiki = new $tw.Wiki();
-			wiki.addTiddlers([
-				{title: STATE,text: "(0,0,10,10)"},
-				{title: "Update",text: "no"}
-			]);
-			var rendered = renderReveal("state='" + STATE + "' type='popup' updatePopupPosition={{Update}}",wiki),
-				positioned = 0;
-			rendered.reveal.positionPopup = function() {
-				positioned++;
-			};
-			refresh(rendered,[STATE]);
-			expect(positioned).toBe(0);
-			wiki.addTiddlers([
-				{title: STATE,text: "(5,5,10,10)"},
-				{title: "Update",text: "yes"}
-			]);
-			refresh(rendered,[STATE,"Update"]);
-			expect(positioned).toBe(1);
-		});
-
 		it("repositions the popup when the state is a text reference to a field",function() {
 			var wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "PopupState",text: "",coords: "(0,0,10,10)"});
@@ -236,28 +215,11 @@ describe("Handler-time widget attributes", function() {
 			rendered.reveal.positionPopup = function() {
 				positioned++;
 			};
+			// Popups are only repositioned in a real DOM
+			rendered.reveal.domNode.isTiddlyWikiFakeDom = false;
 			wiki.addTiddler({title: "PopupState",text: "",coords: "(5,5,10,10)"});
 			refresh(rendered,["PopupState"]);
 			expect(positioned).toBe(1);
-		});
-
-		it("reads clamp live",function() {
-			var wiki = new $tw.Wiki();
-			wiki.addTiddlers([
-				{title: STATE,text: "(80,0,10,10)"},
-				{title: "Clamp",text: "none"}
-			]);
-			var rendered = renderReveal("state='" + STATE + "' type='popup' clamp={{Clamp}}",wiki),
-				domNode = rendered.reveal.domNodes[0];
-			domNode.offsetParent = {offsetWidth: 100,offsetHeight: 100};
-			domNode.offsetWidth = 60;
-			domNode.offsetHeight = 10;
-			rendered.reveal.positionPopup(domNode);
-			expect(domNode.style.left === "80px").toBe(true);
-			wiki.addTiddler({title: "Clamp",text: "both"});
-			refresh(rendered,["Clamp"]);
-			rendered.reveal.positionPopup(domNode);
-			expect(domNode.style.left === "40px").toBe(true);
 		});
 
 	});

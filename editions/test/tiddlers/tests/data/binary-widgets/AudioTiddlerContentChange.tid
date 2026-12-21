@@ -1,0 +1,21 @@
+title: Audio/TiddlerContentChange
+description: The audio widget refreshes when the content of its source tiddler changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$audio tiddler="Sound"/>
++
+title: Sound
+type: audio/mpeg
+
+AAAA
++
+title: Actions
+
+<$action-setfield $tiddler="Sound" $field="text" $value="BBBB"/>
++
+title: ExpectedResult
+
+<p><audio class="tw-audio-element" controls="controls" src="data:audio/mpeg;base64,BBBB" style="width:100%;object-fit:contain;"></audio></p>

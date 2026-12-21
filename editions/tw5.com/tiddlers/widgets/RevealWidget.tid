@@ -26,8 +26,9 @@ The content of the `<$reveal>` widget is displayed according to the rules given 
 |<<.attr class>> |An optional CSS class name to be assigned to the HTML element|
 |<<.attr style>> |An optional CSS style attribute to be assigned to the HTML element |
 |<<.attr position>> |The position used for the popup when the type is <<.value popup>>.<br> Can be <<.value left>>, <<.value above>>, <<.value aboveleft>>, <<.value aboveright>>, <<.value right>>, <<.value belowleft>>, <<.value belowright>> or <<.value below>>. Also see [[Popup Clamping Example|RevealWidget (Popup Clamping Example)]] |
-|<<.attr positionAllowNegative>> |Set to <<.value yes>> to allow computed popup positions to be negative relative to their container or the document window (for absolutely positioned popups). Defaults to <<.value no>> |
-|<<.attr clamp>> |Set to <<.value right>>, <<.value bottom>> or <<.value both>> to prevent a popup to overflow its container, see below |
+|<<.attr positionAllowNegative>> |Set to <<.value yes>> to allow computed popup positions to be negative relative to their container or the document window (for absolutely positioned popups). Defaults to <<.value no>>. Only applies when <<.attr clamp>> is not <<.value auto>> |
+|<<.attr clamp>> |Set to <<.value right>>, <<.value bottom>> or <<.value both>> to limit overflow, or <<.from-version "5.5.0">> <<.value auto>> to let the popup change direction. Defaults to <<.value none>> |
+|<<.attr popupModifiers>> |<<.from-version "5.5.0">> A list of plugin modifiers applied in order with `clamp="auto"`. Unknown modifiers are ignored. |
 |<<.attr animate>> |Set to <<.value yes>> to animate opening and closing. Defaults to <<.value no>> |
 |<<.attr retain>> |Set to <<.value yes>> to force the content to be retained even when hidden. Defaults to <<.value no>>. <<.from-version "5.5.0">>Animation works with or without it |
 |<<.attr updatePopupPosition>> |<<.from-version "5.1.23">>Set to <<.value yes>> to update the popup position when the state tiddler is updated. Defaults to <<.value no>> |
@@ -57,8 +58,39 @@ Popups can be forced not to overflow their container (when relatively positioned
 
 Overflow to the left or top is prevented by setting <<.attr positionAllowNegative>> to <<.value no>> (the default). Clamping to the right and bottom is achieved by setting <<.attr clamp>> to <<.value right>>, <<.value bottom>> or <<.value both>>.
 
+<<.from-version "5.5.0">> With `clamp="auto"` the popup tries its requested position first. For example, a dropdown can open above its button if there is more room there, and slide sideways to avoid the edge of the screen. It takes account of scrolling and clipping ancestors, and recalculates when the window or popup changes size.
+
+For `above` and `below`, automatic positioning aligns the right edges in a right-to-left layout. Explicit `left` and `right` directions are physical. Where supported, the visible area follows the browser's visual viewport, for example when an on-screen keyboard reduces its height.
+
+If neither side has enough room the popup can overflow rather than cover its button. In `auto` mode the reveal element sets two CSS custom properties, inherited by its contents. `--tw-popup-width` and `--tw-popup-height` are the available space in pixels, not the measured size of the popup. For a dropdown the height is the space on the chosen side of the button. For a side menu the width is the space on that side. To make a large menu scroll:
+
+```css
+.my-menu {
+	max-width: var(--tw-popup-width);
+	max-height: var(--tw-popup-height);
+	overflow: auto;
+}
+```
+
 See [[Popup Clamping Example|RevealWidget (Popup Clamping Example)]]
 
+!!! Wrapping a long paragraph
+
+The `tc-drop-down` class keeps menu items on one line. For a paragraph, allow the text to wrap and limit the width to the space available. Try resizing the window while the popup is open.
+
+<<.example n:"paragraph" eg:"""This is a paragraph with a popup. <$button popup="$:/state/paragraph-popup">Pop me up!</$button>
+
+<$reveal type="popup" state="$:/state/paragraph-popup" clamp="auto">
+<div class="tc-drop-down" style="max-width:var(--tw-popup-width); white-space:normal;">
+
+This is the popup. A short menu might fit beside the button, but a longer paragraph needs room to wrap onto several lines without running off the right edge of the tiddler.
+
+</div>
+</$reveal>""">>
+
+!!! Custom popup positioning
+
+<<.from-version "5.5.0">> Plugins can extend `clamp="auto"` with `popupModifiers`, or register a separate <<.attr clamp>> value using [[popup-positioner modules|https://tiddlywiki.com/dev/#PopupPositionerModules]]. An unknown <<.attr clamp>> name behaves like `none`.
 
 <<.tip """Refer to [[ButtonWidget]] and [[Coordinate Systems]] for information on relative and absolute positioning""">>
 

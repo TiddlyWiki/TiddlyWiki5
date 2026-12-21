@@ -14,7 +14,7 @@ Several widgets cached attribute values when they were first rendered, so later 
 
 * `actions` of the CheckboxWidget, KeyboardWidget, LinkCatcherWidget and SelectWidget, and `checkactions` and `uncheckactions` of the CheckboxWidget
 * `fallthrough` of the ScrollableWidget
-* `retain`, `clamp` and `updatePopupPosition` of the RevealWidget
+* `retain` of the RevealWidget
 
 The RevealWidget also now detects changes to its state tiddler when `state` is a text reference such as `Title!!field`, which previously prevented `updatePopupPosition` from working in that case.
 
@@ -25,7 +25,7 @@ Changes to the following attributes were previously ignored, and now update the 
 * `tag` and `type` of the EditTextWidget rebuild it
 * `alt` and `loading` of the ImageWidget are updated in place
 * `style` of the AudioWidget is updated in place
-* `tag` of the RevealWidget rebuilds it. Changing its `style` attribute no longer discards the inline positioning styles of an open popup
+* `tag` of the RevealWidget rebuilds it
 
 The `tabindex` attribute of the CheckboxWidget was never applied to the input element on first render, and now is.
 

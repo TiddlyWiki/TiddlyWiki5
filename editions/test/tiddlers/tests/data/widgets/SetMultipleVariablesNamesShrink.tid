@@ -1,0 +1,27 @@
+title: Widgets/SetMultipleVariablesNamesShrink
+description: Names that leave the $names filter result of a setmultiplevariables widget are no longer defined
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$setmultiplevariables $names="[enlist{Names}]" $values="[enlist{Values}]">
+<$text text={{{ [[a]is[variable]then[yes]else[no]] }}}/>,<$text text={{{ [[b]is[variable]then[yes]else[no]] }}}/>
+</$setmultiplevariables>
++
+title: Names
+
+a b
++
+title: Values
+
+1 2
++
+title: Actions
+
+<$action-setfield $tiddler="Names" text="a"/>
++
+title: ExpectedResult
+
+<p>yes,no</p>

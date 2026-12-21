@@ -17,17 +17,21 @@ test.describe("Editor preview dropdown in the edit template", () => {
 		wikiUrl = pathToFileURL(resolve(output,"empty.html")).href;
 	});
 
-	async function openEditor(page, mapping) {
+	async function openEditor(page, mapping, autoClamp = false) {
 		// Use the ordinary story, EditTemplate, toolbar button and popup. Do not
 		// set tv-editor-type or render the dropdown in an artificial variable scope.
 		await page.route(/^https?:/,(route) => route.abort());
 		await page.goto(wikiUrl,{waitUntil: "domcontentloaded"});
 		await page.waitForFunction(() => window.$tw && $tw.rootWidget);
-		await page.evaluate((editorMapping) => {
+		await page.evaluate(([editorMapping,autoClamp]) => {
 			// A test-only editor using the real core text engine. This avoids
 			// depending on an optional editor plugin just to exercise the mapping.
 			const Widget = $tw.modules.execute("$:/core/modules/widgets/widget.js").widget;
 			Widget.prototype.widgetClasses["edit-custom"] = Widget.prototype.widgetClasses["edit-text"];
+			if(autoClamp) {
+				const title = "$:/core/ui/EditTemplate/body/toolbar/button";
+				$tw.wiki.setText(title,"text",null,$tw.wiki.getTiddlerText(title).replace('type="popup"','type="popup" clamp="auto"'));
+			}
 			$tw.wiki.addTiddlers([
 				{title: "Preview review",type: "text/custom",text: "Edit this custom content-type example."},
 				{title: "AlwaysPreview",tags: ["$:/tags/EditPreview"],caption: "Always caption",text: "Always preview content"},
@@ -40,7 +44,7 @@ test.describe("Editor preview dropdown in the edit template", () => {
 			if(editorMapping !== null) {
 				$tw.wiki.addTiddler({title: "$:/config/EditorTypeMappings/text/custom",text: editorMapping});
 			}
-		},mapping);
+		},[mapping,autoClamp]);
 		await page.waitForFunction(() => $tw.wiki.getSizeOfTiddlerEventQueue() === 0);
 		const frame = page.locator('.tc-tiddler-frame[data-tiddler-title="Preview review"]');
 		await frame.getByRole("button",{name: "Edit this tiddler"}).click();
@@ -67,6 +71,15 @@ test.describe("Editor preview dropdown in the edit template", () => {
 		await expect(frame.locator(".tc-tiddler-preview-preview")).toHaveText("Custom content-type preview content");
 		await openDropdown(frame);
 		await frame.screenshot({path: testInfo.outputPath("content-type-preview.png")});
+	});
+
+	test("auto placement keeps the preview button clickable while its menu is open", async ({ page }) => {
+		const frame = await openEditor(page,"custom\n",true);
+		const popup = await openDropdown(frame);
+		// Verify the opt-in was applied, not just the default placement.
+		expect(await popup.evaluate((node) => getComputedStyle(node).getPropertyValue("--tw-popup-width"))).not.toBe("");
+		await frame.getByRole("button",{name: "Choose preview type",exact: true}).click();
+		await expect(popup).toBeHidden();
 	});
 
 	// By hand: import the custom-editor gist from PR #9938, save, reopen, edit "Preview review" and pick each entry.
