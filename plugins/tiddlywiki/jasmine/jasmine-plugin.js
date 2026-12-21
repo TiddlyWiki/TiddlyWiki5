@@ -28,7 +28,8 @@ repository is https://github.com/jasmine/jasmine-npm.
 They're all locally checked into the `./files` directory.
 */
 
-exports.runTests = function(callback,specFilter,seed) {
+exports.runTests = function(callback,specFilter,seed,options) {
+	options = options || {};
 	// Set up a shared context object.
 	var context = {
 		console: console,
@@ -159,6 +160,15 @@ exports.runTests = function(callback,specFilter,seed) {
 	};
 	// Iterate through all the test modules
 	var tests = $tw.wiki.filterTiddlers(TEST_TIDDLER_FILTER);
+	if(options.file) {
+		var fileRegExp = new RegExp(options.file);
+		tests = tests.filter(function(title) {
+			return fileRegExp.test(title);
+		});
+		if(tests.length === 0) {
+			return callback("No test files match '" + options.file + "'");
+		}
+	}
 	$tw.utils.each(tests,evalInContext);
 	// In a browser environment, we use jasmine-core/boot.js to call `execute()` for us.
 	// In Node.js, we call it manually.

@@ -19,16 +19,19 @@ All parameters are optional and can be specified in any order. The recognised pa
 
 ```
   spec   regular expression selecting the tests to run (default: all tests)
+  file   regular expression selecting the test files to load (default: all files)
   seed   random seed for the test order (default: a new random seed)
 ```
 
-The ''spec'' regular expression is matched against the full name of every test, which is its own name prepended with the names of all containing suites. For instance, to run only the following test:
+The ''file'' regular expression is matched against the titles of the tiddlers tagged with `$:/tags/test-spec`. Unlike ''spec'', it skips loading the other files, so running a few files is much faster.
+
+The ''spec'' regular expression is matched against the full name of every test: the texts of all enclosing `describe()` calls and of its own `it()` call, joined by spaces. For instance, to run only the following test:
 
 ```
 describe("Framework") { it("handles edgecases") { ... } }
 ```
 
-You might use `"^Framework handles edgecases$"` to match the full name exactly, or more simply `"edgecases"`, though this might run other tests with "edgecases" in their name. You could also run all tests in that suite with `"^Framework"`.
+You might use `"^Framework handles edgecases$"` to match the full name exactly, or more simply `"edgecases"`, though this might run other tests with "edgecases" in their full name. You could also run all tests in that suite with `"^Framework"`.
 
 Jasmine runs the tests in random order. The seed of each run is printed in the output, so the same order can be reproduced with the ''seed'' parameter.
 
@@ -45,9 +48,13 @@ Examples:
 
     --test seed=38862
 
-  Run only the tests with "Widgets" in their name:
+  Run only the tests with "Widgets" in a describe() or it() text:
 
     --test spec=Widgets
+
+  Run only the tests in test-dates.js:
+
+    --test file=test-dates
 
   Save a wiki that runs the tests in the browser, then run them on the console:
 
