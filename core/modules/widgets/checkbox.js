@@ -274,15 +274,17 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 			this.wiki.addTiddler(new $tw.Tiddler(creationFields,fallbackFields,tiddler,newFields,modificationFields));
 		}
 	}
-	// Trigger actions
-	if(this.checkboxActions) {
-		this.invokeActionString(this.checkboxActions,this,event);
+	var actions = this.getAttribute("actions"),
+		checkActions = this.getAttribute("checkactions"),
+		uncheckActions = this.getAttribute("uncheckactions");
+	if(actions) {
+		this.invokeActionString(actions,this,event);
 	}
-	if(this.checkboxCheckActions && checked) {
-		this.invokeActionString(this.checkboxCheckActions,this,event);
+	if(checkActions && checked) {
+		this.invokeActionString(checkActions,this,event);
 	}
-	if(this.checkboxUncheckActions && !checked) {
-		this.invokeActionString(this.checkboxUncheckActions,this,event);
+	if(uncheckActions && !checked) {
+		this.invokeActionString(uncheckActions,this,event);
 	}
 };
 
@@ -291,9 +293,6 @@ Compute the internal state of the widget
 */
 CheckboxWidget.prototype.execute = function() {
 	// Get the parameters from the attributes
-	this.checkboxActions = this.getAttribute("actions");
-	this.checkboxCheckActions = this.getAttribute("checkactions");
-	this.checkboxUncheckActions = this.getAttribute("uncheckactions");
 	this.checkboxTitle = this.getAttribute("tiddler",this.getVariable("currentTiddler"));
 	this.checkboxTag = this.getAttribute("tag");
 	this.checkboxField = this.getAttribute("field");
@@ -308,7 +307,7 @@ CheckboxWidget.prototype.execute = function() {
 	this.checkboxClass = this.getAttribute("class","");
 	this.checkboxInvertTag = this.getAttribute("invertTag","");
 	this.isDisabled = this.getAttribute("disabled","no");
-	this.tabIndex = this.getAttribute();
+	this.tabIndex = this.getAttribute("tabindex");
 	this.setTimestampVariable();
 	// Make the child widgets
 	this.makeChildWidgets();

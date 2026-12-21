@@ -126,7 +126,6 @@ RevealWidget.prototype.execute = function() {
 	this.style = this.getAttribute("style","");
 	this["default"] = this.getAttribute("default","");
 	this.animate = this.getAttribute("animate","no");
-	this.retain = this.getAttribute("retain","no");
 	this.openAnimation = this.animate === "no" ? undefined : "open";
 	this.closeAnimation = this.animate === "no" ? undefined : "close";
 	this.updatePopupPosition = this.getAttribute("updatePopupPosition","no") === "yes";
@@ -216,7 +215,7 @@ RevealWidget.prototype.assignDomNodeClasses = function() {
 const refreshAttributes = {
 	state: true,type: true,text: true,position: true,clamp: true,popupModifiers: true,
 	updatePopupPosition: true,positionAllowNegative: true,default: true,animate: true,
-	stateTitle: true,stateField: true,stateIndex: true
+	stateTitle: true,stateField: true,stateIndex: true,tag: true
 };
 
 /*
@@ -231,25 +230,36 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		var currentlyOpen = this.isOpen;
 		this.readState();
 		if(changedAttributes.style) {
-			this.domNode.style = this.getAttribute("style","");
+			this.domNode.setAttribute("style",this.getAttribute("style",""));
 		}
 		if(changedAttributes["class"]) {
 			this.assignDomNodeClasses();
 		}
 		if(this.isOpen !== currentlyOpen) {
-			if(this.retain === "yes" || (this.animate !== "no" && $tw.anim)) {
+			if(this.getAttribute("retain","no") === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
 			} else {
 				this.refreshSelf();
 				return true;
 			}
 		} else if(this.type === "popup" && this.isOpen && !this.domNode.isTiddlyWikiFakeDom &&
-			(Object.keys(changedAttributes).length || (this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])))) {
+			(Object.keys(changedAttributes).length || (this.updatePopupPosition && this.hasStateChanged(changedTiddlers)))) {
 			// Positioners can read arbitrary attributes. Keep the popup's children intact.
 			this.positionPopup(this.domNode);
 		}
 		return this.refreshChildren(changedTiddlers);
 	}
+};
+
+/*
+The state attribute is a text reference so check whether the tiddler has changed
+*/
+RevealWidget.prototype.hasStateChanged = function(changedTiddlers) {
+	var stateTitle = this.stateTitle;
+	if(!stateTitle && this.state) {
+		stateTitle = $tw.utils.parseTextReference(this.state).title || this.getVariable("currentTiddler");
+	}
+	return !!stateTitle && !!changedTiddlers[stateTitle];
 };
 
 /*
@@ -280,7 +290,7 @@ RevealWidget.prototype.updateState = function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
 			if(!self.isOpen) {
-				if(self.retain === "yes") {
+				if(self.getAttribute("retain","no") === "yes") {
 					domNode.setAttribute("hidden","true");
 				} else if(self.isStillRendered(domNode)) {
 					self.refreshSelf();
