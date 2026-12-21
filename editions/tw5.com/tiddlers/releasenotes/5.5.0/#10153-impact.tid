@@ -1,0 +1,13 @@
+changenote: $:/changenotes/5.5.0/#10153
+description: Browsers may now cache local copies of HTTP responses unless you explicitly disable caching
+impact-type: compatibility-break
+tags: $:/tags/ImpactNote
+title: $:/changenotes/5.5.0/#10153/impacts/browser-cache
+
+Previously, the server sent `Cache-Control: no-store` by default. Browsers may now cache responses locally, checking with the server before re-using them.
+
+If you rely on the previous behaviour, set [[use-browser-cache|WebServer Parameter: use-browser-cache]] to `no`:
+
+```
+tiddlywiki YOUR_WIKI_FOLDER --listen use-browser-cache=no
+```

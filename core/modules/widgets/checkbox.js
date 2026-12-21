@@ -40,6 +40,7 @@ CheckboxWidget.prototype.render = function(parent,nextSibling) {
 		this.inputDomNode.setAttribute("disabled",true);
 	}
 	isChecked = this.getValue();
+	this.currentValue = isChecked;
 	if(isChecked) {
 		this.inputDomNode.setAttribute("checked","true");
 		$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
@@ -335,14 +336,17 @@ CheckboxWidget.prototype.handleChangeEvent = function(event) {
 		}
 	}
 	// Trigger actions (always run regardless of mode)
-	if(this.checkboxActions) {
-		this.invokeActionString(this.checkboxActions,this,event);
+	var actions = this.getAttribute("actions"),
+		checkActions = this.getAttribute("checkactions"),
+		uncheckActions = this.getAttribute("uncheckactions");
+	if(actions) {
+		this.invokeActionString(actions,this,event);
 	}
-	if(this.checkboxCheckActions && checked) {
-		this.invokeActionString(this.checkboxCheckActions,this,event);
+	if(checkActions && checked) {
+		this.invokeActionString(checkActions,this,event);
 	}
-	if(this.checkboxUncheckActions && !checked) {
-		this.invokeActionString(this.checkboxUncheckActions,this,event);
+	if(uncheckActions && !checked) {
+		this.invokeActionString(uncheckActions,this,event);
 	}
 };
 
@@ -351,9 +355,6 @@ Compute the internal state of the widget
 */
 CheckboxWidget.prototype.execute = function() {
 	// Get the parameters from the attributes
-	this.checkboxActions = this.getAttribute("actions");
-	this.checkboxCheckActions = this.getAttribute("checkactions");
-	this.checkboxUncheckActions = this.getAttribute("uncheckactions");
 	this.checkboxTitle = this.getAttribute("tiddler",this.getVariable("currentTiddler"));
 	this.checkboxTag = this.getAttribute("tag");
 	this.checkboxField = this.getAttribute("field");
@@ -389,16 +390,20 @@ CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
-		var refreshed = false;
-		if(!this.isWikitextCheckbox && changedTiddlers[this.checkboxTitle]) {
+		var refreshed = false,
+			titleChanged = !!changedTiddlers[this.checkboxTitle];
+		if(!this.isWikitextCheckbox && (titleChanged || this.checkboxFilter)) {
 			var isChecked = this.getValue();
-			this.inputDomNode.checked = !!isChecked;
-			this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
-			refreshed = true;
-			if(isChecked) {
-				$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
-			} else {
-				$tw.utils.removeClass(this.labelDomNode,"tc-checkbox-checked");
+			if(titleChanged || isChecked !== this.currentValue) {
+				this.currentValue = isChecked;
+				this.inputDomNode.checked = !!isChecked;
+				this.inputDomNode.indeterminate = (isChecked === undefined && this.checkboxIndeterminate === "yes");
+				refreshed = true;
+				if(isChecked) {
+					$tw.utils.addClass(this.labelDomNode,"tc-checkbox-checked");
+				} else {
+					$tw.utils.removeClass(this.labelDomNode,"tc-checkbox-checked");
+				}
 			}
 		}
 		this.assignAttributes(this.inputDomNode,{
