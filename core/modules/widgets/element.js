@@ -26,7 +26,7 @@ Render this widget into the DOM
 ElementWidget.prototype.render = function(parent,nextSibling) {
 	this.parentDomNode = parent;
 	this.computeAttributes();
-	// Eliminate blacklisted elements
+	// Neuter blacklisted elements
 	this.tag = this.parseTreeNode.tag;
 	// Sanitize tag name if needed according to Custom Web-Componenets spec
 	this.tag = $tw.utils.makeTagNameSafe(this.tag, "safe-" + this.tag);
