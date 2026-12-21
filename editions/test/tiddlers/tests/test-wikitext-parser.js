@@ -484,7 +484,7 @@ describe("WikiText parser tests", function() {
 				return class extends Rule {
 					finishTree(tree) {
 						expect(tree).toBe(this.parser.tree);
-						expect(tree[0].children.map(node => node.tag)).toEqual(["p","h1","p"]);
+						expect(tree[0].children.map((node) => node.tag)).toEqual(["p","h1","p"]);
 						calls.push(this.name);
 					}
 				};
@@ -542,7 +542,7 @@ describe("WikiText parser tests", function() {
 			const finish = spyOnAnchor(),
 				tree = parse("<<< ^quote\r\n* Parent ^parent\r\n** Child ^child\r\n<<<");
 			expect(finish).toHaveBeenCalledTimes(1);
-			expect(["quote","parent","child"].map(id => $tw.utils.findNodeWithAnchor(tree,id).children[0].tag))
+			expect(["quote","parent","child"].map((id) => $tw.utils.findNodeWithAnchor(tree,id).children[0].tag))
 				.toEqual(["blockquote","li","li"]);
 		});
 
