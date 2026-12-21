@@ -103,7 +103,7 @@ describe("module-alias field tests", () => {
 
 	describe("module-alias registration", () => {
 		const initialAliases = $tw.modules.aliases;
-		let originalTitles, originalTypes, originalAliases, originalSources, sequence = 0;
+		let originalTitles, originalTypes, originalAliases, sequence = 0;
 
 		const getTitle = (name) => "$:/test-module-alias/registration/" + name + "-" + sequence++;
 
@@ -111,8 +111,6 @@ describe("module-alias field tests", () => {
 			originalTitles = $tw.modules.titles;
 			originalTypes = $tw.modules.types;
 			originalAliases = $tw.modules.aliases;
-			originalSources = $tw.modules.aliasSources;
-			$tw.modules.aliasSources = Object.create(null);
 			$tw.modules.titles = Object.create(null);
 			$tw.modules.types = Object.create(null);
 			$tw.modules.aliases = Object.create(null);
@@ -122,7 +120,6 @@ describe("module-alias field tests", () => {
 			$tw.modules.titles = originalTitles;
 			$tw.modules.types = originalTypes;
 			$tw.modules.aliases = originalAliases;
-			$tw.modules.aliasSources = originalSources;
 		});
 
 		it("should use a null-prototype aliases map", () => {
@@ -229,8 +226,6 @@ describe("module-alias field tests", () => {
 			wiki.defineShadowModules();
 			wiki.defineTiddlerModules();
 			expect($tw.modules.aliases[visibleAlias]).toBe(visibleTitle);
-			expect($tw.modules.aliasSources[visibleAlias]).toEqual([{title: visibleTitle,source: pluginTitle}]);
-			expect($tw.modules.aliasSources[overriddenAlias]).toBeUndefined();
 			expect($tw.utils.hop($tw.modules.aliases,overriddenAlias)).toBe(false);
 		});
 
@@ -258,16 +253,11 @@ describe("module-alias field tests", () => {
 
 		it("resolves aliases by plugin precedence without reordering module definitions",() => {
 			const wiki = new $tw.Wiki(), previousWiki = $tw.wiki;
-			spyOn(console,"warn");
 			addPlugin(wiki,"high","30",["Alpha"]);
 			addPlugin(wiki,"low","10",["Zulu"]);
 			unpack(wiki);
 			wiki.defineShadowModules();
 			expect(Object.keys($tw.modules.types.library)).toEqual(["Alpha","Zulu"]);
-			expect($tw.modules.aliasSources.example).toEqual([
-				{title: "Zulu",source: "low"},
-				{title: "Alpha",source: wiki.getShadowSource("Shared")}
-			]);
 			expect(wiki.getShadowSource("Shared")).toBe("high");
 			try {
 				$tw.wiki = wiki;
@@ -284,19 +274,17 @@ describe("module-alias field tests", () => {
 
 		it("uses plugin order for ties and registers ordinary aliases last",() => {
 			const wiki = new $tw.Wiki();
-			spyOn(console,"warn");
 			addPlugin(wiki,"plugin-B","1",["Beta","Alpha"]);
 			addPlugin(wiki,"plugin-A","1",["Zulu"]);
 			unpack(wiki);
 			wiki.defineShadowModules();
-			expect($tw.modules.aliasSources.example.map((provider) => provider.title)).toEqual(["Zulu","Alpha","Beta"]);
+			expect($tw.modules.aliases.example).toBe("Beta");
 			wiki.addTiddler({title: "Local",type: "application/javascript","module-type": "library","module-alias": "example",text: ""});
 			wiki.defineTiddlerModules();
 			expect($tw.modules.aliases.example).toBe("Local");
 		});
 
-		it("should warn and use the latest module title for duplicate aliases", () => {
-			spyOn(console,"warn");
+		it("should use the latest module title for duplicate aliases", () => {
 			const firstTitle = getTitle("duplicate-first"),
 				secondTitle = getTitle("duplicate-second"),
 				alias = "test-alias-duplicate-" + sequence;
@@ -319,8 +307,6 @@ describe("module-alias field tests", () => {
 			});
 			secondWiki.defineTiddlerModules();
 			expect($tw.modules.aliases[alias]).toBe(secondTitle);
-			expect($tw.modules.aliasSources[alias]).toEqual([{title: firstTitle,source: null},{title: secondTitle,source: null}]);
-			expect(console.warn).toHaveBeenCalledWith(`Module alias '${alias}' redefined from '${firstTitle}' to '${secondTitle}'`,$tw.modules.aliasSources[alias]);
 		});
 	});
 

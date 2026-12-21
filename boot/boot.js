@@ -1604,22 +1604,12 @@ $tw.Wiki.prototype.addTiddlers = function(tiddlers) {
 /*
 Register the module aliases declared by a module tiddler
 */
-const registerModuleAliases = function(tiddler,source) {
+const registerModuleAliases = function(tiddler) {
 	if(!tiddler.hasField("module-alias")) {
 		return;
 	}
-	const aliases = $tw.modules.aliases, title = tiddler.fields.title;
 	for(const alias of $tw.utils.parseStringArray(tiddler.fields["module-alias"]) || []) {
-		const providers = $tw.modules.aliasSources[alias] || ($tw.modules.aliasSources[alias] = []);
-		const previous = providers.findIndex((provider) => provider.title === title && provider.source === source);
-		if(previous !== -1) {
-			providers.splice(previous,1);
-		}
-		providers.push({title: title,source: source});
-		if($tw.utils.hop(aliases,alias) && aliases[alias] !== title) {
-			console.warn(`Module alias '${alias}' redefined from '${aliases[alias]}' to '${title}'`,providers.slice());
-		}
-		aliases[alias] = title;
+		$tw.modules.aliases[alias] = tiddler.fields.title;
 	}
 };
 
@@ -1646,7 +1636,7 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 				default:
 					return;
 			}
-			registerModuleAliases(tiddler,null);
+			registerModuleAliases(tiddler);
 		}
 	});
 };
@@ -1656,6 +1646,10 @@ Register all the module tiddlers that have a module type
 */
 $tw.Wiki.prototype.defineShadowModules = function() {
 	const self = this, byPlugin = new Map();
+	// Only aliases follow plugin precedence. Within a plugin retain eachShadow's title order.
+	for(const source of unpackedPluginOrder.get(this) || []) {
+		byPlugin.set(source,[]);
+	}
 	this.eachShadow(function(tiddler,title) {
 		// Don't define the module if it is overidden by an ordinary tiddler
 		if(!self.tiddlerExists(title) && tiddler.hasField("module-type")) {
@@ -1675,18 +1669,7 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 		}
 	});
-	// Only aliases follow plugin precedence. Within a plugin retain title order.
-	const register = (modules,source) => {
-		modules.forEach((moduleTiddler) => registerModuleAliases(moduleTiddler,source));
-	};
-	for(const source of unpackedPluginOrder.get(this) || []) {
-		if(byPlugin.has(source)) {
-			register(byPlugin.get(source),source);
-			byPlugin.delete(source);
-		}
-	}
-	// Also handle shadows supplied outside the normal plugin unpack pass.
-	byPlugin.forEach(register);
+	byPlugin.forEach((modules) => modules.forEach(registerModuleAliases));
 };
 
 /*

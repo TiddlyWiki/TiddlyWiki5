@@ -43,14 +43,4 @@ For example, if `Zulu.js` in a plugin with `plugin-priority` set to `10` and `Al
 
 The BootMechanism still defines shadow modules in module title order. Registering an alias does not execute the module. To specify dependencies between startup tasks, use `before` and `after` as described in StartupMechanism.
 
-! Checking a conflict
-
-When a different module registers the same alias, TiddlyWiki logs a warning. To inspect the registrations for the current boot, enter the following in the browser developer console:
-
-```js
-$tw.modules.aliasSources["xmldom"]
-```
-
-Each entry gives the module `title` and the `source` plugin title (`null` for an ordinary tiddler), in registration order. The last title is the alias mapping in `$tw.modules.aliases["xmldom"]`. A real module title can still take precedence.
-
 Unpacking plugins again does not replace registered code or aliases. Reload the wiki to test changes.
