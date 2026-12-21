@@ -44,84 +44,73 @@ RevealWidget.prototype.render = function(parent,nextSibling) {
 	this.renderChildren(domNode,null);
 	if(!domNode.isTiddlyWikiFakeDom && this.type === "popup" && this.isOpen) {
 		this.positionPopup(domNode);
-		$tw.utils.addClass(domNode,"tc-popup"); // Make sure that clicks don't dismiss popups within the revealed content
 	}
 	if(!this.isOpen) {
 		domNode.setAttribute("hidden","true");
 	}
 };
 
+RevealWidget.prototype.disposePopupPositioner = function() {
+	const dispose = this.positionerCleanup;
+	// Detach first so a reentrant cleanup cannot dispose the same resources twice.
+	this.positionerCleanup = null;
+	if(typeof dispose === "function") {
+		dispose();
+	}
+};
+
+RevealWidget.prototype.onDestroy = function() {
+	this.disposePopupPositioner();
+};
+
 RevealWidget.prototype.positionPopup = function(domNode) {
+	domNode.classList.add("tc-popup"); // Clicks inside the popup must not dismiss it.
 	domNode.style.position = "absolute";
 	domNode.style.zIndex = "1000";
-	var left,top;
-	switch(this.position) {
-		case "left":
-			left = this.popup.left - domNode.offsetWidth;
-			top = this.popup.top;
-			break;
-		case "above":
-			left = this.popup.left;
-			top = this.popup.top - domNode.offsetHeight;
-			break;
-		case "aboveright":
-			left = this.popup.left + this.popup.width;
-			top = this.popup.top + this.popup.height - domNode.offsetHeight;
-			break;
-		case "belowright":
-			left = this.popup.left + this.popup.width;
-			top = this.popup.top + this.popup.height;
-			break;
-		case "right":
-			left = this.popup.left + this.popup.width;
-			top = this.popup.top;
-			break;
-		case "belowleft":
-			left = this.popup.left + this.popup.width - domNode.offsetWidth;
-			top = this.popup.top + this.popup.height;
-			break;
-		case "aboveleft":
-			left = this.popup.left - domNode.offsetWidth;
-			top = this.popup.top - domNode.offsetHeight;
-			break;
-		default: // Below
-			left = this.popup.left;
-			top = this.popup.top + this.popup.height;
-			break;
+	this.disposePopupPositioner();
+	const hardClamp = ["right","bottom","both"].includes(this.clampToParent);
+	if(!hardClamp && this.clampToParent !== "none") {
+		if(!this.popupPositioners) {
+			RevealWidget.prototype.popupPositioners = $tw.modules.applyMethods("popup-positioner");
+		}
+		if(this.clampToParent === "auto") {
+			const modifiers = $tw.utils.parseStringArray(this.getAttribute("popupModifiers",""))
+				.map((name) => this.popupPositioners[name]).filter(Boolean);
+			this.positionerCleanup = $tw.utils.watchPopup({
+				reference: this.popup,floating: domNode,position: this.position,widget: this,
+				modifiers: $tw.hooks.invokeHook("th-popup-modifiers",modifiers,this)
+			});
+			return;
+		}
+		const positioner = this.popupPositioners[this.clampToParent];
+		if(typeof positioner === "function") {
+			this.positionerCleanup = positioner(this,domNode);
+			if(this.positionerCleanup !== false) {
+				return;
+			}
+		}
 	}
-	// if requested, clamp the popup so that it will always be fully inside its parent (the first upstream element with position:relative), as long as the popup is smaller than its parent
-	// if position is absolute then clamping is done to the canvas boundary, since there is no "parent"
-	if(this.clampToParent !== "none") {
-		if(this.popup.absolute) {
-			var parentWidth = window.innerWidth,
-				parentHeight = window.innerHeight;
-		} else {
-			var parentWidth = domNode.offsetParent.offsetWidth,
-				parentHeight = domNode.offsetParent.offsetHeight;
+	const popupWidth = domNode.offsetWidth,
+		popupHeight = domNode.offsetHeight;
+	const coords = Popup.popupCoordinates(this.popup,this.position,popupWidth,popupHeight);
+	if(hardClamp) {
+		const parent = domNode.offsetParent, win = domNode.ownerDocument.defaultView;
+		if(this.clampToParent !== "bottom") {
+			coords.left = Math.min(coords.left,(this.popup.absolute ? win.innerWidth : parent.offsetWidth) - popupWidth);
 		}
-		var right = left + domNode.offsetWidth,
-			bottom = top + domNode.offsetHeight;
-		if((this.clampToParent === "both" || this.clampToParent === "right") && right > parentWidth) {
-			left = parentWidth - domNode.offsetWidth;
+		if(this.clampToParent !== "right") {
+			coords.top = Math.min(coords.top,(this.popup.absolute ? win.innerHeight : parent.offsetHeight) - popupHeight);
 		}
-		if((this.clampToParent === "both" || this.clampToParent === "bottom") && bottom > parentHeight) {
-			top = parentHeight - domNode.offsetHeight;
-		}
-		// clamping on left and top sides is taken care of by positionAllowNegative
 	}
 	if(!this.positionAllowNegative) {
-		left = Math.max(0,left);
-		top = Math.max(0,top);
+		coords.left = Math.max(0,coords.left);
+		coords.top = Math.max(0,coords.top);
 	}
 	if(this.popup.absolute) {
-		// Traverse the offsetParent chain and correct the offset to make it relative to the parent node.
-		for(var offsetParentDomNode = domNode.offsetParent; offsetParentDomNode; offsetParentDomNode = offsetParentDomNode.offsetParent) {
-			left -= offsetParentDomNode.offsetLeft;
-			top -= offsetParentDomNode.offsetTop;
-		}
+		Popup.offsetPopup(coords,domNode,-1);
 	}
-	domNode.style.left = left + "px";
-	domNode.style.top = top + "px";
+	domNode.style.left = coords.left + "px";
+	domNode.style.top = coords.top + "px";
 };
 
 /*
@@ -149,6 +138,7 @@ RevealWidget.prototype.execute = function() {
 	this.stateTitle = this.getAttribute("stateTitle");
 	this.stateField = this.getAttribute("stateField");
 	this.stateIndex = this.getAttribute("stateIndex");
+	this.popup = null;
 	this.readState();
 	// Construct the child widgets
 	var childNodes = this.isOpen ? this.parseTreeNode.children : [];
@@ -210,15 +200,12 @@ RevealWidget.prototype.compareStateText = function(state) {
 };
 
 RevealWidget.prototype.readPopupState = function(state) {
-	this.popup = Popup.parseCoordinates(state);
-	// Check if the state matches the location regexp
-	if(this.popup) {
-		// If so, we're open
-		this.isOpen = true;
-	} else {
-		// If not, we're closed
-		this.isOpen = false;
+	const popup = Popup.parseCoordinates(state);
+	// Scroll and resize must use the opening coordinates unless updates are enabled.
+	if(!this.popup || !popup || this.updatePopupPosition) {
+		this.popup = popup;
 	}
+	this.isOpen = !!popup;
 };
 
 RevealWidget.prototype.assignDomNodeClasses = function() {
@@ -228,17 +215,29 @@ RevealWidget.prototype.assignDomNodeClasses = function() {
 	});
 };
 
+const refreshAttributes = {
+	state: true,type: true,text: true,position: true,clamp: true,popupModifiers: true,
+	updatePopupPosition: true,positionAllowNegative: true,default: true,animate: true,
+	stateTitle: true,stateField: true,stateIndex: true
+};
+
 /*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.state || changedAttributes.type || changedAttributes.text || changedAttributes.position || changedAttributes.positionAllowNegative || changedAttributes["default"] || changedAttributes.animate || changedAttributes.stateTitle || changedAttributes.stateField || changedAttributes.stateIndex) {
+	if($tw.utils.checkDependencies(refreshAttributes,changedAttributes)) {
 		this.refreshSelf();
 		return true;
 	} else {
 		var currentlyOpen = this.isOpen;
 		this.readState();
+		if(changedAttributes.style) {
+			this.domNode.style = this.getAttribute("style","");
+		}
+		if(changedAttributes["class"]) {
+			this.assignDomNodeClasses();
+		}
 		if(this.isOpen !== currentlyOpen) {
 			if(this.retain === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
@@ -246,14 +245,10 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 				this.refreshSelf();
 				return true;
 			}
-		} else if(this.type === "popup" && this.isOpen && this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])) {
+		} else if(this.type === "popup" && this.isOpen && !this.domNode.isTiddlyWikiFakeDom &&
+			(Object.keys(changedAttributes).length || (this.updatePopupPosition && (changedTiddlers[this.state] || changedTiddlers[this.stateTitle])))) {
+			// Positioners can read arbitrary attributes. Keep the popup's children intact.
 			this.positionPopup(this.domNode);
-		}
-		if(changedAttributes.style) {
-			this.domNode.style = this.getAttribute("style","");
-		}
-		if(changedAttributes["class"]) {
-			this.assignDomNodeClasses();
 		}
 		return this.refreshChildren(changedTiddlers);
 	}
@@ -279,10 +274,10 @@ RevealWidget.prototype.updateState = function() {
 		// Position popup after making it visible to ensure correct dimensions
 		if(!domNode.isTiddlyWikiFakeDom && this.type === "popup") {
 			this.positionPopup(domNode);
-			$tw.utils.addClass(domNode,"tc-popup"); // Make sure that clicks don't dismiss popups within the revealed content
 		}
 		$tw.anim.perform(this.openAnimation,domNode);
 	} else {
+		this.disposePopupPositioner();
 		$tw.anim.perform(this.closeAnimation,domNode,{callback: function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
