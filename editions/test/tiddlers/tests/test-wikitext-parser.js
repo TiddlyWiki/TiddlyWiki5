@@ -474,6 +474,88 @@ describe("WikiText parser tests", function() {
 		expect(attribute).toBeNull();
 	});
 
+	describe("finishTree",function() {
+		const type = "text/vnd.tiddlywiki";
+
+		it("gives each rule that produced nodes the complete tree once in rule order",function() {
+			const classes = wiki.parseText(type,"").ruleClasses,
+				calls = [];
+			function tracked(Rule) {
+				return class extends Rule {
+					finishTree(tree) {
+						expect(tree).toBe(this.parser.tree);
+						expect(tree[0].children.map(node => node.tag)).toEqual(["p","h1","p"]);
+						calls.push(this.name);
+					}
+				};
+			}
+			// The whitespace pragma returns no nodes. Dash matches first and twice.
+			const rules = {
+				pragma: {whitespace: tracked(classes.pragma.whitespace), macrodef: tracked(classes.pragma.macrodef)},
+				block: {heading: tracked(classes.block.heading)},
+				inline: {entity: tracked(classes.inline.entity), dash: tracked(classes.inline.dash)}
+			};
+			const parser = new $tw.Wiki.parsers[type](type,"\\whitespace trim\n\\define a() abc\n-- &copy;\n\n! Title\n\n--",{wiki,rules});
+			expect(parser.configTrimWhiteSpace).toBe(true);
+			expect(calls).toEqual(["macrodef","heading","entity","dash"]);
+		});
+
+		function spyOnAnchor() {
+			const rules = wiki.parseText(type,"").ruleClasses;
+			return spyOn(rules.inline.anchor.prototype,"finishTree").and.callThrough();
+		}
+
+		it("skips unparsed and disabled anchor matches",function() {
+			const finish = spyOnAnchor();
+			expect(parse("```\nLiteral ^code\n```")[0].attributes.code.value).toBe("Literal ^code");
+			expect(parse("\\rules except anchor\nLiteral ^off")[0].children[0].children[0].text).toBe("Literal ^off");
+			expect(finish).not.toHaveBeenCalled();
+		});
+
+		it("wraps a block within inline HTML but leaves a bare inline marker alone",function() {
+			const finish = spyOnAnchor(),
+				tree = wiki.parseText(type,"<div>\n\nBody ^inner\n\n</div>",{parseAsInline: true}).tree,
+				bare = wiki.parseText(type,"Text ^bare",{parseAsInline: true}).tree;
+			expect(finish).toHaveBeenCalledTimes(2);
+			expect(tree[0].tag).toBe("div");
+			expect(tree[0].children[0].attributes.id.value).toBe("inner");
+			expect(tree[0].children[0].children[0].tag).toBe("p");
+			expect(bare[1].attributes.name.value).toBe("true");
+		});
+
+		it("finishes a typed block's WikiText independently of its opening line",function() {
+			const finish = spyOnAnchor(),
+				innerOnly = parse("$$$text/vnd.tiddlywiki\nBody ^inner\n$$$");
+			expect(finish).toHaveBeenCalledTimes(1);
+			expect(finish.calls.argsFor(0)[0]).toBe(innerOnly[0].children);
+			const both = parse("$$$text/vnd.tiddlywiki ^outer\nBody ^inner\n$$$"),
+				body = both[0].children[0].children;
+			expect(finish).toHaveBeenCalledTimes(3);
+			expect(finish.calls.argsFor(1)[0]).toBe(body);
+			expect(finish.calls.argsFor(2)[0]).toBe(both);
+			expect(both[0].attributes.id.value).toBe("outer");
+			expect(body[0].attributes.id.value).toBe("inner");
+			expect(body[0].children[0].tag).toBe("p");
+		});
+
+		it("finishes a quote and its nested list items in one pass",function() {
+			const finish = spyOnAnchor(),
+				tree = parse("<<< ^quote\r\n* Parent ^parent\r\n** Child ^child\r\n<<<");
+			expect(finish).toHaveBeenCalledTimes(1);
+			expect(["quote","parent","child"].map(id => $tw.utils.findNodeWithAnchor(tree,id).children[0].tag))
+				.toEqual(["blockquote","li","li"]);
+		});
+
+		it("caches the finished tree with both ends of an anchor range",function() {
+			const finish = spyOnAnchor();
+			wiki.addTiddler({title: "Anchor range", text: "Before\n\nA ^a\n\nMiddle\n\nB ^b\n\nAfter"});
+			const parser = wiki.parseTiddler("Anchor range");
+			expect($tw.utils.extractAnchorNodes(parser.tree,"a","b")).toEqual(parser.tree.slice(1,4));
+			expect(wiki.parseTiddler("Anchor range")).toBe(parser);
+			expect(finish).toHaveBeenCalledTimes(1);
+		});
+	});
+
 	it("should parse section marks (wrapped in anchor container)", function () {
 		const result = parse("There is an anchor that is invisible. ^BlockLevelLinksID1");
 		expect(result.length).toBe(1);

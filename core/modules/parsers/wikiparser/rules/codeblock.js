@@ -60,7 +60,7 @@ exports.parse = function() {
 			language: {type: "string", value: language, start: languageStart, end: languageEnd}
 		}
 	};
-	// Store opening line nodes (may contain name anchor) for wrapAnchorsInTree
+	// Preserve the opening line for rules that inspect the completed tree
 	if(openingLineNodes.length > 0) {
 		node.openingLineNodes = openingLineNodes;
 	}

@@ -95,13 +95,28 @@ var WikiParser = function(type,text,options) {
 	} else {
 		topBranch.push.apply(topBranch,this.parseBlocks());
 	}
-	// Build rules' name map
+	// Finish the complete tree in rule order, not the order of matches
 	this.usingRuleMap = {};
-	$tw.utils.each(this.pragmaRules, function (ruleInfo) { self.usingRuleMap[ruleInfo.rule.name] = Object.getPrototypeOf(ruleInfo.rule); });
-	$tw.utils.each(this.blockRules, function (ruleInfo) { self.usingRuleMap[ruleInfo.rule.name] = Object.getPrototypeOf(ruleInfo.rule); });
-	$tw.utils.each(this.inlineRules, function (ruleInfo) { self.usingRuleMap[ruleInfo.rule.name] = Object.getPrototypeOf(ruleInfo.rule); });
+	function finishRule(ruleInfo) {
+		const rule = ruleInfo.rule;
+		self.usingRuleMap[rule.name] = Object.getPrototypeOf(rule);
+		if(ruleInfo.needsFinish) {
+			rule.finishTree(self.tree);
+		}
+	}
+	$tw.utils.each(this.pragmaRules,finishRule);
+	$tw.utils.each(this.blockRules,finishRule);
+	$tw.utils.each(this.inlineRules,finishRule);
 	// Return the parse tree
 };
+
+function parseRule(ruleInfo) {
+	const nodes = ruleInfo.rule.parse();
+	if(ruleInfo.rule.finishTree && nodes && nodes.length) {
+		ruleInfo.needsFinish = true;
+	}
+	return nodes;
+}
 
 /*
 */
@@ -239,7 +254,7 @@ WikiParser.prototype.parsePragmas = function() {
 		}
 		// Process the pragma rule
 		var start = this.pos;
-		var subTree = nextMatch.rule.parse();
+		var subTree = parseRule(nextMatch);
 		if(subTree.length > 0) {
 			// Set the start and end positions of the pragma rule if
 			if(subTree[0].start === undefined) subTree[0].start = start;
@@ -271,7 +286,7 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 	// Look for a block rule that applies at the current position
 	var nextMatch = this.findNextMatch(this.blockRules,this.pos);
 	if(nextMatch && nextMatch.matchIndex === this.pos) {
-		result = nextMatch.rule.parse();
+		result = parseRule(nextMatch);
 		// Set the start and end positions of the first and last blocks if they're not already set
 		if(result.length > 0) {
 			if(result[0].start === undefined) result[0].start = start;
@@ -283,8 +298,7 @@ WikiParser.prototype.parseBlock = function(terminatorRegExpString) {
 		const children = this.parseInlineRun(terminatorRegExp);
 		result = [{type: "element", tag: "p", children: children, start: start, end: this.pos, rule: "parseblock"}];
 	}
-	// Wrap any blocks containing name anchors in target anchor containers
-	return $tw.utils.wrapAnchorsInTree(result, this.source);
+	return result;
 };
 
 /*
@@ -376,7 +390,7 @@ WikiParser.prototype.parseInlineRunUnterminated = function(options) {
 		}
 		// Process the run rule
 		var start = this.pos;
-		var subTree = nextMatch.rule.parse();
+		var subTree = parseRule(nextMatch);
 		// Set the start and end positions of the first and last child if they're not already set
 		if(subTree.length > 0) {
 			// Set the start and end positions of the first and last child if they're not already set
@@ -436,7 +450,7 @@ WikiParser.prototype.parseInlineRunTerminatedExtended = function(terminatorRegEx
 			}
 			// Process the inline rule
 			var start = this.pos;
-			var subTree = inlineRuleMatch.rule.parse();
+			var subTree = parseRule(inlineRuleMatch);
 			// Set the start and end positions of the first and last child if they're not already set
 			if(subTree.length > 0) {
 				if(subTree[0].start === undefined) subTree[0].start = start;

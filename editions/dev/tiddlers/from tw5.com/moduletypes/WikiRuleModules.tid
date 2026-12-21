@@ -27,6 +27,11 @@ The standard methods and properties of parser rules are as follows:
 * `types`: an object that defines the module's type. For example, `exports.types = {block: true};`
 * `init(parser)`: initialisation function called immediately after the constructor with a pointer back to the parser containing this rule
 * `findNextMatch(pos)`: returns the position of the next match after the specified position
-* `parse()`: parses the most recent match, returning an array of the generated parse tree nodes. Pragma rules don't return parse tree nodes but instead modify the parser object directly (for example, to add local macro definitions)
+* `parse()`: parses the most recent match and returns an array of generated nodes. A rule that only changes parser settings can return an empty array.
+* `finishTree(tree)`: optional synchronous method for modifying the complete `parser.tree` in place before it is returned or cached.
+
+The parser calls `finishTree` once per active rule instance whose `parse()` returned at least one node. A match found by `findNextMatch()` alone does not count. The parser runs pragma rules first, then block rules, then inline rules. Within each group it follows rule order, not match order.
+
+Nested blocks share the same tree. A separate parser created by `wiki.parseText()` finishes its own tree. See AnchorMechanism for an example.
 
 The built in parser rules use regular expression matching. Such rules can take advantage of the implementation of `findNextMatch()` in the base `$tw.WikiRule` class by ensuring that their `init()` method creates a `matchRegExp` property containing the regular expression to match. The `match` property contains the details of the match for use in the `parse()` method.
