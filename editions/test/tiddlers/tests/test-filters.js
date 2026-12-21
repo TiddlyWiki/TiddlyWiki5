@@ -1110,10 +1110,8 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[charcode[null],[foo],[65]]").join(" ")).toBe("\0A");
 		});
 
-		it("should handle the charcode and jsstring macros as filter parameters", function() {
-			expect(wiki.filterTiddlers("[[a b]split[ ]join<charcode \"lf 65\">]").join(" ")).toBe("a\nAb");
-			expect(wiki.filterTiddlers("[[a]addprefix<jsstring \"[[\\t\">addsuffix<jsstring '\\\"'>]").join(" ")).toBe("[[\ta\"");
-			expect(wiki.filterTiddlers("[[a]addsuffix<jsstring \"\\\\n\\\\\\\\b\">]").join(" ")).toBe("a\\n\\\\b");
+		it("should handle the charcode macro as a filter parameter", function() {
+			expect(wiki.filterTiddlers("[[a b]split[ ]join<charcode \"lf foo 65\">]").join(" ")).toBe("a\nAb");
 		});
 		
 		it("should handle the levenshtein operator", function() {

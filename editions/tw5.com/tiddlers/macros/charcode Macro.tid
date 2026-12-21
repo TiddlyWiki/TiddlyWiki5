@@ -27,6 +27,6 @@ Wikitext collapses whitespace, so `<<charcode lf>>` on its own shows nothing. Us
 |`singlequote` |`\'` |39 |`'` |
 |`backslash` |`\\` |92 |`\` |
 
-The [[charcode Operator]] accepts the same names and escape sequences, see its [[examples|charcode Operator (Examples)]]. The <<.mlink jsstring>> macro replaces escape sequences within a longer text.
+The [[charcode Operator]] accepts the same names and escape sequences, see its [[examples|charcode Operator (Examples)]].
 
 <<.macro-examples "charcode">>

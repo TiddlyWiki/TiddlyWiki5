@@ -50,7 +50,7 @@ exports.charNameLookup = {
 	"backslash": 92
 };
 
-// Escape string lookups used in jscode macro
+// Escape sequence lookups used in charcode operator and macro
 exports.escapeStringLookup = {
 	"\\0": 0,
 	"\\b": 8,
