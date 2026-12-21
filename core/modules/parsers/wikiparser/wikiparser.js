@@ -558,9 +558,10 @@ WikiParser.prototype.parseClasses = function() {
 /**
  * Amend the set of active rules for this parser instance.
  *
- * @param {'only' | 'except'} type
+ * @param {'only' | 'except' | 'include'} type
  *   - `'only'`: keep only the named rules, remove all others
  *   - `'except'`: remove the named rules, keep all others
+ *   - `'include'`: add the named rules or flags, including disabled ones
  * @param {string[]} [names=[]] - Rule or flag names to include or exclude
  * @returns {void}
  */
@@ -633,10 +634,11 @@ function getIncludeIndex(classes,disabledClasses) {
 	return index;
 }
 
-/*
-Add rules and flags to this instance of the parser, also those that the config switched off
-	names: array of rule names or flag names; naming a rule switches on all of its flags
-*/
+/**
+ * Enable rules and flags for this parser, including those disabled by configuration.
+ * @param {string[]} names - Naming a rule enables all of its flags
+ * @returns {void}
+ */
 WikiParser.prototype.includeRules = function(names) {
 	const ruleArrays = {pragma: this.pragmaRules, block: this.blockRules, inline: this.inlineRules};
 	$tw.utils.each(ruleArrays,(ruleArray,type) => {
