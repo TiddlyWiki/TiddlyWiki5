@@ -8,16 +8,13 @@ If the name isn't found the character-code is used to return a character.
 Only integer based codes are allowed
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 exports.name = "charcode";
 
 exports.params = [
-	{name: "codes"},
+	{name: "codes"}
 ];
 
 exports.run = function(codes) {
@@ -25,11 +22,9 @@ exports.run = function(codes) {
 		results = [];
 	$tw.utils.each(tokens,function(name) {
 		var code = $tw.config.charNameLookup[name.toLowerCase()] || $tw.config.escapeStringLookup[name.toLowerCase()] || name;
-		if (code !== "") {
+		if(code !== "") {
 			results.push(String.fromCharCode($tw.utils.parseInt(code)));
 		}
-	})
+	});
 	return results.join("");
-}
-
-})();
+};

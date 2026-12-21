@@ -59,8 +59,8 @@ exports.escapeStringLookup = {
 	"\\v": 11,
 	"\\f": 12,
 	"\\r": 13,
-// no escape for space
-	'\\"': 34,
+	// no escape for space
+	"\\\"": 34,
 	"\\'": 39,
-	"\\\\" : 92
-}
+	"\\\\": 92
+};

@@ -7,10 +7,7 @@ Macro to return a string. Replaces \r, \n, \t strings with their character codes
 All existing CRLF's are removed, which allows us to make the wikitext more readable.
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 exports.name = "jsstring";
@@ -29,6 +26,4 @@ exports.run = function(text) {
 		text = text.replace(x,str);
 	});
 	return text;
-}
-
-})();
+};
