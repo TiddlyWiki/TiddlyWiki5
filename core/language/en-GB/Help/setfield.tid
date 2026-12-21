@@ -9,13 +9,14 @@ Sets the specified field of a group of tiddlers to the result of wikifying a tem
 --setfield <filter> <fieldname> <templatetitle> <rendertype>
 ```
 
-The parameters are:
+All four parameters must be given. Pass an empty string "" to use a default. The parameters are:
 
 ```
   filter          filter identifying the tiddlers to be affected
   fieldname       the field to modify (default: "text")
   templatetitle   the tiddler to wikify into the specified field; if blank
-                  or missing then the specified field is deleted
+                  or not an existing tiddler then the specified field is
+                  deleted
   rendertype      the text type to render (default: "text/plain";
                   "text/html" can be used to include HTML tags)
 ```

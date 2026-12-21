@@ -20,24 +20,53 @@ All parameters are optional with safe defaults, and can be specified in any orde
   credentials                pathname of credentials CSV file (relative to
                              wiki folder)
   anon-username              username for signing edits for anonymous users
-  username                   username for basic authentication
-  password                   password for basic authentication
-  authenticated-user-header  request header for trusted authentication
+  username                   username for basic authentication (only used
+                             together with password)
+  password                   password for basic authentication (only used
+                             together with username)
+  authenticated-user-header  request header for trusted authentication;
+                             requests without it still get anonymous access
+                             unless readers and writers are set
   readers                    comma-separated list of principals allowed to read
+                             (default: see below)
   writers                    comma-separated list of principals allowed to write
+                             (default: see below)
+  admin                      comma-separated list of principals with
+                             administrator access (default: see below)
   csrf-disable               set to "yes" to disable CSRF checks (default: "no")
+  cors-enable                set to "yes" to enable CORS headers (default: "no")
   root-tiddler               tiddler to serve at the root
                              (default: "$:/core/save/all")
   root-render-type           content type to render the root tiddler
                              (default: "text/plain")
   root-serve-type            content type to serve the root tiddler
                              (default: "text/html")
-  tls-cert                   pathname of TLS certificate file
-  tls-key                    pathname of TLS key file
+  tiddler-render-type        content type to render tiddlers served at
+                             /<title> (default: "text/html")
+  tiddler-render-template    template to render tiddlers served at /<title>
+                             (default: "$:/core/templates/server/static.tiddler.html")
+  system-tiddler-render-type content type to render system tiddlers served at
+                             /<title> (default: "text/plain")
+  system-tiddler-render-template
+                             template to render system tiddlers served at
+                             /<title> (default: "$:/core/templates/wikified-tiddler")
+  tls-cert                   pathname of TLS certificate file (relative to
+                             wiki folder)
+  tls-key                    pathname of TLS key file (relative to wiki folder)
+  tls-passphrase             passphrase to decrypt the TLS key file
+  server-name                name of the server shown in login prompts
+                             (default: the site title)
+  origin                     origin URL of the server, available to plugins
+                             (default: built from protocol, host and port)
+  required-plugins           comma-separated list of plugins whose absence
+                             triggers a warning (default:
+                             "$:/plugins/tiddlywiki/filesystem,$:/plugins/tiddlywiki/tiddlyweb")
   debug-level                set to "debug" for request details (default: "none")
   gzip                       set to "yes" for gzip compression (default: "no")
   use-browser-cache          set to "no" to disable browser caching (default: "yes")
 ```
+
+The principals "(anon)" and "(authenticated)" stand for anonymous users and for any logged in user. If username and password are set, readers, writers and admin default to that username, and users in a credentials file are then refused. Otherwise, if credentials is set, they default to "(authenticated)". Otherwise readers and writers default to "(anon)", and nobody has administrator access.
 
 For information on opening up your instance to the entire local network, and possible security concerns, see the WebServer tiddler at TiddlyWiki.com.
 
