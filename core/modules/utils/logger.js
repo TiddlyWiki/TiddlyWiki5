@@ -36,78 +36,58 @@ Logger.prototype.setSaveBuffer = function(logger) {
 	this.saveBufferLogger = logger;
 };
 
-Logger.prototype.writeToBuffer = function(/* args */) {
+/*
+Save a message to the buffer and write it with the console method "log", "info", "warn" or "error"
+*/
+Logger.prototype.writeMessage = function(method,colour,args) {
 	var self = this;
-	this.saveBufferLogger.buffer += $tw.utils.formatDateString(new Date(),"YYYY-0MM-0DD 0hh:0mm:0ss.0XXX") + " #";
-	$tw.utils.each(Array.prototype.slice.call(arguments,0),function(arg,index) {
-		self.saveBufferLogger.buffer += " " + arg.join(" - ");
-	});
-	this.saveBufferLogger.buffer += "\n";
-	this.saveBufferLogger.buffer = this.saveBufferLogger.buffer.slice(-this.saveBufferLogger.saveLimit);
+	if(this.enable) {
+		if(this.saveBufferLogger.save) {
+			this.saveBufferLogger.buffer += $tw.utils.formatDateString(new Date(),"YYYY MM DD 0hh:0mm:0ss.0XXX") + ":";
+			$tw.utils.each(args,function(arg) {
+				self.saveBufferLogger.buffer += " " + arg;
+			});
+			this.saveBufferLogger.buffer += "\n";
+			this.saveBufferLogger.buffer = this.saveBufferLogger.buffer.slice(-this.saveBufferLogger.saveLimit);
+		}
+		if(console !== undefined && console[method] !== undefined) {
+			var logMessage = [$tw.utils.terminalColour(colour) + this.componentName + ":"].concat(args),
+				reset = $tw.utils.terminalColour();
+			// Appending only a real reset keeps objects such as errors inspectable in browser consoles
+			if(reset) {
+				logMessage[logMessage.length-1] += reset;
+			}
+			return Function.apply.call(console[method],console,logMessage);
+		}
+	}
 };
 
 /*
 Log a message
 */
 Logger.prototype.log = function(/* args */) {
-	if(this.enable) {
-		if(this.saveBufferLogger.save) {
-			this.writeToBuffer(Array.prototype.slice.call(arguments,0));
-		}
-		if(console !== undefined && console.log !== undefined) {
-			var logMessage = [$tw.utils.terminalColour(this.colour) + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
-			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
-			return Function.apply.call(console.log, console, logMessage);
-		}
-	}
+	return this.writeMessage("log",this.colour,Array.prototype.slice.call(arguments,0));
 };
 
 /*
-Log an "error" message to console.error so it also gets a red colour in browsers
-*/
-Logger.prototype.error = function(/* args */) {
-	if(this.enable) {
-		if(this.saveBufferLogger.save) {
-			this.writeToBuffer(Array.prototype.slice.call(arguments,0));
-		}
-		if(console !== undefined && console.error !== undefined) {
-			var logMessage = [$tw.utils.terminalColour("red") + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
-			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
-			return Function.apply.call(console.error, console, logMessage);
-		}
-	}
-};
-
-/*
-Log an "info" message to console.info so it also gets an (i) info icon in front
+Log a message that browsers show with an info icon
 */
 Logger.prototype.info = function(/* args */) {
-	if(this.enable) {
-		if(this.saveBufferLogger.save) {
-			this.writeToBuffer(Array.prototype.slice.call(arguments,0));
-		}
-		if(console !== undefined && console.info !== undefined) {
-			var logMessage = [$tw.utils.terminalColour(this.colour) + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
-			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
-			return Function.apply.call(console.info, console, logMessage);
-		}
-	}
+	return this.writeMessage("info",this.colour,Array.prototype.slice.call(arguments,0));
 };
 
 /*
-Log an "warning" message to console.info so it also gets an (!) warning icon in front
+Log a warning that browsers highlight, without raising an alert
 */
 Logger.prototype.warn = function(/* args */) {
-	if(this.enable) {
-		if(this.saveBufferLogger.save) {
-			this.writeToBuffer(Array.prototype.slice.call(arguments,0));
-		}
-		if(console !== undefined && console.warn !== undefined) {
-			var logMessage = [$tw.utils.terminalColour("orange") + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
-			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
-			return Function.apply.call(console.warn, console, logMessage);
-		}
-	}
+	return this.writeMessage("warn","brown/orange",Array.prototype.slice.call(arguments,0));
+};
+
+/*
+Log an error that browsers highlight, without the red screen of $tw.utils.error()
+*/
+Logger.prototype.error = function(/* args */) {
+	return this.writeMessage("error","red",Array.prototype.slice.call(arguments,0));
 };
 
 /*
