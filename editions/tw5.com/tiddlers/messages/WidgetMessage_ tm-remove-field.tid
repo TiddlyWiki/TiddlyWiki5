@@ -1,9 +1,13 @@
 created: 20140908185153663
-modified: 20140908185153663
+modified: 20261217120000000
 tags: Messages
 title: WidgetMessage: tm-remove-field
 type: text/vnd.tiddlywiki
 caption: tm-remove-field
+
+<<.deprecated-since "5.5.0" "FieldManglerWidget">>
+
+Instead of this message, use `<$action-deletefield $tiddler=<<tid>> $field=<<name>>/>`, either in a button's ''actions'' attribute or any other action string. Messages can still be caught with the MessageCatcherWidget.
 
 The `tm-remove-field` message is handled by the FieldManglerWidget. It removes the specified field.
 

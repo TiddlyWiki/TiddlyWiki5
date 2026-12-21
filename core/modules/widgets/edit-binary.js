@@ -42,9 +42,10 @@ Compute the internal state of the widget
 EditBinaryWidget.prototype.execute = function() {
 	// Get our parameters
 	var editTitle = this.getAttribute("tiddler",this.getVariable("currentTiddler"));
-	var tiddler = this.wiki.getTiddler(editTitle);
-	var type = tiddler.fields.type;
-	var text = tiddler.fields.text;
+	this.editTitle = editTitle;
+	var tiddler = this.wiki.getTiddler(editTitle),
+		type = tiddler && tiddler.fields.type,
+		text = tiddler && tiddler.fields.text;
 	// Transclude the binary data tiddler warning message
 	var warn = {
 		type: "element",
@@ -92,9 +93,14 @@ EditBinaryWidget.prototype.execute = function() {
 };
 
 /*
-Refresh by refreshing our child widget
+Refresh if the tiddler or its content changed, otherwise by refreshing our child widget
 */
 EditBinaryWidget.prototype.refresh = function(changedTiddlers) {
+	var changedAttributes = this.computeAttributes();
+	if(changedAttributes.tiddler || changedTiddlers[this.editTitle]) {
+		this.refreshSelf();
+		return true;
+	}
 	return this.refreshChildren(changedTiddlers);
 };
 

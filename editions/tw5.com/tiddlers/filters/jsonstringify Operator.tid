@@ -13,6 +13,8 @@ tags: [[Filter Operators]] [[String Operators]]
 title: jsonstringify Operator
 type: text/vnd.tiddlywiki
 
+<<.deprecated-since 5.5.0 "escape Operator">> Use the <<.olink escape>> operator instead: `[jsonstringify[]]` is equivalent to `[escape:json[]]`, and `[jsonstringify:rawunicode[]]` is equivalent to `[escape:json[rawunicode]]`.
+
 The following substitutions are made:
 
 |!Character |!Replacement |!Condition |

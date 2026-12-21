@@ -21,11 +21,7 @@ exports.intersection = function(operationSubFunction) {
 				firstRunResults = results.toArray(),
 				secondRunSet = firstRunResults.length > SET_THRESHOLD ? new Set(secondRunResults) : null;
 			results.clear();
-			firstRunResults.forEach((title) => {
-				if(secondRunSet ? secondRunSet.has(title) : secondRunResults.includes(title)) {
-					results.push(title);
-				}
-			});
+			results.push(firstRunResults.filter((title) => (secondRunSet ? secondRunSet.has(title) : secondRunResults.includes(title))));
 		}
 	};
 };
