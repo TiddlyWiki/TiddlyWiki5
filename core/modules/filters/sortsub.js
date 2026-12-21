@@ -30,8 +30,15 @@ exports.sortsub = function(source,operator,options) {
 	});
 	// Rather than sorting the titles array, we'll sort the indexes so that we can consult both arrays
 	let indexes = Array.from(inputTitles.keys());
-	// Sort the indexes
-	let compareFn = $tw.utils.makeCompareFunction(operator.suffix,{defaultType: "string",invert: operator.prefix === "!"});
+	// Sort the indexes. The first suffix is the comparison type, the second is a comma separated list of flags
+	let suffixes = operator.suffixes || [],
+		type = (suffixes[0] || [])[0],
+		flags = suffixes[1] || [],
+		compareFn = $tw.utils.makeCompareFunction(type,{
+			defaultType: "string",
+			invert: operator.prefix === "!",
+			isCaseSensitive: !flags.includes("caseinsensitive")
+		});
 	indexes = indexes.sort((a,b) => compareFn(sortKeys[a],sortKeys[b]));
 	// Make the results array in order
 	let results = [];
