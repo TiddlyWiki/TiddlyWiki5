@@ -6,7 +6,8 @@ tags: [[$:/tags/test-spec]]
 The copyright and plusminus rules of the extended-wikitext plugin, requested in
 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10026
 
-Reproduce in the browser F12 console:
+Reproduce in the browser F12 console, after enabling the symbol rules in
+$:/plugins/tiddlywiki/extended-wikitext/settings and reloading:
 
 	$tw.wiki.renderText("text/plain","text/vnd.tiddlywiki","(c) 2026, 20 +- 2")
 	// "© 2026, 20 ± 2"
@@ -17,10 +18,34 @@ Reproduce in the browser F12 console:
 
 describe("WikiText symbol rule tests", function() {
 
-	var wiki = $tw.test.wiki();
+	var WikiParser = $tw.Wiki.parsers["text/vnd.tiddlywiki"],
+		wiki = $tw.test.wiki();
+
+	wiki.addTiddlers(["copyright","plusminus","trademark","registered","ellipsis"].map(function(rule) {
+		return {title: "$:/config/WikiParserRules/Inline/" + rule, text: "enable"};
+	}));
+
+	// The parser caches the rule config of the first wiki that parses, so rebuild it from this wiki and then from the shared one
+	function withRules(callback) {
+		delete WikiParser.prototype.inlineRuleClasses;
+		try {
+			return callback();
+		} finally{
+			delete WikiParser.prototype.inlineRuleClasses;
+			$tw.wiki.parseText("text/vnd.tiddlywiki","");
+		}
+	}
 
 	function render(text) {
-		return wiki.renderText("text/plain","text/vnd.tiddlywiki",text);
+		return withRules(function() {
+			return wiki.renderText("text/plain","text/vnd.tiddlywiki",text);
+		});
+	}
+
+	function serialize(text) {
+		return withRules(function() {
+			return $tw.utils.serializeWikitextParseTree(wiki.parseText("text/vnd.tiddlywiki",text).tree).trimEnd();
+		});
 	}
 
 	it("should turn (c) and (C) into the copyright sign", function() {
@@ -41,6 +66,11 @@ describe("WikiText symbol rule tests", function() {
 
 	it("should be switched off by \\rules except", function() {
 		expect(render("\\rules except copyright plusminus trademark registered ellipsis\n(c) 20 +- 2 (tm) (r)...")).toBe("(c) 20 +- 2 (tm) (r)...");
+	});
+
+	it("should serialize the symbols byte-exact, keeping the case of (C), (TM) and (R)", function() {
+		var text = "(c) 2026 (C) 20 +- 2 A(tm) B(TM) C(r) D(R) wait... ../path ....";
+		expect(serialize(text)).toBe(text);
 	});
 
 });

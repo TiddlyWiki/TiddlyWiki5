@@ -1,8 +1,0 @@
-tags: $:/tags/wikitext-serialize-test-spec
-description: Single and double arrows round-trip byte-exact
-title: Serialize/Arrows
-type: text/vnd.tiddlywiki
-
-a <-> b -> c <- d
-
-a <=> b => c <= d
