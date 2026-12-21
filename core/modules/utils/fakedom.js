@@ -6,10 +6,7 @@ module-type: global
 A barebones implementation of DOM interfaces needed by the rendering mechanism.
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 // Sequence number used to enable us to track objects for testing
@@ -25,13 +22,13 @@ var TW_Node = function (){
 	throw TypeError("Illegal constructor");
 };
 
-Object.defineProperty(TW_Node.prototype, 'ELEMENT_NODE', {
+Object.defineProperty(TW_Node.prototype, "ELEMENT_NODE", {
 	get: function() {
 		return 1;
 	}
 });
 
-Object.defineProperty(TW_Node.prototype, 'TEXT_NODE', {
+Object.defineProperty(TW_Node.prototype, "TEXT_NODE", {
 	get: function() {
 		return 3;
 	}
@@ -40,9 +37,10 @@ Object.defineProperty(TW_Node.prototype, 'TEXT_NODE', {
 var TW_TextNode = function(text) {
 	bumpSequenceNumber(this);
 	this.textContent = text + "";
+	this.children = [];
 };
 
-TW_TextNode.prototype = Object.create(TW_Node.prototype);
+Object.setPrototypeOf(TW_TextNode.prototype,TW_Node.prototype);
 
 Object.defineProperty(TW_TextNode.prototype, "nodeType", {
 	get: function() {
@@ -56,36 +54,74 @@ Object.defineProperty(TW_TextNode.prototype, "formattedTextContent", {
 	}
 });
 
-var TW_Element = function(tag,namespace) {
+var TW_Style = function(el) {
+	// Define the internal style object
+	var styleObject = {
+		// Method to get the entire style object
+		get: function() {
+			return el._style;
+		},
+		// Method to set styles using a string (e.g. "color:red; background-color:blue;")
+		set: function(str) {
+			str = str || "";
+			$tw.utils.each(str.split(";"),function(declaration) {
+				var parts = declaration.split(":"),
+					name = $tw.utils.trim(parts[0]),
+					value = $tw.utils.trim(parts[1]);
+				if(name && value) {
+					el._style[$tw.utils.convertStyleNameToPropertyName(name)] = value;
+				}
+			});
+		},
+		// Method to set a specific property without transforming the property name, such as a custom property
+		setProperty: function(name, value) {
+			el._style[name] = value;
+		}
+	};
+
+	// Return a Proxy to handle direct access to individual style properties
+	return new Proxy(styleObject, {
+		get: function(target, property) {
+			// Real CSSStyleDeclaration returns undefined for non-string keys.
+			// Guards against crashes when consumers probe Symbol.toPrimitive etc.
+			if(typeof property !== "string") {
+				return undefined;
+			}
+			// If the property exists on styleObject, return it (get, set, setProperty methods)
+			if(property in target) {
+				return target[property];
+			}
+			// Otherwise, return the corresponding property from _style
+			return el._style[$tw.utils.convertStyleNameToPropertyName(property)] || "";
+		},
+		set: function(target, property, value) {
+			// Mirror the get trap: ignore non-string keys instead of crashing.
+			if(typeof property !== "string") {
+				return true;
+			}
+			// Set the property in _style
+			el._style[$tw.utils.convertStyleNameToPropertyName(property)] = value;
+			return true;
+		}
+	});
+};
+
+var TW_Element = function(tag, namespace) {
 	bumpSequenceNumber(this);
 	this.isTiddlyWikiFakeDom = true;
 	this.tag = tag;
 	this.attributes = {};
 	this.isRaw = false;
 	this.children = [];
-	this._style = {};
-	this.namespaceURI = namespace || "http://www.w3.org/1999/xhtml";
+	this._style = {}; // Internal style object
+	this.style = new TW_Style(this); // Proxy for style management
+	// createElementNS with empty-string or null normalises to null (no namespace) per spec.
+	// https://dom.spec.whatwg.org/#dom-document-createelementns
+	this.namespaceURI = namespace !== undefined ? (namespace || null) : "http://www.w3.org/1999/xhtml";
 };
 
-TW_Element.prototype = Object.create(TW_Node.prototype);
 
-Object.defineProperty(TW_Element.prototype, "style", {
-	get: function() {
-		return this._style;
-	},
-	set: function(str) {
-		var self = this;
-		str = str || "";
-		$tw.utils.each(str.split(";"),function(declaration) {
-			var parts = declaration.split(":"),
-				name = $tw.utils.trim(parts[0]),
-				value = $tw.utils.trim(parts[1]);
-			if(name && value) {
-				self._style[$tw.utils.convertStyleNameToPropertyName(name)] = value;
-			}
-		});
-	}
-});
+Object.setPrototypeOf(TW_Element.prototype,TW_Node.prototype);
 
 Object.defineProperty(TW_Element.prototype, "nodeType", {
 	get: function() {
@@ -94,17 +130,15 @@ Object.defineProperty(TW_Element.prototype, "nodeType", {
 });
 
 TW_Element.prototype.getAttribute = function(name) {
-	if(this.isRaw) {
-		throw "Cannot getAttribute on a raw TW_Element";
-	}
 	return this.attributes[name];
 };
 
 TW_Element.prototype.setAttribute = function(name,value) {
-	if(this.isRaw) {
-		throw "Cannot setAttribute on a raw TW_Element";
+	if(name === "style") {
+		this.style.set(value);
+	} else {
+		this.attributes[name] = value + "";
 	}
-	this.attributes[name] = value + "";
 };
 
 TW_Element.prototype.setAttributeNS = function(namespace,name,value) {
@@ -112,9 +146,6 @@ TW_Element.prototype.setAttributeNS = function(namespace,name,value) {
 };
 
 TW_Element.prototype.removeAttribute = function(name) {
-	if(this.isRaw) {
-		throw "Cannot removeAttribute on a raw TW_Element";
-	}
 	if($tw.utils.hop(this.attributes,name)) {
 		delete this.attributes[name];
 	}
@@ -168,7 +199,16 @@ TW_Element.prototype.addEventListener = function(type,listener,useCapture) {
 
 Object.defineProperty(TW_Element.prototype, "tagName", {
 	get: function() {
-		return this.tag || "";
+		if(!this.tag) {
+			return "";
+		}
+		// HTML elements report uppercase tagName per DOM spec. Other namespaces
+		// preserve case. Fakedom only models HTML documents.
+		// https://dom.spec.whatwg.org/#dom-element-tagname
+		if(this.namespaceURI === "http://www.w3.org/1999/xhtml") {
+			return this.tag.toUpperCase();
+		}
+		return this.tag;
 	}
 });
 
@@ -286,16 +326,18 @@ Object.defineProperty(TW_Element.prototype, "formattedTextContent", {
 		} else {
 			var b = [],
 				isBlock = $tw.config.htmlBlockElements.indexOf(this.tag) !== -1;
-			if(isBlock) {
+			if(isBlock && this.tag !== "li" && this.tag !== "ul" && this.tag !== "ol") {
 				b.push("\n");
 			}
 			if(this.tag === "li") {
-				b.push("* ");
+				b.push("\n  - ");
 			}
+			var self = this;
 			$tw.utils.each(this.children,function(node) {
-				b.push(node.formattedTextContent);
+				// Preserve literal newlines inside <pre> elements (code blocks)
+				b.push(self.tag === "pre" ? node.textContent : node.formattedTextContent);
 			});
-			if(isBlock) {
+			if(isBlock && this.tag !== "li") {
 				b.push("\n");
 			}
 			return b.join("");
@@ -321,5 +363,3 @@ var document = {
 };
 
 exports.fakeDocument = document;
-
-})();

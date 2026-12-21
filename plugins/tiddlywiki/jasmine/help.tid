@@ -1,0 +1,55 @@
+title: $:/language/Help/test
+description: Runs the Jasmine test suite
+
+Runs all of the tests in tiddlers tagged with `$:/tags/test-spec`.
+
+The command is provided by the `tiddlywiki/jasmine` plugin. The test edition includes it, together with TiddlyWiki's own tests:
+
+```
+tiddlywiki editions/test --test
+```
+
+The test command uses NamedCommandParameters:
+
+```
+--test [<name>=<value>]...
+```
+
+All parameters are optional and can be specified in any order. The recognised parameters are:
+
+```
+  spec   regular expression selecting the tests to run (default: all tests)
+  seed   random seed for the test order (default: a new random seed)
+```
+
+The ''spec'' regular expression is matched against the full name of every test, which is its own name prepended with the names of all containing suites. For instance, to run only the following test:
+
+```
+describe("Framework") { it("handles edgecases") { ... } }
+```
+
+You might use `"^Framework handles edgecases$"` to match the full name exactly, or more simply `"edgecases"`, though this might run other tests with "edgecases" in their name. You could also run all tests in that suite with `"^Framework"`.
+
+Jasmine runs the tests in random order. The seed of each run is printed in the output, so the same order can be reproduced with the ''seed'' parameter.
+
+If any tests fail or are skipped, all following commands are ignored. If you have any commands which must be executed regardless of test results, execute them first.
+
+Examples:
+
+```
+  Run all tests in random order:
+
+    --test
+
+  Run all tests in the order given by seed 38862:
+
+    --test seed=38862
+
+  Run only the tests with "Widgets" in their name:
+
+    --test spec=Widgets
+
+  Save a wiki that runs the tests in the browser, then run them on the console:
+
+    --rendertiddler $:/core/save/all test.html text/plain --test
+```

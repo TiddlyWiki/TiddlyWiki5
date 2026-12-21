@@ -1,6 +1,6 @@
 caption: action-setfield
 created: 20141025120850184
-modified: 20150806171403798
+modified: 20261217110500000
 tags: Widgets ActionWidgets
 title: ActionSetFieldWidget
 type: text/vnd.tiddlywiki
@@ -18,7 +18,7 @@ The ''action-setfield'' widget is invisible. Any content within it is ignored.
 |$field |Optional name of a field to be assigned the $value attribute |
 |$index |Optional index of a property in a [[data tiddler|DataTiddlers]] to be assigned the $value attribute|
 |$value |The value to be assigned to the field or index identified by the $field or $index attribute. If neither is specified then the value is assigned to the text field. If no value is specified, $field or $index will be deleted.|
-|$timestamp |Specifies whether the timestamp(s) of the target tiddler will be updated (''modified'' and ''modifier'', plus ''created'' and ''creator'' for newly created tiddlers). Can be "yes" (the default) or "no" |
+|$timestamp |<<.from-version "5.5.0">> Optional. Defaults to "yes". Set to "no" to disable updating the timestamps (''modified'' and ''modifier'', plus ''created'' and ''creator'' where a tiddler is created) of tiddlers written by this widget. If omitted, timestamps are also disabled when the <<.var tv-timestamp>> variable is "no". See [[tv-timestamp Variable]] |
 |//{any attributes not starting with $}// |Each attribute name specifies a field to be modified with the attribute value providing the value to assign to the field  |
 
 ! Examples
@@ -65,4 +65,11 @@ src='<$button>
 <$action-setfield $tiddler="$:/state/tab-1749438307" $field="text" $value="$:/core/ui/ControlPanel/Appearance"/>
 <$action-navigate $to="$:/ControlPanel"/>
 Go to Control Panel "Appearance" tab
+</$button>'/>
+
+Here is an example of a button that will update the value of an existing field in a tiddler
+<$macrocall $name='wikitext-example-without-html'
+src='<$button>
+<$action-setfield $tiddler="Test" existing_field_name="new field value"/>
+Update Field existing_field_name in tiddler Test
 </$button>'/>

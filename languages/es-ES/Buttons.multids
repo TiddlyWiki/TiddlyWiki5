@@ -22,12 +22,15 @@ CopyToClipboard/Caption: copiar a portapapeles
 CopyToClipboard/Hint: Copia este texto al portapapeles
 Delete/Caption: Borrar
 Delete/Hint: Borra este tiddler
+DeleteTiddlers/Caption: suprimeix els tiddlers
+DeleteTiddlers/Hint: Suprimeix els tiddlers
 Edit/Caption: Editar
 Edit/Hint: Permite editar este tiddler
 EditorHeight/Caption: Altura del editor
 EditorHeight/Caption/Auto: Ajustar al contenido
 EditorHeight/Caption/Fixed: Altura fija
 EditorHeight/Hint: Determina la altura del cuadro de edición
+EmergencyDownload/Caption: baixa els titdlers com a json
 Encryption/Caption: Cifrado
 Encryption/ClearPassword/Caption: Borrar contraseña
 Encryption/ClearPassword/Hint: Borra la contraseña actual y guarda este wiki sin cifrar
@@ -44,6 +47,7 @@ Excise/Caption/Replace/Macro: macro
 Excise/Caption/Replace/Transclusion: transclusión
 Excise/Caption/Tag: Etiqueta el nuevo tiddler con el título de este
 Excise/Caption/TiddlerExists: ¡Atención! El tiddler ya existe
+Excise/DefaultTitle: Nova extirpació
 Excise/Hint: Corta el texto seleccionado y lo pega en un tiddler nuevo
 ExportPage/Caption: Exportar todos
 ExportPage/Hint: Exporta todos los tiddlers
@@ -87,6 +91,8 @@ Italic/Caption: Cursiva
 Italic/Hint: Aplica formato de cursiva a la selección
 Language/Caption: Idioma
 Language/Hint: Selecciona idioma de la interfaz de usuario
+LayoutSwitcher/Caption: disposición
+LayoutSwitcher/Hint: Abrir cambiador de disposición
 LineWidth/Caption: Ancho del trazo
 LineWidth/Hint: Establece el ancho del trazo para pintar
 Link/Caption: Enlace
@@ -105,6 +111,8 @@ MonoLine/Caption: Monoespacio
 MonoLine/Hint: Aplica formato de monoespacio a la selección
 More/Caption: Más
 More/Hint: Otras acciones
+NetworkActivity/Caption: activitat de xarxa
+NetworkActivity/Hint: Anul·la tota l'activitat de la xarxa
 NewHere/Caption: Nuevo aquí
 NewHere/Hint: Crea un nuevo tiddler etiquetado con el título de este tiddler
 NewImage/Caption: Nueva imagen
@@ -119,6 +127,7 @@ NewTiddler/Caption: Nuevo tiddler
 NewTiddler/Hint: Crea un tiddler nuevo
 Opacity/Caption: Opacidad
 Opacity/Hint: Establece la opacidad del trazo
+OpenControlPanel/Hint: Abrir panel de control
 OpenWindow/Caption: Abrir en ventana nueva
 OpenWindow/Hint: Abre el tiddler en una nueva ventana
 Paint/Caption: Color del trazo
@@ -170,6 +179,8 @@ Superscript/Caption: Superíndice
 Superscript/Hint: Aplica formato de superíndice a la selección
 TagManager/Caption: Administrador de etiquetas
 TagManager/Hint: Abre el gestor de etiquetas
+TestCaseImport/Caption: importa els tiddlers
+TestCaseImport/Hint: Importa els tiddlers
 Theme/Caption: Tema
 Theme/Hint: Selecciona un estilo visual para el wiki
 Timestamp/Caption: Marcas de tiempo

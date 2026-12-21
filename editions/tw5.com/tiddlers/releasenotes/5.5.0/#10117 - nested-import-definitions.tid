@@ -1,0 +1,26 @@
+title: $:/changenotes/5.5.0/#10117/impacts/nested-import-definitions
+changenote: $:/changenotes/5.5.0/#10117
+created: 20261213213025000
+modified: 20261213213025000
+tags: $:/tags/ImpactNote
+impact-type: compatibility-break
+description: Imports now pick up definitions after a nested `\import`, so they can override definitions of the same name.
+
+Up to 5.4.x an `\import` inside an imported tiddler silently dropped everything from that line on. Those definitions are now imported, and the usual rule applies: a later definition overrides an earlier one of the same name.
+
+```
+\procedure label() old
+\import $:/my/labels
+\procedure label() new
+```
+
+If `$:/my/labels` also defines `label`, importing this tiddler used to give `old`, and now gives `new`. Remove or rename the definition you do not want.
+
+A tiddler tagged <<tag "$:/tags/Global">> or <<tag "$:/tags/Macro">> that contains `\import` now makes the imported names global too. To keep them private to one procedure, move the `\import` into its body:
+
+```
+\procedure welcome()
+	\import $:/my/helpers
+	<<greet>> and welcome
+\end
+```

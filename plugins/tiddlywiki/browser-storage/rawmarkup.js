@@ -7,14 +7,11 @@ Startup code injected as raw markup
 
 \*/
 
-(function() {
-
 // Need to initialise these because we run before bootprefix.js and boot.js
 $tw = window.$tw || Object.create(null);
 $tw.hooks = $tw.hooks || { names: {}};
 $tw.boot = $tw.boot || {};
 $tw.boot.preloadDirty = $tw.boot.preloadDirty || [];
-
 // Hook the point in the startup process when the tiddlers have been loaded but plugins not unpacked
 var hookName = "th-boot-tiddlers-loaded";
 if(Object.prototype.hasOwnProperty.call($tw.hooks.names,hookName)) {
@@ -90,5 +87,3 @@ function hookBootTiddlersLoaded() {
 		text: $tw.utils.stringifyList(log)
 	});
 }
-
-})();

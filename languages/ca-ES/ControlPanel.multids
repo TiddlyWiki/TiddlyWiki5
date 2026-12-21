@@ -7,7 +7,7 @@ Appearance/Hint: Formes de personalitzar l'aparença del vostre TiddlyWiki.
 Basics/AnimDuration/Prompt: Duració de l'animació:
 Basics/AutoFocus/Prompt: Focus dels nous tiddlers
 Basics/Caption: Bàsic
-Basics/DefaultTiddlers/BottomHint: Useu &#91;&#91;claudàtors dobles&#93;&#93; per als títols amb espais. O trieu <$button set="$:/DefaultTiddlers" setTo="[list[$:/StoryList]]">restaura la sessió anterior en arrencar</$button>
+Basics/DefaultTiddlers/BottomHint: Useu &#91;&#91;claudàtors dobles&#93;&#93; per als títols amb espais. O trieu {{restaura la sessió anterior en arrencar||$:/snippets/retain-story-ordering-button}}
 Basics/DefaultTiddlers/Prompt: Tiddlers per omissió:
 Basics/DefaultTiddlers/TopHint: Trieu quins tiddlers s'han de mostrar a l'inici:
 Basics/Language/Prompt: Bon dia! Trieu l'idioma:
@@ -144,7 +144,7 @@ Settings/AutoSave/Enabled/Description: Desa els canvis de forma automàtica
 Settings/AutoSave/Hint: Desa els canvis de forma automàtica mentre s'està editant
 Settings/CamelCase/Caption: Enllaços wiki tipus CamelCase
 Settings/CamelCase/Description: Activa l'enllaç automàtic tipus ~CamelCase
-Settings/CamelCase/Hint: Podeu desactivar globalment l’enllaç automàtic de les frases ~CamelCase. Cal que es torni a carregar per tenir efecte
+Settings/CamelCase/Hint: Cal que es torni a carregar per tenir efecte
 Settings/Caption: Paràmetres
 Settings/DefaultMoreSidebarTab/Caption: Pestanya Més de la barra lateral per omissió
 Settings/DefaultMoreSidebarTab/Hint: Indiqueu la pestanya Més de la barra lateral que es mostra per omissió

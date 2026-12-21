@@ -6,10 +6,7 @@ module-type: utils
 A basic logging implementation
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 var ALERT_TAG = "$:/tags/Alert";
@@ -48,7 +45,9 @@ Logger.prototype.log = function(/* args */) {
 			this.saveBufferLogger.buffer = this.saveBufferLogger.buffer.slice(-this.saveBufferLogger.saveLimit);
 		}
 		if(console !== undefined && console.log !== undefined) {
-			return Function.apply.call(console.log, console, [$tw.utils.terminalColour(this.colour),this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0)).concat($tw.utils.terminalColour()));
+			var logMessage = [$tw.utils.terminalColour(this.colour) + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
+			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
+			return Function.apply.call(console.log, console, logMessage);
 		}
 	} 
 };
@@ -84,7 +83,7 @@ Logger.prototype.alert = function(/* args */) {
 			$tw.utils.each(existingAlerts,function(title) {
 				var tiddler = $tw.wiki.getTiddler(title);
 				if(tiddler.fields.text === text && tiddler.fields.component === self.componentName && tiddler.fields.modified && (!alertFields || tiddler.fields.modified < alertFields.modified)) {
-						alertFields = $tw.utils.extend({},tiddler.fields);
+					alertFields = $tw.utils.extend({},tiddler.fields);
 				}
 			});
 			if(alertFields) {
@@ -132,5 +131,3 @@ Logger.prototype.clearAlerts = function() {
 };
 
 exports.Logger = Logger;
-
-})();

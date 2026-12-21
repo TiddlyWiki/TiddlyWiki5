@@ -6,10 +6,7 @@ module-type: indexer
 Indexes the tiddlers with each tag
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global modules: false */
 "use strict";
 
 function TagIndexer(wiki) {
@@ -34,7 +31,24 @@ TagIndexer.prototype.rebuild = function() {
 	});
 };
 
+// Fields that decide tag membership and the member order that sortByList gives
+var INDEXED_FIELDS = ["tags","list","list-before","list-after"];
+
 TagIndexer.prototype.update = function(updateDescriptor) {
+	var newFields = updateDescriptor.new.tiddler && updateDescriptor.new.tiddler.fields,
+		oldFields = updateDescriptor.old.tiddler && updateDescriptor.old.tiddler.fields;
+	// Edits to any other field keep the index valid, which avoids a rebuild on every keystroke
+	var changed = INDEXED_FIELDS.some(function(field) {
+		var newValue = newFields && newFields[field],
+			oldValue = oldFields && oldFields[field];
+		if($tw.utils.isArray(newValue) || $tw.utils.isArray(oldValue)) {
+			return !$tw.utils.isArrayEqual(newValue,oldValue);
+		}
+		return newValue !== oldValue;
+	});
+	if(!changed) {
+		return;
+	}
 	$tw.utils.each(this.subIndexers,function(subIndexer) {
 		subIndexer.update(updateDescriptor);
 	});
@@ -94,5 +108,3 @@ TagSubIndexer.prototype.lookup = function(tag) {
 
 
 exports.TagIndexer = TagIndexer;
-
-})();

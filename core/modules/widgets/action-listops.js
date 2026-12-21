@@ -6,10 +6,6 @@ module-type: widget
 Action widget to apply list operations to any tiddler field (defaults to the 'list' field of the current tiddler)
 
 \*/
-(function() {
-
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 var Widget = require("$:/core/modules/widgets/widget.js").widget;
 var ActionListopsWidget = function(parseTreeNode, options) {
@@ -58,21 +54,20 @@ ActionListopsWidget.prototype.invokeAction = function(triggeringWidget,
 	//Apply the specified filters to the lists
 	var field = this.listField,
 		index,
-		list = this.listField;
+		options = this.getTimestampOptions();
 	if(this.listIndex) {
 		field = undefined;
 		index = this.listIndex;
-		list = this.listIndex;
 	}
 	if(this.filter) {
 		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(
 			this.wiki
-			.filterTiddlers(this.filter, this)));
+				.filterTiddlers(this.filter, this)),options);
 	}
 	if(this.subfilter) {
 		var inputList = this.wiki.getTiddlerList(this.target,field,index),
 			subfilter = "[all[]] " + this.subfilter;
-		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(this.wiki.filterTiddlers(subfilter,this,this.wiki.makeTiddlerIterator(inputList))));
+		this.wiki.setText(this.target, field, index, $tw.utils.stringifyList(this.wiki.filterTiddlers(subfilter,this,this.wiki.makeTiddlerIterator(inputList))),options);
 	}
 	if(this.filtertags) {
 		var tiddler = this.wiki.getTiddler(this.target),
@@ -80,12 +75,10 @@ ActionListopsWidget.prototype.invokeAction = function(triggeringWidget,
 			tagfilter = $tw.utils.stringifyList(oldtags) + " " + this.filtertags,
 			newtags = this.wiki.filterTiddlers(tagfilter,this);
 		if($tw.utils.stringifyList(oldtags.sort()) !== $tw.utils.stringifyList(newtags.sort())) {
-			this.wiki.setText(this.target,"tags",undefined,$tw.utils.stringifyList(newtags));
+			this.wiki.setText(this.target,"tags",undefined,$tw.utils.stringifyList(newtags),options);
 		}
 	}
 	return true; // Action was invoked
 };
 
 exports["action-listops"] = ActionListopsWidget;
-
-})();

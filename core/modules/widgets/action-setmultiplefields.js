@@ -6,10 +6,7 @@ module-type: widget
 Action widget to set multiple fields or indexes on a tiddler
 
 \*/
-(function(){
 
-/*jslint node: true, browser: true */
-/*global $tw: false */
 "use strict";
 
 var Widget = require("$:/core/modules/widgets/widget.js").widget;
@@ -39,7 +36,6 @@ SetMultipleFieldsWidget.prototype.execute = function() {
 	this.actionFields = this.getAttribute("$fields");
 	this.actionIndexes = this.getAttribute("$indexes");
 	this.actionValues = this.getAttribute("$values");
-	this.actionTimestamp = this.getAttribute("$timestamp","yes") === "yes";
 };
 
 /*
@@ -66,8 +62,7 @@ SetMultipleFieldsWidget.prototype.invokeAction = function(triggeringWidget,event
 		$tw.utils.each(names,function(fieldname,index) {
 			additions[fieldname] = values[index] || "";
 		});
-		var creationFields = this.actionTimestamp ? this.wiki.getCreationFields() : undefined,
-			modificationFields = this.actionTimestamp ? this.wiki.getModificationFields() : undefined;
+		const {creationFields, modificationFields} = this.getTimestampFields();
 		this.wiki.addTiddler(new $tw.Tiddler(creationFields,tiddler,{title: this.actionTiddler},modificationFields,additions));
 	} else if(this.actionIndexes) {
 		var data = this.wiki.getTiddlerData(this.actionTiddler,Object.create(null));
@@ -75,12 +70,9 @@ SetMultipleFieldsWidget.prototype.invokeAction = function(triggeringWidget,event
 		$tw.utils.each(names,function(name,index) {
 			data[name] = values[index] || "";
 		});
-		this.wiki.setTiddlerData(this.actionTiddler,data,{},{suppressTimestamp: !this.actionTimestamp});
+		this.wiki.setTiddlerData(this.actionTiddler,data,{},this.getTimestampOptions());
 	}
 	return true; // Action was invoked
 };
 
 exports["action-setmultiplefields"] = SetMultipleFieldsWidget;
-
-})();
-	
