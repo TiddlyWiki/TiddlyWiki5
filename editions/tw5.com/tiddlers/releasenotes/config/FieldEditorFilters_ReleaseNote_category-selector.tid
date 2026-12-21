@@ -1,4 +1,4 @@
-title: $:/config/FieldEditorFilters//ReleaseNote/category-selector
+title: $:/config/FieldEditorFilters/ReleaseNote/category-selector
 list-before: $:/config/FieldEditorFilters/default
 tags: $:/tags/FieldEditorFilter
 
