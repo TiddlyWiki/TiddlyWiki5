@@ -1,0 +1,21 @@
+title: Pragmas/Rules-include-removed-rule-flag
+description: rules pragma include switches on one flag of a rule that the config removed by switching off all its flags
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Inline/html/element
+
+disable
++
+title: $:/config/WikiParserRules/Inline/html/widget
+
+disable
++
+title: Output
+
+\rules include html/widget
+<span>element</span> <$text text="widget"/>
++
+title: ExpectedResult
+
+<p>&lt;span&gt;element&lt;/span&gt; widget</p>
