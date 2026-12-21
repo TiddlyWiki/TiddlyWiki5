@@ -2,11 +2,12 @@
 	"description": "TiddlyWiki core tests",
 	"plugins": [
 		"tiddlywiki/jasmine",
+		"tiddlywiki/markdown",
 		"tiddlywiki/wikitext-serialize",
 		"tiddlywiki/editor-command-menu",
+		"tiddlywiki/extended-wikitext",
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
-		"tiddlywiki/markdown",
 		"tiddlywiki/prosemirror",
 		"tiddlywiki/freelinks"
 	],

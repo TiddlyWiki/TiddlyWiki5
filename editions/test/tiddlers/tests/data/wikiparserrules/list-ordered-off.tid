@@ -1,0 +1,81 @@
+title: WikiParserRules/list-ordered-off
+description: list/ordered switched off by config, which must match the pragma
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list/ordered
+
+disable
++
+title: Output
+
+{{Ordered}}
+
+{{OrderedClass}}
+
+{{ListEnds}}
+
+{{ParagraphBeforeList}}
+
+{{ParagraphThenList}}
+
+{{OtherTypes}}
+
+{{Nested}}
++
+title: Ordered
+
+# one
+
+*# two
+
+#* three
+
+* four
+*# five
++
+title: OrderedClass
+
+#.cls one
+
+*#.cls two
+
+**#* three
++
+title: ListEnds
+
+* a
+# b
++
+title: ParagraphBeforeList
+
+# b
+* c
++
+title: ParagraphThenList
+
+# b
+
+* c
++
+title: OtherTypes
+
+* a
+
+; a
+: b
+
+> a
++
+title: Nested
+
+<div>
+
+*# a
+
+</div>
++
+title: ExpectedResult
+
+<p># one</p><ul><li># two</li></ul><p>#* three</p><ul><li>four</li><li># five</li></ul><p>#.cls one</p><ul><li>#.cls two<ul><li>#* three</li></ul></li></ul><ul><li>a</li></ul><p># b</p><p># b
+* c</p><p># b</p><ul><li>c</li></ul><ul><li>a</li></ul><dl><dt>a</dt><dd>b</dd></dl><blockquote><div>a</div></blockquote><div><ul><li># a</li></ul></div>

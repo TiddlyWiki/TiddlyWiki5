@@ -38,6 +38,10 @@ exports.runTests = function(callback,specFilter,seed) {
 		clearTimeout: clearTimeout,
 		$tw: $tw
 	};
+	// Without it Jasmine waits on setTimeout between specs, which Windows rounds up to 16 ms
+	if(!$tw.browser) {
+		context.setImmediate = require("timers").setImmediate;
+	}
 	// The `global` property is needed in two places:
 	// 1. jasmine-core/node_boot.js: extends the global object with jasmine interface.
 	// 2. jasmine-core/jasmine.js: when it's loaded, if it determines that it's

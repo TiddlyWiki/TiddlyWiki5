@@ -63,6 +63,23 @@ $else$
 </$set>
 \end
 
+\procedure animate-sidebar()
+\rules only transcludeinline conditional
+<%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] %>
+	.tc-tiddler-frame, .tc-story-river {
+		transition: width {{$:/config/AnimationDuration}}ms ease-in-out;
+	}
+<%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
+	.tc-story-river {
+		transition: margin-right var(--tp-animation-duration) ease-in-out, padding-right var(--tp-animation-duration) ease-in-out;
+	}
+	.tc-sidebar-header {
+		opacity: 1;
+		transition: opacity var(--tp-animation-duration) ease-in-out;
+	}
+<%endif%>
+\end
+
 \import [[$:/core/macros/CSS/property]]
 \rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock
 
@@ -1112,12 +1129,16 @@ button.tc-btn-invisible.tc-remove-tag-button {
 		padding: 42px 42px 42px 42px;
 	}
 
+	<<animate-sidebar>>
+
 <<if-no-sidebar "
 
 	.tc-story-river {
 		width: calc(100% - {{$:/themes/tiddlywiki/vanilla/metrics/storyleft}});
 	}
-
+	.tc-sidebar-header {
+		opacity: 0;
+	}
 ">>
 
 	.tc-story-river.tc-static-story-river {

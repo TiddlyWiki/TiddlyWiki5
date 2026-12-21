@@ -1,7 +1,9 @@
 tags: $:/tags/wikitext-serialize-test-spec
-description: The rules pragma round-trips byte-exact
+description: Chained rules pragmas preserve their body and the blank line before it
 title: Serialize/RulesPragma
 type: text/vnd.tiddlywiki
 
 \rules except ruleone ruletwo rulethree
 \rules only ruleone ruletwo rulethree
+
+Body after the rules pragmas.
