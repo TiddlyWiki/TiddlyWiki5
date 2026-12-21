@@ -29,7 +29,7 @@ describe("LinkedList class tests", function() {
 	// creates and initializes a new {array, list} pair for testing
 	function newPair(initialArray) {
 		var pair = {array: [], list: new $tw.utils.LinkedList()};
-		if (initialArray) {
+		if(initialArray) {
 			push(pair, initialArray);
 		}
 		return pair;
@@ -112,6 +112,38 @@ describe("LinkedList class tests", function() {
 		compare(pushTop(pair, "A")); // BCeAXAA
 	});
 
+	it("can pushTop an array into an empty list", function() {
+		// Unique values, then further operations on the result
+		var pair = pushTop(newPair(), ["A", "B", "C"]);
+		compare(pair); // ABC
+		compare(pushTop(pair, ["B", "D"])); // ACBD
+		compare(remove(pair, "A")); // CBD
+		// Duplicates fall back to the general path
+		compare(pushTop(newPair(), ["A", "B", "A", "C"])); // ABAC
+		// An empty array leaves the list empty and usable
+		compare(push(pushTop(newPair(), []), ["X"])); // X
+	});
+
+	it("keeps a copy of an array pushed into an empty list", function() {
+		var values = ["A", "B", "C"],
+			pair = pushTop(newPair(), values),
+			viaEach = [];
+		// Changing the pushed array or a returned array leaves the list alone
+		values.push("X");
+		pair.list.toArray().push("Y");
+		compare(pair); // ABC
+		pair.list.each(function(value) { viaEach.push(value); });
+		expect(viaEach).toEqual(["A", "B", "C"]);
+		// Every later change drops the copy
+		compare(push(pair, ["A"])); // ABCA
+		compare(pushTop(pair, "B")); // ACAB
+		pair.list.clear();
+		pair.array = [];
+		compare(pushTop(pair, ["D", "E"])); // DE
+		compare(remove(pair, "D")); // E
+		compare(pushTop(pair, ["F"])); // EF
+	});
+
 	it("can pushTop a single-value list with itself", function() {
 		// This simple case actually requires special handling in LinkedList.
 		compare(pushTop(newPair(["A"]), "A")); // A
@@ -126,7 +158,7 @@ describe("LinkedList class tests", function() {
 		compare(pushTop(remove(newPair(["A", "A"]), ["A", "A"]), ["B", "A"])); // BA
 
 		// Again, but this time with other values mixed in
-		compare(remove(newPair(["B", "A", "A", "C"]), ["A", "A"])) // BC;
+		compare(remove(newPair(["B", "A", "A", "C"]), ["A", "A"])); // BC;
 		// And again, but this time with value inbetween too.
 		compare(remove(newPair(["B", "A", "X", "Y", "Z", "A", "C"]), ["A", "A"])); // BXYZC
 
@@ -195,10 +227,10 @@ describe("LinkedList class tests", function() {
 		// This actually caused an infinite loop once. So important test here.
 		push(pair, ["A"]);
 		compare(pair); // XYCAA
-		pushTop(pair, "A") // switch those last As
+		pushTop(pair, "A"); // switch those last As
 		compare(pair); // XYCAA
 		remove(pair, ["A", "A"]); // Remove all As, then add them back
-		pushTop(pair, ["A", "A"])
+		pushTop(pair, ["A", "A"]);
 		compare(pair); // XYCAA
 	});
 
@@ -214,6 +246,15 @@ describe("LinkedList class tests", function() {
 		// No-op
 		expect(list.push()).toBe(7);
 		expect(list.toArray()).toEqual(["A", "B", "C", "D", "E", "F", "G"]);
+	});
+
+	it("can push an array into an empty list", function() {
+		compare(push(newPair(), ["A", "B", "C"])); // ABC
+		// Duplicates are kept, as with one push per value
+		var pair = compare(push(newPair(), ["A", "B", "A"])); // ABA
+		compare(push(pair, ["B"])); // ABAB
+		compare(pushTop(pair, "A")); // BABA
+		compare(remove(pair, "B")); // ABA
 	});
 
 	it("can handle empty string", function() {
