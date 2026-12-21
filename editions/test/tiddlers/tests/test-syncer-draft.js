@@ -98,7 +98,7 @@ describe("Skinny draft loading",function() {
 		syncer.enqueueLoadTiddler("Draft");
 		wiki.getTiddlerText("Draft");
 		expect(wiki.getTiddler("Draft").hasField("_is_skinny")).toBe(true);
-		finishLoad("Not found",undefined,{code:"not-found",status:null});
+		finishLoad("Not found");
 		wiki.getTiddlerText("Draft");
 		expect(loads).toEqual(["Draft","Draft"]);
 		finishLoad(null,loadedDraft("Remote edits"));

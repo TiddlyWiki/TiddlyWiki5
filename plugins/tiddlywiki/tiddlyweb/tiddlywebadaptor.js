@@ -236,7 +236,7 @@ TiddlyWebAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 };
 
 /*
-Load a tiddler and invoke the callback with (err,tiddlerFields,details)
+Load a tiddler and invoke the callback with (err,tiddlerFields)
 */
 TiddlyWebAdaptor.prototype.loadTiddler = function(title,callback) {
 	var self = this;
@@ -244,11 +244,7 @@ TiddlyWebAdaptor.prototype.loadTiddler = function(title,callback) {
 		url: this.host + "recipes/" + encodeURIComponent(this.recipe) + "/tiddlers/" + encodeURIComponent(title),
 		callback: function(err,data,request) {
 			if(err) {
-				const status = request && request.status;
-				return callback(err,undefined,{
-					code: status ? "http-error" : "network-error",
-					status: status
-				});
+				return callback(err);
 			}
 			// Invoke the callback
 			callback(null,self.convertTiddlerFromTiddlyWebFormat(JSON.parse(data)));
