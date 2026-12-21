@@ -1,0 +1,19 @@
+created: 20260825032058705
+modified: 20261219123418000
+tags: zulu Alpha .private mike
+title: TagOrderExample
+type: text/vnd.tiddlywiki
+
+A tiddler whose tags are deliberately out of alphabetical order, so the effect of [[Hidden Setting: Tag Order]] is visible.
+
+The tags were added in this order: `zulu`, `Alpha`, `.private`, `mike`.
+
+<%if [[$:/config/Tags/SortFilter]get[text]] %>
+Your $:/config/Tags/SortFilter contains: <code><$text text={{$:/config/Tags/SortFilter}}/></code>
+<%endif%>
+
+* With `[sort[]]`, the default, they appear as `.private`, `Alpha`, `mike`, `zulu`
+* With an empty $:/config/Tags/SortFilter they appear in the order they were added
+* With `[!prefix[.]]` the `.private` tag disappears here, but stays visible when you edit this tiddler
+
+See [[Customising tag order]]
