@@ -993,38 +993,35 @@ describe("Widget module", function() {
 		expect(wrapper.innerHTML).toBe("<p>sharedValue valueA valueB valueC</p>");
 	});
 
-	it("should support dollar mode for tiddler widget", function() {
-		const wiki = new $tw.Wiki();
-		wiki.addTiddlers([
-			{title: "TiddlerOne", text: "Content of TiddlerOne"}
-		]);
-		// Test plain mode
-		let text = "<$tiddler tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>";
-		let widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		let wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
-		// Test dollar mode
-		text = "<$tiddler $tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>";
-		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p>TiddlerOne</p>");
-	});
+	["","$"].forEach((prefix) => {
+		const mode = prefix ? "dollar" : "legacy";
 
-	it("should support dollar mode for reveal widget", function() {
-		const wiki = new $tw.Wiki();
-		wiki.addTiddlers([
-			{title: "$:/state/test", text: "show"}
-		]);
-		// Test plain mode - reveal widget creates span by default in inline mode
-		let text = "<$reveal type='match' state='$:/state/test' text='show'>Revealed content</$reveal>";
-		let widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		let wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><span class=\"tc-reveal\">Revealed content</span></p>");
-		// Test dollar mode
-		text = "<$reveal $type='match' $state='$:/state/test' $text='show'>Revealed content</$reveal>";
-		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><span class=\"tc-reveal\">Revealed content</span></p>");
+		it("sets the current tiddler in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				text = `<$tiddler ${prefix}tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>`;
+			expect(wiki.renderText("text/html","text/vnd.tiddlywiki",text)).toBe("<p>TiddlerOne</p>");
+		});
+
+		it("reveals matching content in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				text = `<$reveal ${prefix}type='match' ${prefix}state='State' ${prefix}text='show'>Content</$reveal>`;
+			wiki.addTiddler({title:"State",text:"show"});
+			expect(wiki.renderText("text/html","text/vnd.tiddlywiki",text)).toBe('<p><span class="tc-reveal">Content</span></p>');
+		});
+
+		it("reads the button target in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				root = createWidgetNode(parseText(`<$button ${prefix}to='Target'>Go</$button>`,wiki),wiki);
+			expect(renderWidgetNode(root).innerHTML).toBe('<p><button class="">Go</button></p>');
+			expect(root.children[0].children[0].to).toBe("Target");
+		});
+
+		it("reads the fieldmangler target in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				root = createWidgetNode(parseText(`<$fieldmangler ${prefix}tiddler='Target'><div>Content</div></$fieldmangler>`,wiki),wiki);
+			expect(renderWidgetNode(root).innerHTML).toBe("<p><div>Content</div></p>");
+			expect(root.children[0].children[0].mangleTitle).toBe("Target");
+		});
 	});
 
 	it("preserves reveal children when only an ignored plain attribute changes in dollar mode",function() {
@@ -1064,37 +1061,4 @@ describe("Widget module", function() {
 		expect(wrapper.innerHTML).toContain('<button class="legacy">Go</button>');
 	});
 
-	it("should support dollar mode for button widget", function() {
-		const wiki = new $tw.Wiki();
-		wiki.addTiddlers([
-			{title: "TargetTiddler", text: "Target content"}
-		]);
-		// Test plain mode
-		let text = "<$button to='TargetTiddler'>Click me</$button>";
-		let widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		let wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><button class=\"\">Click me</button></p>");
-		// Test dollar mode
-		text = "<$button $to='TargetTiddler'>Click me</$button>";
-		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><button class=\"\">Click me</button></p>");
-	});
-
-	it("should support dollar mode for fieldmangler widget", function() {
-		const wiki = new $tw.Wiki();
-		wiki.addTiddlers([
-			{title: "TestTiddler", text: "Test content", myfield: "myvalue"}
-		]);
-		// Test plain mode
-		let text = "<$fieldmangler tiddler='TestTiddler'><div>Content</div></$fieldmangler>";
-		let widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		let wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><div>Content</div></p>");
-		// Test dollar mode
-		text = "<$fieldmangler $tiddler='TestTiddler'><div>Content</div></$fieldmangler>";
-		widgetNode = createWidgetNode(parseText(text,wiki),wiki);
-		wrapper = renderWidgetNode(widgetNode);
-		expect(wrapper.innerHTML).toBe("<p><div>Content</div></p>");
-	});
 });
