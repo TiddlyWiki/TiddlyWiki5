@@ -101,6 +101,13 @@ describe("WikiText tests", function() {
 		// Transclude third block
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{AnchoredBlocks^third}}")).toBe('<p data-tw-anchor="third" id="AnchoredBlocks^^third" tabindex="-1">Third paragraph.</p>');
 	});
+	it("selects anchored paragraphs before rendering inline transclusions", function() {
+		wiki.addTiddler({title: "InlineBlocks", text: "One ^a\n\n''Two'' ^b\n\nThree ^c"});
+		const render = (id) => wiki.renderText("text/html","text/vnd.tiddlywiki","Before {{InlineBlocks^" + id + "}} after");
+		expect(render("b")).toBe("<p>Before <strong>Two</strong> after</p>");
+		expect(render("b^c")).toBe("<p>Before <strong>Two</strong>\n\nThree after</p>");
+		expect(render("missing")).toBe("<p>Before One\n\n<strong>Two</strong>\n\nThree after</p>");
+	});
 	it("handles range transclusion with anchor start..end", function() {
 		// Add a tiddler with multiple anchored blocks
 		wiki.addTiddler({title: "RangeBlocks", text: "Block A. ^blockA\n\nBlock B. ^blockB\n\nBlock C. ^blockC\n\nBlock D. ^blockD"});

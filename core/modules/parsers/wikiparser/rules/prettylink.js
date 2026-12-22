@@ -44,6 +44,10 @@ exports.parse = function() {
 		// add back the part after `^` to the ext link, if it happens to have one. Here it is not an anchor, but a part of the external URL.
 		if(anchor) {
 			link = link + "^" + anchor;
+			linkEnd = linkStart + link.length;
+			if(!this.match[2]) {
+				text = link;
+			}
 		}
 		return [{
 			type: "element",

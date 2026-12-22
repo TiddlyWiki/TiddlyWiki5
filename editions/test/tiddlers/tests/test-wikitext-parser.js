@@ -581,6 +581,19 @@ describe("WikiText parser tests", function() {
 		);
 	});
 
+	it("keeps carets in external link labels and href source ranges", function() {
+		const url = "https://example.org/a^b",
+			prefixes = ["","Caption|"];
+		for(const prefix of prefixes) {
+			const source = "[[" + prefix + url + "]]",
+				link = parse(source)[0].children[0],
+				href = link.attributes.href;
+			expect(href.value).toBe(url);
+			expect(source.slice(href.start,href.end)).toBe(url);
+			expect(link.children[0].text).toBe(prefix ? "Caption" : url);
+		}
+	});
+
 	it("should parse code block with anchor (inline syntax)", function () {
 		const result = parse("```css ^codeId\ncode block\n```");
 		expect(result.length).toBe(1);
