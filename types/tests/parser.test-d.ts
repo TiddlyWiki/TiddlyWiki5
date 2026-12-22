@@ -32,7 +32,6 @@ const codeNode: ParseTreeCodeblockNode = {
     language: { type: 'string', value: 'js', start: 1, end: 2 }
   }
 };
-void codeNode;
 
 // The parser type must survive declaration emit through the rule's import.
 type RuleParser = Parameters<typeof initCodeblock>[0];
@@ -57,7 +56,6 @@ const htmlNode: ParseTreeHtmlNode = {
   orderedAttributes: [],
   children: [{ type: 'text', text: 'Hello' }]
 };
-void htmlNode;
 
 // Non-self-closing tags have no isSelfClosing property.
 // @ts-expect-error — consumers must handle an absent flag
@@ -78,7 +76,6 @@ const _badListItemTag: ParseTreeListItemNode['tag'] = 'ul';
 const plainListItem: ParseTreeListItemNode = {
   type: 'element', tag: 'li', start: 0, end: 5, children: [{ type: 'text', text: 'One' }]
 };
-void plainListItem;
 
 assertType<AssertEqual<ParseTreeQuoteBlockNode['tag'], 'blockquote'>>(true);
 // @ts-expect-error div is not valid quote tag
@@ -87,40 +84,23 @@ const _badQuoteTag: ParseTreeQuoteBlockNode['tag'] = 'div';
 function narrow(node: WikiASTNode) {
   if (node.type === 'codeblock') {
     const v: string = node.attributes.code.value;
-    void v;
   }
   if (node.type === 'element' && node.rule === 'heading') {
     const h: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = node.tag;
-    void h;
   }
 }
-void narrow;
 
-const attr: ParseTreeAttribute = { type: 'string', value: 'x' };
-void attr;
-
-const dynamicAttributes: ParseTreeAttribute[] = [
+const attributes: ParseTreeAttribute[] = [
+  { type: 'string', value: 'x' },
   { type: 'filtered', filter: '[all[]]' },
   { type: 'substituted', rawValue: 'text' }
 ];
-void dynamicAttributes;
 
 // @ts-expect-error bad-type is not valid ParseTreeAttribute type
 const _badAttrType: ParseTreeAttribute['type'] = 'bad-type';
 
 declare const ruleBase: WikiRuleBase;
 const _ruleName: string = ruleBase.name;
-void _ruleName;
 const _disabledFlags: string[] | undefined = ruleBase.disabledFlags;
 // @ts-expect-error — flags are named, not numbered
 const _badFlags: WikiRuleBase["flags"] = [1];
-
-void _badCodeType;
-void _badCodeRule;
-void _badCodeStart;
-void _badHtmlType;
-void _badHeadingTag;
-void _badListTag;
-void _badListItemTag;
-void _badQuoteTag;
-void _badAttrType;
