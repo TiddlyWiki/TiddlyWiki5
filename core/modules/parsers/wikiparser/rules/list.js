@@ -56,11 +56,11 @@ The markers before the first one that is switched off still form a list, and the
  *
  * @typedef {Object} ParseTreeListItemNode
  * @property {"element"} type
- * @property {"list"} rule - Parse rule that generated this node
+ * @property {"list"} [rule] - The parser only labels the root list
  * @property {"li" | "dt" | "dd" | "div"} tag - List item tag
  * @property {number} start
  * @property {number} end
- * @property {Object} attributes
+ * @property {Object} [attributes]
  * @property {ParseTreeAttribute & { type: "string" }} [attributes.class] - CSS classes on this item
  * @property {ParseTreeNode[]} children - Item content nodes
  */

@@ -55,9 +55,13 @@ const htmlNode: ParseTreeHtmlNode = {
   end: 2,
   attributes: {},
   orderedAttributes: [],
-  isSelfClosing: false
+  children: [{ type: 'text', text: 'Hello' }]
 };
 void htmlNode;
+
+// Non-self-closing tags have no isSelfClosing property.
+// @ts-expect-error — consumers must handle an absent flag
+const _alwaysSelfClosing: boolean = htmlNode.isSelfClosing;
 
 assertType<AssertEqual<ParseTreeHeadingNode['tag'], 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'>>(true);
 // @ts-expect-error div is not valid heading tag
@@ -69,6 +73,12 @@ assertType<AssertEqual<ParseTreeListItemNode['tag'], 'li' | 'dt' | 'dd' | 'div'>
 const _badListTag: ParseTreeListNode['tag'] = 'div';
 // @ts-expect-error ul is not valid list item tag
 const _badListItemTag: ParseTreeListItemNode['tag'] = 'ul';
+
+// Only the root list receives a rule; an unstyled item has no attributes.
+const plainListItem: ParseTreeListItemNode = {
+  type: 'element', tag: 'li', start: 0, end: 5, children: [{ type: 'text', text: 'One' }]
+};
+void plainListItem;
 
 assertType<AssertEqual<ParseTreeQuoteBlockNode['tag'], 'blockquote'>>(true);
 // @ts-expect-error div is not valid quote tag
@@ -88,6 +98,12 @@ void narrow;
 
 const attr: ParseTreeAttribute = { type: 'string', value: 'x' };
 void attr;
+
+const dynamicAttributes: ParseTreeAttribute[] = [
+  { type: 'filtered', filter: '[all[]]' },
+  { type: 'substituted', rawValue: 'text' }
+];
+void dynamicAttributes;
 
 // @ts-expect-error bad-type is not valid ParseTreeAttribute type
 const _badAttrType: ParseTreeAttribute['type'] = 'bad-type';

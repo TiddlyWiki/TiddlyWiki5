@@ -21,6 +21,7 @@ HTML elements and widgets can be switched off individually using the names "html
 
 /**
  * @typedef {import('../../base.js').ParseTreeAttribute} ParseTreeAttribute
+ * @typedef {import('../../base.js').ParseTreeNode} ParseTreeNode
  * @typedef {import('../wikirulebase.js').WikiRuleBase} WikiRuleBase
  * @typedef {import('../../base.js').Parser} Parser
  */
@@ -38,13 +39,13 @@ HTML elements and widgets can be switched off individually using the names "html
  * @property {number} end - End position in source text
  * @property {Record<string, ParseTreeAttribute>} attributes - Element attributes
  * @property {Array<{ name: string } & ParseTreeAttribute>} orderedAttributes - Attributes in source order
- * @property {boolean} isSelfClosing - Whether the tag is self-closing (e.g. `<br/>`)
+ * @property {boolean} [isSelfClosing] - Set for self-closing tags (e.g. `<br/>`)
  * @property {boolean} [isBlock] - Whether the element is rendered as a block
  * @property {number} [openTagStart] - Start position of the opening tag
  * @property {number} [openTagEnd] - End position of the opening tag
  * @property {number} [closeTagStart] - Start position of the closing tag
  * @property {number} [closeTagEnd] - End position of the closing tag
- * @property {ParseTreeHtmlNode[]} [children] - Child parse tree nodes (for non-void elements)
+ * @property {ParseTreeNode[]} [children] - Child parse tree nodes (for non-void elements)
  */
 
 "use strict";

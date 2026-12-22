@@ -26,12 +26,14 @@
  * Represents an attribute in a parse tree node.
  *
  * @typedef {Object} ParseTreeAttribute
- * @property {'string' | 'number' | 'bigint' | 'boolean' | 'macro' | 'macro-parameter' | 'indirect'} type - Kind of attribute value
+ * @property {'string' | 'number' | 'bigint' | 'boolean' | 'macro' | 'macro-parameter' | 'indirect' | 'filtered' | 'substituted'} type - Kind of attribute value
  * @property {string | IMacroCallParseTreeNode} [value] - The attribute value
  * @property {string} [name] - Attribute name
  * @property {number} [start] - Start position in source text
  * @property {number} [end] - End position in source text
  * @property {string} [textReference] - For indirect attributes, the text reference
+ * @property {string} [filter] - For filtered attributes, the filter expression
+ * @property {string} [rawValue] - For substituted attributes, the original template
  */
 
 /**
@@ -39,6 +41,7 @@
  *
  * @typedef {Object} ParseTreeNode
  * @property {string} type - Widget type that will render this node (e.g. "element", "text", "codeblock")
+ * @property {string} [text] - Content of a text node
  * @property {string} [rule] - Parse rule that generated this node
  * @property {number} [start] - Start position in source text
  * @property {number} [end] - End position in source text
