@@ -363,15 +363,41 @@ if($tw.node) {
 			});
 		});
 
+		function editableFile(filepath,type,hasMetaFile) {
+			return {
+				filepath: filepath,
+				type: type || "application/x-tiddler",
+				hasMetaFile: !!hasMetaFile,
+				isEditableFile: true,
+				dynamicStoreId: storeDir
+			};
+		}
+
+		function nextFileEvent() {
+			const processFileEvent = adaptor.processFileEvent;
+			return new Promise(function(resolve,reject) {
+				spyOn(adaptor,"processFileEvent").and.callFake(function(...args) {
+					try {
+						processFileEvent.apply(adaptor,args);
+						resolve();
+					} catch(error) {
+						reject(error);
+					}
+				});
+			});
+		}
+
+		function getUpdates() {
+			return require("util").promisify(adaptor.getUpdatedTiddlers).call(adaptor,{});
+		}
+
+		function loadTiddler(title) {
+			return require("util").promisify(adaptor.loadTiddler).call(adaptor,title);
+		}
+
 		it("uses an incremental reverse index for files containing multiple tiddlers", function() {
 			const filepath = path.join(storeDir,"bundle.json"),
-				fileInfo = {
-					filepath: filepath,
-					type: "application/json",
-					hasMetaFile: false,
-					isEditableFile: true,
-					dynamicStoreId: storeDir
-				};
+				fileInfo = editableFile(filepath,"application/json");
 			adaptor.setTiddlerFileInfo("one",fileInfo);
 			adaptor.setTiddlerFileInfo("two",fileInfo);
 			expect(adaptor.getTitlesForFilepath(filepath).sort()).toEqual(["one","two"]);
@@ -387,27 +413,20 @@ if($tw.node) {
 			expect(adaptor.loadDynamicStoreFile).not.toHaveBeenCalled();
 		});
 
-		it("uses the reverse index when a provider reports a removed directory", function(done) {
+		it("uses the reverse index when a provider reports a removed directory", async function() {
 			const store = $tw.boot.dynamicStores[0],
 				directory = path.join(storeDir,"removed-directory"),
 				filepath = path.join(directory,"nested.tid");
 			store.searchSubdirectories = true;
 			fs.mkdirSync(directory);
 			fs.writeFileSync(filepath,"title: nested\n\nNested\n");
-			adaptor.setTiddlerFileInfo("nested",{
-				filepath: filepath,
-				type: "application/x-tiddler",
-				hasMetaFile: false,
-				isEditableFile: true,
-				dynamicStoreId: storeDir
-			});
+			adaptor.setTiddlerFileInfo("nested",editableFile(filepath));
 			fs.rmSync(directory,{recursive: true});
+			const processed = nextFileEvent();
 			adaptor.scheduleFileEvent(store,directory,"unlink");
-			setTimeout(function() {
-				expect(adaptor.deletions.nested).toBe(true);
-				expect($tw.boot.files.nested).toBeUndefined();
-				done();
-			},store.debounce + 20);
+			await processed;
+			expect(adaptor.deletions.nested).toBe(true);
+			expect($tw.boot.files.nested).toBeUndefined();
 		});
 
 		it("reuses an existing filepath when its stored spelling is equivalent", function() {
@@ -423,7 +442,7 @@ if($tw.node) {
 			expect(generated).not.toContain("_1.tid");
 		});
 
-		it("applies tiddlywiki.files field rules when a watched raw file changes", function(done) {
+		it("applies tiddlywiki.files field rules when a watched raw file changes", async function() {
 			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"raw-note.md");
 			store.filesRegExp = ".*\\.md$";
@@ -434,20 +453,15 @@ if($tw.node) {
 			};
 			fs.writeFileSync(filepath,"# Raw note\n");
 			adaptor.processFileEvent(store,filepath,"change");
-			adaptor.getUpdatedTiddlers({},function(err,updates) {
-				expect(err).toBeFalsy();
-				expect(updates.modifications).toContain("raw-note");
-				adaptor.loadTiddler("raw-note",function(err,fields) {
-					expect(err).toBeFalsy();
-					expect(fields.title).toBe("raw-note");
-					expect(fields.type).toBe("text/markdown");
-					expect(fields.text).toBe("# Raw note\n");
-					done();
-				});
-			});
+			const updates = await getUpdates();
+			expect(updates.modifications).toContain("raw-note");
+			const fields = await loadTiddler("raw-note");
+			expect(fields.title).toBe("raw-note");
+			expect(fields.type).toBe("text/markdown");
+			expect(fields.text).toBe("# Raw note\n");
 		});
 
-		it("accepts an injected watcher provider", function(done) {
+		it("accepts an injected watcher provider", async function() {
 			let store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"provided.tid"),
 				watcherOptions,
@@ -469,19 +483,15 @@ if($tw.node) {
 			expect(watcherOptions.directory).toBe(storeDir);
 			expect(adaptor.isReady()).toBe(false);
 			fs.writeFileSync(filepath,"title: provided\n\nFrom provider\n");
+			const processed = nextFileEvent();
 			watcherOptions.onEvent(filepath,"change");
-			setTimeout(function() {
-				adaptor.getUpdatedTiddlers({},function(err,updates) {
-					expect(err).toBeFalsy();
-					expect(updates.modifications).toContain("provided");
-					expect(adaptor.isReady()).toBe(true);
-					adaptor.close().then(function() {
-						expect(closed).toBe(true);
-						expect(Object.keys(adaptor.pendingTimers)).toEqual([]);
-						done();
-					});
-				});
-			},store.debounce + 20);
+			await processed;
+			const updates = await getUpdates();
+			expect(updates.modifications).toContain("provided");
+			expect(adaptor.isReady()).toBe(true);
+			await adaptor.close();
+			expect(closed).toBe(true);
+			expect(Object.keys(adaptor.pendingTimers)).toEqual([]);
 		});
 
 		it("filters provider events with configurable path exclusions", function() {
@@ -548,7 +558,7 @@ if($tw.node) {
 			});
 		});
 
-		it("suppresses a delayed self-write echo after the in-memory tiddler has changed", function(done) {
+		it("suppresses a delayed self-write echo after the in-memory tiddler has changed", async function() {
 			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"typing.tid");
 			fs.writeFileSync(filepath,"title: typing\ntype: text/x-markdown\n\nSaved\n");
@@ -566,16 +576,12 @@ if($tw.node) {
 			adaptor.scheduleFileEvent(store,filepath,"change");
 			// chokidar can deliver more than one notification for a write.
 			adaptor.scheduleFileEvent(store,filepath,"change");
-			setTimeout(function() {
-				adaptor.getUpdatedTiddlers({},function(err,updates) {
-					expect(err).toBeFalsy();
-					expect(updates.modifications).not.toContain("typing");
-					done();
-				});
-			},store.debounce + 20);
+			expect(Object.keys(adaptor.pendingTimers)).toEqual([]);
+			const updates = await getUpdates();
+			expect(updates.modifications).not.toContain("typing");
 		});
 
-		it("reloads a tiddler when its companion metadata file is deleted", function(done) {
+		it("reloads a tiddler when its companion metadata file is deleted", async function() {
 			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"sidecar.txt"),
 				metaPath = filepath + ".meta";
@@ -583,55 +589,35 @@ if($tw.node) {
 			store.filesRegExp = ".*\\.txt$";
 			fs.writeFileSync(filepath,"body");
 			fs.writeFileSync(metaPath,"title: sidecar\ncaption: Before\n");
-			adaptor.setTiddlerFileInfo("sidecar",{
-				filepath: filepath,
-				type: "text/plain",
-				hasMetaFile: true,
-				isEditableFile: true,
-				dynamicStoreId: store.id
-			});
+			adaptor.setTiddlerFileInfo("sidecar",editableFile(filepath,"text/plain",true));
 			wiki.addTiddler(new $tw.Tiddler({
 				title: "sidecar",
 				caption: "Before",
 				text: "body"
 			}));
 			fs.unlinkSync(metaPath);
+			const processed = nextFileEvent();
 			adaptor.scheduleFileEvent(store,metaPath,"unlink");
-			setTimeout(function() {
-				adaptor.getUpdatedTiddlers({},function(err,updates) {
-					expect(err).toBeFalsy();
-					expect(updates.modifications).toContain("sidecar");
-					expect(updates.deletions).not.toContain("sidecar");
-					adaptor.loadTiddler("sidecar",function(err,fields) {
-						expect(err).toBeFalsy();
-						expect(fields.title).toBe("sidecar");
-						expect(fields.caption).toBeUndefined();
-						expect(fields.text).toBe("body");
-						done();
-					});
-				});
-			},store.debounce + 20);
+			await processed;
+			const updates = await getUpdates();
+			expect(updates.modifications).toContain("sidecar");
+			expect(updates.deletions).not.toContain("sidecar");
+			const fields = await loadTiddler("sidecar");
+			expect(fields.title).toBe("sidecar");
+			expect(fields.caption).toBeUndefined();
+			expect(fields.text).toBe("body");
 		});
 
-		it("treats an unlink notification as a change when the file has been recreated", function(done) {
+		it("treats an unlink notification as a change when the file has been recreated", async function() {
 			const store = $tw.boot.dynamicStores[0],
 				filepath = path.join(storeDir,"atomic.tid");
-			adaptor.setTiddlerFileInfo("atomic",{
-				filepath: filepath,
-				type: "application/x-tiddler",
-				hasMetaFile: false,
-				isEditableFile: true,
-				dynamicStoreId: store.id
-			});
+			adaptor.setTiddlerFileInfo("atomic",editableFile(filepath));
 			wiki.addTiddler(new $tw.Tiddler({title: "atomic", text: "Before"}));
 			fs.writeFileSync(filepath,"title: atomic\n\nAfter\n");
 			adaptor.processFileEvent(store,filepath,"unlink");
-			adaptor.getUpdatedTiddlers({},function(err,updates) {
-				expect(err).toBeFalsy();
-				expect(updates.modifications).toContain("atomic");
-				expect(updates.deletions).not.toContain("atomic");
-				done();
-			});
+			const updates = await getUpdates();
+			expect(updates.modifications).toContain("atomic");
+			expect(updates.deletions).not.toContain("atomic");
 		});
 
 		it("keeps an unchanged tiddler mapped after a move across stores in either event order", function() {
@@ -654,13 +640,7 @@ if($tw.node) {
 					newPath = path.join(secondStoreDirectory,title + ".tid"),
 					fileText = "title: " + title + "\ntype: text/x-markdown\n\nUnchanged\n";
 				fs.writeFileSync(oldPath,fileText);
-				adaptor.setTiddlerFileInfo(title,{
-					filepath: oldPath,
-					type: "application/x-tiddler",
-					hasMetaFile: false,
-					isEditableFile: true,
-					dynamicStoreId: firstStore.id
-				});
+				adaptor.setTiddlerFileInfo(title,editableFile(oldPath));
 				wiki.addTiddler(new $tw.Tiddler({title: title,type: "text/x-markdown",text: "Unchanged\n"}));
 				if(eventOrder === "unlink-first") {
 					fs.unlinkSync(oldPath);
