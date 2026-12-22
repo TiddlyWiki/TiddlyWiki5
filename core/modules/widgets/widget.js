@@ -504,20 +504,13 @@ Widget.prototype.isLegacyMode = function(ignoredAttribute) {
 };
 
 /*
-Helper method to check if any attribute from a list has changed in either legacy or dollar mode.
+Check for changes to attributes read in the widget's active mode.
 attributeNames: array of attribute names (without $ prefix)
 changedAttributes: the result from computeAttributes()
-Returns true if any of the attributes changed in either mode
 */
 Widget.prototype.hasChangedAttributes = function(attributeNames,changedAttributes) {
-	let changed = false;
-	$tw.utils.each(attributeNames,function(name) {
-		if(changedAttributes[name] || changedAttributes["$" + name]) {
-			changed = true;
-			return false;
-		}
-	});
-	return changed;
+	const prefix = this.legacyMode ? "" : "$";
+	return attributeNames.some((name) => changedAttributes[prefix + name]);
 };
 
 /*

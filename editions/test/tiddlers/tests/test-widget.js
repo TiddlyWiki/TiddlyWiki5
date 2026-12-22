@@ -1027,6 +1027,19 @@ describe("Widget module", function() {
 		expect(wrapper.innerHTML).toBe("<p><span class=\"tc-reveal\">Revealed content</span></p>");
 	});
 
+	it("preserves reveal children when only an ignored plain attribute changes in dollar mode",function() {
+		const wiki = $tw.test.wiki();
+		wiki.addTiddlers([{title:"State",text:"show"},{title:"Ignored",text:"old"}]);
+		const text = "<$reveal $type='match' $state='State' $text='show' text={{Ignored}}><input/></$reveal>",
+			root = createWidgetNode(parseText(text,wiki),wiki),
+			wrapper = renderWidgetNode(root),
+			input = wrapper.firstChild.firstChild.firstChild;
+		expect(input.tagName).toBe("INPUT");
+		wiki.addTiddler({title:"Ignored",text:"new"});
+		refreshWidgetNode(root,wrapper,["Ignored"]);
+		expect(wrapper.firstChild.firstChild.firstChild).toBe(input);
+	});
+
 	it("keeps legacy button attributes with $timestamp and refreshes mixed dollar attributes",function() {
 		const wiki = $tw.test.wiki();
 		wiki.addTiddlers([
