@@ -3,7 +3,7 @@ title: test-tour-progress.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Exercise the Tour plugin's action strings and its optional browser message bridge.
+Exercise the Tour plugin's action strings.
 \*/
 "use strict";
 
@@ -106,7 +106,7 @@ if($tw.node) {
 			expect(wiki.getTiddlerText("Count")).toBe("0");
 		});
 
-		it("runs third-party completion actions without a JavaScript listener",function() {
+		it("runs third-party actions only for completion events",function() {
 			wiki.addTiddlers([
 				{title:"Track",tags:["$:/tags/Tour/StepCompleted"],text:'<$action-setfield $tiddler="Tracked" text=<<stepTitle>> count=<<completion>>/>'},
 				{title:"Finish",tags:["$:/tags/Tour/Completed"],text:'<$action-setfield $tiddler="Finished" text=<<tourTitle>> total=<<totalSteps>>/>'}
@@ -119,34 +119,6 @@ if($tw.node) {
 			update("complete");
 			expect(wiki.getTiddlerText("Finished")).toBe("Tour");
 			expect(wiki.getTiddler("Finished").fields.total).toBe("2");
-		});
-
-		it("accepts the five widget messages and preserves hook payloads",function() {
-			const hooks = {invokeHook:jasmine.createSpy("invokeHook")},
-				context = {exports:{},$tw:{rootWidget:root,utils:$tw.utils,hooks:hooks}};
-			require("vm").runInNewContext(wiki.getTiddlerText(plugin + "/startup-events.js"),context);
-			context.exports.startup();
-			function send(type) {
-				const event = {type:type,paramObject:{tour:"Tour",step:"First"}};
-				root.dispatchEvent(event);
-				return event;
-			}
-			send("tm-tour-progress-step");
-			expect(wiki.getTiddlerList("Record")).toEqual(["First"]);
-			send("tm-tour-deprogress-step");
-			expect(wiki.getTiddlerList("Record")).toEqual([]);
-			send("tm-tour-toggle-step-completed");
-			expect(wiki.getTiddlerList("Record")).toEqual(["First"]);
-			expect(hooks.invokeHook).not.toHaveBeenCalled();
-			const step = send("tm-tour-step-completed"),
-				tour = send("tm-tour-completed");
-			expect(hooks.invokeHook.calls.count()).toBe(2);
-			expect(hooks.invokeHook).toHaveBeenCalledWith("th-tour-step-completed",{
-				tourTitle:"Tour",stepTitle:"First",completion:1,totalSteps:2,event:step
-			});
-			expect(hooks.invokeHook).toHaveBeenCalledWith("th-tour-completed",{
-				tourTitle:"Tour",stepTitle:"First",completion:2,totalSteps:2,event:tour
-			});
 		});
 	});
 }

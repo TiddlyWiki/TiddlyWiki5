@@ -62,15 +62,15 @@ $tw.rootWidget.invokeActionString(actions,$tw.rootWidget,null,{
 });
 ```
 
-Omit `tour` or `step` to use the current tour or step. Widget messages accept the same `tour` and `step` parameters.
+Omit `tour` or `step` to use the current tour or step.
 
-|!Operation |!Effect |!Equivalent widget message |
-|`add` |Mark a step complete |`tm-tour-progress-step` |
-|`remove` |Mark a step incomplete |`tm-tour-deprogress-step` |
-|`toggle` |Toggle a step |`tm-tour-toggle-step-completed` |
-|`reset` |Clear the tour's progress | |
-|`step` |Mark a step complete and notify listeners |`tm-tour-step-completed` |
-|`complete` |Mark all steps complete and notify listeners |`tm-tour-completed` |
+|!Operation |!Effect |
+|`add` |Mark a step complete |
+|`remove` |Mark a step incomplete |
+|`toggle` |Toggle a step |
+|`reset` |Clear the tour's progress |
+|`step` |Mark a step complete and run actions tagged `$:/tags/Tour/StepCompleted` |
+|`complete` |Mark all steps complete and run actions tagged `$:/tags/Tour/Completed` |
 
 !! Responding to completion
 
@@ -80,11 +80,10 @@ Tag an action tiddler with `$:/tags/Tour/StepCompleted` or `$:/tags/Tour/Complet
 <$action-setfield $tiddler="$:/state/LastTutorialStep" text=<<stepTitle>>/>
 ```
 
-The browser also calls the JavaScript hooks `th-tour-step-completed` and `th-tour-completed`, respectively. The following names are available as action variables and as properties of the hook argument:
+The following variables are available to the actions. A plugin can also use `<$action-sendmessage>` to pass these values to its own JavaScript message handler.
 
 |!Name |!Description |
 |tourTitle |Tour tiddler title |
 |stepTitle |Current step tiddler title |
 |completion |Current completion count |
 |totalSteps |Current tour total step count |
-|event |(JavaScript only) The triggering event, if supplied |

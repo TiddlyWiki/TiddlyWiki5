@@ -32,7 +32,6 @@ title: $:/plugins/tiddlywiki/tour/actions/progress
 			<$action-setfield $tiddler=<<counter>> text=<<completion>>/>
 		<%endif%>
 		<%if [<operation>match[step]] [<operation>match[complete]] %>
-			<$action-sendmessage $message="tm-tour-notify" $param=<<operation>> tourTitle=<<tourTitle>> stepTitle=<<stepTitle>> completion=<<completion>> totalSteps=<<totalSteps>>/>
 			<$list filter="[<operation>match[step]then[$:/tags/Tour/StepCompleted]else[$:/tags/Tour/Completed]tagging[]!is[draft]]">
 				<$transclude $mode="block"/>
 			</$list>
