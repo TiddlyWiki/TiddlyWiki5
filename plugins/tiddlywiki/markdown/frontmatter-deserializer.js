@@ -97,6 +97,10 @@ Convert a parsed YAML value to a tiddler field string.
 - Strings → as-is
 - Everything else → JSON
 */
+function listItemToString(value) {
+	return value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
 function fieldValueToString(key,value) {
 	if(value === null || value === undefined) {
 		return "";
@@ -107,11 +111,7 @@ function fieldValueToString(key,value) {
 	if(Array.isArray(value)) {
 		// Check if this field has a stringify method (i.e. it's a list field)
 		if($tw.Tiddler.fieldModules[key] && $tw.Tiddler.fieldModules[key].stringify) {
-			var stringItems = [];
-			for(var i = 0; i < value.length; i++) {
-				stringItems.push(value[i] == null ? "" : String(value[i]));
-			}
-			return $tw.utils.stringifyList(stringItems);
+			return $tw.utils.stringifyList(value.map(listItemToString));
 		}
 		return JSON.stringify(value);
 	}
@@ -158,7 +158,7 @@ function mergeTagValue(existing,incoming) {
 	var existingTags = $tw.utils.parseStringArray(existing) || [];
 	var newTags;
 	if(Array.isArray(incoming)) {
-		newTags = incoming.map(function(t) { return t == null ? "" : String(t); });
+		newTags = incoming.map(listItemToString);
 	} else if(typeof incoming === "string") {
 		newTags = $tw.utils.parseStringArray(incoming) || [];
 	} else {

@@ -149,6 +149,12 @@ describe("markdown YAML frontmatter", function() {
 			expect(result[0].text).toBe("Body text.");
 			expect(result[0].type).toBe("text/x-markdown");
 		});
+		it("preserves mappings inside YAML lists and merged tags",function() {
+			const fields = ds("---\ntags:\n  - key: value\nlist:\n  - key: value\n---\nBody",{tags:"existing"})[0];
+			expect($tw.utils.parseStringArray(fields.tags)).toEqual(["existing",'{"key":"value"}']);
+			expect($tw.utils.parseStringArray(fields.list)).toEqual(['{"key":"value"}']);
+			expect(fields.text).toBe("Body");
+		});
 		it("converts YAML arrays for list fields to TW bracketed lists", function() {
 			var result = ds("---\ntags: [concept, multi word tag, simple]\n---\n\nbody",{});
 			expect(result[0].tags).toBe("concept [[multi word tag]] simple");
