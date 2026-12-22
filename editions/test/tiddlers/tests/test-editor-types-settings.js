@@ -54,6 +54,10 @@ describe("Editor Types settings", function() {
 		expect(require("$:/core/modules/widgets/edit-shortcut.js")["edit-types"]).toBeUndefined();
 	});
 
+	it("should not register editor metadata as a widget constructor", function() {
+		expect(wiki.renderText("text/plain","text/vnd.tiddlywiki","<$edit-types/>")).toBe("Undefined widget 'edit-types'");
+	});
+
 	it("should discover third-party editor types and retain an unregistered current mapping", function() {
 		const moduleName = "$:/plugins/test/editor-types/edit-third-party.js",
 			mappingTiddler = "$:/config/EditorTypeMappings/application/x-third-party",

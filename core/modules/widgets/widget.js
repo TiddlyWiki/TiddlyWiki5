@@ -43,8 +43,15 @@ Widget.prototype.initialise = function(parseTreeNode,options) {
 	this.eventListeners = {};
 	// Hashmap of the widget classes
 	if(!this.widgetClasses) {
-		// Get widget classes
-		Widget.prototype.widgetClasses = $tw.modules.applyMethods("widget");
+		// Register constructors only, not module metadata such as edit-types.
+		Widget.prototype.widgetClasses = Object.create(null);
+		$tw.modules.forEachModuleOfType("widget",function(title,module) {
+			$tw.utils.each(module,function(widgetClass,name) {
+				if(typeof widgetClass === "function") {
+					Widget.prototype.widgetClasses[name] = widgetClass;
+				}
+			});
+		});
 		// Process any subclasses
 		$tw.modules.forEachModuleOfType("widget-subclass",function(title,module) {
 			if(module.baseClass) {
