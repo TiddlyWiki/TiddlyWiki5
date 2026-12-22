@@ -1645,14 +1645,14 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 Register all the module tiddlers that have a module type
 */
 $tw.Wiki.prototype.defineShadowModules = function() {
-	const self = this, byPlugin = new Map();
+	const byPlugin = new Map();
 	// Only aliases follow plugin precedence. Within a plugin retain eachShadow's title order.
 	for(const source of unpackedPluginOrder.get(this) || []) {
 		byPlugin.set(source,[]);
 	}
-	this.eachShadow(function(tiddler,title) {
-		// Don't define the module if it is overidden by an ordinary tiddler
-		if(!self.tiddlerExists(title) && tiddler.hasField("module-type")) {
+	this.eachShadow((tiddler,title) => {
+		// Don't define the module if it is overridden by an ordinary tiddler
+		if(!this.tiddlerExists(title) && tiddler.hasField("module-type")) {
 			if(tiddler.hasField("draft.of")) {
 				// Report a fundamental problem
 				console.warn(`TiddlyWiki: Plugins should not contain tiddlers with a 'draft.of' field: ${tiddler.fields.title}`);
@@ -1661,7 +1661,7 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
 			if(tiddler.hasField("module-alias")) {
-				const source = self.getShadowSource(title);
+				const source = this.getShadowSource(title);
 				if(!byPlugin.has(source)) {
 					byPlugin.set(source,[]);
 				}
