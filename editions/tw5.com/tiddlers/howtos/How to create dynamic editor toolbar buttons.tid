@@ -96,6 +96,12 @@ This tiddler contains all the necessary elements that are important for toolbar 
 
 <<<
 
+!! Condition Filters
+
+In the simplest example, having a `condition` field with value `1` will always display the editor toolbar button, for all tiddlers.
+
+If one wants the button to be displayed only when editing tiddlers that have a `fixture` tag, the value of the `condition` field is `[<targetTiddler>tag[fixture]]`. Notice that the filter uses `targetTiddler` rather than `currentTiddler`. See [[targetTiddler Variable]] why.
+
 !! Disabled State
 
 You can use any "state tiddler" to define the button disabled state. It's important, that the ''condition-disabled'' field is a ''filter''. For our example we use the `state-disabled` field from tiddler: <<tempBoldDisabled>>
