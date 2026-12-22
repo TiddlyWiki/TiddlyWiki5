@@ -108,17 +108,23 @@ describe("WikiText tests", function() {
 		expect(render("b^c")).toBe("<p>Before <strong>Two</strong>\n\nThree after</p>");
 		expect(render("missing")).toBe("<p>Before One\n\n<strong>Two</strong>\n\nThree after</p>");
 	});
-	it("handles range transclusion with anchor start..end", function() {
-		// Add a tiddler with multiple anchored blocks
+	describe("range transclusion", function() {
+		const a = '<p data-tw-anchor="blockA" id="RangeBlocks^^blockA" tabindex="-1">Block A.</p>',
+			b = '<p data-tw-anchor="blockB" id="RangeBlocks^^blockB" tabindex="-1">Block B.</p>',
+			c = '<p data-tw-anchor="blockC" id="RangeBlocks^^blockC" tabindex="-1">Block C.</p>',
+			d = '<p data-tw-anchor="blockD" id="RangeBlocks^^blockD" tabindex="-1">Block D.</p>';
 		wiki.addTiddler({title: "RangeBlocks", text: "Block A. ^blockA\n\nBlock B. ^blockB\n\nBlock C. ^blockC\n\nBlock D. ^blockD"});
-		// Transclude range from blockB to blockC
-		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{RangeBlocks^blockB^blockC}}")).toBe('<p data-tw-anchor="blockB" id="RangeBlocks^^blockB" tabindex="-1">Block B.</p><p data-tw-anchor="blockC" id="RangeBlocks^^blockC" tabindex="-1">Block C.</p>');
-		// Transclude range from blockA to blockC (3 blocks)
-		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{RangeBlocks^blockA^blockC}}")).toBe('<p data-tw-anchor="blockA" id="RangeBlocks^^blockA" tabindex="-1">Block A.</p><p data-tw-anchor="blockB" id="RangeBlocks^^blockB" tabindex="-1">Block B.</p><p data-tw-anchor="blockC" id="RangeBlocks^^blockC" tabindex="-1">Block C.</p>');
-		// Transclude full range from blockA to blockD
-		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{RangeBlocks^blockA^blockD}}")).toBe('<p data-tw-anchor="blockA" id="RangeBlocks^^blockA" tabindex="-1">Block A.</p><p data-tw-anchor="blockB" id="RangeBlocks^^blockB" tabindex="-1">Block B.</p><p data-tw-anchor="blockC" id="RangeBlocks^^blockC" tabindex="-1">Block C.</p><p data-tw-anchor="blockD" id="RangeBlocks^^blockD" tabindex="-1">Block D.</p>');
-		// Single anchor in range format (same start and end)
-		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","{{RangeBlocks^blockB^blockB}}")).toBe('<p data-tw-anchor="blockB" id="RangeBlocks^^blockB" tabindex="-1">Block B.</p>');
+		const ranges = [
+			["{{RangeBlocks^blockB^blockC}}", b + c],
+			["{{RangeBlocks^blockA^blockC}}", a + b + c],
+			["{{RangeBlocks^blockA^blockD}}", a + b + c + d],
+			["{{RangeBlocks^blockB^blockB}}", b]
+		];
+		for(const [source,expected] of ranges) {
+			it(source, function() {
+				expect(wiki.renderText("text/html","text/vnd-tiddlywiki",source)).toBe(expected);
+			});
+		}
 	});
 	it("handles range transclusion with mixed block types", function() {
 		// Add a tiddler with headings and paragraphs
