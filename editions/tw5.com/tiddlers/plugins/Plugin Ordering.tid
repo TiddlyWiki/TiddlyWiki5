@@ -12,7 +12,7 @@ Plugins with identical priority fields (or both without the field) are unpacked 
 
 If both plugins contain a tiddler with the same title, the last plugin unpacked supplies the shadow tiddler. An ordinary tiddler of that title overrides the shadow regardless of priority (see ShadowTiddlers).
 
-<<.from-version "5.5.0">> The same plugin order applies when different shadow [[modules|Modules]] declare the same `module-alias` for `require()`. It does not determine the order in which modules are defined or executed. See [[Module Aliases|https://tiddlywiki.com/dev/#Module%20Aliases]] for examples and for how to inspect a conflict.
+<<.from-version "5.5.0">> The same plugin order applies when different shadow [[modules|Modules]] list the same name in their `module-aliases` fields. It does not determine the order in which modules are defined or executed. See [[Module Aliases|https://tiddlywiki.com/dev/#Module%20Aliases]] for examples and for how to inspect a conflict.
 
 !! Loading plugin tiddlers on Node.js
 

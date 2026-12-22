@@ -835,23 +835,23 @@ $tw.modules.execute = function(moduleName,moduleRoot) {
 	if(moduleName.charAt(0) === ".") {
 		name = $tw.utils.resolvePath(moduleName,moduleRoot);
 	}
-	if(!$tw.modules.titles[name]) {
-		if($tw.modules.titles[name + ".js"]) {
+	if(!$tw.utils.hop($tw.modules.titles,name)) {
+		if($tw.utils.hop($tw.modules.titles,name + ".js")) {
 			name = name + ".js";
-		} else if($tw.modules.titles[name + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,name + "/index.js")) {
 			name = name + "/index.js";
-		} else if($tw.modules.titles[moduleName]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName)) {
 			name = moduleName;
-		} else if($tw.modules.titles[moduleName + ".js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + ".js")) {
 			name = moduleName + ".js";
-		} else if($tw.modules.titles[moduleName + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + "/index.js")) {
 			name = moduleName + "/index.js";
 		} else if($tw.utils.hop($tw.modules.aliases,moduleName)) {
 			// Resolve module alias to the real module title
 			name = $tw.modules.aliases[moduleName];
 		}
 	}
-	var moduleInfo = $tw.modules.titles[name],
+	var moduleInfo = $tw.utils.hop($tw.modules.titles,name) ? $tw.modules.titles[name] : undefined,
 		tiddler = $tw.wiki.getTiddler(name),
 		_exports = {},
 		sandbox = {
@@ -1164,8 +1164,8 @@ $tw.modules.define("$:/boot/tiddlerfields/list","tiddlerfield",{
 	parse: $tw.utils.parseStringArray,
 	stringify: $tw.utils.stringifyList
 });
-$tw.modules.define("$:/boot/tiddlerfields/module-alias","tiddlerfield",{
-	name: "module-alias",
+$tw.modules.define("$:/boot/tiddlerfields/module-aliases","tiddlerfield",{
+	name: "module-aliases",
 	parse: $tw.utils.parseStringArray,
 	stringify: $tw.utils.stringifyList
 });
@@ -1605,11 +1605,11 @@ $tw.Wiki.prototype.addTiddlers = function(tiddlers) {
 Register the module aliases declared by a module tiddler
 */
 const registerModuleAliases = function(tiddler) {
-	if(!tiddler.hasField("module-alias")) {
-		return;
-	}
-	for(const alias of $tw.utils.parseStringArray(tiddler.fields["module-alias"]) || []) {
-		$tw.modules.aliases[alias] = tiddler.fields.title;
+	const aliases = tiddler.fields["module-aliases"];
+	if(aliases) {
+		for(const alias of aliases) {
+			$tw.modules.aliases[alias] = tiddler.fields.title;
+		}
 	}
 };
 
@@ -1660,7 +1660,7 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
-			if(tiddler.hasField("module-alias")) {
+			if(tiddler.hasField("module-aliases")) {
 				const source = this.getShadowSource(title);
 				if(!byPlugin.has(source)) {
 					byPlugin.set(source,[]);
