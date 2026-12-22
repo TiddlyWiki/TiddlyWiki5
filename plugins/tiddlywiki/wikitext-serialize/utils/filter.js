@@ -59,7 +59,7 @@ const serializeShorthandTitle = (operator, prefix) => {
 	if(operator.titleQuote === "none") {
 		const startsQuote = text.charAt(0) === '"' || text.charAt(0) === "'";
 		const startsRunPrefix = !prefix && /^(?:[+\-~=]|:\w)/.test(text);
-		const mergesIntoLongerPrefix = prefix === "=" && text.charAt(0) === ">";
+		const mergesIntoLongerPrefix = prefix.startsWith(":") || (prefix === "=" && text.charAt(0) === ">");
 		if(text && !/[\s\[\]]/.test(text) && !startsQuote && !startsRunPrefix && !mergesIntoLongerPrefix) {
 			return text;
 		}
@@ -71,15 +71,15 @@ const serializeShorthandTitle = (operator, prefix) => {
 Serialize a single filter operator (name + optional suffix + operands) to string.
 */
 const serializeOperator = (operator) => {
+	// Operator negation prefix ("!"), name, optional raw suffix
+	let result = `${operator.prefix || ""}${operator.operator}`;
+	if(operator.suffix !== undefined) {
+		result += `:${operator.suffix}`;
+	}
 	// Deprecated regexp operand /pattern/(flags) — operator.regexp is a compiled RegExp
 	if(operator.regexp) {
 		const flagsPart = operator.regexp.flags ? `(${operator.regexp.flags})` : "";
-		return `${operator.prefix || ""}${operator.operator}/${operator.regexp.source}/${flagsPart}`;
-	}
-	// Operator negation prefix ("!"), name, optional raw suffix
-	let result = `${operator.prefix || ""}${operator.operator}`;
-	if(operator.suffix) {
-		result += `:${operator.suffix}`;
+		return `${result}/${operator.regexp.source}/${flagsPart}`;
 	}
 	// Operands, comma-separated from the second one onwards
 	operator.operands.forEach((operand, index) => {
@@ -109,10 +109,7 @@ exports.serializeFilterParseTree = function serializeFilterParseTree(tree, optio
 	const maxRunsPerLine = options.maxRunsPerLine || 0;
 	const wrapAt = options.wrapAt || 0;
 
-	// Skip empty operations (e.g. produced by empty quoted titles "" / '' which
-	// parseFilter ignores rather than pushing into results).
 	const runs = tree
-		.filter((operation) => operation.operators.length > 0)
 		.map((operation) => {
 			// Reconstruct the run prefix: named (:filter, :reduce:flat…) or symbolic (+, -, ~, =, =>)
 			let prefix = "";
@@ -127,16 +124,20 @@ exports.serializeFilterParseTree = function serializeFilterParseTree(tree, optio
 				prefix = operation.prefix;
 			}
 
+			// An empty quoted run can still affect earlier results, e.g. +"" clears them.
+			if(operation.operators.length === 0) {
+				return prefix + '""';
+			}
+
 			// Shorthand title operators are serialized without brackets only when
 			// their operands can still be represented safely in that syntax.
 			const isTitleShorthand = operation.operators.length === 1 &&
 				operation.operators[0].titleQuote !== undefined &&
 				operation.operators[0].operator === "title" &&
 				!operation.operators[0].prefix &&
-				operation.operators[0].operands.length === 1 &&
-				!operation.namedPrefix;
+				operation.operators[0].operands.length === 1;
 			if(isTitleShorthand) {
-				const shorthandTitle = serializeShorthandTitle(operation.operators[0], operation.prefix);
+				const shorthandTitle = serializeShorthandTitle(operation.operators[0], prefix);
 				if(shorthandTitle !== undefined) {
 					return prefix + shorthandTitle;
 				}

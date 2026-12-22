@@ -20,6 +20,7 @@ describe("Filter serialization unit tests", function () {
 			// operator suffixes
 			"[search:title,text[foo]]",
 			"[search:title:literal,casesensitive[hello]]",
+			"[tag:[foo]]",
 			// operand types: square, indirect, variable, multi-valued variable
 			"[title{CurrentTiddler}]",
 			"[tag<myVar>]",
@@ -65,6 +66,16 @@ describe("Filter serialization unit tests", function () {
 		const tree = $tw.wiki.parseFilter("[modifier/Joe/]");
 		const serialized = $tw.utils.serializeFilterParseTree(tree);
 		expect(serialized).toBe("[modifier/Joe/]");
+		expect($tw.utils.serializeFilterParseTree($tw.wiki.parseFilter("[field:title/Joe/(i)]"))).toBe("[field:title/Joe/(i)]");
+	});
+
+	it("preserves named prefix titles and empty runs that clear earlier results", function() {
+		const cases = [':or"A]B"', 'a +""', 'a :and""'];
+		cases.forEach((filter) => {
+			const serialized = $tw.utils.serializeFilterParseTree($tw.wiki.parseFilter(filter));
+			expect(serialized).toBe(filter);
+			expect($tw.wiki.filterTiddlers(serialized)).toEqual($tw.wiki.filterTiddlers(filter));
+		});
 	});
 
 	// --- CST: shorthand title quote preservation ---
