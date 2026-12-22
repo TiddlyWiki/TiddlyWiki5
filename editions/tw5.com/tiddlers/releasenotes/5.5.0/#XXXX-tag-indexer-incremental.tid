@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#XXXX-tag-indexer-incremental
+description: Update the tag index incrementally instead of rebuilding it
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: performance
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/XXXX
+github-contributors: saqimtiaz
+
+A change to `tags`, `list`, `list-before` or `list-after` used to discard the whole tag index, so that the next lookup rescanned every tiddler. This included each change to `$:/StoryList`. The index is now updated in place, and only the affected tags are re-sorted.

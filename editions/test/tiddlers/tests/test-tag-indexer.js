@@ -3,9 +3,9 @@ title: test-tag-indexer.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests that the TagIndexer only rebuilds when a change can actually affect tag
-membership or tag-list ordering. Guards the optimisation in
-TagIndexer.prototype.update against both under- and over-invalidation.
+Tests that the TagIndexer applies changes incrementally instead of rescanning
+the store. The resulting membership and ordering are covered by the wiki tests
+in data/indexers.
 
 \*/
 
@@ -51,20 +51,20 @@ describe("TagIndexer invalidation", function() {
 		expect(env.wiki.getTiddlersWithTag("myTag").join(",")).toBe("B,A");
 	});
 
-	it("rebuilds and updates membership when a tiddler's tags change", function() {
+	it("updates membership without rebuilding when a tiddler's tags change", function() {
 		var env = setup();
 		// C joins myTag
 		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("C"), {tags: ["myTag"]}));
 		expect(env.wiki.getTiddlersWithTag("myTag").indexOf("C")).not.toBe(-1);
-		expect(env.rebuilds.count).toBeGreaterThan(0);
+		expect(env.rebuilds.count).toBe(0);
 	});
 
-	it("rebuilds and updates ordering when a tag-target's list field changes", function() {
+	it("updates ordering without rebuilding when a tag-target's list field changes", function() {
 		var env = setup();
 		// Reverse the ordering of myTag's members
 		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("myTag"), {list: "A B"}));
 		expect(env.wiki.getTiddlersWithTag("myTag").join(",")).toBe("A,B");
-		expect(env.rebuilds.count).toBeGreaterThan(0);
+		expect(env.rebuilds.count).toBe(0);
 	});
 
 	it("updates ordering when a member's list-before or list-after changes", function() {
@@ -83,7 +83,23 @@ describe("TagIndexer invalidation", function() {
 		var env = setup();
 		env.wiki.deleteTiddler("A");
 		expect(env.wiki.getTiddlersWithTag("myTag").join(",")).toBe("B");
-		expect(env.rebuilds.count).toBeGreaterThan(0);
+		expect(env.rebuilds.count).toBe(0);
+	});
+
+	it("only re-sorts the tags that a change can affect", function() {
+		var env = setup();
+		env.wiki.getTiddlersWithTag("other");
+		var sortSpy = spyOn(env.wiki,"sortByList").and.callThrough();
+		// The story list has a list field but is not a tag
+		env.wiki.addTiddler({title: "$:/StoryList", list: "A"});
+		env.wiki.getTiddlersWithTag("myTag");
+		env.wiki.getTiddlersWithTag("other");
+		expect(sortSpy).not.toHaveBeenCalled();
+		env.wiki.addTiddler({title: "D", tags: ["other"]});
+		env.wiki.getTiddlersWithTag("myTag");
+		expect(sortSpy).not.toHaveBeenCalled();
+		expect(env.wiki.getTiddlersWithTag("other")).toEqual(["C","D"]);
+		expect(env.rebuilds.count).toBe(0);
 	});
 
 });
