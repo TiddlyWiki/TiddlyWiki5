@@ -51,5 +51,17 @@ if($tw.node) {
 			wiki.dispatchEvent("change",{"$:/config/ShowTour":{modified:true}});
 			expect(wiki.getTiddlerText("$:/state/tour/step")).toBe("Second");
 		});
+
+		it("allows navigating back to the first step without resuming again",function() {
+			wiki.addTiddler({title:"Second",tags:["Steps"]});
+			wiki.addTiddler({title:"$:/config/CurrentTour",text:"Tour"});
+			wiki.addTiddler({title:"$:/config/ShowTour",text:"show"});
+			wiki.addTiddler({title:"$:/state/tour/step",text:"Second"});
+			wiki.dispatchEvent("change",{"$:/state/tour/step":{modified:true}});
+			expect(wiki.getTiddlerList("Record")).toEqual(["First"]);
+			wiki.addTiddler({title:"$:/state/tour/step",text:"First"});
+			wiki.dispatchEvent("change",{"$:/state/tour/step":{modified:true}});
+			expect(wiki.getTiddlerText("$:/state/tour/step")).toBe("First");
+		});
 	});
 }

@@ -228,19 +228,22 @@ function isTourActiveContext() {
 	return $tw.wiki.getTiddlerText(SHOW_TOUR_TITLE,"hide") === "show" || $tw.wiki.getTiddlerText(LAYOUT_TITLE,"") === TUTORIAL_CENTER_LAYOUT_TITLE;
 }
 
-function runHeavySyncIfRelevant() {
+function runHeavySyncIfRelevant(changes) {
 	if(!isTourActiveContext()) {
 		return;
 	}
 	persistProgressFromCurrentStep();
-	resumeTourFromSavedProgress();
+	// A step change alone can be the Back button returning to the first step.
+	if(!changes || changes[CURRENT_TOUR_TITLE] || changes[SHOW_TOUR_TITLE] || changes[LAYOUT_TITLE]) {
+		resumeTourFromSavedProgress();
+	}
 }
 
 exports.startup = function() {
 	runHeavySyncIfRelevant();
 	$tw.wiki.addEventListener("change",function(changes) {
 		if(changes[CURRENT_TOUR_TITLE] || changes[CURRENT_STEP_TITLE] || changes[SHOW_TOUR_TITLE] || changes[LAYOUT_TITLE]) {
-			runHeavySyncIfRelevant();
+			runHeavySyncIfRelevant(changes);
 		}
 	});
 
