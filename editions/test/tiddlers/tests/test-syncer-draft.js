@@ -116,6 +116,16 @@ describe("Skinny draft loading",function() {
 		expect(wiki.getTiddlerText("Draft")).toBe(original.text);
 	});
 
+	it("retries a still-skinny original when the draft is opened later",function() {
+		wiki.getTiddlerText("Original");
+		finishLoad(null,{title:"Original",_is_skinny:""});
+		wiki.getTiddlerText("Draft");
+		expect(loads).toEqual(["Original","Original"]);
+		expect(saves).toEqual([]);
+		finishLoad(null,original);
+		expect(wiki.getTiddlerText("Draft")).toBe(original.text);
+	});
+
 	["HTTP error: 404",new Error("Offline")].forEach(function(error) {
 		it("reports " + error + " and retries the server draft instead of copying the original",function() {
 			syncer.storeTiddler(original);

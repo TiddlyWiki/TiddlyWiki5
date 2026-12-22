@@ -645,7 +645,9 @@ LoadTiddlerTask.prototype.run = function(callback) {
 	syncer.syncadaptor.loadTiddler(title,function(err,tiddlerFields) {
 		const draft = syncer.pendingDrafts[title];
 		delete syncer.pendingDrafts[title];
-		if(err || !tiddlerFields || ((draft || isDraft) && $tw.utils.hop(tiddlerFields,"_is_skinny"))) {
+		// A lazy load may finish before its draft requests the original.
+		// Don't mark a metadata-only response as a completed load.
+		if(err || !tiddlerFields || (syncer.titlesHaveBeenLazyLoaded[title] && $tw.utils.hop(tiddlerFields,"_is_skinny"))) {
 			delete syncer.titlesHaveBeenLazyLoaded[title];
 			return callback(err);
 		}
