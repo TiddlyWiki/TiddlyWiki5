@@ -33,33 +33,37 @@ describe("Utility tests", function() {
 	});
 
 	it("should handle parsing a date with a format argument", function() {
-		const pd = function(v, format) {
-			return $tw.utils.parseDate(v, format);
-		};
-		expect(pd("2025-12-25T12:30:45Z","js").toISOString()).toBe("2025-12-25T12:30:45.000Z");
-		expect(pd("2025-12-25T12:30:45+05:00","js").toISOString()).toBe("2025-12-25T07:30:45.000Z");
-		expect(pd("2025-12-25T12:30:45+05:00","Js")).toBeNull();
-		expect(pd("20150101","tw").toISOString()).toBe("2015-01-01T00:00:00.000Z");
-		expect(pd("20251225123045000","tw").toISOString()).toBe("2025-12-25T12:30:45.000Z");
-		expect(pd("1603188514","unixtime").toISOString()).toBe("2020-10-20T10:08:34.000Z");
-		expect(pd("1603188514","UNIXTIME")).toBeNull();
-		expect(pd("1603188514443","milliseconds").toISOString()).toBe("2020-10-20T10:08:34.443Z");
-		expect(pd("1603188514443","number").toISOString()).toBe("2020-10-20T10:08:34.443Z");
-		expect(pd("-1","unixtime").toISOString()).toBe("1969-12-31T23:59:59.000Z");
-		expect(pd("-1","milliseconds").toISOString()).toBe("1969-12-31T23:59:59.999Z");
-		expect(pd("-1","number").toISOString()).toBe("1969-12-31T23:59:59.999Z");
-		expect(pd("1603188514","unixtime").getTime()).toBe(pd("1603188514000","milliseconds").getTime());
-		expect(pd("-1","unixtime").getTime()).toBe(pd("-1000","milliseconds").getTime());
-		expect(pd("not-a-date","js")).toBe(false);
-		expect(pd("08:00","js")).toBe(false);
-		expect(pd("T08:00Z","js")).toBe(false);
-		expect(pd("","js")).toBe(false);
-		expect(pd("20251225123045000junk","tw")).toBeNull();
-		expect(pd("20251225123045000junk").toISOString()).toBe("2025-12-25T12:30:45.000Z");
-		expect(pd("not-a-date","unixtime")).toBe(null);
-		expect(pd("not-a-date","milliseconds")).toBe(null);
-		expect(pd("not-a-date","number")).toBe(null);
-		expect(pd("2025-12-25T12:30:45Z","AUTO")).toBe(null);
+		[
+			["js","2025-12-25T12:30:45Z","2025-12-25T12:30:45.000Z"],
+			["js","2025-12-25T12:30:45+05:00","2025-12-25T07:30:45.000Z"],
+			["Js","2025-12-25T12:30:45+05:00",null],
+			["js","not-a-date",false],
+			["js","08:00",false],
+			["js","T08:00Z",false],
+			["js","",false],
+			["tw","20150101","2015-01-01T00:00:00.000Z"],
+			["tw","20251225123045000","2025-12-25T12:30:45.000Z"],
+			["tw","20251225123045000junk",null],
+			[undefined,"20251225123045000junk","2025-12-25T12:30:45.000Z"],
+			["unixtime","1603188514","2020-10-20T10:08:34.000Z"],
+			["unixtime","-1","1969-12-31T23:59:59.000Z"],
+			["unixtime","not-a-date",null],
+			["UNIXTIME","1603188514",null],
+			["milliseconds","1603188514443","2020-10-20T10:08:34.443Z"],
+			["milliseconds","-1","1969-12-31T23:59:59.999Z"],
+			["milliseconds","not-a-date",null],
+			["number","1603188514443","2020-10-20T10:08:34.443Z"],
+			["number","-1","1969-12-31T23:59:59.999Z"],
+			["number","not-a-date",null],
+			["AUTO","2025-12-25T12:30:45Z",null]
+		].forEach(function([format,input,expected]) {
+			expect($tw.utils.parseDate(input,format)).withContext(`${format}: "${input}"`)
+				.toEqual(typeof expected === "string" ? new Date(expected) : expected);
+		});
+		[["1603188514","1603188514000"],["-1","-1000"]].forEach(function([seconds,milliseconds]) {
+			expect($tw.utils.parseDate(seconds,"unixtime")).withContext(seconds)
+				.toEqual($tw.utils.parseDate(milliseconds,"milliseconds"));
+		});
 	});
 
 	it("should handle base64 encoding emojis", function() {
