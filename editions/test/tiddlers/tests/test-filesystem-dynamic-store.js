@@ -387,9 +387,11 @@ if($tw.node) {
 			expect(adaptor.loadDynamicStoreFile).not.toHaveBeenCalled();
 		});
 
-		it("uses the reverse index when a provider reports a removed directory", function() {
-			const directory = path.join(storeDir,"removed-directory"),
+		it("uses the reverse index when a provider reports a removed directory", function(done) {
+			const store = $tw.boot.dynamicStores[0],
+				directory = path.join(storeDir,"removed-directory"),
 				filepath = path.join(directory,"nested.tid");
+			store.searchSubdirectories = true;
 			fs.mkdirSync(directory);
 			fs.writeFileSync(filepath,"title: nested\n\nNested\n");
 			adaptor.setTiddlerFileInfo("nested",{
@@ -400,9 +402,12 @@ if($tw.node) {
 				dynamicStoreId: storeDir
 			});
 			fs.rmSync(directory,{recursive: true});
-			adaptor.processFileEvent($tw.boot.dynamicStores[0],directory,"unlink");
-			expect(adaptor.deletions.nested).toBe(true);
-			expect($tw.boot.files.nested).toBeUndefined();
+			adaptor.scheduleFileEvent(store,directory,"unlink");
+			setTimeout(function() {
+				expect(adaptor.deletions.nested).toBe(true);
+				expect($tw.boot.files.nested).toBeUndefined();
+				done();
+			},store.debounce + 20);
 		});
 
 		it("reuses an existing filepath when its stored spelling is equivalent", function() {
@@ -453,6 +458,8 @@ if($tw.node) {
 					watcherOptions = options;
 					return Promise.resolve({
 						close: function() {
+							// A provider may drain a final queued event during shutdown.
+							options.onEvent(filepath,"change");
 							closed = true;
 						}
 					});
@@ -470,6 +477,7 @@ if($tw.node) {
 					expect(adaptor.isReady()).toBe(true);
 					adaptor.close().then(function() {
 						expect(closed).toBe(true);
+						expect(Object.keys(adaptor.pendingTimers)).toEqual([]);
 						done();
 					});
 				});

@@ -758,13 +758,17 @@ FileSystemAdaptor.prototype.isPathIgnored = function(store,filepath,stats) {
 	const basename = path.basename(resolvedPath).replace(/\.meta$/,""),
 		filesRegExp = new RegExp(store.filesRegExp || "^.*$");
 	filesRegExp.lastIndex = 0;
-	return !filesRegExp.test(basename);
+	if(filesRegExp.test(basename)) {
+		return false;
+	}
+	// A removed directory has no stat and its name need not match the file filter.
+	return !!stats || this.getTitlesUnderDirectory(resolvedPath).length === 0;
 };
 
 FileSystemAdaptor.prototype.scheduleFileEvent = function(store,filepath,eventType) {
 	var self = this,
 		delay = store.debounce || 400;
-	if(this.isPathIgnored(store,filepath)) {
+	if(this.closed || this.isPathIgnored(store,filepath)) {
 		return;
 	}
 	let eventInfo = {
