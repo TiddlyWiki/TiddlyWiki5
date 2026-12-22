@@ -20,6 +20,18 @@ These config tiddlers may be changed directly as required:
 [{$:/config/CurrentTour}get[tour-tag]]
 \end
 
+\function tour.record(title)
+[<title>get[completedSteps]!is[blank]] :else[<title>encodeuricomponent[]addprefix[$:/state/tour/progress/]addsuffix[/completedSteps]]
+\end
+
+\function tour.steps(title)
+[<title>get[tour-tag]tagging[]]
+\end
+
+\function tour.completed(title)
+[tour.steps<title>] :intersection[tour.record<title>get[list]enlist-input[]]
+\end
+
 \procedure tour-filter-steps-by-condition()
 [<currentTiddler>has[condition]subfilter{!!condition}limit[1]] :else[<currentTiddler>!has[condition]then[true]]
 \end
@@ -75,18 +87,31 @@ These config tiddlers may be changed directly as required:
 \procedure tour-restart(title,step)
 \procedure tv-action-refresh-policy() always
 <$action-setfield $tiddler="$:/config/ShowTour" text="show"/>
-<$action-setfield $tiddler="$:/state/tour/last-reported-completed-step" text=""/>
-<$action-setfield $tiddler="$:/state/tour/last-reported-completed-tour" text=""/>
-<$let targetTour={{{ [<title>!is[blank]then<title>else{$:/config/CurrentTour}] }}} targetTag={{{ [<targetTour>get[tour-tag]] }}}>
-<$action-setfield $tiddler="$:/state/tour/step" $field="text" $value={{{ [<step>!is[blank]] :else[all[shadows+tiddlers]tag<targetTag>filter<tour-filter-steps-by-condition>first[]] }}}/>
+<$let targetTour={{{ [<title>!is[blank]else{$:/config/CurrentTour}] }}} record={{{ [tour.record<targetTour>] }}}>
+<$set name="available" filter="[tour.steps<targetTour>filter<tour-filter-steps-by-condition>]">
+<$action-setfield $tiddler="$:/state/tour/step" text={{{ [<step>!is[blank]] :else[enlist<available>!list<record>first[]] :else[enlist<available>last[]] }}}/>
+</$set>
 </$let>
 <<tour-initialise-current-tour-step>>
 \end
 
 \procedure tour-next-step()
 \procedure tv-action-refresh-policy() always
+<<tour-progress-action step>>
 <$action-setfield $tiddler="$:/state/tour/step" $field="text" $value={{{ [function[tour-all-steps-filtered-by-condition]allafter{$:/state/tour/step}else[$:/plugins/tiddlywiki/tour/introduction-to-tiddlywiki/steps/finished]] }}}/>
 <<tour-initialise-current-tour-step>>
+\end
+
+\procedure tour-progress-action(operation)
+<$let tour={{$:/config/CurrentTour}} step={{$:/state/tour/step}}>
+	{{$:/plugins/tiddlywiki/tour/actions/progress}}
+</$let>
+\end
+
+\procedure tour-finish()
+<<tour-progress-action step>>
+<<tour-progress-action complete>>
+<$action-setfield $tiddler="$:/config/ShowTour" text="hide"/>
 \end
 
 \procedure tour-previous-step()

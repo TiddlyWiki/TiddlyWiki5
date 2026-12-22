@@ -19,6 +19,10 @@ tags: $:/tags/PageTemplate
 		</$button>
 	<%endif%>
 	<%if [function[tour-is-last-step]] %>
+		<$button class="tc-btn-big-green tc-tour-panel-navigation-finish">
+			<<tour-finish>>
+			Finish
+		</$button>
 		<$confetti/>
 		<$confetti delay=300 originY=0.6  spread=100 scalar=1.5/>
 		<$confetti delay=400 originY=0.55 spread=130/>
@@ -45,20 +49,6 @@ tags: $:/tags/PageTemplate
 \end tour-step-success-filter-not-satisfied
 
 \procedure tour-step-success-filter-satisfied()
-<$list filter="[[$:/state/tour/last-reported-completed-step]get[text]match<currentTourStep>]" variable="ignore">
-	<$list-empty>
-		<$action-setfield $tiddler="$:/state/tour/last-reported-completed-step" text=<<currentTourStep>>/>
-		<$action-sendmessage $message="tm-tour-step-completed" tour=<<currentTour>> step=<<currentTourStep>>/>
-	</$list-empty>
-</$list>
-<$list filter="[function[tour-is-last-step]]" variable="ignore">
-	<$list filter="[[$:/state/tour/last-reported-completed-tour]get[text]match<currentTour>]" variable="ignore2">
-		<$list-empty>
-			<$action-setfield $tiddler="$:/state/tour/last-reported-completed-tour" text=<<currentTour>>/>
-			<$action-sendmessage $message="tm-tour-completed" tour=<<currentTour>> step=<<currentTourStep>>/>
-		</$list-empty>
-	</$list>
-</$list>
 <$let tour-task="">
 	<$transclude tiddler=<<currentTourStep>> mode="block"/>
 </$let>
@@ -72,9 +62,8 @@ tags: $:/tags/PageTemplate
 \procedure tour-progress()
 <$let
 	currentTour={{$:/config/CurrentTour}}
-	tourTag={{{ [<currentTour>get[tour-tag]] }}}
-	totalSteps={{{ [all[shadows+tiddlers]tag<tourTag>count[]max[1]] }}}
-	completion={{{ [<currentTour>get[actualCompletion]get[text]else[0]] }}}
+	totalSteps={{{ [tour.steps<currentTour>count[]max[1]] }}}
+	completion={{{ [tour.completed<currentTour>count[]] }}}
 	percentage={{{ [<completion>divide<totalSteps>multiply[100]] }}}
 >
 	<div class="tc-tour-panel-progress" style=`width: ${ [<percentage>!is[blank]then<percentage>else[0]] }$%;`></div>

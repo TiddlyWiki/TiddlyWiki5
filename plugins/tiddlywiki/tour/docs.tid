@@ -5,8 +5,8 @@ Tour definition tiddlers have the following fields:
 |!Name |!Description |
 |tags |Must include $:/tags/Tour |
 |tour-tag |Name of tag used to define tour step sequence |
-|actualCompletion |Title of tiddler containing numeric completion count for this tour (recommended in `$:/state/tour/progress/...`) |
-|completedSteps |Title of the progress tiddler. Its `list` records the completed steps, so steps added later start incomplete. |
+|completedSteps |(optional) Title of a tiddler whose `list` field holds the completed step titles. Defaults to `$:/state/tour/progress/<encoded tour title>/completedSteps`. |
+|actualCompletion |(optional) Title of a tiddler to receive the numeric count when an action updates progress. |
 |logo |Title of tiddler containing logo of tour |
 |description |Brief description of the tour |
 |text |Longer description of the tour |
@@ -26,23 +26,65 @@ Tour step tiddlers have the following fields:
 |step-success-filter|(optional) filter expression that must return a result for the step to be considered completed |
 |step-success-filtervar|(optional) filter expression evaluated to set the first result as the variable `step-success-filter-var` which can be used in the `step-success-filter` |
 
-When a step is completed the plugin emits `tm-tour-step-completed` and invokes hook `th-tour-step-completed`.
+!! Resuming a tour
 
-When a whole tour is completed the plugin emits `tm-tour-completed` and invokes hook `th-tour-completed`.
+''Next'' records the current step. ''Finish'' records the last step, marks the whole tour complete and closes the panel. Starting a tour resumes at the first unfinished step whose condition is satisfied, or the last available step if all are complete. Going back or starting at a particular step leaves the completion list unchanged.
 
-Hook payload fields:
+The tutorial center counts only steps still in the tour. Newly added steps start incomplete. To read progress from another tiddler, import the tour definitions:
+
+```
+\import [[$:/plugins/tiddlywiki/tour/variables]]
+<$let title="My Tour">
+  <$text text={{{ [tour.completed<title>count[]] }}}/> of
+  <$text text={{{ [tour.steps<title>count[]] }}}/>
+</$let>
+```
+
+!! Updating progress
+
+For example, a plugin can record a step when the user performs a task:
+
+```
+<$button>
+  <$let tour="My Tour" step="Create a note" operation="step">
+    {{$:/plugins/tiddlywiki/tour/actions/progress}}
+  </$let>
+  Mark this step complete
+</$button>
+```
+
+The same action string can be invoked from JavaScript:
+
+```js
+const actions = $tw.wiki.getTiddlerText("$:/plugins/tiddlywiki/tour/actions/progress");
+$tw.rootWidget.invokeActionString(actions,$tw.rootWidget,null,{
+    tour: "My Tour", step: "Create a note", operation: "step"
+});
+```
+
+Omit `tour` or `step` to use the current tour or step. Widget messages accept the same `tour` and `step` parameters.
+
+|!Operation |!Effect |!Equivalent widget message |
+|`add` |Mark a step complete |`tm-tour-progress-step` |
+|`remove` |Mark a step incomplete |`tm-tour-deprogress-step` |
+|`toggle` |Toggle a step |`tm-tour-toggle-step-completed` |
+|`reset` |Clear the tour's progress | |
+|`step` |Mark a step complete and notify listeners |`tm-tour-step-completed` |
+|`complete` |Mark all steps complete and notify listeners |`tm-tour-completed` |
+
+!! Responding to completion
+
+Tag an action tiddler with `$:/tags/Tour/StepCompleted` or `$:/tags/Tour/Completed`. Its actions run after the list is saved. For example, the following action records the most recently completed step:
+
+```
+<$action-setfield $tiddler="$:/state/LastTutorialStep" text=<<stepTitle>>/>
+```
+
+The browser also calls the JavaScript hooks `th-tour-step-completed` and `th-tour-completed`, respectively. The following names are available as action variables and as properties of the hook argument:
 
 |!Name |!Description |
 |tourTitle |Tour tiddler title |
 |stepTitle |Current step tiddler title |
 |completion |Current completion count |
 |totalSteps |Current tour total step count |
-|event |Original widget event object |
-
-Step completion can also be controlled manually with widget messages:
-
-* `tm-tour-progress-step` (mark step complete)
-* `tm-tour-deprogress-step` (mark step incomplete)
-* `tm-tour-toggle-step-completed` (toggle a step)
-
-The `completionEvents` idea from VS Code means that a step can become complete when a specific event happens (for example: a command runs), not only when user clicks the next button.
+|event |(JavaScript only) The triggering event, if supplied |

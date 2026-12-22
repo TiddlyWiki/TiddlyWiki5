@@ -33,11 +33,8 @@ languageTitle={{{ [{$:/language}get[name]] }}}
 				<$list filter="[all[shadows+tiddlers]tag[$:/tags/Tour]!is[draft]sort[description]]" emptyMessage="No tours are currently available.">
 					<$let
 						tourTitle=<<currentTiddler>>
-						tourTag={{{ [<currentTiddler>get[tour-tag]] }}}
-						actualCompletionTitle={{{ [<currentTiddler>get[actualCompletion]] }}}
-						completedStepsTitle={{{ [<currentTiddler>get[completedSteps]] }}}
-						totalSteps={{{ [all[shadows+tiddlers]tag<tourTag>count[]] }}}
-						completion={{{ [<actualCompletionTitle>get[text]else[0]] }}}
+						totalSteps={{{ [tour.steps<tourTitle>count[]] }}}
+						completion={{{ [tour.completed<tourTitle>count[]] }}}
 					>
 						<div class="tc-tour-center-item">
 							<div class="tc-tour-center-item-logo">
@@ -63,12 +60,11 @@ languageTitle={{{ [{$:/language}get[name]] }}}
 									{{$:/core/images/chevron-right}}
 								</$button>
 							</div>
-							<$list filter="[<actualCompletionTitle>!is[blank]]" variable="ignore">
+							<$list filter="[<completion>compare:number:gt[0]]" variable="ignore">
 								<$button class="tc-btn-invisible tc-tour-center-reset-icon" tooltip="Reset this walkthrough progress">
-									<$action-setfield $tiddler=<<actualCompletionTitle>> text="0"/>
-									<$list filter="[<completedStepsTitle>!is[blank]]" variable="ignore2">
-										<$action-setfield $tiddler=<<completedStepsTitle>> list="" completed="no"/>
-									</$list>
+									<$let tour=<<tourTitle>> operation="reset">
+										{{$:/plugins/tiddlywiki/tour/actions/progress}}
+									</$let>
 									{{$:/core/images/refresh-button}}
 								</$button>
 							</$list>

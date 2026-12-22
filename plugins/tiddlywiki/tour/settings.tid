@@ -50,7 +50,7 @@ Select a tour:
 <$let
 	currentTour={{{ [<stateCurrentTour>get[text]] :else[<defaultTour>] }}}
 	currentTourTag={{{ [<currentTour>get[tour-tag]] }}}
-	currentTourCompletedSteps={{{ [<currentTour>get[completedSteps]] }}}
+	currentTourCompletedSteps={{{ [tour.record<currentTour>] }}}
 >
 	<div class="tc-table-wrapper">
 		<table class="tc-tour-settings-tour-details">
@@ -127,7 +127,9 @@ Select a tour:
 						</$transclude>
 					</$button>
 					<$button class="tc-btn-invisible tc-tour-settings-tour-step-completion-button" tooltip="Toggle completion for this step">
-						<$action-sendmessage $message="tm-tour-toggle-step-completed" tour=<<currentTour>> step=<<currentStep>>/>
+						<$let operation="toggle" tour=<<currentTour>> step=<<currentStep>>>
+							{{$:/plugins/tiddlywiki/tour/actions/progress}}
+						</$let>
 						<$list filter="[<currentTourCompletedSteps>contains:list<currentStep>]" variable="ignore" emptyMessage="{{$:/core/images/checkbox-unchecked}}">
 							{{$:/core/images/checkbox-checked}}
 						</$list>
