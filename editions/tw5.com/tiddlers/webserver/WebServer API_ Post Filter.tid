@@ -86,4 +86,4 @@ Response:
 *> `{"error": "Forbidden: filter not allowed."}`
 * 500 Internal Server Error - Error executing filter
 *> `Content-Type: application/json`
-*> `{"error": "Error executing filter: <message>", "stack": "..."}`
+*> `{"error": "Error executing filter"}`

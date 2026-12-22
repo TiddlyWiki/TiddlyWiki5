@@ -38,17 +38,9 @@ exports.handler = function(request,response,state) {
 		}
 	}
 	try {
-		// Create a fake widget with the provided variables
-		const fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(data.variables);
-		
-		// Create source iterator if source titles are provided
-		let source;
-		const sourceTitles = data.source;
-		if(sourceTitles && Array.isArray(sourceTitles)) {
-			source = state.wiki.makeTiddlerIterator(sourceTitles);
-		}
-
-		const results = state.wiki.filterTiddlers(data.filter, fakeWidget, source);
+		const fakeWidget = $tw.rootWidget.makeFakeWidgetWithVariables(data.variables),
+			source = data.source && state.wiki.makeTiddlerIterator(data.source),
+			results = state.wiki.filterTiddlers(filter,fakeWidget,source);
 		state.sendResponse(200,{"Content-Type": "application/json"},JSON.stringify({
 			results: results
 		}),"utf8");
