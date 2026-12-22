@@ -196,6 +196,13 @@ describe("Checkbox filter operator", function() {
 			expect(wiki.filterTiddlers("[all[tiddlers]checkbox:text[]]")).toEqual([]);
 		});
 
+		it("checkbox:text[] uses the body offsets of typed WikiText blocks", function() {
+			const wiki = new $tw.Wiki();
+			wiki.addTiddler({title: "Tasks", text: "[x] before\n\n$$$text/vnd.tiddlywiki\n[ ] task\n[x] done\n$$$\n\n[ ] after"});
+			expect(wiki.filterTiddlers("[[Tasks]checkbox:text[]]")).toEqual(["before","task","done","after"]);
+			expect(wiki.filterTiddlers("[[Tasks]checkbox:text[checked]]")).toEqual(["before","done"]);
+		});
+
 		it("!checkbox:text[checked] returns the text of the unchecked items", function() {
 			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code"});
