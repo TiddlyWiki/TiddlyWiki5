@@ -14,7 +14,7 @@ parse tree of each input tiddler.
 
 describe("Checkbox filter operator", function() {
 
-	function setupWiki() {
+	describe("matching titles", function() {
 		const wiki = new $tw.Wiki();
 		wiki.addTiddler({title: "HasUnchecked",   text: "* [ ] Task A\n* [ ] Task B"});
 		wiki.addTiddler({title: "HasChecked",     text: "* [x] Done"});
@@ -22,149 +22,78 @@ describe("Checkbox filter operator", function() {
 		wiki.addTiddler({title: "HasBoth",        text: "* [ ] Todo\n* [x] Done"});
 		wiki.addTiddler({title: "HasNone",        text: "Just text, no checkboxes"});
 		wiki.addTiddler({title: "EmptyText",      text: ""});
-		return wiki;
-	}
 
-	function runTests(wiki) {
+		const cases = [
+			["checkbox[]", ["HasBoth","HasChecked","HasUnchecked","HasUpperChecked"]],
+			["checkbox[checked]", ["HasBoth","HasChecked","HasUpperChecked"]],
+			["checkbox[unchecked]", ["HasBoth","HasUnchecked"]],
+			["!checkbox[]", ["EmptyText","HasNone"]],
+			["!checkbox[checked]", ["EmptyText","HasNone","HasUnchecked"]],
+			["!checkbox[unchecked]", ["EmptyText","HasChecked","HasNone","HasUpperChecked"]],
+			["checkbox[unchecked]prefix[Has]", ["HasBoth","HasUnchecked"]]
+		];
+		for(const [operator,expected] of cases) {
+			it(operator, function() {
+				expect(wiki.filterTiddlers("[all[tiddlers]" + operator + "]").sort()).toEqual(expected);
+			});
+		}
+	});
 
-		it("checkbox[] returns titles that contain any checkbox", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[]]").sort();
-			expect(result).toEqual(["HasBoth","HasChecked","HasUnchecked","HasUpperChecked"].sort());
+	describe("matching items", function() {
+		let wiki;
+		beforeEach(function() {
+			wiki = new $tw.Wiki();
 		});
 
-		it("checkbox[checked] returns titles with at least one checked checkbox", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[checked]]").sort();
-			expect(result).toEqual(["HasBoth","HasChecked","HasUpperChecked"].sort());
-		});
-
-		it("checkbox[unchecked] returns titles with at least one unchecked checkbox", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]").sort();
-			expect(result).toEqual(["HasBoth","HasUnchecked"].sort());
-		});
-
-		it("!checkbox[] returns titles with no checkboxes", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]!checkbox[]]").sort();
-			expect(result).toEqual(["EmptyText","HasNone"].sort());
-		});
-
-		it("!checkbox[checked] returns titles with no checked checkboxes", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]!checkbox[checked]]").sort();
-			expect(result).toEqual(["EmptyText","HasNone","HasUnchecked"].sort());
-		});
-
-		it("!checkbox[unchecked] returns titles with no unchecked checkboxes", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]!checkbox[unchecked]]").sort();
-			expect(result).toEqual(["EmptyText","HasChecked","HasNone","HasUpperChecked"].sort());
-		});
-
-		it("checkbox[] returns empty list when no tiddlers match", function() {
-			const emptyWiki = new $tw.Wiki();
-			emptyWiki.addTiddler({title: "PlainText", text: "nothing here"});
-			const result = emptyWiki.filterTiddlers("[all[tiddlers]checkbox[]]");
-			expect(result).toEqual([]);
-		});
-
-		it("works when composed with other operators", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]prefix[Has]]").sort();
-			expect(result).toEqual(["HasBoth","HasUnchecked"].sort());
-		});
-
-		it("treats [X] (uppercase) as checked", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[checked]]");
-			expect(result.indexOf("HasUpperChecked")).not.toBe(-1);
-		});
-
-		it("does not treat [X] (uppercase) as unchecked", function() {
-			const result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]");
-			expect(result.indexOf("HasUpperChecked")).toBe(-1);
-		});
-
-		it("does not match [[WikiLinks]] as checkboxes", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "WithLinks", text: "[[LinkTarget]] and [[Another]]"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox[]]");
-			expect(result).toEqual([]);
-		});
-
-		// ── :text suffix tests ───────────────────────────────────────────────
-
-		it("checkbox:text[] returns the text of every checkbox item", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code\n* [ ] Ship feature"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[]]").sort();
-			expect(result).toEqual(["Buy milk","Ship feature","Write code"].sort());
-		});
-
-		it("checkbox:text[checked] returns text of checked items only", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code\n* [X] Also done"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[checked]]").sort();
-			expect(result).toEqual(["Also done","Write code"].sort());
-		});
-
-		it("checkbox:text[unchecked] returns text of unchecked items only", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code\n* [ ] Ship feature"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[unchecked]]").sort();
-			expect(result).toEqual(["Buy milk","Ship feature"].sort());
-		});
+		const cases = [
+			["checkbox:text[]", ["Buy milk","Write code","Ship feature","Also done"]],
+			["checkbox:text[checked]", ["Write code","Also done"]],
+			["checkbox:text[unchecked]", ["Buy milk","Ship feature"]],
+			["!checkbox:text[checked]", ["Buy milk","Ship feature"]]
+		];
+		for(const [operator,expected] of cases) {
+			it(operator, function() {
+				wiki.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code\n* [ ] Ship feature\n* [X] Also done"});
+				expect(wiki.filterTiddlers("[all[tiddlers]" + operator + "]")).toEqual(expected);
+			});
+		}
 
 		it("checkbox:text[] returns items from multiple tiddlers flattened", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "Work",  text: "[ ] Review PR"});
-			w.addTiddler({title: "Home",  text: "[ ] Buy groceries"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[unchecked]]").sort();
-			expect(result).toEqual(["Buy groceries","Review PR"].sort());
+			wiki.addTiddler({title: "Work", text: "[ ] Review PR"});
+			wiki.addTiddler({title: "Home", text: "[ ] Buy groceries"});
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox:text[unchecked]]").sort()).toEqual(["Buy groceries","Review PR"]);
 		});
 
 		it("checkbox:text[] strips leading/trailing whitespace from item text", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "T", text: "[ ]   Spaced item   "});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[]]");
-			expect(result).toEqual(["Spaced item"]);
+			wiki.addTiddler({title: "T", text: "[ ]   Spaced item   "});
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox:text[]]")).toEqual(["Spaced item"]);
 		});
 
 		it("checkbox:text[] returns empty array when there are no matching checkboxes", function() {
-			const w = new $tw.Wiki();
-			w.addTiddler({title: "T", text: "[x] Done"});
-			const result = w.filterTiddlers("[all[tiddlers]checkbox:text[unchecked]]");
-			expect(result).toEqual([]);
+			wiki.addTiddler({title: "T", text: "[x] Done"});
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox:text[unchecked]]")).toEqual([]);
 		});
 
 		it("results follow a modified tiddler", function() {
-			// Start with an unchecked checkbox
 			wiki.addTiddler({title: "MutableTask", text: "[ ] pending"});
-			let result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]");
-			expect(result.indexOf("MutableTask")).not.toBe(-1);
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]")).toEqual(["MutableTask"]);
 
-			// Simulate checking it
 			wiki.addTiddler({title: "MutableTask", text: "[x] done"});
-			result = wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]");
-			expect(result.indexOf("MutableTask")).toBe(-1);
-			result = wiki.filterTiddlers("[all[tiddlers]checkbox[checked]]");
-			expect(result.indexOf("MutableTask")).not.toBe(-1);
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[unchecked]]")).toEqual([]);
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[checked]]")).toEqual(["MutableTask"]);
 
-			// Remove checkboxes entirely
 			wiki.addTiddler({title: "MutableTask", text: "no more checkboxes"});
-			result = wiki.filterTiddlers("[all[tiddlers]checkbox[]]");
-			expect(result.indexOf("MutableTask")).toBe(-1);
-
-			// Clean up
-			wiki.deleteTiddler("MutableTask");
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[]]")).toEqual([]);
 		});
 
 		it("results follow a deleted tiddler", function() {
 			wiki.addTiddler({title: "TempTask", text: "[ ] temp"});
-			let result = wiki.filterTiddlers("[all[tiddlers]checkbox[]]");
-			expect(result.indexOf("TempTask")).not.toBe(-1);
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[]]")).toEqual(["TempTask"]);
 
 			wiki.deleteTiddler("TempTask");
-			result = wiki.filterTiddlers("[all[tiddlers]checkbox[]]");
-			expect(result.indexOf("TempTask")).toBe(-1);
+			expect(wiki.filterTiddlers("[all[tiddlers]checkbox[]]")).toEqual([]);
 		});
-	}
-
-	runTests(setupWiki());
+	});
 
 	describe("matches only checkboxes that render", function() {
 
@@ -182,8 +111,10 @@ describe("Checkbox filter operator", function() {
 			expect(wiki.filterTiddlers("[all[shadows]checkbox[unchecked]]")).toEqual(["$:/ShadowTasks"]);
 		});
 
-		it("ignores filter syntax, mid-line markers and non-wikitext tiddlers", function() {
+		it("ignores plain text, wiki links, filter syntax, mid-line markers and non-wikitext tiddlers", function() {
 			const wiki = new $tw.Wiki();
+			wiki.addTiddler({title: "PlainText", text: "nothing here"});
+			wiki.addTiddler({title: "WithLinks", text: "[[LinkTarget]] and [[Another]]"});
 			wiki.addTiddler({title: "FilterText", text: '<$count filter="[{lorem}split[ ]]"/>'});
 			wiki.addTiddler({title: "Prose", text: "Use a[x] to index"});
 			wiki.addTiddler({title: "Code", type: "application/javascript", text: "[ ] not a task"});
@@ -201,12 +132,6 @@ describe("Checkbox filter operator", function() {
 			wiki.addTiddler({title: "Tasks", text: "[x] before\n\n$$$text/vnd.tiddlywiki\n[ ] task\n[x] done\n$$$\n\n[ ] after"});
 			expect(wiki.filterTiddlers("[[Tasks]checkbox:text[]]")).toEqual(["before","task","done","after"]);
 			expect(wiki.filterTiddlers("[[Tasks]checkbox:text[checked]]")).toEqual(["before","done"]);
-		});
-
-		it("!checkbox:text[checked] returns the text of the unchecked items", function() {
-			const wiki = new $tw.Wiki();
-			wiki.addTiddler({title: "Tasks", text: "* [ ] Buy milk\n* [x] Write code"});
-			expect(wiki.filterTiddlers("[all[tiddlers]!checkbox:text[checked]]")).toEqual(["Buy milk"]);
 		});
 
 	});

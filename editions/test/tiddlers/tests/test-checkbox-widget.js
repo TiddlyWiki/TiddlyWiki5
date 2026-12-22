@@ -591,42 +591,38 @@ describe("Checkbox widget", function() {
 
 	describe("Wikitext inline checkbox", function() {
 
-		it("parseTiddler sets sourceTitle on AST node so clicking modifies the tiddler's own text", function() {
-			const wiki = new $tw.Wiki();
-			wiki.addTiddler({title: "DirectTasks", text: "* [ ] Direct task"});
+		let wiki;
+		beforeEach(function() {
+			wiki = new $tw.Wiki();
+		});
 
-			const parser = wiki.parseTiddler("DirectTasks");
+		function renderCheckboxes(parser) {
 			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
+			renderWidgetNode(widgetNode);
+			return findCheckboxes(widgetNode);
+		}
 
-			const checkboxes = findCheckboxes(widgetNode);
+		it("parseTiddler sets sourceTitle on AST node so clicking modifies the tiddler's own text", function() {
+			wiki.addTiddler({title: "DirectTasks", text: "* [ ] Direct task"});
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("DirectTasks"));
 			expect(checkboxes.length).toBe(1);
-			expect(checkboxes[0].parseTreeNode.sourceTitle).toBe("DirectTasks");
-			expect(checkboxes[0].checkboxSourceTitle).toBe("DirectTasks");
-			expect(checkboxes[0].parseTreeNode.checked).toBe(false);
-			expect(checkboxes[0].parseTreeNode.markerStart).toBe(checkboxes[0].parseTreeNode.start + 1);
-			expect(checkboxes[0].parseTreeNode.markerEnd).toBe(checkboxes[0].parseTreeNode.end - 1);
-			expect(wiki.getTiddler("DirectTasks").fields.text.substring(
-				checkboxes[0].parseTreeNode.markerStart,
-				checkboxes[0].parseTreeNode.markerEnd
-			)).toBe(" ");
-			expect(checkboxes[0].getValue()).toBe(false);
+			const checkbox = checkboxes[0], node = checkbox.parseTreeNode;
+			expect(node.sourceTitle).toBe("DirectTasks");
+			expect(checkbox.checkboxSourceTitle).toBe("DirectTasks");
+			expect(node.checked).toBe(false);
+			expect(node.markerStart).toBe(node.start + 1);
+			expect(node.markerEnd).toBe(node.end - 1);
+			expect(wiki.getTiddler("DirectTasks").fields.text.substring(node.markerStart,node.markerEnd)).toBe(" ");
+			expect(checkbox.getValue()).toBe(false);
 
-			clickCheckbox(checkboxes[0],true);
-
+			clickCheckbox(checkbox,true);
 			expect(wiki.getTiddler("DirectTasks").fields.text).toBe("* [x] Direct task");
 		});
 
 		it("clicking a checkbox inside {{transclusion}} modifies the SOURCE tiddler, not the host", function() {
-			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "SourceTasks", text: "* [ ] Source task"});
 			wiki.addTiddler({title: "Container",   text: "Container intro\n\n{{SourceTasks}}"});
-
-			const parser = wiki.parseTiddler("Container");
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("Container"));
 			expect(checkboxes.length).toBe(1);
 			expect(checkboxes[0].parseTreeNode.sourceTitle).toBe("SourceTasks");
 			expect(checkboxes[0].checkboxSourceTitle).toBe("SourceTasks");
@@ -641,9 +637,6 @@ describe("Checkbox widget", function() {
 		});
 
 		it("should render inline checkboxes and modify the source wikitext text field when changed", function() {
-			const wiki = new $tw.Wiki();
-
-			// Add a source tiddler with inline checkboxes
 			wiki.addTiddler({
 				title: "MyTasks",
 				text: "Here are my tasks:\n\n* [ ] Task 1\n* [x] Task 2\n* [X] Task 3\n"
@@ -651,7 +644,7 @@ describe("Checkbox widget", function() {
 
 			// Render via transclusion, so the checkboxes come from parsing MyTasks
 			const widgetNode = createWidgetNode(parseText("{{MyTasks}}",wiki),wiki);
-			widgetNode.render($tw.fakeDocument.createElement("div"),null);
+			renderWidgetNode(widgetNode);
 
 			const checkboxes = findCheckboxes(widgetNode);
 			expect(checkboxes.length).toBe(3);
@@ -659,49 +652,37 @@ describe("Checkbox widget", function() {
 			expect(checkboxes[0].getValue()).toBe(false);
 			expect(checkboxes[0].parseTreeNode.sourceTitle).toBe("MyTasks");
 			expect(checkboxes[0].checkboxSourceTitle).toBe("MyTasks");
-			expect(checkboxes[0].parseTreeNode.checked).toBe(false);
-			expect(checkboxes[1].parseTreeNode.checked).toBe(true);
-			expect(checkboxes[2].parseTreeNode.checked).toBe(true);
+			expect(checkboxes.map((box) => box.parseTreeNode.checked)).toEqual([false,true,true]);
 
 			// Simulate checking the first checkbox
 			clickCheckbox(checkboxes[0],true);
 
-			let myTasks = wiki.getTiddler("MyTasks");
-			expect(myTasks.fields.text).toBe("Here are my tasks:\n\n* [x] Task 1\n* [x] Task 2\n* [X] Task 3\n");
+			expect(wiki.getTiddler("MyTasks").fields.text).toBe("Here are my tasks:\n\n* [x] Task 1\n* [x] Task 2\n* [X] Task 3\n");
 
 			// Simulate unchecking the third checkbox
 			clickCheckbox(checkboxes[2],false);
 
-			myTasks = wiki.getTiddler("MyTasks");
-			expect(myTasks.fields.text).toBe("Here are my tasks:\n\n* [x] Task 1\n* [x] Task 2\n* [ ] Task 3\n");
+			expect(wiki.getTiddler("MyTasks").fields.text).toBe("Here are my tasks:\n\n* [x] Task 1\n* [x] Task 2\n* [ ] Task 3\n");
 		});
 
 		it("marks list items that start with a checkbox, so CSS can hide their bullet", function() {
-			const wiki = new $tw.Wiki();
 			const items = wiki.parseText("text/vnd.tiddlywiki","* [ ] task\n* plain",{}).tree[0].children;
 			expect(items[0].attributes["data-task"].value).toBe("yes");
 			expect(items[1].attributes).toBeUndefined();
 		});
 
 		it("accepts a checkbox after a list item class", function() {
-			const wiki = new $tw.Wiki();
 			const item = wiki.parseText("text/vnd.tiddlywiki","*.urgent [ ] task",{}).tree[0].children[0];
 			expect(item.children[0].type).toBe("checkbox");
 			expect(item.attributes.class.value).toBe("urgent");
 		});
 
 		it("leaves markers inside prose as text", function() {
-			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "Prose", text: "Use a[x] to index, press [X] to close, or split[ ] the text"});
-
-			const widgetNode = wiki.makeWidget(wiki.parseTiddler("Prose"),{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			expect(findCheckboxes(widgetNode).length).toBe(0);
+			expect(renderCheckboxes(wiki.parseTiddler("Prose")).length).toBe(0);
 		});
 
 		it("handles multiple checkboxes on the same line independently with the checkbox/inline flag", function() {
-			const wiki = new $tw.Wiki();
 			const text = "[ ] First [ ] Second [x] Third";
 			wiki.addTiddler({title: "MultiCheck", text: text});
 			// The checkbox/inline flag is disabled by config, so pass fresh rule classes that have no disabled flags
@@ -712,14 +693,9 @@ describe("Checkbox widget", function() {
 			};
 
 			const parser = wiki.parseText("text/vnd.tiddlywiki",text,{sourceTitle: "MultiCheck", rules: rules});
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(parser);
 			expect(checkboxes.length).toBe(3);
-			expect(checkboxes[0].parseTreeNode.checked).toBe(false);
-			expect(checkboxes[1].parseTreeNode.checked).toBe(false);
-			expect(checkboxes[2].parseTreeNode.checked).toBe(true);
+			expect(checkboxes.map((box) => box.parseTreeNode.checked)).toEqual([false,false,true]);
 
 			// Click the second checkbox; only it should change
 			clickCheckbox(checkboxes[1],true);
@@ -728,14 +704,8 @@ describe("Checkbox widget", function() {
 		});
 
 		it("handles checkboxes in numbered lists", function() {
-			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "NumberedTasks", text: "# [ ] Step 1\n# [x] Step 2\n"});
-
-			const parser = wiki.parseTiddler("NumberedTasks");
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("NumberedTasks"));
 			expect(checkboxes.length).toBe(2);
 
 			clickCheckbox(checkboxes[0],true);
@@ -743,15 +713,8 @@ describe("Checkbox widget", function() {
 		});
 
 		it("correctly identifies start/end offsets so adjacent checkboxes do not corrupt each other", function() {
-			const wiki = new $tw.Wiki();
-			// All three checkboxes on consecutive lines
 			wiki.addTiddler({title: "ThreeTasks", text: "[ ] A\n[ ] B\n[ ] C\n"});
-
-			const parser = wiki.parseTiddler("ThreeTasks");
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("ThreeTasks"));
 			expect(checkboxes.length).toBe(3);
 
 			// Check the middle one only
@@ -760,14 +723,8 @@ describe("Checkbox widget", function() {
 		});
 
 		it("does not modify text if stored checkbox offsets no longer match the source", function() {
-			const wiki = new $tw.Wiki();
 			wiki.addTiddler({title: "ShiftedTask", text: "[ ] Task"});
-
-			const parser = wiki.parseTiddler("ShiftedTask");
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"), null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("ShiftedTask"));
 			expect(checkboxes.length).toBe(1);
 
 			wiki.addTiddler({title: "ShiftedTask", text: "prefix [ ] Task"});
@@ -779,12 +736,8 @@ describe("Checkbox widget", function() {
 
 		it("checkboxes parsed without a sourceTitle (macro expansion context) have no sourceTitle and are disabled", function() {
 			// Offsets from text that is not a whole tiddler must never be written back to any tiddler
-			const wiki = new $tw.Wiki();
 			const parser = wiki.parseText("text/vnd.tiddlywiki","* [ ] Buy milk\n* [x] Write code",{});
-			const widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"),null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(parser);
 			expect(checkboxes.length).toBe(2);
 			expect(checkboxes[0].parseTreeNode.sourceTitle).toBeUndefined();
 			expect(checkboxes[0].checkboxSourceTitle).toBeUndefined();
@@ -793,15 +746,11 @@ describe("Checkbox widget", function() {
 		});
 
 		it("a checkbox in a slot fill modifies the tiddler that holds the fill, not the template", function() {
-			const wiki = new $tw.Wiki();
 			const callerText = '<$transclude $tiddler="Template">\n<$fill $name="s">\n\n[ ] task\n\n</$fill>\n</$transclude>';
 			wiki.addTiddler({title: "Caller", text: callerText});
 			wiki.addTiddler({title: "Template", text: '<$slot $name="s"/>'});
 
-			const widgetNode = wiki.makeWidget(wiki.parseTiddler("Caller"),{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"),null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("Caller"));
 			expect(checkboxes.length).toBe(1);
 			expect(checkboxes[0].checkboxSourceTitle).toBe("Caller");
 
@@ -812,14 +761,10 @@ describe("Checkbox widget", function() {
 		});
 
 		it("a checkbox in a list emptyMessage is read-only", function() {
-			const wiki = new $tw.Wiki();
 			const hostText = '[x] done\n\n<$list filter="[all[tiddlers]prefix[NoSuchPrefix]]" emptyMessage="[ ] nothing"/>';
 			wiki.addTiddler({title: "Host", text: hostText});
 
-			const widgetNode = wiki.makeWidget(wiki.parseTiddler("Host"),{document: $tw.fakeDocument});
-			widgetNode.render($tw.fakeDocument.createElement("div"),null);
-
-			const checkboxes = findCheckboxes(widgetNode);
+			const checkboxes = renderCheckboxes(wiki.parseTiddler("Host"));
 			expect(checkboxes.length).toBe(2);
 			expect(checkboxes[1].checkboxSourceTitle).toBeUndefined();
 			expect(checkboxes[1].inputDomNode.getAttribute("disabled")).toBeTruthy();
