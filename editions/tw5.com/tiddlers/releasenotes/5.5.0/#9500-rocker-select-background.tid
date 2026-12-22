@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#9500
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: theme
+description: Fixed unreadable dropdown lists in the Rocker palette
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9500
+github-contributors: MAmmaadTehseen
+type: text/vnd.tiddlywiki
+
+Dropdown lists (`<$select>`) in the Rocker palette used the foreground colour for both the text and the background, so the options could not be read. The background now uses the palette's background colour.
