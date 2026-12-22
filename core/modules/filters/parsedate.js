@@ -11,8 +11,6 @@ Filter operator converting different date formats into TiddlyWiki's date format
 
 const INPUT_FORMATS = new Set(["js","tw","unixtime","milliseconds","number"]);
 
-const isValidDate = (date) => Object.prototype.toString.call(date) === "[object Date]" && !isNaN(date.valueOf());
-
 /*
 Export our filter function
 */
@@ -24,7 +22,7 @@ exports.parsedate = (source, operator) => {
 	const results = [];
 	source((tiddler,title) => {
 		const date = $tw.utils.parseDate(title,inputFormat);
-		if(isValidDate(date)) {
+		if($tw.utils.isDate(date) && !isNaN(date.valueOf())) {
 			results.push($tw.utils.stringifyDate(date));
 		}
 	});

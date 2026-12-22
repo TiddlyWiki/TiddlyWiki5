@@ -1146,6 +1146,8 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("[[20251225123045000]parsedate[tw]]").join(" ")).toBe("20251225123045000");
 			expect(wiki.filterTiddlers("[[20150101]parsedate[tw]]").join(" ")).toBe("20150101000000000");
 			expect(wiki.filterTiddlers("[[20251225123045]parsedate[tw]]").join(" ")).toBe("20251225123045000");
+			expect(wiki.filterTiddlers("[[2015-03-25]parsedate[tw]]")).toEqual([]);
+			expect(wiki.filterTiddlers("[[20251225123045000junk]parsedate[tw]]")).toEqual([]);
 			// AUTO is not a supported input format
 			expect(wiki.filterTiddlers("[[20150101]parsedate[AUTO]]")).toEqual([$tw.language.getString("Error/ParseDateFilterOperator")]);
 			// Output formatting is composed with format:date[]

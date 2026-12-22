@@ -357,7 +357,7 @@ $tw.utils.stringifyDate = function(value) {
 };
 
 // Parse https://tc39.es/ecma262/#sec-date-time-string-format
-const dateValidator = new RegExp("^(\\d{4}(-\\d{2}){0,2})?((^|T)\\d{2}:\\d{2}(:\\d{2}(\\.\\d{3})?)?(Z|([+-]\\d{2}:\\d{2}))?)?$");
+const dateValidator = /^\d{4}(-\d{2}){0,2}(T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
 // Parse a date from a UTC YYYYMMDDHHMMSSmmm format string, or an explicitly selected format
 $tw.utils.parseDate = function(value,format) {
@@ -365,6 +365,10 @@ $tw.utils.parseDate = function(value,format) {
 	switch(inputFormat) {
 		case "tw":
 			if(typeof value === "string") {
+				// Keep legacy parsing permissive unless the caller explicitly requested a TW date.
+				if(format === "tw" && !/^-?\d{4,17}$/.test(value)) {
+					return null;
+				}
 				let negative = 1;
 				if(value.charAt(0) === "-") {
 					negative = -1;

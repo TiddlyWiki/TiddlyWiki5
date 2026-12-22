@@ -51,6 +51,11 @@ describe("Utility tests", function() {
 		expect(pd("1603188514","unixtime").getTime()).toBe(pd("1603188514000","milliseconds").getTime());
 		expect(pd("-1","unixtime").getTime()).toBe(pd("-1000","milliseconds").getTime());
 		expect(pd("not-a-date","js")).toBe(false);
+		expect(pd("08:00","js")).toBe(false);
+		expect(pd("T08:00Z","js")).toBe(false);
+		expect(pd("","js")).toBe(false);
+		expect(pd("20251225123045000junk","tw")).toBeNull();
+		expect(pd("20251225123045000junk").toISOString()).toBe("2025-12-25T12:30:45.000Z");
 		expect(pd("not-a-date","unixtime")).toBe(null);
 		expect(pd("not-a-date","milliseconds")).toBe(null);
 		expect(pd("not-a-date","number")).toBe(null);
