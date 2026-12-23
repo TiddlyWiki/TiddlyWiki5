@@ -158,47 +158,6 @@ tags: $:/tags/Stylesheet
 	border-radius: 4px;
 }
 
-.tc-tour-panel-controls {
-	position: relative;
-	z-index: 1;
-	padding: 4px;
-	margin: -1em -1em 1em -1em;
-	border-radius: 8px 8px 0 0;
-	background: <<colour muted-background>>;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	overflow: hidden;
-	float: none;
-}
-
-.tc-tour-panel-fullscreen .tc-tour-panel-controls {
-	margin: 0;
-	border-radius: 0;
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-}
-
-.tc-tour-panel-progress {
-	position: absolute;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	background: <<colour primary>>;
-	opacity: 0.2;
-	z-index: -1;
-	transition: width 0.3s ease;
-}
-
-.tc-tour-panel-controls .tc-tour-panel-list-button {
-	padding: 2px 8px;
-	border-radius: 1em;
-	color: <<colour tour-chooser-button-foreground>>;
-	text-align: left;
-}
-
 .tc-tour-panel-fullscreen .tc-tour-panel-banner-image {
 	display: block;
 	width: 100px;

@@ -23,7 +23,6 @@ tags: $:/tags/Stylesheet
 }
 
 .tc-tour-center-header p {
-	color: <<colour muted-foreground>>;
 	margin-top: 0.5em;
 }
 
@@ -89,7 +88,6 @@ tags: $:/tags/Stylesheet
 }
 
 .tc-tour-center-item-description {
-	color: <<colour muted-foreground>>;
 	margin-bottom: 0.5em;
 }
 

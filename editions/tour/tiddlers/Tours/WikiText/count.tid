@@ -1,0 +1,17 @@
+title: Count completed steps
+tags: $:/tags/Tour/WikiText
+caption: Count your steps
+
+Count the titles in the saved list:
+
+```
+[list[$:/state/tour/demo/completed]count[]]
+```
+
+Completed: ''<$count filter="[list[$:/state/tour/demo/completed]]"/>'' of 3
+
+<$list filter="[list[$:/state/tour/demo/completed]]">
+	<div>✓ <$text text=<<currentTiddler>>/></div>
+</$list>
+
+Choose ''Finish'' to save this step. See [[HelloThere]] for start button examples.

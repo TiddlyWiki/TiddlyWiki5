@@ -1,0 +1,10 @@
+title: Find a keyboard shortcut
+tags: $:/tags/Tour/ControlPanel
+caption: Find a keyboard shortcut
+step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]] :filter[{$:/state/tab-1749438307}match[$:/core/ui/ControlPanel/KeyboardShortcuts]]
+
+<<tour-task "Select Keyboard Shortcuts.">>
+
+In [[$:/ControlPanel]], find the ''bold'' row. Which shortcut applies bold formatting on your operating system?
+
+Expand the row to see the bindings. Leave them unchanged and choose ''Finish''.

@@ -1,0 +1,10 @@
+title: Explore colour palettes
+tags: $:/tags/Tour/ControlPanel
+caption: Explore colour palettes
+step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]] :filter[{$:/state/tab-1749438307}match[$:/core/ui/ControlPanel/Appearance]] :filter[{$:/state/tab--1963855381}match[$:/core/ui/ControlPanel/Palette]]
+
+<<tour-task "Select Appearance, then Palette.">>
+
+In [[$:/ControlPanel]], compare the colour swatches. Selecting a palette changes the entire wiki, so just look for now.
+
+Your current palette is <$link to={{$:/palette}}/>.

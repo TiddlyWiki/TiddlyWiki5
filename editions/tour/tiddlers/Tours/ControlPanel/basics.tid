@@ -1,0 +1,11 @@
+title: Find the wiki title
+tags: $:/tags/Tour/ControlPanel
+caption: Find the wiki title
+step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]]
+hint-selector: .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fcontrol-panel
+
+<<tour-task "Open the Control Panel.">>
+
+Click {{$:/core/images/options-button|0.8em}} in the sidebar or open [[$:/ControlPanel]] here.
+
+Under ''Info → Basics'', find the title and subtitle. They come from [[$:/SiteTitle]] and [[$:/SiteSubtitle]]. You can leave both unchanged.

@@ -26,7 +26,15 @@ Tour step tiddlers have the following fields:
 |step-success-filter|(optional) filter expression that must return a result for the step to be considered completed |
 |step-success-filtervar|(optional) filter expression evaluated to set the first result as the variable `step-success-filter-var` which can be used in the `step-success-filter` |
 
-!! Resuming a tour
+!! Starting a tour
+
+The ''Start Tour'' page control starts the tour selected in `$:/config/CurrentTour`. The ''Tutorial Center'' page control lists all available tours.
+
+To start a particular tour from a tiddler, pass its definition title as the first parameter:
+
+```
+{{$:/plugins/tiddlywiki/tour/start-tour-button|My Tour}}
+```
 
 ''Next'' records the current step. ''Finish'' records the last step, marks the whole tour complete and closes the panel. Starting a tour resumes at the first unfinished step whose condition is satisfied, or the last available step if all are complete. Going back or starting at a particular step leaves the completion list unchanged.
 

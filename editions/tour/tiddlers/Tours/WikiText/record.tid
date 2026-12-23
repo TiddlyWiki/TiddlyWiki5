@@ -1,0 +1,17 @@
+title: Record a step
+tags: $:/tags/Tour/WikiText
+caption: Record a step
+step-success-filter: [[$:/state/tour/demo/completed]contains:list[Record a step]]
+
+Current step: ''{{$:/state/tour/step}}''
+
+<<tour-task "Mark this step complete.">>
+
+<$button>
+	<$let operation="add">
+		{{$:/plugins/tiddlywiki/tour/actions/progress}}
+	</$let>
+	Mark complete
+</$button>
+
+The button sets `operation` to `add` with `<$let>`, then transcludes the [[progress action|$:/plugins/tiddlywiki/tour/actions/progress]]. It adds this title to the `list` field of [[$:/state/tour/demo/completed]].

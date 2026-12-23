@@ -1,0 +1,21 @@
+title: $:/plugins/tiddlywiki/tour/start-tour-button
+tags: $:/tags/PageControls
+caption: {{$:/plugins/tiddlywiki/tour/tour-button-icon}} Start Tour
+description: Start interactive training tour
+
+\parameters (tour:"")
+\whitespace trim
+\import [[$:/plugins/tiddlywiki/tour/variables]]
+<$button tooltip="Start interactive training tour" aria-label="Start Tour" class=<<tv-config-toolbar-class>>>
+<%if [<tour>!is[blank]] %>
+	<$transclude $variable="tour-start" title=<<tour>>/>
+<%else%>
+	<<tour-restart>>
+<%endif%>
+<%if [<tv-config-toolbar-icons>match[yes]] %>
+	{{$:/plugins/tiddlywiki/tour/tour-button-icon}}
+<%endif%>
+<%if [<tv-config-toolbar-text>match[yes]] %>
+	<span class="tc-btn-text">Start Tour</span>
+<%endif%>
+</$button>

@@ -1,0 +1,8 @@
+title: Tour with WikiText
+tags: $:/tags/Tour
+tour-tag: $:/tags/Tour/WikiText
+completedSteps: $:/state/tour/demo/completed
+logo: $:/tour/images/wikitext
+description: Control a tour with ~WikiText
+
+Read the current step, mark a task complete and count your progress with a filter.

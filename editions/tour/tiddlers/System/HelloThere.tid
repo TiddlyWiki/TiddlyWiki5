@@ -2,4 +2,13 @@ title: HelloThere
 
 Welcome to this TiddlyWiki about the [[Solar System]].
 
+Try a short tour:
+
+<$let tv-config-toolbar-text="yes" tv-config-toolbar-class="">
+
+* {{$:/plugins/tiddlywiki/tour/start-tour-button|Tour with WikiText}} Control a tour with ~WikiText
+* {{$:/plugins/tiddlywiki/tour/start-tour-button|Control Panel tour}} Explore the Control Panel
+
+</$let>
+
 With many thanks to the [[Simple English Wikipedia|https://simple.wikipedia.org/]], the original source of this material.
