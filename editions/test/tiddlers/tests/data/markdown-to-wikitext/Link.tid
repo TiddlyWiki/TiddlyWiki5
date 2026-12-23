@@ -14,7 +14,7 @@ title: Markdown
 title: ExpectedWikitext
 
 [[Normal link|http://example.com]]
-[[Link with title|http://example.com]]
+<a href="http://example.com" title="Link title">Link with title</a>
 
 http://example.com
 mailto:example@example.com

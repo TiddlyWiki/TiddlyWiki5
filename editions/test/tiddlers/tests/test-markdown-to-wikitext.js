@@ -15,11 +15,41 @@ describe("Markdown to Wikitext conversion tests", function() {
 		pending("Markdown conversion not available (markdown plugin may not be installed)");
 		return;
 	}
+	function convert(source) {
+		return $tw.utils.serializeWikitextParseTree($tw.utils.markdownTextToWikiAST(source)).trimEnd();
+	}
+	function render(source) {
+		return $tw.wiki.renderText("text/html","text/vnd.tiddlywiki",convert(source));
+	}
+	it("uses the Markdown parser's extensions", function() {
+		expect(convert("H~2~O x^2^ ++new++ ==marked==")).toBe("H,,2,,O x^^2^^ <ins>new</ins> <mark>marked</mark>");
+		expect(convert("Term\n: Definition")).toBe("; Term\n: Definition");
+		expect(convert("a[^x] b[^x] ^[note]\n\n[^x]: hello")).toBe("a^^[1]^^ b^^[1]^^ ^^[2]^^\n\n# hello\n# note");
+	});
+	it("preserves WikiText expressions and raw HTML", function() {
+		const source = "[[Alias|Target]] [img width=20 [foo|bar]] {{Hello}} <<foo>>\n\n<pre>**hi**</pre>";
+		expect(convert(source)).toBe(source);
+	});
+	it("keeps all the children of a link", function() {
+		expect(convert("[a **b** c](#My%20Topic)")).toBe("<$link to=\"My Topic\">a ''b'' c</$link>");
+		expect(convert("[![alt](x.png)](https://example.com)")).toBe("<a href=\"https://example.com\">[img[alt|x.png]]</a>");
+		expect(convert("[](url)")).toBe("<a href=\"url\"></a>");
+		expect(render("[a](url 'say \"hi\"')")).toContain("title=\"say &quot;hi&quot;\"");
+	});
+	it("keeps escaped punctuation out of WikiText syntax", function() {
+		expect(render("\\* item")).toBe("<p>* item</p>");
+		expect(render("``a`b``")).toBe("<p><code>a`b</code></p>");
+		expect(render("|a|b|\n|---|---|\n|x\\|y|z|")).toContain("<td>x|y</td><td>z</td>");
+	});
+	it("keeps starting numbers and paragraphs inside list items", function() {
+		expect(render("3. third\n4. next")).toContain("<ol start=\"3\">");
+		expect(render("- one\n\n  two")).toContain("<li><p>one</p><p>two</p></li>");
+	});
 	it("preserves inline and display math when KaTeX is enabled", function() {
-		const math = require("$:/plugins/tiddlywiki/markdown/markdown-it-katex.js");
-		spyOn(math,"isEnabled").and.returnValue(true);
+		const MarkdownIt = require("$:/plugins/tiddlywiki/markdown/markdown-it.js");
+		const md = new MarkdownIt().use(require("$:/plugins/tiddlywiki/markdown/markdown-it-katex.js"));
 		function convert(source) {
-			return $tw.utils.serializeWikitextParseTree($tw.utils.markdownTextToWikiAST(source)).trimEnd();
+			return $tw.utils.serializeWikitextParseTree($tw.utils.mdASTToWikiAST(md.parse(source,{}))).trimEnd();
 		}
 		expect(convert("This is a $y=x$ and $a_i+b_i$.")).toBe("This is a $$y=x$$ and $$a_i+b_i$$.");
 		expect(convert("$a+\nb$")).toBe("$$a+ b$$");

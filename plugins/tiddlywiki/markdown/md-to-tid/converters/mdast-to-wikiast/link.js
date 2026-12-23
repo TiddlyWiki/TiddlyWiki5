@@ -2,87 +2,59 @@
 title: $:/plugins/tiddlywiki/markdown/md-to-tid/converters/mdast-to-wikiast/link.js
 type: application/javascript
 module-type: mdast-to-wikiast-rule
-
-Handler for markdown link tokens
 \*/
 
 "use strict";
 
-exports.link_open = {
-	type: "link_open",
-	handler: function(token, context) {
-	// Find the matching close tag
-		var closeIdx = context.index + 1;
-		var depth = 1;
-		var href = "";
-		var title = "";
-	
-		// Get href from attributes
-		if(token.attrs) {
-			for(var j = 0; j < token.attrs.length; j++) {
-				if(token.attrs[j][0] === "href") {
-					href = token.attrs[j][1];
-				} else if(token.attrs[j][0] === "title") {
-					title = token.attrs[j][1];
-				}
-			}
+function element(tag,values,children) {
+	const attributes = Object.create(null), orderedAttributes = [];
+	$tw.utils.each(values,function(value,name) {
+		if(value !== null) {
+			attributes[name] = {name, type: "string", value};
+			orderedAttributes.push(attributes[name]);
 		}
-	
-		// Find the matching close tag
-		while(closeIdx < context.tokens.length && depth > 0) {
-			if(context.tokens[closeIdx].type === "link_open") {
-				depth++;
-			}
-			if(context.tokens[closeIdx].type === "link_close") {
-				depth--;
-			}
-			closeIdx++;
-		}
-	
-		// Process the content between open and close
-		var linkChildren = context.processInlineTokens(context.tokens.slice(context.index + 1, closeIdx - 1));
-	
-		// Update context index to skip processed tokens
-		context.skipTo = closeIdx - 1;
+	});
+	return {type: "element", tag, attributes, orderedAttributes, children, rule: "html"};
+}
 
-		// Check if this is an autolink (text matches href, or text matches href without mailto:)
-		if(!title && linkChildren.length === 1 && linkChildren[0].type === "text") {
-			var text = linkChildren[0].text;
-			if(text === href || (href.indexOf("mailto:") === 0 && href.slice(7) === text)) {
-				return {
-					type: "text",
-					text: href
-				};
+exports.link = {
+	type: "link_open",
+	isContainer: true,
+	handler(token,context) {
+		const children = context.children,
+			internal = token.attrGet("to") !== null,
+			target = token.attrGet(internal ? "to" : "href"),
+			title = token.attrGet(internal ? "tooltip" : "title"),
+			node = internal ? element("$link",{to: target, tooltip: title},children) :
+				element("a",{href: target, title},children);
+		// Only plain labels can be represented by a pretty link.
+		if(!title && children.length === 1 && children[0].type === "text") {
+			const text = children[0].text;
+			if(token.markup === "autolink") {
+				return {type: "text", text: target};
+			}
+			if(text && !text.includes("|") && !text.includes("]]") && !target.includes("]]") &&
+				(internal !== $tw.utils.isLinkExternal(target) || token.markup === "tw_prettyextlink")) {
+				node.rule = token.markup === "tw_prettyextlink" ? "prettyextlink" : "prettylink";
 			}
 		}
-	
-		// Create the link element
-		var attributes = {
-			href: {
-				type: "string",
-				value: href
-			}
-		};
-	
-		// Add title if present
-		if(title) {
-			attributes.title = {
-				type: "string",
-				value: title
-			};
-		}
-	
-		return {
-			type: "element",
-			tag: "a",
-			attributes: attributes,
-			children: linkChildren,
-			rule: "prettylink"
-		};
+		return node;
 	}
 };
 
-exports.link_close = {
-	type: "link_close",
-	isCloseToken: true
+exports.image = {
+	type: "image",
+	handler(token) {
+		const source = token.attrGet("source") || token.attrGet("src") || "",
+			title = token.attrGet("tooltip") || token.attrGet("title"),
+			alt = token.content;
+		if(title || alt.includes("|") || alt.includes("]") || source.includes("]") || source.includes("|")) {
+			const node = element("$image",{source, alt, tooltip: title});
+			node.isSelfClosing = true;
+			return node;
+		}
+		const node = element("img",{source, tooltip: alt || null});
+		node.rule = "image";
+		return node;
+	}
 };

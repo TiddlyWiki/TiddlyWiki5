@@ -2,78 +2,56 @@
 title: $:/plugins/tiddlywiki/markdown/md-to-tid/converters/rules/list.js
 type: application/javascript
 module-type: mdast-to-wikiast-rule
-
-Handler for markdown list tokens
 \*/
 
 "use strict";
 
-exports.bullet_list_open = {
-	type: "bullet_list_open",
-	isBlock: true,
-	isContainer: true,
-	handler: function(token, context) {
-		return {
-			type: "element",
-			tag: "ul",
-			orderedAttributes: [],
-			children: [],
-			rule: "list"
-		};
-	}
-};
+// WikiText list markers cannot express a starting number or multiple paragraphs.
+function useHtml(node) {
+	node.rule = "html";
+	node.isBlock = false;
+	node.children.forEach(function(child) {
+		if(child.rule === "parseblock" || child.rule === "list" || ["li","dt","dd"].includes(child.tag)) {
+			useHtml(child);
+		}
+	});
+}
 
-exports.ordered_list_open = {
-	type: "ordered_list_open",
-	isBlock: true,
-	isContainer: true,
-	handler: function(token, context) {
-		return {
-			type: "element",
-			tag: "ol",
-			orderedAttributes: [],
-			children: [],
-			rule: "list"
-		};
+function finishList(node) {
+	if(node.orderedAttributes.length || node.children.some(item =>
+		item.children.filter(child => child.rule === "parseblock").length > 1 ||
+		item.children.some(child => child.isBlock && child.rule === "html"))) {
+		useHtml(node);
+		node.isBlock = true;
 	}
-};
+}
 
-exports.list_item_open = {
-	type: "list_item_open",
-	isContainer: true,
-	handler: function(token, context) {
-		return {
-			type: "element",
-			tag: "li",
-			orderedAttributes: [],
-			children: []
-		};
-	}
-};
+$tw.utils.each({
+	bullet_list: "ul", ordered_list: "ol", list_item: "li",
+	dl: "dl", dt: "dt", dd: "dd",
+	footnote_block: "ol", footnote: "li"
+},function(tag,name) {
+	const list = ["ul","ol","dl"].includes(tag);
+	exports[name] = {
+		type: name + "_open",
+		isContainer: true,
+		handler(token) {
+			const node = {type: "element", tag, children: [], orderedAttributes: []};
+			if(list) {
+				node.rule = "list";
+			}
+			if(token.attrGet("start")) {
+				node.orderedAttributes.push({name: "start", type: "string", value: token.attrGet("start")});
+			}
+			return node;
+		},
+		finish: list ? finishList : null
+	};
+});
 
-exports.list_item_close = {
-	type: "list_item_close",
-	isContainerClose: true,
-	handler: function(token, context) {
-		// Container close handler, actual pop happens in main loop
-		return null;
-	}
-};
-
-exports.bullet_list_close = {
-	type: "bullet_list_close",
-	isContainerClose: true,
-	handler: function(token, context) {
-		// Container close handler, actual pop happens in main loop
-		return null;
-	}
-};
-
-exports.ordered_list_close = {
-	type: "ordered_list_close",
-	isContainerClose: true,
-	handler: function(token, context) {
-		// Container close handler, actual pop happens in main loop
-		return null;
+exports.reference = {
+	type: "footnote_ref",
+	handler(token) {
+		return {type: "text", text: "^^[" + (token.meta.id + 1) + "]^^"};
 	}
 };

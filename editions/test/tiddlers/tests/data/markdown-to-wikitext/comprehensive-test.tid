@@ -207,7 +207,7 @@ Like you is the breeze, is the morning dew, is blushing cheeks, is among thousan
 !! Level 2 Heading
 
 [[Normal link|http://example.com]]
-[[Link with title|http://example.com]]
+<a href="http://example.com" title="Link title">Link with title</a>
 
 http://example.com
 mailto:example@example.com
@@ -215,7 +215,7 @@ mailto:example@example.com
 !! Level 2 Heading
 
 [img[Image description|http://example.com/image.png]]
-[img[Image with title|http://example.com/image.png]]
+<$image source="http://example.com/image.png" alt="Image with title" tooltip="Image title"/>
 
 !! Level 2 Heading
 
@@ -225,9 +225,7 @@ mailto:example@example.com
 
 !! Footnote
 
-This is a footnote[^1]
-
-[^1]: Footnote content
+This is a footnote^^[1]^^
 
 !! Level 3 Heading
 
@@ -238,7 +236,7 @@ This is a footnote[^1]
 
 $$E=mc^2$$
 
-*This is a text* (not displayed as italic)
+&#42;This is a text&#42; (not displayed as italic)
 
 ! Heading Example
 
@@ -261,4 +259,6 @@ This is a normal paragraph, containing ''bold'', //italic// and ~~strikethrough~
 <<<
 This is a quote
 <<<
+
+# Footnote content
 

@@ -61,6 +61,11 @@ function processInlineTokens(inlineTokens) {
 				processInlineTokens
 			};
 			
+			if(handler.isContainer) {
+				const close = findMatchingClose(inlineTokens,i,token.type);
+				context.children = processInlineTokens(inlineTokens.slice(i + 1,close));
+				i = close;
+			}
 			const node = handler.handler(token, context);
 			
 			if(!handler.isContainerClose && node) {
@@ -110,6 +115,9 @@ function processBlockTokens(tokens) {
 				if(closeIndex > i + 1) {
 					node.children = processBlockTokens(tokens.slice(i + 1, closeIndex));
 				}
+				if(handler.finish) {
+					handler.finish(node);
+				}
 				result.push(node);
 				i = closeIndex;
 			} else if(node) {
@@ -129,20 +137,7 @@ function processBlockTokens(tokens) {
 }
 
 exports.markdownTextToWikiAST = function(markdownText) {
-	initHandlers();
-	
-	let MarkdownIt;
-	try {
-		MarkdownIt = require("$:/plugins/tiddlywiki/markdown/markdown-it.js"); // 路径保持不变，因 markdown-it.js 仍在主 markdown 插件下
-	} catch(e) {
-		throw new Error("Markdown plugin is required for markdown-to-wikitext conversion. Please install the tiddlywiki/markdown plugin.");
-	}
-	
-	const md = new MarkdownIt();
-	const math = require("../../markdown-it-katex");
-	if(math.isEnabled()) {
-		md.use(math);
-	}
+	const md = $tw.Wiki.parsers["text/markdown"].prototype.md;
 	const tokens = md.parse(markdownText, {});
 	return $tw.utils.mdASTToWikiAST(tokens);
 };

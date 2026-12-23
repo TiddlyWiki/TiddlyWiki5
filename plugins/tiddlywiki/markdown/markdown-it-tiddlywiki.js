@@ -286,6 +286,7 @@ function tw_image(state,silent) {
 			}
 		});
 		token.markup = "tw_image";
+		token.content = state.src.slice(pos,ruleinfo.rule.nextImage.end);
 	}
 	state.pos = ruleinfo.rule.nextImage.end;
 	return true;
