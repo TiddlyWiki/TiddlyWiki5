@@ -22,7 +22,7 @@ exports.startup = function() {
 		if(!tiddler) return;
 		var type = tiddler.fields.type || "text/vnd.tiddlywiki";
 		if(type !== "text/x-markdown" && type !== "text/markdown") return;
-		if(!$tw.utils.markdownTextToWikiAST) return;
+		if(!$tw.utils.serializeWikitextParseTree) return;
 		try {
 			var markdownText = tiddler.fields.text || "";
 			var wikiAST = $tw.utils.markdownTextToWikiAST(markdownText);
