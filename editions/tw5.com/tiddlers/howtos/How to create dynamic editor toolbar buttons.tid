@@ -100,7 +100,7 @@ This tiddler contains all the necessary elements that are important for toolbar 
 
 In the simplest example, having a `condition` field with value `1` will always display the editor toolbar button, for all tiddlers.
 
-If one wants the button to be displayed only when editing tiddlers that have a `fixture` tag, the value of the `condition` field is `[<targetTiddler>tag[fixture]]`. Notice that the filter uses `targetTiddler` rather than `currentTiddler`. See [[targetTiddler Variable]] why.
+If one wants the button to be displayed only when editing tiddlers that have a `fixture` tag, the value of the `condition` field is `[<targetTiddler>tag[fixture]]`. Notice that the filter uses `targetTiddler` rather than `currentTiddler`. Read more about [[targetTiddler variable here|targetTiddler Variable]] .
 
 !! Disabled State
 
