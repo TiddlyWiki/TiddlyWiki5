@@ -121,8 +121,9 @@ function createMarkdownEngine(markdownItOptions, pluginOptions) {
 	MarkdownParser.prototype.inlineRuleClasses = results.inlineRuleClasses;
 	MarkdownParser.prototype.inlineRules = results.inlineRules;
 
-	if(pluginOptions.renderWikiText && $tw.modules.titles["$:/plugins/tiddlywiki/katex/katex.min.js"]) {
-		md.use(require("./markdown-it-katex"));
+	var math = require("./markdown-it-katex");
+	if(math.isEnabled()) {
+		md.use(math);
 	}
 
 	md.use(require("./markdown-it-tiddlywiki"),{

@@ -139,6 +139,10 @@ exports.markdownTextToWikiAST = function(markdownText) {
 	}
 	
 	const md = new MarkdownIt();
+	const math = require("../../markdown-it-katex");
+	if(math.isEnabled()) {
+		md.use(math);
+	}
 	const tokens = md.parse(markdownText, {});
 	return $tw.utils.mdASTToWikiAST(tokens);
 };

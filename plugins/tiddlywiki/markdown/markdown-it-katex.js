@@ -167,3 +167,8 @@ module.exports = function math_plugin(md, options) {
 	md.inline.ruler.after("escape", "math_inline", math_inline);
 	md.inline.ruler.after("escape", "math_inline_block", math_inline_block);
 };
+
+module.exports.isEnabled = function() {
+	return !!$tw.modules.titles["$:/plugins/tiddlywiki/katex/katex.min.js"] &&
+		$tw.wiki.getTiddlerText("$:/config/markdown/renderWikiText","false").trim().toLowerCase() === "true";
+};

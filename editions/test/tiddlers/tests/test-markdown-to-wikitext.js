@@ -15,6 +15,19 @@ describe("Markdown to Wikitext conversion tests", function() {
 		pending("Markdown conversion not available (markdown plugin may not be installed)");
 		return;
 	}
+	it("preserves inline and display math when KaTeX is enabled", function() {
+		const math = require("$:/plugins/tiddlywiki/markdown/markdown-it-katex.js");
+		spyOn(math,"isEnabled").and.returnValue(true);
+		function convert(source) {
+			return $tw.utils.serializeWikitextParseTree($tw.utils.markdownTextToWikiAST(source)).trimEnd();
+		}
+		expect(convert("This is a $y=x$ and $a_i+b_i$.")).toBe("This is a $$y=x$$ and $$a_i+b_i$$.");
+		expect(convert("$a+\nb$")).toBe("$$a+ b$$");
+		expect(convert("$$x^2$$")).toBe("$$\nx^2\n$$");
+		const display = "$$\nT = \\int_0^1 f(x)dx\n$$";
+		expect(convert(display)).toBe(display);
+		expect(convert("Keep `$x$` and $5 or $10.")).toBe("Keep `$x$` and $5 or $10.");
+	});
 	const cases = $tw.wiki.filterTiddlers("[all[shadows+tiddlers]tag[$:/tags/markdown-to-wikitext-test-spec]]");
 	$tw.utils.each(cases, function(title) {
 		it("should convert markdown to wikitext correctly for " + title, function() {
