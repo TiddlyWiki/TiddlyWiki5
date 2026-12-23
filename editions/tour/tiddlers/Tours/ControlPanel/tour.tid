@@ -1,7 +1,8 @@
 title: Control Panel tour
 tags: $:/tags/Tour
 tour-tag: $:/tags/Tour/ControlPanel
+class: tc-control-panel-tour
 logo: $:/tour/images/controls
 description: Explore the Control Panel
 
-Find the title and subtitle of your wiki, preview colour palettes and look up keyboard shortcuts.
+Find your wiki title, explore palettes and keyboard shortcuts, and choose which toolbar buttons to show.

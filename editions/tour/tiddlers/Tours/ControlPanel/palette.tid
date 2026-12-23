@@ -1,6 +1,9 @@
 title: Explore colour palettes
 tags: $:/tags/Tour/ControlPanel
 caption: Explore colour palettes
+hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Palette"]
+hint-selector-fallback-1: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Appearance"]
+hint-selector-fallback-2: .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fcontrol-panel
 step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]] :filter[{$:/state/tab-1749438307}match[$:/core/ui/ControlPanel/Appearance]] :filter[{$:/state/tab--1963855381}match[$:/core/ui/ControlPanel/Palette]]
 
 <<tour-task "Select Appearance, then Palette.">>

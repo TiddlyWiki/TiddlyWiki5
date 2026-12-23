@@ -1,0 +1,17 @@
+title: Customise the page toolbar
+tags: $:/tags/Tour/ControlPanel
+caption: Page toolbar
+hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Toolbars/PageControls"]
+hint-selector-fallback-1: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Toolbars"]
+hint-selector-fallback-2: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Appearance"]
+step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]] :filter[{$:/state/tab-1749438307}match[$:/core/ui/ControlPanel/Appearance]] :filter[{$:/state/tab--1963855381}match[$:/core/ui/ControlPanel/Toolbars]] :filter[{$:/state/tabs/controlpanel/toolbars-1345989671}match[$:/core/ui/ControlPanel/Toolbars/PageControls]]
+
+<<tour-task "In the Control Panel, select Appearance → Toolbars → Page Toolbar.">>
+
+The checkboxes control the buttons above the sidebar search box. You can always find tours under [[$:/ControlPanel]] → ''Appearance → Layout → Tutorial Center''.
+
+<%if [[$:/config/PageControlButtons/Visibility/$:/plugins/tiddlywiki/tour/start-tour-button]text[hide]] %>
+''Start Tour'' is hidden. Tick its box to bring it back, or leave it hidden.
+<%else%>
+Scroll down to ''Start Tour''. Clear its box to hide the graduation cap, or leave it ticked to keep it.
+<%endif%>
