@@ -73,7 +73,7 @@ Install the Markdown and WikiText Serialize plugins. Conversion uses the same pa
 * ''Subscript and superscript'' - `H~2~O` → `H,,2,,O` and `x^2^` → `x^^2^^`
 * ''Inserted and highlighted text'' - `++text++` → `<ins>text</ins>` and `==text==` → `<mark>text</mark>`
 * ''Definition lists'' - Terms and definitions use `;` and `:` respectively
-* ''Footnotes'' - Numbered superscripts correspond to an ordered list at the end of the text, without jump links
+* ''Footnotes'' - Click a superscript number to jump to its note. Each arrow at the start of the note returns to one occurrence of the reference.
 * ''Math'' - With KaTeX enabled in the preview, `$x$` becomes `$$x$$`. Display formulas include a line break inside the delimiters.
 
 Links with formatted labels use `<$link>` or `<a>`. Lists with a starting number other than one or multiple paragraphs in an item use HTML.

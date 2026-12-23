@@ -28,7 +28,7 @@ function finishList(node) {
 $tw.utils.each({
 	bullet_list: "ul", ordered_list: "ol", list_item: "li",
 	dl: "dl", dt: "dt", dd: "dd",
-	footnote_block: "ol", footnote: "li"
+	footnote_block: "ol"
 },function(tag,name) {
 	const list = ["ul","ol","dl"].includes(tag);
 	exports[name] = {
@@ -47,10 +47,3 @@ $tw.utils.each({
 		finish: list ? finishList : null
 	};
 });
-
-exports.reference = {
-	type: "footnote_ref",
-	handler(token) {
-		return {type: "text", text: "^^[" + (token.meta.id + 1) + "]^^"};
-	}
-};

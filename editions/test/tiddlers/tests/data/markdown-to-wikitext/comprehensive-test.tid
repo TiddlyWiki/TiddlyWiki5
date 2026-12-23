@@ -225,7 +225,7 @@ mailto:example@example.com
 
 !! Footnote
 
-This is a footnote^^[1]^^
+This is a footnote^^<a href=<<qualify "##fn1">> id=<<qualify "#fnref1">>>[1]</a>^^
 
 !! Level 3 Heading
 
@@ -260,5 +260,5 @@ This is a normal paragraph, containing ''bold'', //italic// and ~~strikethrough~
 This is a quote
 <<<
 
-# Footnote content
+# <a href=<<qualify "##fnref1">> id=<<qualify "#fn1">>>↥︎</a> Footnote content
 

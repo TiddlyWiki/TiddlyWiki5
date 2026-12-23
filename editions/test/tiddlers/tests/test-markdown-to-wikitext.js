@@ -24,7 +24,17 @@ describe("Markdown to Wikitext conversion tests", function() {
 	it("uses the Markdown parser's extensions", function() {
 		expect(convert("H~2~O x^2^ ++new++ ==marked==")).toBe("H,,2,,O x^^2^^ <ins>new</ins> <mark>marked</mark>");
 		expect(convert("Term\n: Definition")).toBe("; Term\n: Definition");
-		expect(convert("a[^x] b[^x] ^[note]\n\n[^x]: hello")).toBe("a^^[1]^^ b^^[1]^^ ^^[2]^^\n\n# hello\n# note");
+	});
+	it("links repeated and inline footnotes back to each reference", function() {
+		const html = render("a[^x] b[^x] ^[note]\n\n[^x]: hello"),
+			targets = html.match(/href="##fn[^"]+"/g);
+		expect(targets.length).toBe(6);
+		expect(targets[0]).toBe(targets[1]);
+		expect(targets[0]).not.toBe(targets[2]);
+		expect(new Set(targets.slice(3)).size).toBe(3);
+		targets.forEach((target) => {
+			expect(html).toContain(target.replace('href="#','id="'));
+		});
 	});
 	it("preserves WikiText expressions and raw HTML", function() {
 		const source = "[[Alias|Target]] [img width=20 [foo|bar]] {{Hello}} <<foo>>\n\n<pre>**hi**</pre>";

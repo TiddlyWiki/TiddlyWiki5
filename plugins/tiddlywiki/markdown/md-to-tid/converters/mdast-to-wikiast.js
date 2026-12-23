@@ -111,12 +111,11 @@ function processBlockTokens(tokens) {
 			if(handler.isContainerClose) {
 				// Skip container close tokens
 			} else if(handler.isContainer) {
-				const closeIndex = findMatchingClose(tokens, i, token.type);
-				if(closeIndex > i + 1) {
-					node.children = processBlockTokens(tokens.slice(i + 1, closeIndex));
-				}
+				const closeIndex = findMatchingClose(tokens, i, token.type),
+					contents = tokens.slice(i + 1,closeIndex);
+				node.children = processBlockTokens(contents);
 				if(handler.finish) {
-					handler.finish(node);
+					handler.finish(node,contents);
 				}
 				result.push(node);
 				i = closeIndex;
