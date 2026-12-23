@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#XXXX-listed-is-tag-index
+description: Keep listed[] and is[tag] indexed across unrelated writes
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: performance
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/XXXX
+github-contributors: saqimtiaz
+
+The `listed` and `is[tag]` filter operators rebuilt their lookup tables after any write, including writes to temporary tiddlers. `listed` now uses a new list indexer that is updated in place, and `is[tag]` uses the tag indexer.

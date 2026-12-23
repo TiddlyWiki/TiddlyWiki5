@@ -25,6 +25,15 @@ TagIndexer.prototype.init = function() {
 	});
 };
 
+// Whether any tiddler or shadow tiddler has the given tag
+TagIndexer.prototype.hasTag = function(tag) {
+	var subIndexer = this.subIndexers[3]; // eachShadowPlusTiddlers
+	if(subIndexer.index === null) {
+		subIndexer.rebuild();
+	}
+	return tag in subIndexer.index;
+};
+
 TagIndexer.prototype.rebuild = function() {
 	$tw.utils.each(this.subIndexers,function(subIndexer) {
 		subIndexer.rebuild();

@@ -794,7 +794,12 @@ Lookup a given tiddler and return a list of all the tiddlers that include it in 
 */
 exports.findListingsOfTiddler = function(targetTitle, fieldName) {
 	fieldName = fieldName || "list";
-	var wiki = this;
+	var wiki = this,
+		listIndexer = this.getIndexer("ListIndexer");
+	if(listIndexer) {
+		return listIndexer.lookup(fieldName,targetTitle).slice(0);
+	}
+	// If the indexer is not available, scan the store
 	var listings = this.getGlobalCache("listings-" + fieldName, function() {
 		var listings = Object.create(null);
 		wiki.each(function(tiddler, title) {
