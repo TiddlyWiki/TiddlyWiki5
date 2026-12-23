@@ -107,7 +107,6 @@ ScrollableWidget.prototype.scrollIntoView = function(element,callback,options) {
 				t = 1;
 			}
 			t = $tw.utils.slowInSlowOut(t);
-			// Use a single scroll operation for both axes, otherwise with CSS smooth scrolling separate assignments can interrupt each other
 			self.outerDomNode.scrollTo({
 				left: scrollPosition.x + (endX - scrollPosition.x) * t,
 				top: scrollPosition.y + (endY - scrollPosition.y) * t
