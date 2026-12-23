@@ -2,12 +2,18 @@ title: Read the current step
 tags: $:/tags/Tour/WikiText
 caption: Read the current step
 
-The tour stores the title of this step in a state tiddler. Put its name in double braces to display its text:
+Double braces show a tiddler's text:
 
 ```
 {{$:/state/tour/step}}
 ```
 
-Result: ''{{$:/state/tour/step}}''
+Step: ''<$text text={{$:/state/tour/step}}/>''
 
-Choose ''next'' and look for the result of the same expression.
+```
+{{$:/config/CurrentTour}}
+```
+
+Tour: ''<$text text={{$:/config/CurrentTour}}/>''
+
+''next'' changes the step, not the tour.

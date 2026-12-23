@@ -14,10 +14,17 @@ tags: $:/tags/Stylesheet
 	<<box-shadow "0px 0px 5px rgba(0, 0, 0, 0.3)">>
 	border: 1px solid <<colour tour-overlay-border>>;
 	background: <<colour tour-overlay-background>>;
+	color: <<colour tour-overlay-foreground>>;
 	border-radius: 8px;
 	padding: 1em;
 	margin: 0.5em;
 	z-index: 2000;
+}
+
+.tc-tour-panel:not(.tc-tour-panel-fullscreen) {
+	max-width: calc(100% - 1em);
+	max-height: 50vh;
+	max-height: 50dvh;
 }
 
 .tc-tour-panel-navigation .tc-btn-big-green {
@@ -46,6 +53,7 @@ tags: $:/tags/Stylesheet
 }
 
 .tc-tour-panel-fullscreen {
+	color: <<colour foreground>>;
 	top: 0;
 	right: 0;
 	width: auto;
@@ -167,7 +175,7 @@ tags: $:/tags/Stylesheet
 
 .tc-tour-panel-fullscreen .tc-tour-panel-inner {
 	width: 30%;
-	min-width: 350px;
+	min-width: min(350px, 100%);
 	height: 30%;
 	margin: 10em auto 0 auto;
 }

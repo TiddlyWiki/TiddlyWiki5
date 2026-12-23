@@ -73,7 +73,8 @@ tags: $:/tags/PageTemplate
 \import [[$:/plugins/tiddlywiki/tour/variables]]
 
 <%if [{$:/config/ShowTour}!is[blank]else[show]match[show]] %>
-<%if [{$:/layout}!match[$:/plugins/tiddlywiki/tour/layouts/tutorial-center]] %>
+<!-- Give each step its own scroll position, starting at the top. -->
+<$list filter="[{$:/layout}!match[$:/plugins/tiddlywiki/tour/layouts/tutorial-center]then{$:/state/tour/step}]" variable="currentTourStep">
 	<div class=`tc-tour-panel tc-tour-panel-${ [{$:/state/tour/step}get[display-mode]else[normal]] }$ ${ [{$:/config/CurrentTour}get[class]] }$`>
 		<$image class="tc-tour-panel-banner-image" source={{{ [{$:/config/CurrentTour}get[logo]] }}}/>
 		<div class="tc-tour-panel-inner">
@@ -100,7 +101,6 @@ tags: $:/tags/PageTemplate
 			</div>
 			<$let
 				currentTour={{$:/config/CurrentTour}}
-				currentTourStep={{$:/state/tour/step}}
 				step-success-filter-var={{{ [<currentTourStep>get[step-success-filter-var]] :map[subfilter<currentTiddler>] }}}
 			>
 				<%if [<currentTourStep>has[caption]] %>
@@ -123,5 +123,5 @@ tags: $:/tags/PageTemplate
 			</$let>
 		</div>
 	</div>
-<%endif%>
+</$list>
 <%endif%>

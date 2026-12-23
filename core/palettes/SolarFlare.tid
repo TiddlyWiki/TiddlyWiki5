@@ -184,6 +184,7 @@ toolbar-close-button:
 toolbar-delete-button:
 toolbar-cancel-button:
 toolbar-done-button:
+tour-overlay-foreground: <<colour base01>>
 untagged-background: #999999
 very-muted-foreground: #888888
 network-activity-foreground: <<colour primary>>
