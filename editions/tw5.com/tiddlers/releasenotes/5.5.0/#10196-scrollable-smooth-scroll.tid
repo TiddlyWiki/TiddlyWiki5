@@ -9,7 +9,4 @@ github-contributors: saqimtiaz
 
 Fixes scrolling in the <<.wlink ScrollableWidget>> when `scroll-behavior: smooth` is applied to it with CSS. The widget set the horizontal and vertical positions one after the other, so the second could abort the first and the horizontal scroll could be lost. Both are now set together.
 
-''Possible visual difference:'' this only affects scrollables with CSS smooth scrolling. Scrollables without it look the same as before.
-
-* When the animation duration is greater than zero, scrolling now follows TiddlyWiki's own duration and easing. The browser's smooth scrolling is no longer applied on top of each animation frame, so the speed and feel of the movement may differ
-* When the animation duration is zero, the CSS setting still decides how to scroll. With smooth scrolling, the browser now animates both directions, so you may see horizontal movement that did not happen before
+''Possible visual difference:'' this only affects scrollables with CSS smooth scrolling. Scrollables without it look the same as before. With smooth scrolling, the browser now animates both directions, so you may see horizontal movement that did not happen before
