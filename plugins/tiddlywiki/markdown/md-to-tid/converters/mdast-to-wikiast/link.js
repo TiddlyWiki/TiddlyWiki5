@@ -27,8 +27,8 @@ exports.link = {
 			title = token.attrGet(internal ? "tooltip" : "title"),
 			node = internal ? element("$link",{to: target, tooltip: title},children) :
 				element("a",{href: target, title},children);
-		// Only plain labels can be represented by a pretty link.
-		if(!title && children.length === 1 && children[0].type === "text") {
+		// Prefer pretty links for plain labels, even though they omit the optional title.
+		if(children.length === 1 && children[0].type === "text") {
 			const text = children[0].text;
 			if(token.markup === "autolink") {
 				return {type: "text", text: target};
@@ -48,12 +48,13 @@ exports.image = {
 		const source = token.attrGet("source") || token.attrGet("src") || "",
 			title = token.attrGet("tooltip") || token.attrGet("title"),
 			alt = token.content;
-		if(title || alt.includes("|") || alt.includes("]") || source.includes("]") || source.includes("|")) {
+		if(!source || source.includes("]") || source.includes("|") || source !== source.trim()) {
 			const node = element("$image",{source, alt, tooltip: title});
 			node.isSelfClosing = true;
 			return node;
 		}
-		const node = element("img",{source, tooltip: alt || null});
+		const useAlt = title || alt.includes("|") || alt.includes("]");
+		const node = element("img",{source, alt: useAlt ? alt : null, tooltip: useAlt ? title : alt || null});
 		node.rule = "image";
 		return node;
 	}

@@ -31,10 +31,18 @@ describe("Markdown to Wikitext conversion tests", function() {
 		expect(convert(source)).toBe(source);
 	});
 	it("keeps all the children of a link", function() {
+		expect(convert("[Label](#Topic 'Hint')")).toBe("[[Label|Topic]]");
+		expect(render("[Label](https://example.com 'Hint')")).toContain("class=\"tc-tiddlylink-external\"");
 		expect(convert("[a **b** c](#My%20Topic)")).toBe("<$link to=\"My Topic\">a ''b'' c</$link>");
 		expect(convert("[![alt](x.png)](https://example.com)")).toBe("<a href=\"https://example.com\">[img[alt|x.png]]</a>");
 		expect(convert("[](url)")).toBe("<a href=\"url\"></a>");
 		expect(render("[a](url 'say \"hi\"')")).toContain("title=\"say &quot;hi&quot;\"");
+	});
+	it("keeps image alt text and tooltip in native image syntax", function() {
+		const source = "![Description](photo.png 'Hover | text')";
+		expect(convert(source)).toBe('[img alt="Description" tooltip="Hover | text" [photo.png]]');
+		expect(render(source)).toContain('alt="Description"');
+		expect(render(source)).toContain('title="Hover | text"');
 	});
 	it("keeps escaped punctuation out of WikiText syntax", function() {
 		expect(render("\\* item")).toBe("<p>* item</p>");

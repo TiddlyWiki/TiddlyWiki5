@@ -207,7 +207,7 @@ Like you is the breeze, is the morning dew, is blushing cheeks, is among thousan
 !! Level 2 Heading
 
 [[Normal link|http://example.com]]
-<a href="http://example.com" title="Link title">Link with title</a>
+[[Link with title|http://example.com]]
 
 http://example.com
 mailto:example@example.com
@@ -215,7 +215,7 @@ mailto:example@example.com
 !! Level 2 Heading
 
 [img[Image description|http://example.com/image.png]]
-<$image source="http://example.com/image.png" alt="Image with title" tooltip="Image title"/>
+[img alt="Image with title" [Image title|http://example.com/image.png]]
 
 !! Level 2 Heading
 
