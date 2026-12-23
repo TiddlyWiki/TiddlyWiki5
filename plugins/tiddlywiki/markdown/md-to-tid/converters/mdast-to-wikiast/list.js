@@ -18,9 +18,8 @@ function useHtml(node) {
 }
 
 function finishList(node) {
-	if(node.orderedAttributes.length || node.children.some(item =>
-		item.children.filter(child => child.rule === "parseblock").length > 1 ||
-		item.children.some(child => child.isBlock && child.rule === "html"))) {
+	if(node.orderedAttributes.length || node.children.some((item) => item.children.filter((child) => child.rule === "parseblock").length > 1 ||
+		item.children.some((child) => child.isBlock && child.rule === "html"))) {
 		useHtml(node);
 		node.isBlock = true;
 	}
