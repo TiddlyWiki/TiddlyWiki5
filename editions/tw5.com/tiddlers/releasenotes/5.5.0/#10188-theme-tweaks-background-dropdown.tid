@@ -1,0 +1,14 @@
+change-category: usability
+change-type: bugfix
+created: 20261222120000000
+description: Keep the Theme Tweaks background image dropdown inside the window
+github-contributors: MAmmaadTehseen
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9885
+modified: 20261222120000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9885
+type: text/vnd.tiddlywiki
+
+* The page background image dropdown in [[$:/ControlPanel]] > Appearance > Theme Tweaks now opens to the left of its button, so it no longer covers the sidebar or overflows the window
+* The "Include system tiddlers" checkbox in the image picker is now shown on the same line as its label
