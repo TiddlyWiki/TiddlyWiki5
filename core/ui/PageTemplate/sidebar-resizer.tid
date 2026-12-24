@@ -24,11 +24,11 @@ tags: $:/tags/PageTemplate
 	<$let dx={{{ [<event-fromviewport-posx>subtract{$:/temp/sidebar-resizer!!x}] }}}>
 		<%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
 			<$let max={{{ [<resizer.width>subtract[400]] }}} new={{{ [{$:/temp/sidebar-resizer!!sidebarwidth}subtract<dx>min<max>max[200]] }}}>
-				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth" text={{{ [<new>] :map[resizer.unit<currentTiddler>,{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}/>
+				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth" text={{{ [resizer.unit<new>,{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}/>
 			</$let>
 		<%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] %>
 			<$let max={{{ [<resizer.width>subtract[200]] }}} right={{{ [{$:/temp/sidebar-resizer!!storyright}add<dx>min<max>max[400]] }}} delta={{{ [<right>subtract{$:/temp/sidebar-resizer!!storyright}] }}}>
-				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/storyright" text={{{ [<right>] :map[resizer.unit<currentTiddler>,{$:/themes/tiddlywiki/vanilla/metrics/storyright}] }}}/>
+				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/storyright" text={{{ [resizer.unit<right>,{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}/>
 				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/storywidth" text={{{ [{$:/temp/sidebar-resizer!!storywidth}add<delta>] :map[resizer.unit<currentTiddler>,{$:/themes/tiddlywiki/vanilla/metrics/storywidth}] }}}/>
 				<!-- a percentage tiddlerwidth is relative to the story river, so it follows by itself -->
 				<%if [{$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth}!suffix[%]] %>
