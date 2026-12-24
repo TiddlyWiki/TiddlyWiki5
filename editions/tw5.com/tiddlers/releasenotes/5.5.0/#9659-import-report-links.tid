@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#9659
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: usability
+description: Fixed broken links in the import report for titles containing special characters
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9659
+github-contributors: MAmmaadTehseen
+type: text/vnd.tiddlywiki
+
+The report shown in `$:/Import` after an import now links to the right tiddler when its title contains `|` or `]]`, or ends with `]`. For example, "Mr. world-wide-web | my World" used to be shown as a link to a missing tiddler titled " my World".
