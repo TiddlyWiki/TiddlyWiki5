@@ -78,6 +78,27 @@ $else$
 		transition: opacity var(--tp-animation-duration) ease-in-out;
 	}
 <%endif%>
+	/* Follow the pointer directly while the sidebar is being resized */
+	.tc-sidebar-resizing .tc-tiddler-frame,
+	.tc-sidebar-resizing .tc-story-river,
+	.tc-sidebar-resizing .tc-sidebar-header {
+		transition: none;
+	}
+\end
+
+\procedure sidebar-resizer-position()
+\rules only transcludeinline filteredtranscludeinline conditional
+<%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] :filter[{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}regexp[^\s*\d*\.?\d+(px|%)\s*$]] %>
+	.tc-sidebar-resizer {
+		display: block;
+		right: calc({{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}} - 21px - var(--tc-sidebar-resizer-half));
+	}
+<%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] :filter[{$:/themes/tiddlywiki/vanilla/metrics/storyright}regexp[^\s*\d*\.?\d+(px|%)\s*$]] :filter[{$:/themes/tiddlywiki/vanilla/metrics/storywidth}regexp[^\s*\d*\.?\d+(px|%)\s*$]] :filter[{$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth}regexp[^\s*\d*\.?\d+(px|%)\s*$]] %>
+	.tc-sidebar-resizer {
+		display: block;
+		left: calc({{$:/themes/tiddlywiki/vanilla/metrics/storyright}} - 21px - var(--tc-sidebar-resizer-half));
+	}
+<%endif%>
 \end
 
 \import [[$:/core/macros/CSS/property]]
@@ -3786,4 +3807,60 @@ span.tc-translink > a:first-child {
 	.tc-tiddler-frame .tc-tiddler-controls {
 		float: right;
 	}
+}
+
+/*
+** Sidebar resizer
+*/
+
+.tc-sidebar-resizer {
+	display: none;
+}
+
+@media screen and (min-width: <<sidebarbreakpoint>>) {
+
+	.tc-sidebar-resizer {
+		--tc-sidebar-resizer-half: 6px;
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		width: calc(2 * var(--tc-sidebar-resizer-half));
+		z-index: 100;
+		cursor: col-resize;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	.tc-sidebar-resizer::after {
+		content:"";
+		position: absolute;
+		top: calc(50% - 24px);
+		bottom: auto;
+		height: 48px;
+		left: calc(var(--tc-sidebar-resizer-half) - 1px);
+		width: 4px;
+		border-radius: 2px;
+		background: <<colour muted-foreground>>;
+	}
+
+	.tc-sidebar-resizer:hover::after, .tc-sidebar-resizer:active::after {
+		top: 0;
+		bottom: 0;
+		height: unset;
+	}
+
+	@media (pointer: coarse) {
+
+		.tc-sidebar-resizer {
+			--tc-sidebar-resizer-half: 16px;
+		}
+
+		.tc-sidebar-resizer::after {
+			left: 14px;
+		}
+	}
+
+	<<sidebar-resizer-position>>
 }

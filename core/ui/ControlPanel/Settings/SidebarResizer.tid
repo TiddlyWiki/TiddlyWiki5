@@ -1,0 +1,14 @@
+title: $:/core/ui/ControlPanel/Settings/SidebarResizer
+tags: $:/tags/ControlPanel/Settings
+caption: {{$:/language/ControlPanel/Settings/SidebarResizer/Caption}}
+
+\whitespace trim
+\define lingo-base() $:/language/ControlPanel/Settings/SidebarResizer/
+
+<<lingo Hint>>
+
+<$checkbox tiddler="$:/config/SidebarResizer" field="text" checked="yes" unchecked="no" default="yes">
+	<$link to="$:/config/SidebarResizer" class="tc-tiny-gap-left">
+		<<lingo Description>>
+	</$link>
+</$checkbox>

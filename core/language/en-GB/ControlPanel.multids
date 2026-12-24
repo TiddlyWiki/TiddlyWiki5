@@ -199,6 +199,9 @@ Settings/LinkToBehaviour/OpenAbove: Open above the current tiddler
 Settings/LinkToBehaviour/OpenBelow: Open below the current tiddler
 Settings/LinkToBehaviour/OpenAtTop: Open at the top of the story river
 Settings/LinkToBehaviour/OpenAtBottom: Open at the bottom of the story river
+Settings/SidebarResizer/Caption: Sidebar Resizer
+Settings/SidebarResizer/Hint: Drag the divider between the story river and the sidebar to change their widths
+Settings/SidebarResizer/Description: Enable the sidebar resizer
 Settings/TitleLinks/Caption: Tiddler Titles
 Settings/TitleLinks/Hint: Optionally display tiddler titles as links
 Settings/TitleLinks/No/Description: Do not display tiddler titles as links

@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#XXXXX
+description: Drag to resize the story river and sidebar
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: feature
+change-category: usability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/XXXXX
+github-contributors: XXXXX
+
+A draggable divider between the story river and the sidebar can now be dragged to change their widths. It can be switched off in the ''Settings'' tab of the control panel. See [[Sidebar Resizer]].
