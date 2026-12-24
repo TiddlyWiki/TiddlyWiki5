@@ -1,0 +1,46 @@
+title: ActionStopEventWidget
+tags: ActionWidgets Widgets
+created: 20261224173136028
+modified: 20261224173136028
+
+! Introduction
+
+<<.from-version "5.5.0">>
+
+//This is an advanced widget intended for use by those familiar with JavaScript handling of DOM events.//
+
+The action-stopevent widget is intended for use within action strings, typically in the actions attribute of widgets that respond to DOM events.
+
+It can be used alongside other action widgets to prevent the triggering event's default behaviour or stop it from propagating.
+
+By default, both `preventDefault()` and `stopPropagation()` are called on the triggering event.
+
+!! Content and Attributes
+
+The ''action-stopevent'' widget is invisible. Any content within it is ignored.
+
+|! Attribute |! Description |! Default |
+| `preventDefault` | Set to `no` to prevent the widget from calling `preventDefault()` on the event | `yes` |
+| `stopPropagation` | Set to `no` to prevent the widget from calling `stopPropagation()` on the event | `yes` |
+
+!! Examples
+
+Prevent the link from triggering navigation when clicked:
+
+```html
+<$link to="SomeTiddler" actions="<$action-stopevent/>">
+	Click me
+</$link>
+```
+
+Prevent the default behaviour. For example conditionally prevent default behaviour with [[EventCatcherWidget]] 
+
+```html
+<%if [<modifier>match<ctrl>] %>
+    <$action-stopevent stopPropagation="no"/>
+<%endif%>
+```
+
+!! Notes
+
+The widget is intended for use within action strings. It modifies the triggering event but does not interrupt the execution of subsequent actions.
