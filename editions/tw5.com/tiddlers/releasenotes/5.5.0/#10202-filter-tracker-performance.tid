@@ -1,0 +1,13 @@
+change-category: performance
+change-type: performance
+description: Speed up the tracking of filter results and fix tracking of titles such as constructor
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/filter-tracker-performance
+type: text/vnd.tiddlywiki
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10202
+
+The filter tracker compared its old and new results in a way that slowed down quadratically as the number of results grew. It now scales linearly, and does almost no work beyond running the filter when the results have not changed. This matters because tracked filters are evaluated on every change to the wiki.
+
+It also fixes a bug where a tiddler with a title such as `constructor` or `toString` was never reported as entering the tracked results.
