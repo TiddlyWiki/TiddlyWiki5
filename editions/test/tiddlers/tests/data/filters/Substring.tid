@@ -1,0 +1,67 @@
+title: Filters/Substring
+description: Test the substring operator
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+(<$text text={{{ [[abcdefghij]substring[1],[3]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[4],[3]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[8]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[1]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[8],[100]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[11],[2]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[100]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[0],[3]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[-5],[3]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[3],[0]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[3],[-2]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[3],[x]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring[x],[2]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:start[4]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:start[100]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:start[0]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:start[-3]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:start[]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[4]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[100]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[0]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[-1]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[4]substring:start[2]] }}}/>)
+(<$text text={{{ [[abcdefghij]substring:end[4]substring[2],[2]] }}}/>)
+(<$text text={{{ a bb ccc +[substring:start[2]join[,]] }}}/>)
+(<$text text={{{ [[abc]substring[5]count[]] }}}/>)
+(<$text text={{{ [[abc]substring[5]] }}}/>)
++
+title: ExpectedResult
+
+<p>(abc)
+(def)
+(hij)
+(abcdefghij)
+(abcdefghij)
+(hij)
+()
+()
+(abc)
+(abc)
+()
+()
+(cdefghij)
+(ab)
+(abcd)
+(abcdefghij)
+()
+()
+()
+(ghij)
+(abcdefghij)
+()
+()
+(gh)
+(hi)
+(a,bb,cc)
+(1)
+()</p>
