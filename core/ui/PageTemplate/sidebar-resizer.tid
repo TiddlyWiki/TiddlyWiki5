@@ -47,7 +47,6 @@ tags: $:/tags/PageTemplate
 <%if [[$:/config/SidebarResizer]get[text]else[yes]!match[no]] %>
 	<%if [[$:/state/sidebar]get[text]else[yes]match[yes]] %>
 		<$eventcatcher tag="div" class="tc-sidebar-resizer" pointerCapture="dynamic"
-			$pointerdown=<<resizer-start>> $pointermove=<<resizer-move>> $pointerup=<<resizer-stop>> $pointercancel=<<resizer-stop>>>
-		</$eventcatcher>
+			$pointerdown=<<resizer-start>> $pointermove=<<resizer-move>> $pointerup=<<resizer-stop>> $pointercancel=<<resizer-stop>> />
 	<%endif%>
 <%endif%>
