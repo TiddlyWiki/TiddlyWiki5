@@ -1,0 +1,52 @@
+title: $:/core/ui/PageTemplate/sidebar-resizer
+tags: $:/tags/PageTemplate
+
+\whitespace trim
+\function resizer.width() [{$:/info/browser/window/system/main/client/width}]
+\function resizer.px(value) [<value>suffix[%]removesuffix[%]multiply<resizer.width>divide[100]] ~[<value>removesuffix[px]]
+\function resizer.unit(px,old) [<old>suffix[%]then<px>multiply[100]divide<resizer.width>fixed[2]addsuffix[%]] ~[<px>round[]addsuffix[px]]
+
+\procedure resizer-start()
+<%if [<event-mousebutton>match[left]] %>
+	<$action-setfield $tiddler="$:/temp/sidebar-resizer"
+		text="dragging"
+		x=<<event-fromviewport-posx>>
+		sidebarwidth={{{ [resizer.px{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}
+		storyright={{{ [resizer.px{$:/themes/tiddlywiki/vanilla/metrics/storyright}] }}}
+		storywidth={{{ [resizer.px{$:/themes/tiddlywiki/vanilla/metrics/storywidth}] }}}
+		tiddlerwidth={{{ [resizer.px{$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth}] }}}
+	/>
+<%endif%>
+\end
+
+\procedure resizer-move()
+<%if [[$:/temp/sidebar-resizer]get[text]match[dragging]] %>
+	<$let dx={{{ [<event-fromviewport-posx>subtract{$:/temp/sidebar-resizer!!x}] }}}>
+		<%if [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fluid-fixed]] %>
+			<$let max={{{ [<resizer.width>subtract[400]] }}} new={{{ [{$:/temp/sidebar-resizer!!sidebarwidth}subtract<dx>min<max>max[200]] }}}>
+				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth" text={{{ [resizer.unit<new>,{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}/>
+			</$let>
+		<%elseif [{$:/themes/tiddlywiki/vanilla/options/sidebarlayout}match[fixed-fluid]] %>
+			<$let max={{{ [<resizer.width>subtract[200]] }}} right={{{ [{$:/temp/sidebar-resizer!!storyright}add<dx>min<max>max[400]] }}} delta={{{ [<right>subtract{$:/temp/sidebar-resizer!!storyright}] }}}>
+				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/storyright" text={{{ [resizer.unit<right>,{$:/themes/tiddlywiki/vanilla/metrics/sidebarwidth}] }}}/>
+				<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/storywidth" text={{{ [{$:/temp/sidebar-resizer!!storywidth}add<delta>] :map[resizer.unit<currentTiddler>,{$:/themes/tiddlywiki/vanilla/metrics/storywidth}] }}}/>
+				<!-- a percentage tiddlerwidth is relative to the story river, so it follows by itself -->
+				<%if [{$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth}!suffix[%]] %>
+					<$action-setfield $tiddler="$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth" text={{{ [{$:/temp/sidebar-resizer!!tiddlerwidth}add<delta>] :map[resizer.unit<currentTiddler>,{$:/themes/tiddlywiki/vanilla/metrics/tiddlerwidth}] }}}/>
+				<%endif%>
+			</$let>
+		<%endif%>
+	</$let>
+<%endif%>
+\end
+
+\procedure resizer-stop()
+<$action-deletetiddler $tiddler="$:/temp/sidebar-resizer"/>
+\end
+
+<%if [[$:/config/SidebarResizer]get[text]else[yes]!match[no]] %>
+	<%if [[$:/state/sidebar]get[text]else[yes]match[yes]] %>
+		<$eventcatcher tag="div" class="tc-sidebar-resizer" pointerCapture="dynamic"
+			$pointerdown=<<resizer-start>> $pointermove=<<resizer-move>> $pointerup=<<resizer-stop>> $pointercancel=<<resizer-stop>> />
+	<%endif%>
+<%endif%>
