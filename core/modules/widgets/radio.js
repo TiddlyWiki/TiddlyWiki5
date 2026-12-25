@@ -126,12 +126,14 @@ RadioWidget.prototype.refresh = function(changedTiddlers) {
 	if(($tw.utils.count(changedAttributes) > 0)) {
 		this.refreshSelf();
 		return true;
-	} else if(changedTiddlers[this.radioTitle]) {
-		this.inputDomNode.checked = this.getValue() === this.radioValue;
-		$tw.utils.toggleClass(this.labelDomNode,"tc-radio-selected",this.inputDomNode.checked);
-		return this.refreshChildren(changedTiddlers);
 	} else {
-		return this.refreshChildren(changedTiddlers);
+		var refreshed = false;
+		if(changedTiddlers[this.radioTitle]) {
+			this.inputDomNode.checked = this.getValue() === this.radioValue;
+			$tw.utils.toggleClass(this.labelDomNode,"tc-radio-selected",this.inputDomNode.checked);
+			refreshed = true;
+		}
+		return this.refreshChildren(changedTiddlers) || refreshed;
 	}
 };
 

@@ -554,6 +554,15 @@ Widget.prototype.assignAttributes = function(domNode,options) {
 };
 
 /*
+Check whether any of the changed attributes is one that assignAttributes() applies to a DOM node when called with the "data-" prefix: data-*, style.* and CSS custom properties
+*/
+Widget.prototype.hasChangedDataAttributes = function(changedAttributes) {
+	return Object.keys(changedAttributes).some(function(name) {
+		return /^(data-|style\.|--)/.test(name);
+	});
+};
+
+/*
 Get the number of ancestor widgets for this widget
 */
 Widget.prototype.getAncestorCount = function() {

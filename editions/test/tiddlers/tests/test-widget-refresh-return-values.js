@@ -3,9 +3,9 @@ title: test-widget-refresh-return-values.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests the values returned by the refresh() method of widgets that rebuild themselves.
+Tests the values returned by the refresh() method of widgets that rebuild themselves or update their DOM nodes in place.
 
-This has to be a JS spec because the return value of refresh() is not observable from wikitext, and the element widget case needs a th-rendering-element hook.
+This has to be a JS spec because the return value of refresh() is not observable from wikitext, the element widget case needs a th-rendering-element hook, a retained reveal widget needs a mock animator, and the fake DOM does not serialise the state that the radio widget updates.
 
 \*/
 
@@ -33,6 +33,26 @@ describe("Widget refresh return values", function() {
 	it("refreshSelf() returns true", function() {
 		var rendered = render("<div>text</div>");
 		expect(rendered.child.refreshSelf()).toBe(true);
+	});
+
+	it("radio widget returns true from refresh() when it updates its checked state", function() {
+		var rendered = render("<$radio tiddler='Source' value='two'>label</$radio>");
+		expect(rendered.child.refresh({"Unrelated": {modified: true}})).toBe(false);
+		wiki.addTiddler({title: "Source",text: "two"});
+		expect(rendered.child.refresh({"Source": {modified: true}})).toBe(true);
+	});
+
+	it("retained reveal widget returns true from refresh() when it opens", function() {
+		var originalAnim = $tw.anim;
+		$tw.anim = {perform: function() {}};
+		try {
+			var rendered = render("<$reveal type='match' stateTitle='Source' stateField='text' text='open' retain='yes'>content</$reveal>");
+			wiki.addTiddler({title: "Source",text: "open"});
+			expect(rendered.child.refresh({"Source": {modified: true}})).toBe(true);
+			expect(rendered.wrapper.textContent).toBe("content");
+		} finally {
+			$tw.anim = originalAnim;
+		}
 	});
 
 	describe("element widget replaced by the th-rendering-element hook", function() {

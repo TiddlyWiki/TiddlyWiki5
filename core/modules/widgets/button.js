@@ -286,6 +286,11 @@ ButtonWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
+		var refreshed = !!(changedAttributes["class"] || changedAttributes.role || changedAttributes.tabindex) ||
+			this.hasChangedDataAttributes(changedAttributes) ||
+			Object.keys(changedAttributes).some(function(name) {
+				return name.indexOf("aria-") === 0;
+			});
 		if(changedAttributes["class"]) {
 			this.updateDomNodeClasses();
 		}
@@ -308,7 +313,7 @@ ButtonWidget.prototype.refresh = function(changedTiddlers) {
 			destPrefix: "aria-"
 		});
 	}
-	return this.refreshChildren(changedTiddlers);
+	return this.refreshChildren(changedTiddlers) || refreshed;
 };
 
 exports.button = ButtonWidget;

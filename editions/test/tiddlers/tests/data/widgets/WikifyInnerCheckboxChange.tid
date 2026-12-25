@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerCheckboxChange
+description: A wikify widget notices a checkbox widget updating a data attribute in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$checkbox tiddler="Other" field="done" checked="yes" data-id={{Source}}>x</$checkbox>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;label class="tc-checkbox "&gt;&lt;input data-id="two" type="checkbox"&gt;&lt;span&gt;x&lt;/span&gt;&lt;/label&gt;</p>

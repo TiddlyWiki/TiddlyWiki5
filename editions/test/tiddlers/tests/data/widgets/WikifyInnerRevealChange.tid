@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerRevealChange
+description: A wikify widget notices a reveal widget updating its class and style in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$reveal type="match" text="x" default="x" class={{Source}} style={{{ [{Source}addprefix[width: ]addsuffix[px]] }}}>x</$reveal>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+1
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="2"/>
++
+title: ExpectedResult
+
+<p>&lt;span class="tc-reveal 2" style="width:2px;"&gt;x&lt;/span&gt;</p>

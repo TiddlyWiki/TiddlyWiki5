@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerImageWidthChange
+description: A wikify widget notices an image widget updating its width in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$image source="image.png" width={{Source}}/>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+100
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="200"/>
++
+title: ExpectedResult
+
+<p>&lt;img src="image.png" width="200"&gt;</p>

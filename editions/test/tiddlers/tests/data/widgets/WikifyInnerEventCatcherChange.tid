@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerEventCatcherChange
+description: A wikify widget notices an eventcatcher widget updating its class in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$eventcatcher $click="x" class={{Source}}>x</$eventcatcher>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;span class="tc-eventcatcher two"&gt;x&lt;/span&gt;</p>

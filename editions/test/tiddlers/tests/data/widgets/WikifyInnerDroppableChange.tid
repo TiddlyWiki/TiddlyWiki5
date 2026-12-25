@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerDroppableChange
+description: A wikify widget notices a droppable widget updating its attributes in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$droppable class={{Source}} data-id={{Source}}><div>x</div></$droppable>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;span class="tc-droppable two" data-id="two"&gt;&lt;div&gt;x&lt;/div&gt;&lt;/span&gt;</p>
