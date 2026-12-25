@@ -1,0 +1,14 @@
+change-category: filters
+change-type: performance
+description: tag[] and !tag[] cost the same however many tiddlers carry the tag
+github-contributors: linonetwo pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9715 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10127
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9715
+type: text/vnd.tiddlywiki
+
+* One call over many titles, like `[all[tiddlers]!tag[X]]`, no longer searches the tag's member list for each title
+* Filters that test one title at a time, like `:cascade` and `:filter[tag[X]]`, no longer slow down as more tiddlers carry the tag. With 8000 tagged tiddlers, `[prefix[bench ]] :filter[tag[Bench]]` takes 23 ms instead of 128 ms in v5.4.1
+
+Fixed issue: [[#10126|https://github.com/TiddlyWiki/TiddlyWiki5/issues/10126]]
