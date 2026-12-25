@@ -31,7 +31,12 @@ exports.handler = function(request,response,state) {
 			renderType = renderType || state.server.get("tiddler-render-type");
 			renderTemplate = renderTemplate || state.server.get("tiddler-render-template");
 		}
-		var text = state.wiki.renderTiddler(renderType,renderTemplate,{parseAsInline: true, variables: {currentTiddler: title}});
+		// Merge variables: default currentTiddler, URL query parameters take precedence
+		const variables = {currentTiddler: title};
+		for(const key in state.queryParameters) {
+			variables[key] = state.queryParameters[key];
+		}
+		const text = state.wiki.renderTiddler(renderType,renderTemplate,{parseAsInline: true, variables: variables});
 
 		var headers = {"Content-Type": renderType};
 		state.sendResponse(200,headers,text,"utf8");
