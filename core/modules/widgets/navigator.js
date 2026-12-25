@@ -562,6 +562,14 @@ NavigatorWidget.prototype.handleImportTiddlersEvent = function(event) {
 	return false;
 };
 
+// Make the wikitext of a link to an imported tiddler. Titles that would break a pretty link are encoded, because no form of quoting can hold every title
+function makeImportReportLink(title) {
+	if(/[|\r\n]|\]\]|\]$/.test(title)) {
+		return "<$link to={{{ [[" + $tw.utils.encodeURIComponentExtended(title) + "]decodeuricomponent[]] }}}/>";
+	}
+	return "[[" + title + "]]";
+}
+
 //
 NavigatorWidget.prototype.handlePerformImportEvent = function(event) {
 	var self = this,
@@ -585,7 +593,7 @@ NavigatorWidget.prototype.handlePerformImportEvent = function(event) {
 			tiddler = $tw.hooks.invokeHook("th-importing-tiddler",tiddler);
 			// Add the tiddlers to the store
 			self.wiki.addTiddler(tiddler);
-			importReport.push("# [[" + tiddler.fields.title + "]]");
+			importReport.push("# " + makeImportReportLink(tiddler.fields.title));
 		}
 	});
 	// Replace the $:/Import tiddler with an import report
