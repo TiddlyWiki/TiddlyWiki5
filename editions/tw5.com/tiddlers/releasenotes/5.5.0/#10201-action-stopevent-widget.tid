@@ -1,0 +1,14 @@
+title: $:/changenotes/5.5.0/#10201-action-stopevent-widget
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: feature
+change-category: widget
+description: New action-stopevent widget to control DOM event default behaviour and propagation from action strings
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10201
+github-contributors: saqimtiaz
+
+Adds the [[action-stopevent widget|ActionStopEventWidget]], which can be used within action strings to call `preventDefault()` and `stopPropagation()` on the DOM event that triggered the actions.
+
+* Both are called by default. Set `preventDefault` or `stopPropagation` to `no` to skip either one
+* It can be invoked conditionally, so that an event is only stopped when actions are actually carried out, for example in [[EventCatcherWidget]]
+* It does not interrupt the execution of subsequent actions
