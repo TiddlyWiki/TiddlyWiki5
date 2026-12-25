@@ -93,6 +93,42 @@ describe("Back-indexer system source tests (#9916)", function() {
 		expect(wiki.filterTiddlers("[[$:/config/Target]backlinks[]]").join(",")).toBe("TestSystemLinker");
 	});
 
+	it("should only re-parse when the text or type of a tiddler changes", function() {
+		var wiki = setupWiki();
+		wiki.getTiddlerBacklinks("TestIncoming");
+		wiki.getTiddlerBacktranscludes("TestIncoming");
+		var parseSpy = spyOn(wiki,"parseText").and.callThrough();
+		wiki.addTiddler(new $tw.Tiddler(wiki.getTiddler("TestOutgoing"),{caption: "changed", tags: ["x"]}));
+		expect(parseSpy).not.toHaveBeenCalled();
+		wiki.addTiddler(new $tw.Tiddler(wiki.getTiddler("TestOutgoing"),{type: "text/plain"}));
+		expect(parseSpy).toHaveBeenCalled();
+		expect(wiki.getTiddlerBacklinks("TestIncoming")).toEqual([]);
+	});
+
+	it("should parse each side of an update once when both indexes are built", function() {
+		var wiki = setupWiki();
+		wiki.getTiddlerBacklinks("TestIncoming");
+		wiki.getTiddlerBacktranscludes("TestIncoming");
+		var parseSpy = spyOn(wiki,"parseText").and.callThrough();
+		wiki.addTiddler({title: "TestOutgoing", text: "{{TestIncoming}}"});
+		expect(parseSpy.calls.count()).toBe(2);
+		expect(wiki.getTiddlerBacklinks("TestIncoming")).toEqual([]);
+		expect(wiki.getTiddlerBacktranscludes("TestIncoming")).toEqual(["TestOutgoing"]);
+	});
+
+	it("should not parse binary tiddlers", function() {
+		var wiki = setupWiki();
+		wiki.addTiddler({title: "Binary", type: "image/png", text: "AAAA"});
+		var parseSpy = spyOn(wiki,"parseText").and.callThrough();
+		wiki.getTiddlerBacklinks("TestIncoming");
+		expect(parseSpy.calls.allArgs().filter(function(args) {
+			return args[0] === "image/png";
+		}).length).toBe(0);
+		parseSpy.calls.reset();
+		wiki.addTiddler({title: "Binary", type: "image/png", text: "BBBB"});
+		expect(parseSpy).not.toHaveBeenCalled();
+	});
+
 	describe("Adversarial probes", function() {
 		it("should never index a shadow tiddler as a source, even when revealed by deleting its override", function() {
 			// Goes red when a refactor of BackSubIndexer.update() checks the tiddler instead of

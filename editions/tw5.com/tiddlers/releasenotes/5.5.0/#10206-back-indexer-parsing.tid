@@ -1,0 +1,14 @@
+title: $:/changenotes/5.5.0/#10206-back-indexer-parsing
+description: Reduce parsing when updating the backlinks and backtranscludes indexes
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: performance
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10206
+github-contributors: saqimtiaz
+
+Once the backlinks or backtranscludes index had been built, writes to non-system tiddlers parsed more than necessary:
+
+* Edits that leave `text` and `type` unchanged no longer parse anything
+* The two indexes now share one parse of each version
+* Binary tiddlers are no longer parsed: the check for them was passed the text instead of the type, so it never matched
