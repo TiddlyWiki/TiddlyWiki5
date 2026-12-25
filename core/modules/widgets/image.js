@@ -127,8 +127,12 @@ ImageWidget.prototype.render = function(parent,nextSibling) {
 		$tw.utils.addClass(domNode,"tc-image-loaded");
 		if(self.loadedActions) {
 			var variables = $tw.utils.collectDOMVariables(domNode,null,event);
-			variables["img-natural-width"] = domNode.naturalWidth.toString();
-			variables["img-natural-height"] = domNode.naturalHeight.toString();
+			if("naturalWidth" in domNode) {
+				variables["img-natural-width"] = domNode.naturalWidth.toString();
+			}
+			if("naturalHeight" in domNode) {
+				variables["img-natural-height"] = domNode.naturalHeight.toString();
+			}
 			self.invokeActionString(self.loadedActions,self,event,variables);		
 		}
 	},false);
