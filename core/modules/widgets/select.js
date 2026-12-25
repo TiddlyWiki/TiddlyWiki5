@@ -204,12 +204,15 @@ SelectWidget.prototype.refresh = function(changedTiddlers) {
 			sourcePrefix: "data-",
 			destPrefix: "data-"
 		});
+		// Attributes that were patched onto the DOM node above
+		var refreshed = !!changedAttributes["class"] || this.hasChangedDataAttributes(changedAttributes);
 		var childrenRefreshed = this.refreshChildren(changedTiddlers);
 		// If the target tiddler value has changed, just update setting and refresh the children
 		if(changedTiddlers[this.selectTitle] || childrenRefreshed) {
 			this.setSelectValue();
+			refreshed = true;
 		} 
-		return childrenRefreshed;
+		return refreshed;
 	}
 };
 

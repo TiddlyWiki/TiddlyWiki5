@@ -303,7 +303,7 @@ EventWidget.prototype.refresh = function(changedTiddlers) {
 		if(changedAttributes["disabled"]) {
 			this.toggleListeners();
 		}
-		return this.refreshChildren(changedTiddlers);
+		return this.refreshChildren(changedTiddlers) || !!changedAttributes["class"];
 	}
 	this.refreshSelf();
 	return true;

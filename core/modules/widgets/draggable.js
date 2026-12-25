@@ -103,6 +103,7 @@ DraggableWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
+		var refreshed = !!changedAttributes["class"] || this.hasChangedDataAttributes(changedAttributes);
 		if(changedAttributes["class"]) {
 			this.updateDomNodeClasses();
 		}
@@ -112,7 +113,7 @@ DraggableWidget.prototype.refresh = function(changedTiddlers) {
 			destPrefix: "data-"
 		});
 	}
-	return this.refreshChildren(changedTiddlers);
+	return this.refreshChildren(changedTiddlers) || refreshed;
 };
 
 exports.draggable = DraggableWidget;

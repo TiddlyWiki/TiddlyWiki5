@@ -1,0 +1,15 @@
+change-category: widget
+change-type: bugfix
+created: 20261221153000000
+description: Widgets that update their DOM nodes in place now report it from `refresh()`
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10205
+modified: 20261221153000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10205-widget-refresh-return-values
+type: text/vnd.tiddlywiki
+
+Several widgets updated their DOM nodes without reporting a change from `refresh()`. Widgets that rely on that result, such as the WikifyWidget, therefore kept using stale output.
+
+This affected the audio, button, checkbox, draggable, droppable, edit-text, eventcatcher, image, keyboard, radio, reveal and select widgets.

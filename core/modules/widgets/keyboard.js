@@ -123,11 +123,12 @@ KeyboardWidget.prototype.refresh = function(changedTiddlers) {
 	} else if(changedAttributes["class"]) {
 		this.assignDomNodeClasses();
 	}
+	var refreshed = !!changedAttributes["class"];
 	// Update the keyInfoArray if one of its shortcut-config-tiddlers has changed
 	if(this.shortcutTiddlers && $tw.utils.hopArray(changedTiddlers,this.shortcutTiddlers) && $tw.keyboardManager) {
 		this.keyInfoArray = $tw.keyboardManager.parseKeyDescriptors(this.key);
 	}
-	return this.refreshChildren(changedTiddlers);
+	return this.refreshChildren(changedTiddlers) || refreshed;
 };
 
 exports.keyboard = KeyboardWidget;

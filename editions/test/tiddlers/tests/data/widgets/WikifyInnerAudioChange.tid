@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerAudioChange
+description: A wikify widget notices an audio widget updating its style in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$audio src="a.mp3" style={{Source}}/>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+width: 10px
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="width: 20px"/>
++
+title: ExpectedResult
+
+<p>&lt;audio class="tw-audio-element" controls="controls" style="width:20px;"&gt;&lt;source src="a.mp3"&gt;&lt;/audio&gt;</p>

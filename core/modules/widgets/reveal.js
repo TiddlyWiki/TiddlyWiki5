@@ -227,7 +227,8 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	} else {
-		var currentlyOpen = this.isOpen;
+		var currentlyOpen = this.isOpen,
+			refreshed = !!(changedAttributes.style || changedAttributes["class"]);
 		this.readState();
 		if(changedAttributes.style) {
 			this.domNode.setAttribute("style",this.getAttribute("style",""));
@@ -238,6 +239,7 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 		if(this.isOpen !== currentlyOpen) {
 			if(this.getAttribute("retain","no") === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
+				refreshed = true;
 			} else {
 				this.refreshSelf();
 				return true;
@@ -247,7 +249,7 @@ RevealWidget.prototype.refresh = function(changedTiddlers) {
 			// Positioners can read arbitrary attributes. Keep the popup's children intact.
 			this.positionPopup(this.domNode);
 		}
-		return this.refreshChildren(changedTiddlers);
+		return this.refreshChildren(changedTiddlers) || refreshed;
 	}
 };
 

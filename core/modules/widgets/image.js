@@ -198,6 +198,7 @@ ImageWidget.prototype.refresh = function(changedTiddlers) {
 		if(changedAttributes.loading && this.imageTag === "img") {
 			this.updateDomNodeAttribute("loading",this.getAttribute("loading"));
 		}
+		return true;
 	}
 	else {
 		return false;

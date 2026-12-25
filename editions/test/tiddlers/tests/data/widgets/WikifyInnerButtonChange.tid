@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerButtonChange
+description: A wikify widget notices a button widget updating its attributes in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$button role={{Source}} data-id={{Source}} aria-label={{Source}} class={{Source}}>x</$button>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;button aria-label="two" class="two" data-id="two" role="two"&gt;x&lt;/button&gt;</p>

@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerDraggableChange
+description: A wikify widget notices a draggable widget updating its attributes in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$draggable class={{Source}} data-id={{Source}}><div>x</div></$draggable>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;div class="tc-draggable two" data-id="two" draggable="true"&gt;&lt;div&gt;x&lt;/div&gt;&lt;/div&gt;</p>

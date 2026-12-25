@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerSelectAttributeChange
+description: A wikify widget notices a select widget updating a data attribute in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$select tiddler="Other" default="a" data-id={{Source}}><option value="a">A</option></$select>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="two"/>
++
+title: ExpectedResult
+
+<p>&lt;select data-id="two" value="a"&gt;&lt;option value="a"&gt;A&lt;/option&gt;&lt;/select&gt;</p>

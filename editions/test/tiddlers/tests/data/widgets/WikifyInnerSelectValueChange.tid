@@ -1,0 +1,23 @@
+title: Widgets/WikifyInnerSelectValueChange
+description: A wikify widget notices a select widget updating its value in place
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name="html" text="""<$select tiddler="Source"><option value="a">A</option><option value="b">B</option></$select>""" mode="inline" output="html">
+<$text text=<<html>>/>
+</$wikify>
++
+title: Source
+
+a
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="b"/>
++
+title: ExpectedResult
+
+<p>&lt;select value="b"&gt;&lt;option value="a"&gt;A&lt;/option&gt;&lt;option value="b"&gt;B&lt;/option&gt;&lt;/select&gt;</p>

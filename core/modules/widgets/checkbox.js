@@ -343,6 +343,7 @@ CheckboxWidget.prototype.refresh = function(changedTiddlers) {
 			sourcePrefix: "data-",
 			destPrefix: "data-"
 		});
+		refreshed = this.hasChangedDataAttributes(changedAttributes) || refreshed;
 		return this.refreshChildren(changedTiddlers) || refreshed;
 	}
 };
