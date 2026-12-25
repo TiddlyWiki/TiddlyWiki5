@@ -31,24 +31,7 @@ TagIndexer.prototype.rebuild = function() {
 	});
 };
 
-// Fields that decide tag membership and the member order that sortByList gives
-var INDEXED_FIELDS = ["tags","list","list-before","list-after"];
-
 TagIndexer.prototype.update = function(updateDescriptor) {
-	var newFields = updateDescriptor.new.tiddler && updateDescriptor.new.tiddler.fields,
-		oldFields = updateDescriptor.old.tiddler && updateDescriptor.old.tiddler.fields;
-	// Edits to any other field keep the index valid, which avoids a rebuild on every keystroke
-	var changed = INDEXED_FIELDS.some(function(field) {
-		var newValue = newFields && newFields[field],
-			oldValue = oldFields && oldFields[field];
-		if($tw.utils.isArray(newValue) || $tw.utils.isArray(oldValue)) {
-			return !$tw.utils.isArrayEqual(newValue,oldValue);
-		}
-		return newValue !== oldValue;
-	});
-	if(!changed) {
-		return;
-	}
 	$tw.utils.each(this.subIndexers,function(subIndexer) {
 		subIndexer.update(updateDescriptor);
 	});
@@ -57,7 +40,8 @@ TagIndexer.prototype.update = function(updateDescriptor) {
 function TagSubIndexer(indexer,iteratorMethod) {
 	this.indexer = indexer;
 	this.iteratorMethod = iteratorMethod;
-	this.index = null; // Hashmap of tag title to {isSorted: bool, titles: [array]} or null if not yet initialised
+	// Hashmap of tag title to {titles: [array in iteration order], sorted: [array] or null} or null if not yet initialised
+	this.index = null;
 }
 
 TagSubIndexer.prototype.addIndexMethod = function() {
@@ -69,13 +53,12 @@ TagSubIndexer.prototype.addIndexMethod = function() {
 
 TagSubIndexer.prototype.rebuild = function() {
 	var self = this;
-	// Hashmap by tag of array of {isSorted:, titles:[]}
 	this.index = Object.create(null);
 	// Add all the tags
 	this.indexer.wiki[this.iteratorMethod](function(tiddler,title) {
 		$tw.utils.each(tiddler.fields.tags,function(tag) {
 			if(!self.index[tag]) {
-				self.index[tag] = {isSorted: false, titles: [title]};
+				self.index[tag] = {titles: [title], sorted: null};
 			} else {
 				self.index[tag].titles.push(title);
 			}
@@ -83,8 +66,99 @@ TagSubIndexer.prototype.rebuild = function() {
 	});
 };
 
+// Whether the iterator method visits a tiddler in the given state
+TagSubIndexer.prototype.isIncluded = function(state) {
+	switch(this.iteratorMethod) {
+		case "each":
+			return state.exists;
+		case "eachShadow":
+			return state.shadow;
+		default:
+			return state.exists || state.shadow;
+	}
+};
+
+// The iterator methods visit titles in two sorted groups; returns which one a tiddler in the given state belongs to
+TagSubIndexer.prototype.getGroup = function(state) {
+	switch(this.iteratorMethod) {
+		case "eachTiddlerPlusShadows":
+			return state.exists ? 0 : 1;
+		case "eachShadowPlusTiddlers":
+			return state.shadow ? 0 : 1;
+		default:
+			return 0;
+	}
+};
+
+/*
+Apply a single tiddler change to the index, leaving the tags that it cannot affect untouched
+*/
 TagSubIndexer.prototype.update = function(updateDescriptor) {
-	this.index = null;
+	// Nothing to do until the index has been built
+	if(this.index === null) {
+		return;
+	}
+	var oldState = updateDescriptor.old,
+		newState = updateDescriptor.new,
+		title = (newState.tiddler || oldState.tiddler).fields.title,
+		oldFields = oldState.tiddler ? oldState.tiddler.fields : {},
+		newFields = newState.tiddler ? newState.tiddler.fields : {},
+		oldTags = (this.isIncluded(oldState) && oldFields.tags) || [],
+		newTags = (this.isIncluded(newState) && newFields.tags) || [];
+	// Membership and position in iteration order
+	if(!$tw.utils.isArrayEqual(oldTags,newTags) || this.getGroup(oldState) !== this.getGroup(newState)) {
+		this.removeTitle(title,oldTags);
+		this.insertTitle(title,newTags,this.getGroup(newState));
+	}
+	// list-before and list-after can move members of any tag that refers to this tiddler, directly or through a chain
+	if(oldFields["list-before"] !== newFields["list-before"] || oldFields["list-after"] !== newFields["list-after"]) {
+		$tw.utils.each(this.index,function(record) {
+			record.sorted = null;
+		});
+	}
+	// The list field only orders the members of the tag with the same title
+	if(this.index[title] && !$tw.utils.isArrayEqual(oldFields.list || [],newFields.list || [])) {
+		this.index[title].sorted = null;
+	}
+};
+
+TagSubIndexer.prototype.removeTitle = function(title,tags) {
+	var self = this;
+	$tw.utils.each(tags,function(tag) {
+		var record = self.index[tag];
+		if(record) {
+			record.titles = record.titles.filter(function(member) {
+				return member !== title;
+			});
+			record.sorted = null;
+			if(record.titles.length === 0) {
+				delete self.index[tag];
+			}
+		}
+	});
+};
+
+TagSubIndexer.prototype.insertTitle = function(title,tags,group) {
+	var self = this,
+		wiki = this.indexer.wiki;
+	$tw.utils.each(tags,function(tag) {
+		var record = self.index[tag] = self.index[tag] || {titles: [], sorted: null},
+			low = 0,
+			high = record.titles.length;
+		// Binary search for the position that a full rebuild would give this title
+		while(low < high) {
+			var mid = (low + high) >> 1,
+				member = record.titles[mid],
+				memberGroup = self.getGroup({exists: wiki.tiddlerExists(member), shadow: wiki.isShadowTiddler(member)});
+			if(memberGroup < group || (memberGroup === group && member.localeCompare(title) <= 0)) {
+				low = mid + 1;
+			} else {
+				high = mid;
+			}
+		}
+		record.titles.splice(low,0,title);
+		record.sorted = null;
+	});
 };
 
 TagSubIndexer.prototype.lookup = function(tag) {
@@ -92,18 +166,14 @@ TagSubIndexer.prototype.lookup = function(tag) {
 	if(this.index === null) {
 		this.rebuild();
 	}
-	var indexRecord = this.index[tag];
-	if(indexRecord) {
-		if(!indexRecord.isSorted) {
-			if(this.indexer.wiki.sortByList) {
-				indexRecord.titles = this.indexer.wiki.sortByList(indexRecord.titles,tag);
-			}
-			indexRecord.isSorted = true;
-		}
-		return indexRecord.titles;
-	} else {
+	var record = this.index[tag];
+	if(!record) {
 		return [];
 	}
+	if(!record.sorted) {
+		record.sorted = this.indexer.wiki.sortByList ? this.indexer.wiki.sortByList(record.titles,tag) : record.titles;
+	}
+	return record.sorted;
 };
 
 

@@ -1,0 +1,44 @@
+title: Indexers/TagIndexerEdits
+description: Tag membership and order stay correct as tiddlers are added, retagged, reordered and deleted
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+fruit:<$text text={{{ [tag[fruit]join[,]] }}}/>; veg:<$text text={{{ [tag[veg]join[,]] }}}/>
++
+title: Actions
+
+<$action-createtiddler $basetitle="Banana" tags="fruit"/>
+<$action-setfield $tiddler="Carrot" tags="veg"/>
+<$action-deletetiddler $tiddler="Damson"/>
+<$action-setfield $tiddler="veg" list="Carrot Bean"/>
+<$action-setfield $tiddler="Elderberry" list-before="Apple"/>
++
+title: Apple
+tags: fruit
+
++
+title: Carrot
+tags: fruit
+
++
+title: Damson
+tags: fruit
+
++
+title: Elderberry
+tags: fruit
+
++
+title: Bean
+tags: veg
+
++
+title: veg
+
++
+title: ExpectedResult
+
+<p>fruit:Elderberry,Apple,Banana; veg:Carrot,Bean</p>
