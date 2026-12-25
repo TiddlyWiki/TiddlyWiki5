@@ -1,0 +1,35 @@
+title: Indexers/ListedAndIsTagEdits
+description: listed[] and is[tag] stay correct as tiddlers are added, edited and deleted
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+list:<$text text={{{ [[Target]listed[]join[,]] }}}/>; refs:<$text text={{{ [[Target]listed[refs]join[,]] }}}/>; tags:<$text text={{{ Red Green Blue +[is[tag]join[,]] }}}/>; not:<$text text={{{ Red Green Blue +[!is[tag]join[,]] }}}/>
++
+title: Actions
+
+<$action-createtiddler $basetitle="Apple" list="Target"/>
+<$action-setfield $tiddler="Banana" list="Other"/>
+<$action-setfield $tiddler="Cherry" refs="Target Target"/>
+<$action-deletetiddler $tiddler="Damson"/>
+<$action-setfield $tiddler="Banana" tags="Blue"/>
++
+title: Banana
+list: Target
+tags: Red
+
++
+title: Cherry
+list: Target
+
++
+title: Damson
+list: Target
+tags: Green
+
++
+title: ExpectedResult
+
+<p>list:Apple,Cherry; refs:Cherry; tags:Blue; not:Red,Green</p>
