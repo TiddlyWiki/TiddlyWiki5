@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#10203-optimize-wikiparser
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: performance
+description: Long lists and long blocks of wikitext now parse much faster.
+release: 5.5.0
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10203
+
+Previously parse times could grow quadratically with the length of long lists, and of long paragraphs or HTML elements containing many inline elements or blocks. The parser now avoids repeatedly searching the rest of the text while parsing them.
+
+In particular, the check for a CSS class such as `.classname` now looks only at the current position, instead of searching ahead through the text. The syntax for applying classes is unchanged.
