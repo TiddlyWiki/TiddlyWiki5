@@ -1,0 +1,14 @@
+title: Macros/DiffViewer/Basic
+description: diff-viewer shows changes and does not wikify the text
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import [[$:/core/macros/diff]]
+<<diff-viewer from="a [[link]] <b>x</b>" to="a [[link]] <i>x</i>">>
++
+title: ExpectedResult
+
+<p><pre class="tc-diff-viewer"><code><span class="tc-diff-equal">a [[link]] &lt;</span><del class="tc-diff-delete">b</del><ins class="tc-diff-insert">i</ins><span class="tc-diff-equal">&gt;x&lt;/</span><del class="tc-diff-delete">b</del><ins class="tc-diff-insert">i</ins><span class="tc-diff-equal">&gt;</span></code></pre></p>

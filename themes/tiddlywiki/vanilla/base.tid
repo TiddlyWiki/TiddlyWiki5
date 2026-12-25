@@ -3354,7 +3354,25 @@ html body.tc-dirty span.tc-dirty-indicator, html body.tc-dirty span.tc-dirty-ind
 	color: <<colour diff-invisible-foreground>>;
 }
 
-.tc-diff-tiddlers th {
+.tc-diff-tiddlers {
+  display: grid;
+  grid-template-columns: auto 1fr; 
+}
+
+.tc-diff-tiddlers tbody,
+.tc-diff-tiddlers tr,
+.tc-diff-tiddlers td div {
+  display: contents;
+}
+
+.tc-diff-tiddlers td {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.tc-diff-tiddlers.tc-diff-tiddlers th {
+	grid-column: 1;
+	width:auto;
 	text-align: right;
 	background: <<colour background>>;
 	font-weight: normal;
@@ -3366,6 +3384,27 @@ html body.tc-dirty span.tc-dirty-indicator, html body.tc-dirty span.tc-dirty-ind
 	padding: 0;
 	border: none;
 	background: none;
+}
+
+.tc-diff-tiddlers code,
+.tc-diff-viewer code {
+	white-space: pre-wrap;
+}
+
+.tc-diff-fold > summary {
+	text-align: center;
+	list-style: none;
+	cursor: pointer;
+	background-color: rgba(0, 0, 0, 0.05);
+}
+
+.tc-diff-fold summary .tc-details-opened,
+.tc-diff-fold[open] summary .tc-details-collapsed {
+  display: none;
+}
+
+.tc-diff-fold[open] summary .tc-details-opened {
+  display: inline;
 }
 
 /*
