@@ -1,0 +1,33 @@
+title: Indexers/FieldIndexerShadowOrder
+description: Indexed field filters over shadows return the same order as a scan
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [all[shadows]kind[a]join[,]] }}}/>;
+<$text text={{{ [all[shadows+tiddlers]kind[a]join[,]] }}}/>;
+<$text text={{{ [all[tiddlers+shadows]kind[a]join[,]] }}}/>
++
+title: $:/plugins/test/shadows
+type: application/json
+plugin-type: plugin
+
+{"tiddlers":{"Banana":{"kind":"a"},"Damson":{"kind":"a"}}}
++
+title: Apple
+kind: a
+
++
+title: Cherry
+kind: a
+
++
+title: Damson
+kind: a
+
++
+title: ExpectedResult
+
+<p>Banana,Damson;Banana,Damson,Apple,Cherry;Apple,Cherry,Damson,Banana</p>
