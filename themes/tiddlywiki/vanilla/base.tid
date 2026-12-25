@@ -3787,3 +3787,7 @@ span.tc-translink > a:first-child {
 		float: right;
 	}
 }
+ul > li[data-task] {
+	list-style-type: none;
+}
+

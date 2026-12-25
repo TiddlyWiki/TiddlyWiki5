@@ -228,11 +228,16 @@ exports.deleteEmptyDirs = function(dirpath,callback) {
 Make a widget with the global macros available to it
 */
 exports.makeGlobalsImportWidget= function(wiki) {
+	const innerNode = {type: "widget", children: []};
 	let widget = wiki.makeWidget({tree: [
-		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [{type: "widget", children:[] }]})
+		wiki.makeImportVariablesParseTreeNode("$:/core/config/GlobalImportFilter",{filterType:"indirect", type: "widget", children: [innerNode]})
 	]});
 	widget.render($tw.fakeDocument.createElement("div"),null);
-	return widget.children[0].children[0];
+	// Find the inner widget by its node, because makeWidget may wrap the tree, for example in a let widget for parseSourceTitle
+	while(widget && widget.parseTreeNode !== innerNode) {
+		widget = widget.children[0];
+	}
+	return widget;
 };
 
 /*
