@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#10204
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: performance
+change-category: internal
+description: Reduce the overhead of executing compiled filters
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10204
+github-contributors: saqimtiaz
+
+* Variable operands such as `<name>` and `(name)` are parsed once when a filter is compiled instead of on every execution. They are still evaluated each time
+* `currentTiddler` is looked up at most once per operator, however many indirect operands it has
+* Filter execution uses fewer callbacks, and no longer creates an unused iterator after the last operator in a run

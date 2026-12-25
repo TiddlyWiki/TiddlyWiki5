@@ -265,13 +265,24 @@ exports.compileFilter = function(filterString) {
 	var self = this;
 	$tw.utils.each(filterParseTree,function(operation) {
 		// Create a function for the chain of operators in the operation
+		$tw.utils.each(operation.operators,function(operator) {
+			$tw.utils.each(operator.operands,function(operand) {
+				if(operand.variable || operand.multiValuedVariable) {
+					operand.varTree = $tw.utils.parseFilterVariable(operand.text);
+				}
+			});
+		});
 		var operationSubFunction = function(source,widget) {
-			var accumulator = source,
+			var operators = operation.operators,
+				accumulator = source,
 				results = [];
-			$tw.utils.each(operation.operators,function(operator) {
-				var operands = [],
+			for(var i=0; i<operators.length; i++) {
+				var operator = operators[i],
+					operands = [],
 					multiValueOperands = [],
 					isMultiValueOperand = [],
+					currentTiddlerTitle,
+					hasCurrentTiddlerTitle = false,
 					operatorFunction;
 				if(!operator.operator) {
 					// Use the "title" operator if no operator is specified
@@ -283,35 +294,39 @@ exports.compileFilter = function(filterString) {
 					// Use the operator function
 					operatorFunction = filterOperators[operator.operator];
 				}
-				$tw.utils.each(operator.operands,function(operand) {
+				for(var j=0; j<operator.operands.length; j++) {
+					var operand = operator.operands[j],
+						value,
+						multiValue,
+						isMultiValue = false;
 					if(operand.indirect) {
-						var currTiddlerTitle = widget && widget.getVariable("currentTiddler");
-						operand.value = self.getTextReference(operand.text,"",currTiddlerTitle);
-						operand.multiValue = [operand.value];
-					} else if(operand.variable) {
-						var varTree = $tw.utils.parseFilterVariable(operand.text);
-						operand.value = widgetClass.evaluateVariable(widget,varTree.name,{params: varTree.params, source: source})[0] || "";
-						operand.multiValue = [operand.value];
-					} else if(operand.multiValuedVariable) {
-						var varTree = $tw.utils.parseFilterVariable(operand.text);
-						var resultList = widgetClass.evaluateVariable(widget,varTree.name,{params: varTree.params, source: source});
-						if((resultList.length > 0 && resultList[0] !== undefined) || resultList.length === 0) {
-							operand.multiValue = resultList || [];
-							operand.value = operand.multiValue[0] || "";
-						} else {
-							operand.value = "";
-							operand.multiValue = [];
+						if(!hasCurrentTiddlerTitle) {
+							currentTiddlerTitle = widget && widget.getVariable("currentTiddler");
+							hasCurrentTiddlerTitle = true;
 						}
-						operand.isMultiValueOperand = true;	
+						value = self.getTextReference(operand.text,"",currentTiddlerTitle);
+						multiValue = [value];
+					} else if(operand.variable) {
+						value = widgetClass.evaluateVariable(widget,operand.varTree.name,{params: operand.varTree.params, source: source})[0] || "";
+						multiValue = [value];
+					} else if(operand.multiValuedVariable) {
+						var resultList = widgetClass.evaluateVariable(widget,operand.varTree.name,{params: operand.varTree.params, source: source});
+						if((resultList.length > 0 && resultList[0] !== undefined) || resultList.length === 0) {
+							multiValue = resultList;
+							value = multiValue[0] || "";
+						} else {
+							value = "";
+							multiValue = [];
+						}
+						isMultiValue = true;
 					} else {
-						operand.value = operand.text;
-						operand.multiValue = [operand.value];
+						value = operand.text;
+						multiValue = [value];
 					}
-					operands.push(operand.value);
-					multiValueOperands.push(operand.multiValue);
-					isMultiValueOperand.push(!!operand.isMultiValueOperand);
-				});
-
+					operands.push(value);
+					multiValueOperands.push(multiValue);
+					isMultiValueOperand.push(isMultiValue);
+				}
 				// Invoke the appropriate filteroperator module
 				results = operatorFunction(accumulator,{
 					operator: operator.operator,
@@ -327,12 +342,11 @@ exports.compileFilter = function(filterString) {
 					wiki: self,
 					widget: widget
 				});
-				if($tw.utils.isArray(results)) {
-					accumulator = self.makeTiddlerIterator(results);
-				} else {
-					accumulator = results;
+				// Only wrap the results if there is another operator to consume them
+				if(i < operators.length - 1) {
+					accumulator = $tw.utils.isArray(results) ? self.makeTiddlerIterator(results) : results;
 				}
-			});
+			}
 			if($tw.utils.isArray(results)) {
 				return results;
 			} else {
@@ -385,15 +399,13 @@ exports.compileFilter = function(filterString) {
 		var results = new $tw.utils.LinkedList();
 		self.filterRecursionCount = (self.filterRecursionCount || 0) + 1;
 		if(self.filterRecursionCount < MAX_FILTER_DEPTH) {
-			$tw.utils.each(operationFunctions,function(operationFunction) {
-				var operationResult = operationFunction(results,source,widget);
-				if(operationResult) {
-					if(operationResult.variables) {
-						// If the filter run prefix has returned variables, create a new fake widget with those variables
-						widget = widget.makeFakeWidgetWithVariables(operationResult.variables);
-					}
+			for(var i=0; i<operationFunctions.length; i++) {
+				var operationResult = operationFunctions[i](results,source,widget);
+				if(operationResult && operationResult.variables) {
+					// If the filter run prefix has returned variables, create a new fake widget with those variables
+					widget = widget.makeFakeWidgetWithVariables(operationResult.variables);
 				}
-			});
+			}
 		} else {
 			results.push("/**-- Excessive filter recursion --**/");
 		}
