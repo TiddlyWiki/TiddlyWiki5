@@ -4,7 +4,7 @@ tags: $:/tags/ChangeNote
 release: 5.5.0
 change-type: bugfix
 change-category: internal
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10210
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10211 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10210
 github-contributors: BurningTreeC
 
 * Formatting or HTML that is left open in a table cell no longer causes an "Internal JavaScript Error" if a macro call follows after the table
