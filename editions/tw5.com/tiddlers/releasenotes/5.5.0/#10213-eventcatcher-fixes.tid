@@ -1,0 +1,19 @@
+change-category: widget
+change-type: bugfix
+created: 20261217120000000
+description: Fix pointer capture state handling, the enabled attribute and added better error handling
+modified: 20261217120000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10213-eventcatcher-fixes
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10213
+
+Fixes for the EventCatcherWidget, mostly around combining event delegation with pointer capture.
+
+* The widget now honours the documented `enabled` attribute. Previously only an undocumented `disabled="yes"` attribute worked, so `enabled="no"` had no effect.
+* Fixed issues with release of pointer capture under certain circumstances
+* Dynamic pointer capture is now released on `pointerup` and `pointercancel` even if the event no longer matches the `selector`, for example because the target element was removed during the interaction
+* The capture target check used the global `document`, which is the wrong document for widgets rendered into an iframe or a popout window, so pointer capture did not work there. It now checks that the capture target is still inside the widget's own DOM node
+* The capture state is reset when the widget re-renders itself, and the cached event listeners are rebuilt, so changing `pointerCapture` at runtime no longer leaves stale listeners or capture state behind
+* An invalid `selector` or `matchSelector` no longer throws an uncaught exception on every event. The event is treated as not matching and a warning is logged once
