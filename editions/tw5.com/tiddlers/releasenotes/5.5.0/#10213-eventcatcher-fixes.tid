@@ -13,6 +13,8 @@ Fixes for the EventCatcherWidget, mostly around combining event delegation with 
 
 * The widget now honours the documented `enabled` attribute. Previously only an undocumented `disabled="yes"` attribute worked, so `enabled="no"` had no effect.
 * Fixed issues with release of pointer capture under certain circumstances
+* A second pointer being released no longer removes the dynamic listeners of the pointer that is still captured
+* Dynamic listeners are no longer left attached when the capture target is removed during a drag
 * Dynamic pointer capture is now released on `pointerup` and `pointercancel` even if the event no longer matches the `selector`, for example because the target element was removed during the interaction
 * The capture target check used the global `document`, which is the wrong document for widgets rendered into an iframe or a popout window, so pointer capture did not work there. It now checks that the capture target is still inside the widget's own DOM node
 * The capture state is reset when the widget re-renders itself, and the cached event listeners are rebuilt, so changing `pointerCapture` at runtime no longer leaves stale listeners or capture state behind

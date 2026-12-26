@@ -90,7 +90,10 @@ EventWidget.prototype.cacheEventListeners = function() {
 			const selectedNode = this.checkEvent(event, type);
 			if(type === "pointerup" || type === "pointercancel") {
 				clearPointerCapture(event);
-				this.cleanupDynamicListeners();
+				// Keep the dynamic listeners while another pointer is still captured
+				if(!Number.isInteger(this._capturePointerId)) {
+					this.cleanupDynamicListeners();
+				}
 			}
 			if(!selectedNode) {
 				return false;
@@ -109,7 +112,7 @@ EventWidget.prototype.cacheEventListeners = function() {
 	});
 	if(this.pointerCaptureMode !== "no") {
 		this._lostCaptureListener = (event) => {
-			if(event.target === this.domNode && Number.isInteger(this._capturePointerId) && event.pointerId === this._capturePointerId) {
+			if(event.target === this.domNode && (!Number.isInteger(this._capturePointerId) || event.pointerId === this._capturePointerId)) {
 				this._capturePointerId = undefined;
 				this._captureTarget = undefined;
 				this.cleanupDynamicListeners();
@@ -293,7 +296,7 @@ EventWidget.prototype.refresh = function(changedTiddlers) {
 	if(changedAttributes["class"]) {
 		this.assignDomNodeClasses();
 	}
-	if(changedAttributes.enabled || changedAttributes.disabled) {
+	if(changedAttributes.enabled) {
 		this.toggleListeners();
 	}
 	return this.refreshChildren(changedTiddlers);
