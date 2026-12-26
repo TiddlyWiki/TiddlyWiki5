@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/unclosedPragmas
+caption: Unclosed Pragmas
+description: Check for definitions without \end, for \end without a definition, and for malformed pragmas
+text: yes

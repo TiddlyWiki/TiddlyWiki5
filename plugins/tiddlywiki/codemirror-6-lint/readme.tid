@@ -1,0 +1,86 @@
+title: $:/plugins/tiddlywiki/codemirror-6-lint/readme
+
+! Lint Plugin
+
+This plugin highlights potential issues in your TiddlyWiki content as you type.
+
+!! How It Works
+
+* ''Gutter Markers'' - Icons appear in the left gutter next to lines with issues
+* ''Underlines'' - Squiggly underlines highlight the problematic text
+* ''Tooltips'' - Hover over underlined text or gutter markers to see the message
+* ''Keyboard Navigation'' - Press `F8` to jump to next issue, `Shift+F8` for previous
+* ''Quick Fixes'' - Hover over an issue to see the available automatic fixes
+
+The text is read by TiddlyWiki's own parser, so the checks follow the same rules as the wiki: which syntax is recognised where, which parser rules are switched off, and which widgets, filter operators, macros, procedures and functions exist.
+
+!! Checks Performed
+
+!!! Missing References
+
+* ''Missing Links'' - links, transclusions, templates and images that refer to missing tiddlers, including CamelCase links if they are switched on
+* ''Undefined Macros'' - macros, procedures, functions, variables and parameters that aren't defined, or not available at that place
+* ''Unknown Widgets'' - widgets that don't exist, and custom widgets with a name that doesn't work
+* ''Invalid Tags'' - `tag[]` operators with a tag that no tiddler has
+
+!!! Definition Issues
+
+* ''Duplicate Definitions'' - definitions that replace an earlier one with the same name
+* ''Unused Definitions'' - macros, procedures and functions that aren't used in the tiddler (off by default)
+
+!!! Structural Issues
+
+* ''Incomplete Tags'' - widgets, HTML tags, attribute values, macro calls, links, images, transclusions and comments that are not completed
+* ''Unclosed Widgets'' - widgets and HTML tags without a closing tag, and closing tags without an opening one
+* ''Unclosed Pragmas'' - definitions without `\end`, `\end` without a definition, and malformed pragmas
+* ''Misplaced Pragmas'' - pragmas after other content, where they are displayed as text
+* ''Unclosed Conditionals'' - `<%if%>` without `<%endif%>`, and `<%else%>` or `<%endif%>` without `<%if%>`
+* ''Unclosed Code Blocks'' - code blocks and typed blocks that aren't closed or aren't recognised
+* ''Unclosed Formatting'' - bold, italic, inline code, styles, block quotes and similar formatting that isn't closed
+
+!!! Filter Syntax
+
+* ''Filter Syntax'' - syntax errors, unknown filter run prefixes and unknown operators, wherever filters are used: in attributes, filtered transclusions, conditionals, functions, `\import` and the filters of the cascades
+
+!! Quick Fixes
+
+Many issues come with fixes. Hover over the issue to see them, for example:
+
+* Add a closing tag, `\end`, `<%endif%>`, code fence or formatting mark at the place where it belongs
+* Make a widget self-closing
+* Complete a macro call, link, attribute value or filter
+* Move a misplaced pragma to the top
+* Change a name that only differs in upper and lower case from an existing one
+
+!! Severity Levels
+
+* ''Error'' (red) - Syntax errors that will likely cause problems
+* ''Warning'' (yellow) - Issues that may cause unexpected behavior
+* ''Info'' (blue) - Suggestions and possibly undefined references
+* ''Hint'' (grey) - Style suggestions like unused definitions
+
+!! Configuration
+
+Each lint rule can be enabled/disabled individually:
+
+|!Config Tiddler |!Description |!Default |
+|`$:/config/codemirror-6/lint/missingLinks` |Links, transclusions, templates and images that refer to missing tiddlers |yes |
+|`$:/config/codemirror-6/lint/undefinedMacros` |Undefined macros, procedures, functions and variables |yes |
+|`$:/config/codemirror-6/lint/unknownWidgets` |Unknown widgets |yes |
+|`$:/config/codemirror-6/lint/invalidTags` |Tags in filters that no tiddler has |yes |
+|`$:/config/codemirror-6/lint/duplicateDefinitions` |Definitions that replace an earlier one |yes |
+|`$:/config/codemirror-6/lint/unusedDefinitions` |Unused definitions |no |
+|`$:/config/codemirror-6/lint/incompleteTags` |Tags, macro calls, links and values that are not completed |yes |
+|`$:/config/codemirror-6/lint/unclosedWidgets` |Unclosed widgets and HTML tags |yes |
+|`$:/config/codemirror-6/lint/unclosedPragmas` |Unclosed and malformed pragmas |yes |
+|`$:/config/codemirror-6/lint/misplacedPragmas` |Pragmas after other content |yes |
+|`$:/config/codemirror-6/lint/unclosedConditionals` |Unclosed `<%if%>` |yes |
+|`$:/config/codemirror-6/lint/unclosedCodeBlocks` |Unclosed code blocks |yes |
+|`$:/config/codemirror-6/lint/unclosedFormatting` |Unclosed formatting |yes |
+|`$:/config/codemirror-6/lint/filterSyntax` |Filter syntax |yes |
+
+Set any of these to `no` to disable that specific check.
+
+!! Global Enable/Disable
+
+Set `$:/config/codemirror-6/lint/enabled` to `no` to disable all linting.

@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/unclosedWidgets
+caption: Unclosed Widgets
+description: Check for widgets and HTML tags without a closing tag, and for closing tags without an opening one
+text: yes

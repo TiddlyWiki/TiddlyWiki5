@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/unclosedConditionals
+caption: Unclosed Conditionals
+description: Check for conditionals without <$text text="<%endif%>"/>, and for <$text text="<%else%>"/> and <$text text="<%endif%>"/> without an opening <$text text="<%if%>"/>
+text: yes
