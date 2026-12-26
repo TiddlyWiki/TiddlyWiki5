@@ -307,6 +307,10 @@ NavigatorWidget.prototype.handleSaveTiddlerEvent = function(event) {
 		tiddler = this.wiki.getTiddler(title),
 		storyList = this.getStoryList(),
 		win = event.event && event.event.view ? event.event.view : window;
+	// A draft that is still loading has no editable body to save.
+	if(tiddler && tiddler.hasField("draft.of") && tiddler.hasField("_is_skinny")) {
+		return false;
+	}
 	// Replace the original tiddler with the draft
 	if(tiddler) {
 		var draftTitle = (tiddler.fields["draft.title"] || "").trim(),

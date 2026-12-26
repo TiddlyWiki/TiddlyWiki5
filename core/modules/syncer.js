@@ -69,6 +69,8 @@ function Syncer(options) {
 	this.readTiddlerInfo();
 	this.titlesToBeLoaded = {}; // Hashmap of titles of tiddlers that need loading from the server
 	this.titlesHaveBeenLazyLoaded = {}; // Hashmap of titles of tiddlers that have already been lazily loaded from the server
+	this.pendingDrafts = Object.create(null); // Local skinny drafts waiting for their original, indexed by original title
+	this.remoteDrafts = new WeakSet(); // Remote loads may precede the first tiddlerInfo entry
 	// Timers
 	this.taskTimerId = null; // Timer for task dispatch
 	// Number of outstanding requests
@@ -322,15 +324,45 @@ Syncer.prototype.handleLazyLoadEvent = function(title) {
 	if(!this.syncadaptor.supportsLazyLoading) {
 		return;
 	}
-	// Don't lazy load the same tiddler twice
-	if(!this.titlesHaveBeenLazyLoaded[title]) {
-		// Don't lazy load if the tiddler isn't included in the sync filter
-		if(this.getSyncedTiddlers().indexOf(title) !== -1) {
-			// Mark the tiddler as needing loading, and having already been lazily loaded
-			this.titlesToBeLoaded[title] = true;
-			this.titlesHaveBeenLazyLoaded[title] = true;
-			this.processTaskQueue();
+	const tiddler = this.wiki.getTiddler(title),
+		localDraft = tiddler && tiddler.hasField("draft.of") && tiddler.hasField("_is_skinny") && this.isLocalDraft(tiddler);
+	// Only a new local draft inherits its original's missing text. A draft
+	// received from the server must load its own body, even if it is empty.
+	if(localDraft) {
+		title = tiddler.fields["draft.of"];
+		const original = this.wiki.getTiddler(title);
+		if(!original) {
+			return;
 		}
+		if(!original.hasField("_is_skinny")) {
+			this.hydrateDraft(tiddler,original);
+			return;
+		}
+	}
+	if(!this.titlesHaveBeenLazyLoaded[title] && this.getSyncedTiddlers().indexOf(title) === -1) {
+		return;
+	}
+	// Share any outstanding request for the original with the draft.
+	if(localDraft) {
+		this.pendingDrafts[title] = tiddler;
+	}
+	if(!this.titlesHaveBeenLazyLoaded[title]) {
+		this.titlesToBeLoaded[title] = true;
+		this.titlesHaveBeenLazyLoaded[title] = true;
+		this.processTaskQueue();
+	}
+};
+
+Syncer.prototype.isLocalDraft = function(draft) {
+	const title = draft.fields.title;
+	return !$tw.utils.hop(this.tiddlerInfo,title) && !this.titlesToBeLoaded[title] && !this.remoteDrafts.has(draft);
+};
+
+Syncer.prototype.hydrateDraft = function(draft,original) {
+	const title = draft.fields.title;
+	// The user may have cancelled or replaced the draft during the request.
+	if(this.wiki.getTiddler(title) === draft && this.isLocalDraft(draft)) {
+		this.wiki.addTiddler(new $tw.Tiddler(draft,{text: original.fields.text || "",_is_skinny: undefined}));
 	}
 };
 
@@ -486,6 +518,10 @@ Syncer.prototype.chooseNextTask = function() {
 			tiddler = this.wiki.tiddlerExists(title) && this.wiki.getTiddler(title),
 			tiddlerInfo = this.tiddlerInfo[title];
 		if(tiddler) {
+			// Skip saving skinny drafts - they need to load their content first
+			if(tiddler.hasField("_is_skinny") && tiddler.hasField("draft.of")) {
+				continue;
+			}
 			// If the tiddler is not known on the server, or has been modified locally no more recently than the threshold then it needs to be saved to the server
 			var hasChanged = !tiddlerInfo || this.wiki.getChangeCount(title) > tiddlerInfo.changeCount,
 				isReadyToSave = !tiddlerInfo || !tiddlerInfo.timestampLastSaved || tiddlerInfo.timestampLastSaved < thresholdLastSaved;
@@ -598,18 +634,31 @@ LoadTiddlerTask.prototype.toString = function() {
 };
 
 LoadTiddlerTask.prototype.run = function(callback) {
-	var self = this;
-	this.syncer.logger.log("Dispatching 'load' task:",this.title);
-	this.syncer.syncadaptor.loadTiddler(this.title,function(err,tiddlerFields) {
-		// If there's an error, exit without changing any internal state
-		if(err) {
+	const syncer = this.syncer, title = this.title,
+		local = syncer.wiki.getTiddler(title),
+		isDraft = local && local.hasField("draft.of") && local.hasField("_is_skinny");
+	if(isDraft) {
+		syncer.remoteDrafts.add(local);
+		syncer.titlesHaveBeenLazyLoaded[title] = true;
+	}
+	syncer.logger.log("Dispatching 'load' task:",title);
+	syncer.syncadaptor.loadTiddler(title,function(err,tiddlerFields) {
+		const draft = syncer.pendingDrafts[title];
+		delete syncer.pendingDrafts[title];
+		// A lazy load may finish before its draft requests the original.
+		// Don't mark a metadata-only response as a completed load.
+		if(err || !tiddlerFields || (syncer.titlesHaveBeenLazyLoaded[title] && $tw.utils.hop(tiddlerFields,"_is_skinny"))) {
+			delete syncer.titlesHaveBeenLazyLoaded[title];
 			return callback(err);
 		}
-		// Update the info stored about this tiddler
-		if(tiddlerFields) {
-			self.syncer.storeTiddler(tiddlerFields);
+		if(isDraft && syncer.wiki.getTiddler(title) !== local) {
+			delete syncer.titlesHaveBeenLazyLoaded[title];
+			return callback(null);
 		}
-		// Invoke the callback
+		syncer.storeTiddler(tiddlerFields);
+		if(draft && tiddlerFields.title === title) {
+			syncer.hydrateDraft(draft,syncer.wiki.getTiddler(title));
+		}
 		callback(null);
 	});
 };

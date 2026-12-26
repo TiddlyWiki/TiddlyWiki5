@@ -50,11 +50,17 @@ title: $:/core/ui/EditTemplate
 	typeInputTiddler=<<qualify "$:/temp/Type/input">>
 	typeSelectionTiddler=<<qualify "$:/temp/Type/selected-item">>>
 <$keyboard key="((cancel-edit-tiddler))" actions=<<cancel-delete-tiddler-actions "cancel">> tag="div">
+<%if [<currentTiddler>has:field[_is_skinny]] %>
+	<!-- Reading the text triggers lazy loading without rendering the draft. -->
+	<div hidden><$view field="text" format="text"/></div>
+	<div class="tc-tiddler-lazy-loading" />
+<%else%>
 <$keyboard key="((save-tiddler))" actions=<<save-tiddler-actions>> tag="div">
-<$list filter="[all[shadows+tiddlers]tag[$:/tags/EditTemplate]!has[draft.of]]" variable="listItem">
-<$transclude tiddler=<<listItem>>/>
-</$list>
+	<$list filter="[all[shadows+tiddlers]tag[$:/tags/EditTemplate]!has[draft.of]]" variable="listItem">
+		<$transclude tiddler=<<listItem>>/>
+	</$list>
 </$keyboard>
+<%endif%>
 </$keyboard>
 </$vars>
 </div>
