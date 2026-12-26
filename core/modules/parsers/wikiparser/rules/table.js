@@ -113,7 +113,7 @@ var processRow = function(prevColumns) {
 			if(vAlign) {
 				$tw.utils.addAttributeToParseTreeNode(cell,"valign",vAlign);
 			}
-			if(this.parser.source.substr(this.parser.pos - 2,1) === " ") { // spaceRight
+			if(run.match && this.parser.source.substr(this.parser.pos - 2,1) === " ") { // spaceRight
 				$tw.utils.addAttributeToParseTreeNode(cell,"align",spaceLeft ? "center" : "left");
 			} else if(spaceLeft) {
 				$tw.utils.addAttributeToParseTreeNode(cell,"align","right");

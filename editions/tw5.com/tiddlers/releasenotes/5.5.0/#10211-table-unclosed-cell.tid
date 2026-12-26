@@ -1,9 +1,9 @@
-title: $:/changenotes/5.5.0/#10210
+title: $:/changenotes/5.5.0/#10211
 description: Unclosed formatting in a table cell no longer causes an error or repeated text
 tags: $:/tags/ChangeNote
 release: 5.5.0
 change-type: bugfix
-change-category: internal
+change-category: usability
 github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10211 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10210
 github-contributors: BurningTreeC
 
