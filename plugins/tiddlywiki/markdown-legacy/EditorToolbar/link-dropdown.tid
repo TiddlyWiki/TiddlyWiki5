@@ -1,5 +1,7 @@
 title: $:/plugins/tiddlywiki/markdown-legacy/EditorToolbar/link-dropdown
 
+\function tf.search-results-tabs() [all[shadows+tiddlers]tag[$:/tags/SearchResults]!has[draft.of]] :filter[lookup[$:/config/SearchResults/Visibility/]!match[hide]]
+
 \define lingo-base() $:/language/Buttons/Link/
 
 \define add-link-actions()
@@ -23,7 +25,7 @@ title: $:/plugins/tiddlywiki/markdown-legacy/EditorToolbar/link-dropdown
 </$button>
 \end
 
-\define set-next-input-tab(beforeafter:"after") <$macrocall $name="change-input-tab" stateTitle="$:/state/tab/search-results/sidebar" tag="$:/tags/SearchResults" beforeafter="$beforeafter$" defaultState={{$:/config/SearchResults/Default}} actions="<$action-setfield $tiddler='$:/state/search/currentTab' text=<<nextTab>>/>"/>
+\define set-next-input-tab(beforeafter:"after") <$set name="explicitTabList" filter="[tf.search-results-tabs[]]"><$macrocall $name="change-input-tab" stateTitle="$:/state/tab/search-results/sidebar" tag="$:/tags/SearchResults" beforeafter="$beforeafter$" defaultState={{$:/config/SearchResults/Default}} actions="<$action-setfield $tiddler='$:/state/search/currentTab' text=<<nextTab>>/>"/></$set>
 
 \define body(config-title)
 \whitespace trim
@@ -38,7 +40,7 @@ title: $:/plugins/tiddlywiki/markdown-legacy/EditorToolbar/link-dropdown
 		selectionStateTitle=<<searchListState>> refreshTitle=<<refreshTitle>> type="search" filterMinLength="1"
 		tag="input" focus="true" class="tc-popup-handle" inputCancelActions=<<cancel-search-actions>>
 		inputAcceptActions=<<add-link-actions>> placeholder={{$:/language/Search/Search}} default=""
-		configTiddlerFilter="[[$:/state/search/currentTab]!is[missing]get[text]] ~[{$:/config/SearchResults/Default}]" />
+		configTiddlerFilter="[[$:/state/search/currentTab]!is[missing]get[text]] :filter[lookup[$:/config/SearchResults/Visibility/]!match[hide]] ~[{$:/config/SearchResults/Default}]" />
 </$keyboard>
 </$keyboard>
 &#32;
@@ -56,7 +58,7 @@ title: $:/plugins/tiddlywiki/markdown-legacy/EditorToolbar/link-dropdown
 
 <$linkcatcher actions=<<add-link-actions>> to=<<linkTiddler>>>
 
-<$vars userInput={{{ [<storeTitle>get[text]] }}} configTiddler={{{ [[$:/state/search/currentTab]!is[missing]get[text]] ~[{$:/config/SearchResults/Default}] }}}>
+<$vars userInput={{{ [<storeTitle>get[text]] }}} configTiddler={{{ [[$:/state/search/currentTab]!is[missing]get[text]] :filter[lookup[$:/config/SearchResults/Visibility/]!match[hide]] ~[{$:/config/SearchResults/Default}] }}}>
 
 {{$:/core/ui/SearchResults}}
 

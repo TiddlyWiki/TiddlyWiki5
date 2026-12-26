@@ -26,7 +26,9 @@ exports.serialize = function(tree,serialize) {
 					serialized += "!";
 				}
 				// Cell content
-				serialized += serialize(cell.children);
+				serialized += cell.children.map(function(child) {
+					return child.type === "text" ? child.text.replace(/\|/g,"&#124;") : serialize(child);
+				}).join("");
 				// End the cell
 				serialized += "|";
 			}

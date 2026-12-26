@@ -18,7 +18,7 @@ exports.synchronous = true;
 exports.startup = function() {
 	$tw.hooks.addHook("th-importing-tiddler", function(tiddler) {
 		const shouldConvert = $tw.wiki.getTiddlerText("$:/config/md-to-tid/convert-markdown-on-import") === "yes";
-		if(!shouldConvert) {
+		if(!shouldConvert || !$tw.utils.serializeWikitextParseTree) {
 			return tiddler;
 		}
 

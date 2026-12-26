@@ -53,7 +53,7 @@ When importing tiddlers, check the "Convert Markdown files to WikiText on import
 
 !! Dependencies
 
-This module requires the `$:/plugins/tiddlywiki/markdown` plugin to be installed, as it uses the markdown-it library for parsing. Otherwise it will fail with a helpful error message.
+Install the Markdown and WikiText Serialize plugins. Conversion uses the same parser and settings as the Markdown preview.
 
 !! Supported Markdown Features
 
@@ -62,7 +62,7 @@ This module requires the `$:/plugins/tiddlywiki/markdown` plugin to be installed
 * ''Italic'' - `*italic*` → `//italic//`
 * ''Inline code'' - ` `code` ` → ` `code` `
 * ''Code blocks'' - Fenced code blocks with language support
-* ''Links'' - `[text](url)` → `[[text|url]]`
+* ''Links'' - `[text](url)` → `[[text|url]]`. Plain links omit the optional Markdown title.
 * ''Images'' - `![alt](src)` → `[img[alt|src]]`
 * ''Lists'' - Both unordered (`*`) and ordered (`1.`) lists, including nested lists
 * ''Blockquotes'' - `> quote` → `<<< quote >>>`
@@ -70,13 +70,20 @@ This module requires the `$:/plugins/tiddlywiki/markdown` plugin to be installed
 * ''Paragraphs'' - Automatic paragraph handling
 * ''Line breaks'' - Hard breaks (two spaces + newline)
 * ''Strikethrough'' - `~~text~~` → `~~text~~`
+* ''Subscript and superscript'' - `H~2~O` → `H,,2,,O` and `x^2^` → `x^^2^^`
+* ''Inserted and highlighted text'' - `++text++` → `<ins>text</ins>` and `==text==` → `<mark>text</mark>`
+* ''Definition lists'' - Terms and definitions use `;` and `:` respectively
+* ''Footnotes'' - Click a superscript number to jump to its note. Each arrow at the start of the note returns to one occurrence of the reference.
+* ''Math'' - With KaTeX enabled in the preview, `$x$` becomes `$$x$$`. Display formulas include a line break inside the delimiters.
+
+Links with formatted labels use `<$link>` or `<a>`. Lists with a starting number other than one or multiple paragraphs in an item use HTML.
 
 !! Architecture
 
 The conversion is implemented in a modular fashion:
 
 * `mdast-to-wikiast.js` - Main conversion engine with public API
-* `handlers/` - Individual handler modules for each markdown element type, for example:
+* `mdast-to-wikiast/` - Handler modules for Markdown tokens, for example:
 ** `heading.js` - MD Headings AST node to WikiText AST node
 
 Each handler is a separate module with type `mdast-to-wikiast-rule`, making the system extensible.

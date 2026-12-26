@@ -40,20 +40,19 @@ exports.parse = function() {
 	}
 	var linkStart = this.match[2] ? (start + this.match[1].length + 1) : start;
 	var linkEnd = linkStart + link.length;
-	if($tw.utils.isLinkExternal(link)) {
-		// add back the part after `^` to the ext link, if it happens to have one. Here it is not an anchor, but a part of the external URL.
-		if(anchor) {
-			link = link + "^" + anchor;
-			linkEnd = linkStart + link.length;
-			if(!this.match[2]) {
-				text = link;
-			}
+	// A caret in an external URL belongs to the URL, not a section anchor.
+	const target = anchor ? link + "^" + anchor : link,
+		url = target.trim();
+	if($tw.utils.isLinkExternal(url)) {
+		const urlStart = linkStart + target.indexOf(url);
+		if(!this.match[2]) {
+			text = target;
 		}
 		return [{
 			type: "element",
 			tag: "a",
 			attributes: {
-				href: {type: "string", value: link, start: linkStart, end: linkEnd},
+				href: {type: "string", value: url, start: urlStart, end: urlStart + url.length},
 				"class": {type: "string", value: "tc-tiddlylink-external"},
 				target: {type: "string", value: "_blank"},
 				rel: {type: "string", value: "noopener noreferrer"}
