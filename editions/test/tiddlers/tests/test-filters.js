@@ -1093,6 +1093,58 @@ describe("Filter tests", function() {
 			expect(wiki.filterTiddlers("void +[format:timestamp[]]").join(",")).toBe("");
 		});
 	
+		it("should handle the parsedate operator", function() {
+			function check(filter,expected) {
+				expect(wiki.filterTiddlers(filter)).withContext(filter).toEqual(expected);
+			}
+			const invalidFormat = [$tw.language.getString("Error/ParseDateFilterOperator")];
+			[
+				// ES5 date validation cases from Test262:
+				// https://github.com/tc39/test262/blob/0bccacda693ada2cd1736d35eb912b27291ac6ff/implementation-contributed/v8/mjsunit/date-parse.js#L236
+				["",["2000-01-01T08:00:00.000Z"],["20000101080000000"]],
+				["js",["2000-01-01T08:00Z","2000-01T08:00:00.000Z","2000T08:00:00.000Z",
+					"2000T08:00Z","2000-01T00:00:00.000-08:00"],["20000101080000000"]],
+				["js",["2000-01T08:00:00.001Z","2000-01T00:00:00.001-08:00"],["20000101080000001"]],
+				["js",["2000-01T08:00:00.099Z"],["20000101080000099"]],
+				["js",["2000-01T08:00:00.999Z"],["20000101080000999"]],
+				["js",["2000-01-01T24:00Z","2000-01-01T24:00:00Z","2000-01-01T24:00:00.000Z"],["20000102000000000"]],
+				["js",["2000-01-01TZ","2000-01-01T60Z","2000-01-01T60:60Z","2000-01-0108:00Z",
+					"2000-01-01T08Z","2000-01-01T24:01","2000-01-01T24:00:01",
+					"2000-01-01T24:00:00.001","2000-01-01T24:00:00.999Z'"],[]],
+				["js",["2000-14-01"],[]], // Passes the regexp but fails Date.parse
+				["js",["2015-03-25T15:40"],[$tw.utils.stringifyDate(new Date(2015,2,25,15,40))]], // Local time to UTC
+				["unixtime",["1603188514"],["20201020100834000"]],
+				["unixtime",["-1"],["19691231235959000"]],
+				["unixtime",["not-a-date"],[]],
+				["milliseconds",["1603188514443"],["20201020100834443"]],
+				["milliseconds",["-1"],["19691231235959999"]],
+				["milliseconds",["not-a-date"],[]],
+				["number",["1603188514443"],["20201020100834443"]],
+				["number",["-1"],["19691231235959999"]],
+				["tw",["20251225123045000","20251225123045"],["20251225123045000"]],
+				["tw",["20150101"],["20150101000000000"]],
+				["tw",["2015-03-25","20251225123045000junk"],[]],
+				["JS",["2000-01-01T08:00:00Z"],invalidFormat],
+				["INVALID",["2015-03-25"],invalidFormat],
+				["UNIXTIME",["1603188514"],invalidFormat],
+				["AUTO",["20150101"],invalidFormat]
+			].forEach(function([format,inputs,expected]) {
+				inputs.forEach(function(input) {
+					check(`[[${input}]parsedate[${format}]]`,expected);
+				});
+			});
+			check("[[2015]] [[2020]] +[parsedate[js]]",["20150101000000000","20200101000000000"]);
+			check("[[1603188514]parsedate[unixtime]] =[[1603188514000]parsedate[milliseconds]] =[[1603188514000]parsedate[number]]",
+				["20201020100834000","20201020100834000","20201020100834000"]);
+			check("[[-1]parsedate[unixtime]] =[[-1000]parsedate[milliseconds]]",["19691231235959000","19691231235959000"]);
+			const date = "2025-12-25T12:30:45Z";
+			check(`[[${date}]parsedate[js]format:date[TIMESTAMP]]`,["1766665845000"]);
+			["YYYY0MM0DD0hh0mm0ss0XXX","YYYY0MM0DD0hh0mm0ss"].forEach(function(format) {
+				check(`[[${date}]parsedate[js]format:date[${format}]]`,[$tw.utils.formatDateString(new Date(date),format)]);
+			});
+			check("[[not-a-date]parsedate[js]format:date[YYYY]]",[]);
+		});
+
 		it("should handle the deserializers operator", function() {
 			const expectedDeserializers = ["application/javascript","application/json","application/x-bibtex","application/x-tiddler","application/x-tiddler-html-div","application/x-tiddlers","text/css","text/html","text/markdown","text/plain","text/x-markdown"];
 			if($tw.browser) {

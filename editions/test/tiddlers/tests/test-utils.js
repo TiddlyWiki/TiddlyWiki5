@@ -22,6 +22,50 @@ describe("Utility tests", function() {
 		expect(psa(" [[Tidd\u00a0ler8]] two ")).toEqual(["Tidd\u00a0ler8","two"]);
 	});
 
+	it("should handle parsing a date", function() {
+		const pd = function(v) {
+			return $tw.utils.parseDate(v).toUTCString();
+		};
+		expect(pd("20150428204930183")).toEqual("Tue, 28 Apr 2015 20:49:30 GMT");
+		expect(pd("-20150428204930183")).toEqual("Sun, 28 Apr -2015 20:49:30 GMT");
+		expect(pd("00730428204930183")).toEqual("Fri, 28 Apr 0073 20:49:30 GMT");
+		expect(pd("-00730428204930183")).toEqual("Thu, 28 Apr -0073 20:49:30 GMT");
+	});
+
+	it("should handle parsing a date with a format argument", function() {
+		[
+			["js","2025-12-25T12:30:45Z","2025-12-25T12:30:45.000Z"],
+			["js","2025-12-25T12:30:45+05:00","2025-12-25T07:30:45.000Z"],
+			["Js","2025-12-25T12:30:45+05:00",null],
+			["js","not-a-date",false],
+			["js","08:00",false],
+			["js","T08:00Z",false],
+			["js","",false],
+			["tw","20150101","2015-01-01T00:00:00.000Z"],
+			["tw","20251225123045000","2025-12-25T12:30:45.000Z"],
+			["tw","20251225123045000junk",null],
+			[undefined,"20251225123045000junk","2025-12-25T12:30:45.000Z"],
+			["unixtime","1603188514","2020-10-20T10:08:34.000Z"],
+			["unixtime","-1","1969-12-31T23:59:59.000Z"],
+			["unixtime","not-a-date",null],
+			["UNIXTIME","1603188514",null],
+			["milliseconds","1603188514443","2020-10-20T10:08:34.443Z"],
+			["milliseconds","-1","1969-12-31T23:59:59.999Z"],
+			["milliseconds","not-a-date",null],
+			["number","1603188514443","2020-10-20T10:08:34.443Z"],
+			["number","-1","1969-12-31T23:59:59.999Z"],
+			["number","not-a-date",null],
+			["AUTO","2025-12-25T12:30:45Z",null]
+		].forEach(function([format,input,expected]) {
+			expect($tw.utils.parseDate(input,format)).withContext(`${format}: "${input}"`)
+				.toEqual(typeof expected === "string" ? new Date(expected) : expected);
+		});
+		[["1603188514","1603188514000"],["-1","-1000"]].forEach(function([seconds,milliseconds]) {
+			expect($tw.utils.parseDate(seconds,"unixtime")).withContext(seconds)
+				.toEqual($tw.utils.parseDate(milliseconds,"milliseconds"));
+		});
+	});
+
 	it("should handle base64 encoding emojis", function() {
 		var booksEmoji = "📚";
 		expect(booksEmoji).toBe(booksEmoji);

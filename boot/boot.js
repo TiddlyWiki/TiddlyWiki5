@@ -356,28 +356,56 @@ $tw.utils.stringifyDate = function(value) {
 			$tw.utils.pad(value.getUTCMilliseconds(),3);
 };
 
-// Parse a date from a UTC YYYYMMDDHHMMSSmmm format string
-$tw.utils.parseDate = function(value) {
-	if(typeof value === "string") {
-		var negative = 1;
-		if(value.charAt(0) === "-") {
-			negative = -1;
-			value = value.substr(1);
-		}
-		var year = parseInt(value.substr(0,4),10) * negative,
-			d = new Date(Date.UTC(year,
-				parseInt(value.substr(4,2)||"01",10)-1,
-				parseInt(value.substr(6,2)||"01",10),
-				parseInt(value.substr(8,2)||"00",10),
-				parseInt(value.substr(10,2)||"00",10),
-				parseInt(value.substr(12,2)||"00",10),
-				parseInt(value.substr(14,3)||"000",10)));
-		d.setUTCFullYear(year); // See https://stackoverflow.com/a/5870822
-		return d;
-	} else if($tw.utils.isDate(value)) {
-		return value;
-	} else {
-		return null;
+// Parse https://tc39.es/ecma262/#sec-date-time-string-format
+const dateValidator = /^\d{4}(-\d{2}){0,2}(T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+
+// Parse a date from a UTC YYYYMMDDHHMMSSmmm format string, or an explicitly selected format
+$tw.utils.parseDate = function(value,format) {
+	const inputFormat = (format === undefined || format === null || format === "") ? "tw" : format;
+	switch(inputFormat) {
+		case "tw":
+			if(typeof value === "string") {
+				// Keep legacy parsing permissive unless the caller explicitly requested a TW date.
+				if(format === "tw" && !/^-?\d{4,17}$/.test(value)) {
+					return null;
+				}
+				let negative = 1;
+				if(value.charAt(0) === "-") {
+					negative = -1;
+					value = value.substr(1);
+				}
+				const year = parseInt(value.substr(0,4),10) * negative,
+					d = new Date(Date.UTC(year,
+						parseInt(value.substr(4,2)||"01",10)-1,
+						parseInt(value.substr(6,2)||"01",10),
+						parseInt(value.substr(8,2)||"00",10),
+						parseInt(value.substr(10,2)||"00",10),
+						parseInt(value.substr(12,2)||"00",10),
+						parseInt(value.substr(14,3)||"000",10)));
+				d.setUTCFullYear(year); // See https://stackoverflow.com/a/5870822
+				return d;
+			} else if($tw.utils.isDate(value)) {
+				return value;
+			}
+			return null;
+		case "js":
+			if(dateValidator.test(value)) {
+				return new Date(value);
+			}
+			return false;
+		case "unixtime":
+			if(/^-?\d+$/.test(value)) {
+				return new Date(Number(value) * 1000);
+			}
+			return null;
+		case "milliseconds":
+		case "number":
+			if(/^-?\d+$/.test(value)) {
+				return new Date(Number(value));
+			}
+			return null;
+		default:
+			return null;
 	}
 };
 
