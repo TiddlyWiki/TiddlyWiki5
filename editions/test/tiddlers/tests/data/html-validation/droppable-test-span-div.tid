@@ -30,6 +30,6 @@ drop div here
 title: ExpectedResult
 
 <p><span class="tc-droppable">drop span here</span>
-<div class="tc-droppable"><p>drop div here
-</p></div></p><p><DIV class="tc-droppable">drop DIV here</DIV>
+<div class="tc-droppable"><p>drop div here</p></div></p><p><DIV class="tc-droppable">drop DIV here</DIV>
 </p>
++

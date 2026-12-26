@@ -1,0 +1,11 @@
+created: 20261201174947000
+modified: 20261201174947000
+tags: [[Hidden Settings]]
+title: Hidden Setting: Preserve Blank Lines
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> By default, WikiText treats any number of blank lines between two blocks as one paragraph separator.
+
+To keep the extra blank lines, set the tiddler $:/config/Parser/PreserveBlankLines to `yes`. Each blank line beyond the first is then rendered as a `<br>`, so `A`, two blank lines and `B` show one empty line between the paragraphs.
+
+Tiddlers that are already displayed only pick up the change once they are edited or the wiki is reloaded.
