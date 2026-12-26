@@ -72,7 +72,7 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 			RevealWidget.prototype.popupPositioners = $tw.modules.applyMethods("popup-positioner");
 		}
 		if(this.clampToParent === "auto") {
-			const modifiers = $tw.utils.parseStringArray(this.getAttribute("popupModifiers",""))
+			const modifiers = $tw.utils.parseStringArray(this.getAttribute(this.legacyMode ? "popupModifiers" : "$popupModifiers",""))
 				.map((name) => this.popupPositioners[name]).filter(Boolean);
 			this.positionerCleanup = $tw.utils.watchPopup({
 				reference: this.popup,floating: domNode,position: this.position,widget: this,
@@ -112,29 +112,40 @@ RevealWidget.prototype.positionPopup = function(domNode) {
 };
 
 /*
+Collect the attributes we need, in the process determining whether we're being used in legacy mode
+*/
+RevealWidget.prototype.collectAttributes = function() {
+	// Detect legacy mode: true if no attributes start with $
+	this.legacyMode = this.isLegacyMode();
+	// Get the attributes for the appropriate mode
+	const prefix = this.legacyMode ? "" : "$";
+	this.state = this.getAttribute(prefix + "state");
+	this.revealTag = this.getAttribute(prefix + "tag");
+	this.type = this.getAttribute(prefix + "type");
+	this.text = this.getAttribute(prefix + "text");
+	this.position = this.getAttribute(prefix + "position");
+	this.positionAllowNegative = this.getAttribute(prefix + "positionAllowNegative") === "yes";
+	// class attribute handled in assignDomNodeClasses()
+	this.style = this.getAttribute(prefix + "style","");
+	this["default"] = this.getAttribute(prefix + "default","");
+	this.animate = this.getAttribute(prefix + "animate","no");
+	this.openAnimation = this.animate === "no" ? undefined : "open";
+	this.closeAnimation = this.animate === "no" ? undefined : "close";
+	this.updatePopupPosition = this.getAttribute(prefix + "updatePopupPosition","no") === "yes";
+	this.clampToParent = this.getAttribute(prefix + "clamp","none");
+	// Compute the title of the state tiddler and read it
+	this.stateTiddlerTitle = this.state;
+	this.stateTitle = this.getAttribute(prefix + "stateTitle");
+	this.stateField = this.getAttribute(prefix + "stateField");
+	this.stateIndex = this.getAttribute(prefix + "stateIndex");
+};
+
+/*
 Compute the internal state of the widget
 */
 RevealWidget.prototype.execute = function() {
 	// Get our parameters
-	this.state = this.getAttribute("state");
-	this.revealTag = this.getAttribute("tag");
-	this.type = this.getAttribute("type");
-	this.text = this.getAttribute("text");
-	this.position = this.getAttribute("position");
-	this.positionAllowNegative = this.getAttribute("positionAllowNegative") === "yes";
-	// class attribute handled in assignDomNodeClasses()
-	this.style = this.getAttribute("style","");
-	this["default"] = this.getAttribute("default","");
-	this.animate = this.getAttribute("animate","no");
-	this.openAnimation = this.animate === "no" ? undefined : "open";
-	this.closeAnimation = this.animate === "no" ? undefined : "close";
-	this.updatePopupPosition = this.getAttribute("updatePopupPosition","no") === "yes";
-	this.clampToParent = this.getAttribute("clamp","none");
-	// Compute the title of the state tiddler and read it
-	this.stateTiddlerTitle = this.state;
-	this.stateTitle = this.getAttribute("stateTitle");
-	this.stateField = this.getAttribute("stateField");
-	this.stateIndex = this.getAttribute("stateIndex");
+	this.collectAttributes();
 	this.popup = null;
 	this.readState();
 	// Construct the child widgets
@@ -208,35 +219,36 @@ RevealWidget.prototype.readPopupState = function(state) {
 RevealWidget.prototype.assignDomNodeClasses = function() {
 	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
 		oldClassString: this.appliedClass,
+		newClassString: this.getAttribute(this.legacyMode ? "class" : "$class",""),
 		reservedClasses: "tc-reveal"
 	});
 };
 
-const refreshAttributes = {
-	state: true,type: true,text: true,position: true,clamp: true,popupModifiers: true,
-	updatePopupPosition: true,positionAllowNegative: true,default: true,animate: true,
-	stateTitle: true,stateField: true,stateIndex: true,tag: true
-};
+const refreshAttributes = [
+	"state","type","text","position","clamp","popupModifiers",
+	"updatePopupPosition","positionAllowNegative","default","animate",
+	"stateTitle","stateField","stateIndex","tag"
+];
 
 /*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 RevealWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if($tw.utils.checkDependencies(refreshAttributes,changedAttributes)) {
+	if(this.hasChangedAttributes(refreshAttributes,changedAttributes)) {
 		this.refreshSelf();
 		return true;
 	} else {
 		var currentlyOpen = this.isOpen;
 		this.readState();
-		if(changedAttributes.style) {
-			this.domNode.setAttribute("style",this.getAttribute("style",""));
+		if(this.hasChangedAttributes(["style"],changedAttributes)) {
+			this.domNode.setAttribute("style",this.getAttribute(this.legacyMode ? "style" : "$style",""));
 		}
-		if(changedAttributes["class"]) {
+		if(this.hasChangedAttributes(["class"],changedAttributes)) {
 			this.assignDomNodeClasses();
 		}
 		if(this.isOpen !== currentlyOpen) {
-			if(this.getAttribute("retain","no") === "yes" || (this.animate !== "no" && $tw.anim)) {
+			if(this.getAttribute(this.legacyMode ? "retain" : "$retain","no") === "yes" || (this.animate !== "no" && $tw.anim)) {
 				this.updateState();
 			} else {
 				this.refreshSelf();
@@ -290,7 +302,7 @@ RevealWidget.prototype.updateState = function() {
 			//make sure that the state hasn't changed during the close animation
 			self.readState();
 			if(!self.isOpen) {
-				if(self.getAttribute("retain","no") === "yes") {
+				if(self.getAttribute(self.legacyMode ? "retain" : "$retain","no") === "yes") {
 					domNode.setAttribute("hidden","true");
 				} else if(self.isStillRendered(domNode)) {
 					self.refreshSelf();

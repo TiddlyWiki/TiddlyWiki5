@@ -489,6 +489,31 @@ Widget.prototype.getAttribute = function(name,defaultText) {
 };
 
 /*
+Check if any attribute name starts with "$" to detect dollar mode vs legacy mode.
+Returns true if in legacy mode (no dollar-prefixed attributes found).
+*/
+Widget.prototype.isLegacyMode = function(ignoredAttribute) {
+	let hasDollar = false;
+	$tw.utils.each(this.attributes,function(value,name) {
+		if(name.charAt(0) === "$" && name !== ignoredAttribute) {
+			hasDollar = true;
+			return false; // Exit early
+		}
+	});
+	return !hasDollar;
+};
+
+/*
+Check for changes to attributes read in the widget's active mode.
+attributeNames: array of attribute names (without $ prefix)
+changedAttributes: the result from computeAttributes()
+*/
+Widget.prototype.hasChangedAttributes = function(attributeNames,changedAttributes) {
+	const prefix = this.legacyMode ? "" : "$";
+	return attributeNames.some((name) => changedAttributes[prefix + name]);
+};
+
+/*
 Assign the common attributes of the widget to a domNode
 options include:
 sourcePrefix: prefix of attributes that are to be directly assigned (defaults to the empty string meaning all attributes)

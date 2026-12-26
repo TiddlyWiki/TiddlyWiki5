@@ -993,4 +993,72 @@ describe("Widget module", function() {
 		expect(wrapper.innerHTML).toBe("<p>sharedValue valueA valueB valueC</p>");
 	});
 
+	["","$"].forEach((prefix) => {
+		const mode = prefix ? "dollar" : "legacy";
+
+		it("sets the current tiddler in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				text = `<$tiddler ${prefix}tiddler='TiddlerOne'><$text text=<<currentTiddler>>/></$tiddler>`;
+			expect(wiki.renderText("text/html","text/vnd.tiddlywiki",text)).toBe("<p>TiddlerOne</p>");
+		});
+
+		it("reveals matching content in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				text = `<$reveal ${prefix}type='match' ${prefix}state='State' ${prefix}text='show'>Content</$reveal>`;
+			wiki.addTiddler({title:"State",text:"show"});
+			expect(wiki.renderText("text/html","text/vnd.tiddlywiki",text)).toBe('<p><span class="tc-reveal">Content</span></p>');
+		});
+
+		it("reads the button target in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				root = createWidgetNode(parseText(`<$button ${prefix}to='Target'>Go</$button>`,wiki),wiki);
+			expect(renderWidgetNode(root).innerHTML).toBe('<p><button class="">Go</button></p>');
+			expect(root.children[0].children[0].to).toBe("Target");
+		});
+
+		it("reads the fieldmangler target in " + mode + " mode",function() {
+			const wiki = new $tw.Wiki(),
+				root = createWidgetNode(parseText(`<$fieldmangler ${prefix}tiddler='Target'><div>Content</div></$fieldmangler>`,wiki),wiki);
+			expect(renderWidgetNode(root).innerHTML).toBe("<p><div>Content</div></p>");
+			expect(root.children[0].children[0].mangleTitle).toBe("Target");
+		});
+	});
+
+	it("preserves reveal children when only an ignored plain attribute changes in dollar mode",function() {
+		const wiki = $tw.test.wiki();
+		wiki.addTiddlers([{title:"State",text:"show"},{title:"Ignored",text:"old"}]);
+		const text = "<$reveal $type='match' $state='State' $text='show' text={{Ignored}}><input/></$reveal>",
+			root = createWidgetNode(parseText(text,wiki),wiki),
+			wrapper = renderWidgetNode(root),
+			input = wrapper.firstChild.firstChild.firstChild;
+		expect(input.tagName).toBe("INPUT");
+		wiki.addTiddler({title:"Ignored",text:"new"});
+		refreshWidgetNode(root,wrapper,["Ignored"]);
+		expect(wrapper.firstChild.firstChild.firstChild).toBe(input);
+	});
+
+	it("keeps legacy button attributes with $timestamp and refreshes mixed dollar attributes",function() {
+		const wiki = $tw.test.wiki();
+		wiki.addTiddlers([
+			{title:"Style",text:"old"},
+			{title:"Tag",text:"button"},
+			{title:"Body",text:"<$button class={{Style}} $timestamp='no'><$text text=<<tv-timestamp>>/></$button>"}
+		]);
+		const root = createWidgetNode(parseText("{{Body}}",wiki),wiki),
+			wrapper = renderWidgetNode(root);
+		expect(wrapper.innerHTML).toContain('<button class="old">no</button>');
+		wiki.addTiddler({title:"Body",text:"<$button class='legacy' $class={{Style}} $tag={{Tag}}>Go</$button>"});
+		refreshWidgetNode(root,wrapper,["Body"]);
+		expect(wrapper.innerHTML).toContain('<button class="old">Go</button>');
+		wiki.addTiddler({title:"Style",text:"new"});
+		refreshWidgetNode(root,wrapper,["Style"]);
+		expect(wrapper.innerHTML).toContain('<button class="new">Go</button>');
+		wiki.addTiddler({title:"Tag",text:"span"});
+		refreshWidgetNode(root,wrapper,["Tag"]);
+		expect(wrapper.innerHTML).toContain('<span class="new">Go</span>');
+		wiki.addTiddler({title:"Body",text:"<$button class='legacy'>Go</$button>"});
+		refreshWidgetNode(root,wrapper,["Body"]);
+		expect(wrapper.innerHTML).toContain('<button class="legacy">Go</button>');
+	});
+
 });

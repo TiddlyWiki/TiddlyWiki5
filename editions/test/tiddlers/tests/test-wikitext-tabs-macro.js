@@ -34,7 +34,7 @@ describe("Tabs-macro HTML tests", function() {
 
 	// Template tiddlers
 	$tw.wiki.addTiddler(new $tw.Tiddler({title: "body-template", "code-body":"yes",
-		text: '!! <<currentTab>>\n\n<$transclude tiddler=<<currentTab>> mode="block"/>'},$tw.wiki.getModificationFields()));
+		text: '!! <$text text=<<currentTab>>/>\n\n<$transclude tiddler=<<currentTab>> mode="block"/>'},$tw.wiki.getModificationFields()));
 	$tw.wiki.addTiddler(new $tw.Tiddler({title: "button-template", "code-body":"yes",
 		text: '<$transclude tiddler=<<currentTab>> field="description"><$transclude tiddler=<<currentTab>> field="caption"><$macrocall $name="currentTab" $type="text/plain" $output="text/plain"/></$transclude></$transclude>'},$tw.wiki.getModificationFields()));
 	// tabs macro cloned, to be used with \\import
