@@ -43,6 +43,7 @@ Highlight potential issues in your TiddlyWiki content as you type.
 <<render-lint-option "$:/config/codemirror-6/lint/misplacedPragmas">>
 <<render-lint-option "$:/config/codemirror-6/lint/unclosedConditionals">>
 <<render-lint-option "$:/config/codemirror-6/lint/unclosedCodeBlocks">>
+<<render-lint-option "$:/config/codemirror-6/lint/unclosedFormatting">>
 
 !! Filter Syntax
 

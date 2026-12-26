@@ -1,4 +1,4 @@
 title: $:/config/codemirror-6/lint/invalidTags
 caption: Invalid Tags
-description: Warn about tag[] and tagging[] operators referencing non-existent tags
+description: Point out tag[] operators with a tag that no tiddler has
 text: yes

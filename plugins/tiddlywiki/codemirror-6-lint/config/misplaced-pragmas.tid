@@ -1,4 +1,4 @@
 title: $:/config/codemirror-6/lint/misplacedPragmas
 caption: Misplaced Pragmas
-description: Check for pragmas appearing after content (must be at top)
+description: Check for pragmas after other content (they only work at the top)
 text: yes

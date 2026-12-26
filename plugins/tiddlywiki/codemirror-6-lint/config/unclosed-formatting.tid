@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/unclosedFormatting
+caption: Unclosed Formatting
+description: Check for bold, italic, inline code, styles, block quotes and similar formatting that is not closed
+text: yes
