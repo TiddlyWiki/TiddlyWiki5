@@ -572,6 +572,7 @@ exports.prototype._buildSettingsSnapshot = function() {
 
 		// autocompletion
 		autocompletion: {
+			enabled: wiki.getTiddlerText("$:/config/codemirror-6/editor/autocompletion", "yes") !== "no",
 			selectOnOpen: boolConfig(wiki, "$:/config/codemirror-6/editor/selectOnOpen"),
 			icons: boolConfig(wiki, "$:/config/codemirror-6/editor/autocompleteIcons"),
 			maxRenderedOptions: intConfig(wiki, "$:/config/codemirror-6/editor/maxRenderedOptions", 100),

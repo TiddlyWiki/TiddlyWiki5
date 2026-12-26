@@ -1879,11 +1879,14 @@ class CodeMirrorEngine {
 		}));
 
 		// Core: Autocompletion UI (with compartment for dynamic toggle)
+		// When switched off, it's still configured, so that completions open with
+		// Ctrl-Space only. Leaving it out isn't enough, because language plugins
+		// (e.g. lang-tiddlywiki) add autocompletion() too, which activates on typing.
 		var autocompletionEnabled = !wiki || wiki.getTiddlerText("$:/config/codemirror-6/editor/autocompletion", "yes") !== "no";
 		var autocompletionExts = [];
-		if(autocompletionEnabled && autocompletionFn) {
+		if(autocompletionFn) {
 			autocompletionExts.push(autocompletionFn({
-				activateOnTyping: true,
+				activateOnTyping: autocompletionEnabled,
 				maxRenderedOptions: 50
 			}));
 		}
@@ -2587,7 +2590,7 @@ class CodeMirrorEngine {
 			var autocompletionFn = (core.autocomplete || {}).autocompletion;
 			if(settings.autocompletion && autocompletionFn) {
 				autocompletionExts.push(autocompletionFn({
-					activateOnTyping: true,
+					activateOnTyping: settings.autocompletion.enabled !== false,
 					maxRenderedOptions: 50
 				}));
 			}

@@ -193,6 +193,9 @@ class CM6EditTextWidget extends BaseEditTextWidget {
 			highlightActiveLine: boolConfig(wiki, "$:/config/codemirror-6/editor/highlightActiveLine", true),
 
 			// Autocompletion features
+			autocompletion: {
+				enabled: wiki.getTiddlerText("$:/config/codemirror-6/editor/autocompletion", "yes") !== "no"
+			},
 			emojiPicker: boolConfig(wiki, "$:/config/codemirror-6/emoji-picker/enabled", true),
 			snippets: boolConfig(wiki, "$:/config/codemirror-6/snippets/enabled", true),
 			completeAnyWord: boolConfig(wiki, "$:/config/codemirror-6/editor/completeAnyWord", false),

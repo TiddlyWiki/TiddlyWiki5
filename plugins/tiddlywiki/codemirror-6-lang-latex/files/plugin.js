@@ -10,15 +10,14 @@ LaTeX language support for CodeMirror 6
 "use strict";
 
 // Dependency check - exit early if core editor plugin is not available
-var cmAutocomplete, hasConfiguredTag;
+var hasConfiguredTag;
 try {
-	cmAutocomplete = require("$:/plugins/tiddlywiki/codemirror-6/lib/codemirror-autocomplete.js");
 	hasConfiguredTag = require("$:/plugins/tiddlywiki/codemirror-6/utils.js").hasConfiguredTag;
 } catch (e) {
 	return;
 }
 
-if(!cmAutocomplete || !hasConfiguredTag) return;
+if(!hasConfiguredTag) return;
 
 /*
 The language grammar is required on first use, not at module load.
@@ -66,12 +65,13 @@ function getLatexSupport(core) {
 	var LanguageSupport = core.language.LanguageSupport;
 	var latexLanguage = _langLatex().latexLanguage;
 	var latexCompletionSource = _langLatex().latexCompletionSource;
-	var autocompletion = cmAutocomplete.autocompletion;
 
 	if(LanguageSupport && latexLanguage) {
 		var support = [];
 
 		// Add LaTeX-specific completions via languageData, not override.
+		// Don't add autocompletion() here: the engine provides it, depending on
+		// the settings, and a second configuration can conflict with it.
 		// latexCompletionSource is a factory:
 		// latexCompletionSource(autoCloseTagsEnabled) => CompletionSource
 		if(latexCompletionSource) {
@@ -84,20 +84,10 @@ function getLatexSupport(core) {
 			);
 		}
 
-		// Needed for pure LaTeX tiddlers where the TiddlyWiki language plugin
-		// is not active.
-		if(autocompletion) {
-			support.push(
-				autocompletion({
-					activateOnTyping: true
-				})
-			);
-		}
-
 		_latexSupport = new LanguageSupport(latexLanguage, support);
 	} else {
 		// Fallback to full latex() if custom support cannot be created.
-		_latexSupport = _langLatex().latex();
+		_latexSupport = _langLatex().latex({enableAutocomplete: false});
 	}
 
 	return _latexSupport;
