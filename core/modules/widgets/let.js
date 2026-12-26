@@ -57,9 +57,9 @@ LetWidget.prototype.computeAttributes = function() {
 	$tw.utils.each(this.currentValueFor,function(value,name) {
 		if(self.attributes[name] === undefined || !$tw.utils.isArrayEqual(self.attributes[name],value)) {
 			self.attributes[name] = value;
-			self.setVariable(name,value);
 			changedAttributes[name] = true;
 		}
+		self.setVariable(name,value);
 	});
 	return changedAttributes;
 };

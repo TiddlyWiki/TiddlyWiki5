@@ -54,7 +54,7 @@ class ActionConvertMarkdownWidget extends Widget {
 			return false;
 		}
 
-		if(!$tw.utils.markdownTextToWikiAST) {
+		if(!$tw.utils.serializeWikitextParseTree) {
 			this.setVariable("success", "no");
 			return false;
 		}

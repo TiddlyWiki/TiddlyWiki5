@@ -7,7 +7,7 @@ op-output: the input, sorted into ascending order by the result of evaluating su
 op-parameter: a subfilter to be evaluated
 op-parameter-name: S
 op-purpose: sort the input by the result of evaluating a subfilter for each item
-op-suffix: the type used for the comparison (string, number, integer, date, version), defaulting to string
+op-suffix: the type used for the comparison (string, number, integer, date, version), defaulting to string, optionally followed by a colon and the flag ``caseinsensitive``
 op-suffix-name: T
 tags: [[Filter Operators]] [[Field Operators]] [[Order Operators]] [[Negatable Operators]]
 title: sortsub Operator
@@ -27,6 +27,12 @@ The suffix <<.place T>> determines how the items are compared and can be:
 * ''date'' - invalid dates are interpreted as 1st January 1970
 * ''version'' - invalid versions are interpreted as "v0.0.0"
 * ''alphanumeric'' - treat items as alphanumerics <<.from-version "5.2.0">>
+
+The suffix can be followed by a second suffix containing flags, in the form `[sortsub:<type>:<flag>[...]]`:
+
+* ''caseinsensitive'' - ignore case when comparing items of type ''string'' <<.from-version "5.5.0">>
+
+By default the comparison is case-sensitive. For example, `[sortsub:string<subfilter>]` sorts `B` before `a`, while `[sortsub:string:caseinsensitive<subfilter>]` sorts `a` before `B`. The type can be omitted when using a flag, as in `[sortsub::caseinsensitive<subfilter>]`.
 
 <<.tip """Note that subfilters <<.place S>> ''should return the same number of items that they are passed''. In particular, when retrieving the value of a field with the <<.olink get>> operator it is helpful to guard against a missing field value using the <<.olink else>> operator. For example `...[get[myfield]else[default-value]]`.<br><br>
 

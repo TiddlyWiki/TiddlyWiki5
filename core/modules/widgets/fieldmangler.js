@@ -3,13 +3,25 @@ title: $:/core/modules/widgets/fieldmangler.js
 type: application/javascript
 module-type: widget
 
-Field mangler widget
+Field mangler widget (deprecated since 5.5.0)
 
 \*/
 
 "use strict";
 
 var Widget = require("$:/core/modules/widgets/widget.js").widget;
+
+/*
+The tm-add-field, tm-remove-field, tm-add-tag and tm-remove-tag messages (and this widget) are deprecated since 5.5.0.
+Log a warning the first time each message is handled.
+*/
+var warnedMessages = Object.create(null);
+var warnDeprecated = function(message) {
+	if(!warnedMessages[message]) {
+		warnedMessages[message] = true;
+		$tw.utils.warning("Deprecation warning: the " + message + " message and the fieldmangler widget are deprecated since 5.5.0. Use the action-listops, action-setfield and action-deletefield widgets instead");
+	}
+};
 
 var FieldManglerWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
@@ -60,6 +72,7 @@ FieldManglerWidget.prototype.refresh = function(changedTiddlers) {
 };
 
 FieldManglerWidget.prototype.handleRemoveFieldEvent = function(event) {
+	warnDeprecated("tm-remove-field");
 	var tiddler = this.wiki.getTiddler(this.mangleTitle),
 		deletion = {};
 	deletion[event.param] = undefined;
@@ -68,6 +81,7 @@ FieldManglerWidget.prototype.handleRemoveFieldEvent = function(event) {
 };
 
 FieldManglerWidget.prototype.handleAddFieldEvent = function(event) {
+	warnDeprecated("tm-add-field");
 	var tiddler = this.wiki.getTiddler(this.mangleTitle),
 		addition = this.wiki.getModificationFields(),
 		addField = function(name,value) {
@@ -92,6 +106,7 @@ FieldManglerWidget.prototype.handleAddFieldEvent = function(event) {
 };
 
 FieldManglerWidget.prototype.handleRemoveTagEvent = function(event) {
+	warnDeprecated("tm-remove-tag");
 	var tiddler = this.wiki.getTiddler(this.mangleTitle),
 		modification = this.wiki.getModificationFields();
 	if(tiddler && tiddler.fields.tags) {
@@ -109,6 +124,7 @@ FieldManglerWidget.prototype.handleRemoveTagEvent = function(event) {
 };
 
 FieldManglerWidget.prototype.handleAddTagEvent = function(event) {
+	warnDeprecated("tm-add-tag");
 	var tiddler = this.wiki.getTiddler(this.mangleTitle),
 		modification = this.wiki.getModificationFields();
 	if(tiddler && typeof event.param === "string") {

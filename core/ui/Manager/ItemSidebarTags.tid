@@ -24,8 +24,6 @@ caption: {{$:/language/Manager/Item/Tags}}
 </$list>
 </p>
 <p>
-<$fieldmangler>
 <!-- cancelPopups must stay off here: focussing the input would cancel the popup that reveals this whole panel -->
 <$macrocall $name="tag-picker" actions=<<tag-picker-actions>> cancelPopups="no"/>
-</$fieldmangler>
 </p>
