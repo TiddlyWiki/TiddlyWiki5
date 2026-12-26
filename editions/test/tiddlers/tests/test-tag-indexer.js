@@ -102,4 +102,18 @@ describe("TagIndexer invalidation", function() {
 		expect(env.rebuilds.count).toBe(0);
 	});
 
+it("follows a tiddler that starts or stops overriding a shadow with the same tags", function() {
+	var wiki = new $tw.Wiki({enableIndexers: ["TagIndexer"]}),
+		tiddlers = {P: {title: "P", tags: "myTag", text: "shadow"}};
+	wiki.addTiddler({title: "$:/plugins/x", type: "application/json", "plugin-type": "plugin", text: JSON.stringify({tiddlers: tiddlers})});
+	wiki.readPluginInfo();
+	wiki.registerPluginTiddlers("plugin");
+	wiki.unpackPluginTiddlers();
+	expect(wiki.filterTiddlers("[tag[myTag]]")).toEqual([]);
+	wiki.addTiddler({title: "P", tags: "myTag", text: "override"});
+	expect(wiki.filterTiddlers("[tag[myTag]]")).toEqual(["P"]);
+	wiki.deleteTiddler("P");
+	expect(wiki.filterTiddlers("[tag[myTag]]")).toEqual([]);
+});
+
 });
