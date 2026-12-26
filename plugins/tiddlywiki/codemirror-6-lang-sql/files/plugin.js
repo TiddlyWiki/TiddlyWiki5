@@ -127,7 +127,7 @@ exports.plugin = {
 	},
 
 	getDialect: function(context) {
-		var wiki = context.widget && context.widget.wiki;
+		var wiki = context.options && context.options.widget && context.options.widget.wiki;
 		var dialectName = wiki && wiki.getTiddlerText(
 			"$:/config/codemirror-6/lang-sql/dialect",
 			"StandardSQL"
@@ -187,6 +187,10 @@ exports.plugin = {
 
 				var compartments = engine._compartments;
 				var currentContext = engine._pluginContext || context;
+
+				// The engine also delivers this event to inactive plugins. Without this
+				// check, SQL would replace the language of every other editor.
+				if(!self.condition(currentContext)) return;
 
 				if(compartments.sqlLanguage && engine.view) {
 					engine.view.dispatch({
