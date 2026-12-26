@@ -26,12 +26,10 @@ async function loadTestWiki(page) {
 }
 
 /**
- * Open a tiddler by typing its title in the search box and clicking the
- * first matching result in the search drop-down.
+ * Open the fixture without depending on search results or dropdown animations.
  */
 async function openTiddler(page, title) {
-	await page.fill('input[type="search"]', title);
-	await page.click(`div.tc-search-drop-down a:has-text("${title}")`);
+	await page.evaluate((target) => new window.$tw.Story().navigateTiddler(target), title);
 }
 
 // ─── tests ────────────────────────────────────────────────────────────────────
