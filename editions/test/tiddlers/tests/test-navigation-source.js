@@ -11,9 +11,9 @@ describe("Navigation source example",function() {
 	const compiler = require("$:/plugins/tiddlywiki/core-api-docs/examples/navigation-source.js"),
 		state = "$:/temp/test-navigation-source";
 
-	function compile(fields) {
+	function compile(fields,action) {
 		$tw.wiki.addTiddler(new $tw.Tiddler({title: state},fields));
-		return compiler.run.call({wiki: $tw.wiki},state);
+		return compiler.run.call({wiki: $tw.wiki},state,action);
 	}
 
 	function invoke(source) {
@@ -65,6 +65,39 @@ describe("Navigation source example",function() {
 		expect(compile({list: ["$scroll"],$scroll: "YES"})).toContain("Expected yes or no");
 		expect(compile({list: ["$to"],$to: "Both ' and \"\"\" plus ]]"})).toContain("Cannot quote");
 		expect(compile({list: ["$to","$unknown"]})).toContain("Expected a unique attribute");
+	});
+
+	it("uses the same template and compiler for a plugin action outside the core docs tree",function() {
+		const action = "$:/plugins/tiddlywiki/core-api-docs/examples/Markdown",
+			html = $tw.wiki.renderTiddler("text/html","$:/plugins/tiddlywiki/core-api-docs/readme");
+		expect(html).toContain("Include <code>$tiddler</code>");
+		expect(html).toContain("&lt;$action-convert-markdown/&gt;");
+		expect(compile({list: ["$tiddler"],$tiddler: "A note"},action)).toBe('<$action-convert-markdown $tiddler="A note"/>');
+		expect(compile({list: ["$scroll"]},action)).toContain("Expected a unique attribute");
+	});
+
+	it("keeps valid source when the editor cannot choose a template",function() {
+		const title = "$:/temp/test-duplicate-title-input";
+		try {
+			$tw.wiki.addTiddler({title: title,tags: ["SchemaDemoInput"],"field-type": "tiddler-title",text: "Duplicate"});
+			expect(compile({list: ["$to"],$to: "There"})).toBe('<$action-navigate $to="There"/>');
+		} finally{
+			$tw.wiki.deleteTiddler(title);
+		}
+	});
+
+	it("rejects the wrong implementation, owner, tag or draft",function() {
+		const title = "$:/temp/test-action-description",
+			original = $tw.wiki.getTiddler("$:/docs/widgets/ActionNavigateWidget");
+		try {
+			for(const change of[{"module-title": "$:/core/modules/widgets/link.js"},{"owner-plugin": "$:/plugins/example/wrong"},
+				{"widget-tag-name": "$action-navigate/><$other"},{"draft.of": "Other"}]) {
+				$tw.wiki.addTiddler(new $tw.Tiddler(original,{title: title},change));
+				expect(compile({},title)).toContain("Expected a descriptor");
+			}
+		} finally{
+			$tw.wiki.deleteTiddler(title);
+		}
 	});
 
 	it("never offers a draft editor for a tiddler housekeeping field",function() {

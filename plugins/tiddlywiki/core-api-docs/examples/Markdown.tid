@@ -1,0 +1,8 @@
+title: $:/plugins/tiddlywiki/core-api-docs/examples/Markdown
+schema: $:/schemas/WidgetDocs
+widget-purpose: converts a Markdown tiddler to WikiText
+widget-tag-name: $action-convert-markdown
+module-title: $:/plugins/tiddlywiki/markdown/md-to-tid/converters/action-convert-markdown.js
+owner-plugin: $:/plugins/tiddlywiki/markdown
+
+Example description of an action supplied by a separate plugin.

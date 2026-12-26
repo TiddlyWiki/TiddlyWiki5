@@ -12,3 +12,19 @@ The tw5.com edition keeps the original document titles (e.g. ''contains Operator
 Structured metadata fields (such as `op-purpose`, `op-input`, widget attributes, etc.) live in the `core-api-attributes` plugin under the `$:/docs/` namespace, and are validated by `core-api-schema`.
 
 Display templates/macros remain in the tw5.com edition. tw5.com pages consume `$:/docs/...` metadata so that site rendering and editor tooling share the same source of truth while prose content stays centralized in this plugin.
+
+!! Using a plugin's action
+
+The navigation example also accepts an explicit descriptor title. For example, the [[Markdown action descriptor|$:/plugins/tiddlywiki/core-api-docs/examples/Markdown]] and its [[attribute|$:/plugins/tiddlywiki/core-api-docs/examples/Markdown/attributes/$tiddler]] live outside `$:/docs/`. The action itself belongs to the Markdown plugin. No changes to that plugin are needed.
+
+```
+<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action="$:/plugins/tiddlywiki/core-api-docs/examples/Markdown"/>
+```
+
+<%if [[$:/plugins/tiddlywiki/markdown/md-to-tid/converters/action-convert-markdown.js]is[shadow]] %>
+<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action="$:/plugins/tiddlywiki/core-api-docs/examples/Markdown"/>
+<%else%>
+Load the Markdown plugin to try this example.
+<%endif%>
+
+The example only emits self-closing actions with optional literal title and yes/no attributes. Choose a trusted description of a globally registered action. The module title, shadow source and loaded widget must agree. These checks do not prove that an attribute is supported. The preview never invokes the action.
