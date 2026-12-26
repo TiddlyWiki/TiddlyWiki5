@@ -75,5 +75,17 @@ describe("WikiText tests", function() {
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki",
 			"some @@background:red;color:white;.myClass 2 style and 1 class@@ text")).toBe('<p>some <span class=" myClass " style="background:red;color:white;">2 style and 1 class</span> text</p>');
 	});
+	it("handles table cells with unclosed formatting or HTML", function() {
+		function render(text) {
+			return wiki.renderText("text/html","text/vnd.tiddlywiki",text);
+		}
+		// The formatting extends to the end of the text, which isn't parsed a second time after the table
+		expect(render("\\procedure hello() Hello\n|''a|b|\n<div>\n\n<<hello>>\n\n</div>")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n<div><p>Hello</p></div></strong></td></tr></tbody></table>');
+		expect(render("|<span>a|b|\n\n//italic//")).toBe('<table><tbody><tr class="evenRow"><td><span>a|b|\n\n<em>italic</em></span></td></tr></tbody></table>');
+		// The formatting is closed in the next row, so both lines are one row, and the table continues after it
+		expect(render("|''a|b|\n|c''|d|\n|e|f|\n\ntext")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr><tr class="oddRow"><td>e</td><td>f</td></tr></tbody></table><p>text</p>');
+		expect(render("|''a|b|\n|c''|d|")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr></tbody></table>');
+		expect(render("|''a|c\n|b''|c\n|d|e|")).toBe('<table><caption><strong>a|c\n|b</strong></caption><tbody><tr class="evenRow"><td>d</td><td>e</td></tr></tbody></table>');
+	});
 });
 
