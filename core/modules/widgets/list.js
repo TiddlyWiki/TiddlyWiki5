@@ -398,9 +398,11 @@ ListWidget.prototype.reorderListItems = function() {
 	}
 	for(t=0; t<this.list.length; t++) {
 		queue = available.get(this.list[t]);
-		widget = queue && queue[0];
-		if(widget && canReuse(widget,t)) {
-			queue.shift();
+		var match = queue ? queue.findIndex(function(candidate) {
+			return canReuse(candidate,t);
+		}) : -1;
+		if(match !== -1) {
+			widget = queue.splice(match,1)[0];
 			items[t] = widget;
 			kept.push(widget);
 		}

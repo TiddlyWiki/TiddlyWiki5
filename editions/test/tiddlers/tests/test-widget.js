@@ -682,6 +682,40 @@ describe("Widget module", function() {
 		expect(wrapper.innerHTML).toBe("<p><b>1</b><b>4</b><b>3</b></p>");
 	});
 
+	it("the list widget with join should reuse whichever repeated item is in a matching position", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Source", items: "e e"});
+		var widgetNode = createWidgetNode(parseText("<$list filter='[enlist:raw{Source!!items}]' join=', '><b><<currentTiddler>></b></$list>",wiki),wiki),
+			wrapper = renderWidgetNode(widgetNode),
+			paragraph = wrapper.children[0],
+			oldLast = paragraph.children[2];
+		wiki.addTiddler({title: "Source", items: "b e"});
+		refreshWidgetNode(widgetNode,wrapper,["Source"]);
+		expect(wrapper.innerHTML).toBe("<p><b>b</b>, <b>e</b></p>");
+		expect(paragraph.children[2]).toBe(oldLast);
+	});
+
+	var testCounterJoin = function(oldList, newList) {
+		return function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddler({title: "Numbers", text: "", list: oldList});
+			wiki.addTiddler({title: "1", text: "a"});
+			var widgetNode = createWidgetNode(parseText("<$list filter='[list[Numbers]]' counter='c' join=', '><$text text={{!!text}}/><<currentTiddler>></$list>",wiki),wiki),
+				wrapper = renderWidgetNode(widgetNode);
+			// Change the list and the first item at the same time
+			wiki.addTiddler({title: "Numbers", text: "", list: newList});
+			wiki.addTiddler({title: "1", text: "z"});
+			refreshWidgetNode(widgetNode,wrapper,["Numbers","1"]);
+			var expected = $tw.utils.parseStringArray(newList).map(function(title) {
+				return (title === "1" ? "z" : "") + title;
+			}).join(", ");
+			expect(wrapper.innerHTML).toBe("<p>" + expected + "</p>");
+		};
+	};
+
+	it("the list widget with counter and join should add a separator when an item is appended as another refreshes", testCounterJoin("1","1 2"));
+	it("the list widget with counter and join should drop the separator when the last item is removed as another refreshes", testCounterJoin("1 2","1"));
+
 	var testCounterLast = function(oldList, newList) {
 		return function() {
 			var wiki = $tw.test.wiki();

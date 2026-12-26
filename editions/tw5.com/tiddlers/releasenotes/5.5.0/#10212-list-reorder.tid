@@ -14,5 +14,6 @@ When a list changes order, the [[ListWidget]] now moves its existing items inste
 * In browsers that support `moveBefore()`, moved items also keep focus and the contents of iframes
 * In other browsers, moved items can lose focus and DOM state such as the contents of iframes
 * Fixes a stray `join` that could be left behind when a list with repeated titles changed
+* Fixes a missing or stray `join` in lists with `counter`, when items were added or removed while an earlier item refreshed
 
 Lists that use the `counter` attribute still render an item again when its position changes, but no longer do so merely because an earlier item refreshed.
