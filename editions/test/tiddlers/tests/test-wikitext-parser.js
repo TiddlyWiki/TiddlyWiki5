@@ -473,4 +473,257 @@ describe("WikiText parser tests", function() {
 		var attribute = $tw.utils.parseMacroParameterAsAttribute("d=<<d> />",0);
 		expect(attribute).toBeNull();
 	});
+
+	describe("finishTree",function() {
+		const type = "text/vnd.tiddlywiki";
+
+		it("gives each rule that produced nodes the complete tree once in rule order",function() {
+			const classes = wiki.parseText(type,"").ruleClasses,
+				calls = [];
+			function tracked(Rule) {
+				return class extends Rule {
+					finishTree(tree) {
+						expect(tree).toBe(this.parser.tree);
+						expect(tree[0].children.map((node) => node.tag)).toEqual(["p","h1","p"]);
+						calls.push(this.name);
+					}
+				};
+			}
+			// The whitespace pragma returns no nodes. Dash matches first and twice.
+			const rules = {
+				pragma: {whitespace: tracked(classes.pragma.whitespace), macrodef: tracked(classes.pragma.macrodef)},
+				block: {heading: tracked(classes.block.heading)},
+				inline: {entity: tracked(classes.inline.entity), dash: tracked(classes.inline.dash)}
+			};
+			const parser = new $tw.Wiki.parsers[type](type,"\\whitespace trim\n\\define a() abc\n-- &copy;\n\n! Title\n\n--",{wiki,rules});
+			expect(parser.configTrimWhiteSpace).toBe(true);
+			expect(calls).toEqual(["macrodef","heading","entity","dash"]);
+		});
+
+		function spyOnAnchor() {
+			const rules = wiki.parseText(type,"").ruleClasses;
+			return spyOn(rules.inline.anchor.prototype,"finishTree").and.callThrough();
+		}
+
+		it("skips unparsed and disabled anchor matches",function() {
+			const finish = spyOnAnchor();
+			expect(parse("```\nLiteral ^code\n```")[0].attributes.code.value).toBe("Literal ^code");
+			expect(parse("\\rules except anchor\nLiteral ^off")[0].children[0].children[0].text).toBe("Literal ^off");
+			expect(finish).not.toHaveBeenCalled();
+		});
+
+		it("wraps a block within inline HTML but leaves a bare inline marker alone",function() {
+			const finish = spyOnAnchor(),
+				tree = wiki.parseText(type,"<div>\n\nBody ^inner\n\n</div>",{parseAsInline: true}).tree,
+				bare = wiki.parseText(type,"Text ^bare",{parseAsInline: true}).tree;
+			expect(finish).toHaveBeenCalledTimes(2);
+			expect(tree[0].tag).toBe("div");
+			expect(tree[0].children[0].attributes.id.value).toBe("inner");
+			expect(tree[0].children[0].children[0].tag).toBe("p");
+			expect(bare[1].attributes.name.value).toBe("true");
+		});
+
+		it("finishes a typed block's WikiText independently of its opening line",function() {
+			const finish = spyOnAnchor(),
+				innerOnly = parse("$$$text/vnd.tiddlywiki\nBody ^inner\n$$$");
+			expect(finish).toHaveBeenCalledTimes(1);
+			expect(finish.calls.argsFor(0)[0]).toBe(innerOnly[0].children);
+			const both = parse("$$$text/vnd.tiddlywiki ^outer\nBody ^inner\n$$$"),
+				body = both[0].children[0].children;
+			expect(finish).toHaveBeenCalledTimes(3);
+			expect(finish.calls.argsFor(1)[0]).toBe(body);
+			expect(finish.calls.argsFor(2)[0]).toBe(both);
+			expect(both[0].attributes.id.value).toBe("outer");
+			expect(body[0].attributes.id.value).toBe("inner");
+			expect(body[0].children[0].tag).toBe("p");
+		});
+
+		it("finishes a quote and its nested list items in one pass",function() {
+			const finish = spyOnAnchor(),
+				tree = parse("<<< ^quote\r\n* Parent ^parent\r\n** Child ^child\r\n<<<");
+			expect(finish).toHaveBeenCalledTimes(1);
+			expect(["quote","parent","child"].map((id) => $tw.utils.findNodeWithAnchor(tree,id).children[0].tag))
+				.toEqual(["blockquote","li","li"]);
+		});
+
+		it("caches the finished tree with both ends of an anchor range",function() {
+			const finish = spyOnAnchor();
+			wiki.addTiddler({title: "Anchor range", text: "Before\n\nA ^a\n\nMiddle\n\nB ^b\n\nAfter"});
+			const parser = wiki.parseTiddler("Anchor range");
+			expect($tw.utils.extractAnchorNodes(parser.tree,"a","b")).toEqual(parser.tree.slice(1,4));
+			expect(wiki.parseTiddler("Anchor range")).toBe(parser);
+			expect(finish).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	function parseAnchoredBlock(source,id) {
+		const result = parse(source);
+		expect(result.length).toBe(1);
+		expect(result[0].type).toBe("anchor");
+		expect(result[0].attributes.id.value).toBe(id);
+		expect(result[0].attributes.target.value).toBe("true");
+		return result[0].children[0];
+	}
+
+	it("should parse section marks (wrapped in anchor container)", function () {
+		const pNode = parseAnchoredBlock("There is an anchor that is invisible. ^BlockLevelLinksID1","BlockLevelLinksID1");
+		expect(pNode.type).toBe("element");
+		expect(pNode.tag).toBe("p");
+		// Name anchor should be present in the paragraph's children
+		const lastChild = pNode.children[pNode.children.length - 1];
+		expect(lastChild.type).toBe("anchor");
+		expect(lastChild.attributes.name.value).toBe("true");
+		expect(lastChild.attributes.id.value).toBe("BlockLevelLinksID1");
+	});
+
+
+	it("should parse link to anchors", function () {
+		expect(parse("[[Link to BlockLevelLinksID1|Block Level Links in WikiText^BlockLevelLinksID1]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"Block Level Links in WikiText","start":29,"end":58},"anchor":{"type":"string","value":"BlockLevelLinksID1","start":59,"end":77}},"children":[{"type":"text","text":"Link to BlockLevelLinksID1","start":2,"end":28}],"start":0,"end":79,"rule":"prettylink"}],"start":0,"end":79}]
+
+		);
+	});
+
+	it("keeps carets in external link labels and href source ranges", function() {
+		const url = "https://example.org/a^b",
+			prefixes = ["","Caption|"];
+		for(const prefix of prefixes) {
+			const source = "[[" + prefix + url + "]]",
+				link = parse(source)[0].children[0],
+				href = link.attributes.href;
+			expect(href.value).toBe(url);
+			expect(source.slice(href.start,href.end)).toBe(url);
+			expect(link.children[0].text).toBe(prefix ? "Caption" : url);
+		}
+	});
+
+	it("should parse code block with anchor (inline syntax)", function () {
+		const codeblock = parseAnchoredBlock("```css ^codeId\ncode block\n```","codeId");
+		expect(codeblock.type).toBe("codeblock");
+		expect(codeblock.attributes.code.value).toBe("code block");
+		expect(codeblock.attributes.language.value).toBe("css");
+	});
+
+	it("should parse link without anchor", function () {
+		expect(parse("[[Simple Link]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"Simple Link","start":2,"end":13},"anchor":{"type":"string","value":"","start":13,"end":13}},"children":[{"type":"text","text":"Simple Link","start":2,"end":13}],"start":0,"end":15,"rule":"prettylink"}],"start":0,"end":15}]
+
+		);
+	});
+
+	it("should parse link with alias and anchor", function () {
+		expect(parse("[[Click here|TiddlerTitle^mark123]]")).toEqual(
+
+			[{"type":"element","tag":"p","rule":"parseblock","children":[{"type":"link","attributes":{"to":{"type":"string","value":"TiddlerTitle","start":13,"end":25},"anchor":{"type":"string","value":"mark123","start":26,"end":33}},"children":[{"type":"text","text":"Click here","start":2,"end":12}],"start":0,"end":35,"rule":"prettylink"}],"start":0,"end":35}]
+
+		);
+	});
+
+	const anchorTransclusions = [
+		["{{SomeTitle^myAnchor}}","myAnchor"],
+		["{{SomeTitle^startId^endId}}","startId","endId"]
+	];
+	for(const [source,start,end] of anchorTransclusions) {
+		it("should parse transclusion " + source, function() {
+			const result = parse(source);
+			expect(result.length).toBe(1);
+			expect(result[0].type).toBe("tiddler");
+			const transclude = result[0].children[0];
+			expect(transclude.type).toBe("transclude");
+			expect(transclude.attributes.$tiddler.value).toBe("SomeTitle");
+			expect(transclude.attributes.$anchor.value).toBe(start);
+			if(end) {
+				expect(transclude.attributes.$anchorEnd.value).toBe(end);
+			}
+		});
+	}
+
+	it("should parse text reference with anchor range", function () {
+		const result = $tw.utils.parseTextReference("MyTitle^blockA^blockZ");
+		expect(result.title).toBe("MyTitle");
+		expect(result.anchor).toBe("blockA");
+		expect(result.anchorEnd).toBe("blockZ");
+	});
+
+	it("should parse text reference with single anchor", function () {
+		const result = $tw.utils.parseTextReference("MyTitle^singleBlock");
+		expect(result.title).toBe("MyTitle");
+		expect(result.anchor).toBe("singleBlock");
+		expect(result.anchorEnd).toBeUndefined();
+	});
+
+	it("should parse heading with anchor", function () {
+		const heading = parseAnchoredBlock("!! My Heading ^headingId","headingId");
+		expect(heading.type).toBe("element");
+		expect(heading.tag).toBe("h2");
+	});
+
+	it("should parse list items with anchors", function () {
+		const result = parse("* item A ^listA\n* item B ^listB\n* item C");
+		expect(result.length).toBe(1);
+		expect(result[0].type).toBe("element");
+		expect(result[0].tag).toBe("ul");
+		// First li is wrapped in target anchor
+		expect(result[0].children[0].type).toBe("anchor");
+		expect(result[0].children[0].attributes.id.value).toBe("listA");
+		expect(result[0].children[0].attributes.target.value).toBe("true");
+		// Second li is wrapped in target anchor
+		expect(result[0].children[1].type).toBe("anchor");
+		expect(result[0].children[1].attributes.id.value).toBe("listB");
+		// Third li has no anchor
+		expect(result[0].children[2].type).toBe("element");
+		expect(result[0].children[2].tag).toBe("li");
+	});
+
+	it("assigns each marker to its nearest block only once",function() {
+		function targets(nodes) {
+			const ids = [];
+			nodes.forEach(function(node) {
+				if(node.type === "anchor" && node.attributes.target) {
+					ids.push(node.attributes.id.value);
+				}
+				if(node.children) {
+					ids.push(...targets(node.children));
+				}
+			});
+			return ids;
+		}
+		expect(targets(parse("* Parent\n** Child ^note"))).toEqual(["note"]);
+		expect(targets(parse("<<<\nhello ^note\n<<<"))).toEqual(["note"]);
+		expect(targets(parse("* Parent ^parent\n** Child ^child"))).toEqual(["parent","child"]);
+	});
+
+	it("should parse typedblock with anchor (inline syntax)", function () {
+		const inner = parseAnchoredBlock("$$$text/plain ^typedId\nhello world\n$$$","typedId");
+		expect(inner.type).toBe("void");
+	});
+
+	it("should parse quoteblock with anchor (inline syntax)", function () {
+		const blockquote = parseAnchoredBlock("<<< ^quoteId\nQuote body.\n<<<","quoteId");
+		expect(blockquote.type).toBe("element");
+		expect(blockquote.tag).toBe("blockquote");
+	});
+
+	it("keeps fenced languages literal with or without an anchor", function () {
+		["foo--bar","c++","text/plain"].forEach(function(language) {
+			const plain = parse("```" + language + "\nbody\n```")[0],
+				anchored = parse("```" + language + " ^example\r\nbody\r\n```")[0];
+			expect(anchored.type).toBe("anchor");
+			expect(anchored.attributes.id.value).toBe("example");
+			[plain,anchored.children[0]].forEach(function(block) {
+				expect(block.type).toBe("codeblock");
+				expect(block.attributes.language.value).toBe(language);
+				expect(block.attributes.code.value).toBe("body");
+			});
+		});
+	});
+
+	it("should parse code block without anchor", function () {
+		const result = parse("```\nplain code\n```");
+		expect(result.length).toBe(1);
+		expect(result[0].type).toBe("codeblock");
+		expect(result[0].attributes.code.value).toBe("plain code");
+	});
 });
