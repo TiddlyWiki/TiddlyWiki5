@@ -15,23 +15,38 @@ var EventWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 
+/*
+Inherit from the base widget class
+*/
 EventWidget.prototype = new Widget();
 
+/*
+Render this widget into the DOM
+*/
 EventWidget.prototype.render = function(parent,nextSibling) {
+	// Remember parent
 	this.parentDomNode = parent;
+	// Compute attributes and execute state
 	this.computeAttributes();
 	this.execute();
+	// Create element
 	var tag = this.parseTreeNode.isBlock ? "div" : "span";
 	tag = $tw.utils.makeTagNameSafe(this.elementTag,tag);
 	var domNode = this.document.createElement(tag);
 	this.domNode = domNode;
+	// Assign classes
 	this.assignDomNodeClasses();
+	// Add our event handlers
 	this.toggleListeners();
+	// Insert element
 	parent.insertBefore(domNode,nextSibling);
 	this.domNodes.push(domNode);
 	this.renderChildren(domNode,null);
 };
 
+/*
+Compute the internal state of the widget
+*/
 EventWidget.prototype.execute = function() {
 	var self = this;
 	this.types = [];
@@ -47,6 +62,7 @@ EventWidget.prototype.execute = function() {
 	this._captureActiveListeners = Object.create(null);
 	this._capturePointerId = undefined;
 	this._captureTarget = undefined;
+	// Make child widgets
 	this.makeChildWidgets();
 };
 
@@ -128,6 +144,7 @@ EventWidget.prototype.checkEvent = function(event, type) {
 	const domNode = this.domNode;
 	let node = event.target;
 
+	// Use capture target if valid
 	if(this._captureTarget && event.pointerId === this._capturePointerId) {
 		if(domNode.contains(this._captureTarget)) {
 			node = this._captureTarget;
@@ -230,6 +247,9 @@ EventWidget.prototype.stopPointerCapture = function(pointerId) {
 	this._captureTarget = undefined;
 };
 
+/*
+Attach all relevant listeners
+*/
 EventWidget.prototype.attachListeners = function() {
 	this.cacheEventListeners();
 	const domNode = this.domNode;
@@ -244,6 +264,9 @@ EventWidget.prototype.attachListeners = function() {
 	}
 };
 
+/*
+Remove dynamic active listeners
+*/
 EventWidget.prototype.cleanupDynamicListeners = function() {
 	const domNode = this.domNode;
 	Object.keys(this._captureActiveListeners || {}).forEach((type) => {
@@ -252,6 +275,9 @@ EventWidget.prototype.cleanupDynamicListeners = function() {
 	this._captureActiveListeners = Object.create(null);
 };
 
+/*
+Remove all listeners
+*/
 EventWidget.prototype.removeAllListeners = function() {
 	if(Number.isInteger(this._capturePointerId)) {
 		this.stopPointerCapture(this._capturePointerId);
@@ -272,6 +298,9 @@ EventWidget.prototype.isEnabled = function() {
 	return this.getAttribute("enabled","yes") !== "no";
 };
 
+/*
+Enable or disable listeners
+*/
 EventWidget.prototype.toggleListeners = function() {
 	if(this.isEnabled()) {
 		this.attachListeners();
@@ -280,6 +309,9 @@ EventWidget.prototype.toggleListeners = function() {
 	}
 };
 
+/*
+Assign DOM node classes
+*/
 EventWidget.prototype.assignDomNodeClasses = function() {
 	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
 		oldClassString: this.appliedClass,
@@ -287,6 +319,9 @@ EventWidget.prototype.assignDomNodeClasses = function() {
 	});
 };
 
+/*
+Refresh widget
+*/
 EventWidget.prototype.refresh = function(changedTiddlers) {
 	const changedAttributes = this.computeAttributes();
 	if(changedAttributes.tag || changedAttributes.pointerCapture) {
