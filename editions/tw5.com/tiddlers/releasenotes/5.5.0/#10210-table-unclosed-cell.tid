@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10210
+description: Unclosed formatting in a table cell no longer causes an error or repeated text
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: internal
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10210
+github-contributors: BurningTreeC
+
+* Formatting or HTML that is left open in a table cell no longer causes an "Internal JavaScript Error" if a macro call follows after the table
+* Text after such a cell is no longer displayed twice

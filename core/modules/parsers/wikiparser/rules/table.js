@@ -66,7 +66,7 @@ var processRow = function(prevColumns) {
 				}
 				$tw.utils.addAttributeToParseTreeNode(prevCell,"colspan",colSpanCount);
 			}
-			this.parser.pos = cellRegExp.lastIndex - 1;
+			this.parser.pos = cellRegExp.lastIndex;
 			break;
 		} else {
 			// For ordinary cells, step beyond the opening `|`
@@ -107,7 +107,8 @@ var processRow = function(prevColumns) {
 				colSpanCount = 1;
 			}
 			// Parse the cell
-			cell.children = this.parser.parseInlineRun(cellTermRegExp,{eatTerminator: true});
+			var run = this.parser.parseInlineRunTerminatedExtended(cellTermRegExp,{eatTerminator: true});
+			cell.children = run.tree;
 			// Set the alignment for the cell
 			if(vAlign) {
 				$tw.utils.addAttributeToParseTreeNode(cell,"valign",vAlign);
@@ -117,8 +118,10 @@ var processRow = function(prevColumns) {
 			} else if(spaceLeft) {
 				$tw.utils.addAttributeToParseTreeNode(cell,"align","right");
 			}
-			// Move back to the closing `|`
-			this.parser.pos--;
+			// Move back to the closing `|`. There is none if the cell extends to the end of the text
+			if(run.match) {
+				this.parser.pos--;
+			}
 			cell.end = this.parser.pos;
 		}
 		col++;
@@ -173,13 +176,16 @@ exports.parse = function() {
 				rowContainer.children.push(theRow);
 				// Process the row
 				theRow.children = processRow.call(this,prevColumns);
-				this.parser.pos = rowMatch.index + rowMatch[0].length;
+				// Unclosed formatting or HTML in a cell can extend beyond the row. Don't move back in that case,
+				// because the parse rules have already used up their matches and can't parse the same text again
+				this.parser.pos = Math.max(this.parser.pos,rowMatch.index + rowMatch[0].length);
 				theRow.end = this.parser.pos;
 				// Increment the row count
 				rowCount++;
 			}
 			rowContainer.end = this.parser.pos;
 		}
+		rowRegExp.lastIndex = this.parser.pos;
 		rowMatch = rowRegExp.exec(this.parser.source);
 	}
 	return [table];
