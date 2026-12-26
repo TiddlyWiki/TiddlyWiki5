@@ -1,0 +1,34 @@
+title: WikiParserRules/list-unordered-off
+description: list/unordered switched off by config
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list/unordered
+
+disable
++
+title: Output
+
+{{Unordered}}
+
+{{Mixed}}
+
+{{Ordered}}
++
+title: Unordered
+
+* a
++
+title: Mixed
+
+*# a
+
+#* b
++
+title: Ordered
+
+# a
++
+title: ExpectedResult
+
+<p>* a</p><p>*# a</p><ol><li>* b</li></ol><ol><li>a</li></ol>

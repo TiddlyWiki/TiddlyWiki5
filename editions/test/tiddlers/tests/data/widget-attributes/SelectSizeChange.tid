@@ -1,0 +1,20 @@
+title: Widgets/Attributes/SelectSizeChange
+description: Refreshing SelectSizeChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$select tiddler="Target" size={{Source}}><option value="a">a</option></$select>
++
+title: Source
+
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="4"/>
++
+title: ExpectedResult
+
+<p><select size="4" value="undefined"><option value="a">a</option></select></p>

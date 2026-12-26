@@ -346,7 +346,8 @@ $tw.utils.pad = function(value,length = 2) {
 
 // Convert a date into UTC YYYYMMDDHHMMSSmmm format
 $tw.utils.stringifyDate = function(value) {
-	return value.getUTCFullYear() +
+	var year = value.getUTCFullYear();
+	return (year < 0 ? "-" : "") + $tw.utils.pad(Math.abs(year),4) +
 			$tw.utils.pad(value.getUTCMonth() + 1) +
 			$tw.utils.pad(value.getUTCDate()) +
 			$tw.utils.pad(value.getUTCHours()) +
@@ -365,8 +366,8 @@ $tw.utils.parseDate = function(value) {
 		}
 		var year = parseInt(value.substr(0,4),10) * negative,
 			d = new Date(Date.UTC(year,
-				parseInt(value.substr(4,2),10)-1,
-				parseInt(value.substr(6,2),10),
+				parseInt(value.substr(4,2)||"01",10)-1,
+				parseInt(value.substr(6,2)||"01",10),
 				parseInt(value.substr(8,2)||"00",10),
 				parseInt(value.substr(10,2)||"00",10),
 				parseInt(value.substr(12,2)||"00",10),
@@ -1109,6 +1110,29 @@ $tw.Tiddler.prototype.isEqual = function(tiddler,excludeFields) {
 	return differences.length === 0;
 };
 
+$tw.Tiddler.prototype.getFieldString = function(field,defaultValue) {
+	var value = this.fields[field];
+	// Check for a missing field
+	if(value === undefined || value === null) {
+		return defaultValue || "";
+	}
+	// Stringify the field with the associated tiddler field module (if any)
+	var fieldModule = $tw.Tiddler.fieldModules[field];
+	if(fieldModule && fieldModule.stringify) {
+		return fieldModule.stringify.call(this,value);
+	} else {
+		return value.toString();
+	}
+};
+
+$tw.Tiddler.prototype.toJSON = function() {
+	let fields = new Object(null);
+	for(const field in this.fields) {
+		fields[field] = this.getFieldString(field);
+	}
+	return fields;
+};
+
 /*
 Register and install the built in tiddler field modules
 */
@@ -1489,6 +1513,63 @@ $tw.Wiki = function(options) {
 		$tw.utils.each(indexers,function(indexer) {
 			indexer.rebuild();
 		});
+	};
+
+	this.updatePluginTiddlers = function(pluginTitle,additions,removals) {
+		var self = this,
+			info = pluginInfo[pluginTitle],
+			hasChanged = false,
+			applyChange = function(title,fields) {
+				var updateDescriptor = {
+					old: {
+						tiddler: self.getTiddler(title),
+						shadow: self.isShadowTiddler(title),
+						exists: self.tiddlerExists(title)
+					}
+				};
+				hasChanged = true;
+				if(fields) {
+					if(!shadowTiddlers[title]) {
+						shadowTiddlerTitles = null;
+					}
+					info.tiddlers[title] = fields;
+					shadowTiddlers[title] = {
+						source: pluginTitle,
+						tiddler: new $tw.Tiddler(fields,{title: title})
+					};
+				} else {
+					delete info.tiddlers[title];
+					delete shadowTiddlers[title];
+					shadowTiddlerTitles = null;
+				}
+				updateDescriptor["new"] = {
+					tiddler: self.getTiddler(title),
+					shadow: self.isShadowTiddler(title),
+					exists: self.tiddlerExists(title)
+				};
+				self.clearCache(title);
+				self.clearGlobalCache();
+				// This is the point of the whole code
+				$tw.utils.each(indexers,function(indexer) {
+					indexer.update(updateDescriptor);
+				});
+				self.enqueueTiddlerEvent(title,!fields,true);
+			};
+		$tw.utils.each(removals,function(title) {
+			if($tw.utils.hop(info.tiddlers,title)) {
+				applyChange(title);
+			}
+		});
+		$tw.utils.each(additions,function(fields) {
+			if(fields && fields.title && JSON.stringify(info.tiddlers[fields.title]) !== JSON.stringify(fields)) {
+				applyChange(fields.title,fields);
+			}
+		});
+		// The plugin tiddler stays current without a change event, which would make startup/plugins.js reload the plugin
+		if(hasChanged && tiddlers[pluginTitle]) {
+			tiddlers[pluginTitle] = new $tw.Tiddler(tiddlers[pluginTitle],{text: JSON.stringify(info,null,$tw.config.preferences.jsonSpaces)});
+			this.clearCache(pluginTitle);
+		}
 	};
 
 	if(this.addIndexersToWiki) {
@@ -1961,11 +2042,14 @@ $tw.loadTiddlersFromPath = function(filepath,excludeRegExp) {
 /*
 Load all the tiddlers defined by a `tiddlywiki.files` specification file
 filepath: pathname of the directory containing the specification file
+options:
+	filesInfo: optional in-memory equivalent of a tiddlywiki.files file
 */
-$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp) {
+$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,options) {
+	options = options || {};
 	var tiddlers = [];
-	// Read the specification
-	var filesInfo = $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
+	// Read the specification unless it was supplied by the caller
+	const filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
 		console.log("Warning: tiddlywiki.files in " + filepath + " invalid: " + e.message);
 		return {};
 	});
@@ -2237,27 +2321,33 @@ path: path of wiki directory
 options:
 	parentPaths: array of parent paths that we mustn't recurse into
 	readOnly: true if the tiddler file paths should not be retained
+	wikiInfo: optional in-memory equivalent of tiddlywiki.info
+	filesInfo: optional in-memory equivalent of tiddlywiki.files, resolved relative
+		to the configured tiddler location
 */
 $tw.loadWikiTiddlers = function(wikiPath,options) {
 	options = options || {};
 	var parentPaths = options.parentPaths || [],
 		wikiInfoPath = path.resolve(wikiPath,$tw.config.wikiInfo),
-		wikiInfo,
+		wikiInfo = options.wikiInfo && $tw.utils.extend({},options.wikiInfo),
 		pluginFields;
-	// Bail if we don't have a wiki info file
-	if(fs.existsSync(wikiInfoPath)) {
-		wikiInfo = $tw.utils.parseJSONSafe(fs.readFileSync(wikiInfoPath,"utf8"),function() {return null;});
-		if(!wikiInfo) {
-			console.log("warning: invalid JSON in tiddlywiki.info file at " + wikiInfoPath);
-			wikiInfo = {};
+	// Use options.wikiInfo when provided; otherwise load tiddlywiki.info from disk
+	if(!wikiInfo) {
+		if(fs.existsSync(wikiInfoPath)) {
+			wikiInfo = $tw.utils.parseJSONSafe(fs.readFileSync(wikiInfoPath,"utf8"),function() {return null;});
+			if(!wikiInfo) {
+				console.log("warning: invalid JSON in tiddlywiki.info file at " + wikiInfoPath);
+				wikiInfo = {};
+			}
+		} else {
+			return null;
 		}
-	} else {
-		return null;
 	}
 	// Save the path to the tiddlers folder for the filesystemadaptor
 	var config = wikiInfo.config || {};
+	const tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
 	if($tw.boot.wikiPath == wikiPath) {
-		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir);
+		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,tiddlersLocation);
 	}
 	// Load any parent wikis
 	if(wikiInfo.includeWikis) {
@@ -2284,9 +2374,13 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	$tw.loadPlugins(wikiInfo.plugins,$tw.config.pluginsPath,$tw.config.pluginsEnvVar);
 	$tw.loadPlugins(wikiInfo.themes,$tw.config.themesPath,$tw.config.themesEnvVar);
 	$tw.loadPlugins(wikiInfo.languages,$tw.config.languagesPath,$tw.config.languagesEnvVar);
-	// Load the wiki files, registering them as writable
-	var resolvedWikiPath = path.resolve(wikiPath,$tw.config.wikiTiddlersSubDir);
-	$tw.utils.each($tw.loadTiddlersFromPath(resolvedWikiPath),function(tiddlerFile) {
+	// Disk wikis can save into an included wiki while loading local overrides from tiddlers/.
+	const loadLocation = options.wikiInfo || options.filesInfo ? tiddlersLocation : $tw.config.wikiTiddlersSubDir,
+		resolvedWikiPath = path.resolve(wikiPath,loadLocation),
+		tiddlerFiles = options.filesInfo ?
+			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
+			$tw.loadTiddlersFromPath(resolvedWikiPath);
+	$tw.utils.each(tiddlerFiles,function(tiddlerFile) {
 		if(!options.readOnly && tiddlerFile.filepath) {
 			$tw.utils.each(tiddlerFile.tiddlers,function(tiddler) {
 				$tw.boot.files[tiddler.title] = {
@@ -2520,6 +2614,9 @@ $tw.boot.initStartup = function(options) {
 	// Install the tiddler deserializer modules
 	$tw.Wiki.tiddlerDeserializerModules = Object.create(null);
 	$tw.modules.applyMethods("tiddlerdeserializer",$tw.Wiki.tiddlerDeserializerModules);
+	// Install the tiddler serializer modules
+	$tw.Wiki.tiddlerSerializerModules = Object.create(null);
+	$tw.modules.applyMethods("tiddlerserializer",$tw.Wiki.tiddlerSerializerModules);
 	// Call unload handlers in the browser
 	if($tw.browser) {
 		window.onbeforeunload = function(event) {
@@ -2750,7 +2847,12 @@ $tw.hooks.invokeHook = function(hookName /*, value,... */) {
 	var args = Array.prototype.slice.call(arguments,1);
 	if($tw.utils.hop($tw.hooks.names,hookName)) {
 		for(var i = 0; i < $tw.hooks.names[hookName].length; i++) {
+			var previousValue = args[0];
 			args[0] = $tw.hooks.names[hookName][i].apply(null,args);
+			// Warn if a hook function forgets return when it is of pipe mode
+			if(args[0] === undefined && previousValue !== undefined) {
+				console.warn("Hook '" + hookName + "' handler at index " + i + " returned undefined. Expected the handler to return the value for the next hook in the chain. Handler function:", $tw.hooks.names[hookName][i]);
+			}
 		}
 	}
 	return args[0];

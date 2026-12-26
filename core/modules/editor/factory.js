@@ -54,6 +54,10 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 		// Create our element
 		var editInfo = this.getEditInfo(),
 			Engine = this.editShowToolbar ? toolbarEngine : nonToolbarEngine;
+		// Destroy previous engine if re-rendering (e.g. during refreshSelf)
+		if(this.engine && typeof this.engine.destroy === "function") {
+			this.engine.destroy();
+		}
 		this.engine = new Engine({
 			widget: this,
 			value: editInfo.value,
@@ -78,6 +82,16 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 
 	/*
+	Dispose editor resources when the widget is destroyed or rerendered
+	*/
+	EditTextWidget.prototype.onDestroy = function() {
+		if(this.engine && typeof this.engine.destroy === "function") {
+			this.engine.destroy();
+		}
+		this.engine = null;
+	};
+
+	/*
 	Get the tiddler being edited and current value
 	*/
 	EditTextWidget.prototype.getEditInfo = function() {
@@ -92,7 +106,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 				var data = self.wiki.getTiddlerData(self.editTitle,{});
 				if(data[self.editIndex] !== value) {
 					data[self.editIndex] = value;
-					self.wiki.setTiddlerData(self.editTitle,data);
+					self.wiki.setTiddlerData(self.editTitle,data,null,self.getTimestampOptions());
 				}
 			};
 		} else {
@@ -132,7 +146,8 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 						title: self.editTitle
 					};
 				updateFields[self.editField] = value;
-				self.wiki.addTiddler(new $tw.Tiddler(self.wiki.getCreationFields(),tiddler,updateFields,self.wiki.getModificationFields()));
+				const {creationFields, modificationFields} = self.getTimestampFields();
+				self.wiki.addTiddler(new $tw.Tiddler(creationFields,tiddler,updateFields,modificationFields));
 			};
 		}
 		if(this.editType) {
@@ -145,6 +160,19 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	Handle an edit text operation message from the toolbar
 	*/
 	EditTextWidget.prototype.handleEditTextOperationMessage = function(event) {
+		// A structured editor can handle operations without converting its
+		// selection to text offsets. `true` means handled, `false` means explicitly
+		// declined, and `undefined` delegates to the legacy text operation path.
+		if(typeof this.engine.handleEditTextOperation === "function") {
+			var handled = this.engine.handleEditTextOperation(event);
+			if(handled !== undefined) {
+				if(handled) {
+					this.engine.fixHeight();
+					this.saveChanges(this.engine.getText());
+				}
+				return;
+			}
+		}
 		// Prepare information about the operation
 		var operation = this.engine.createTextOperation();
 		// Invoke the handler for the selected operation
@@ -212,26 +240,14 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	};
 	
 	EditTextWidget.prototype.updateDomNodeClasses = function() {
-		var domNodeClasses = this.engine.domNode.className.split(/\s+/).filter(Boolean),
-			oldClasses = this.editClass.split(/\s+/).filter(Boolean),
-			newClasses;
-	
-		this.editClass = this.getAttribute("class","");
-		newClasses = this.editClass.split(/\s+/).filter(Boolean);
-	
-		// Remove classes assigned from the old value of the class attribute
-		domNodeClasses = domNodeClasses.filter(function(className) {
-			return !oldClasses.includes(className);
+		const domNodes = this.engine.getClassNodes ? this.engine.getClassNodes() : [this.engine.domNode];
+		let editClass;
+		domNodes.forEach((domNode) => {
+			editClass = this.applyDomNodeClasses(domNode,{
+				oldClassString: this.editClass || ""
+			});
 		});
-	
-		// Add new classes from the updated class attribute
-		domNodeClasses = domNodeClasses.concat(
-			newClasses.filter(function(className) {
-				return !domNodeClasses.includes(className);
-			})
-		);
-	
-		this.engine.domNode.className = domNodeClasses.join(" ");
+		this.editClass = editClass;
 	};
 
 	/*
@@ -240,7 +256,7 @@ function editTextWidgetFactory(toolbarEngine,nonToolbarEngine) {
 	EditTextWidget.prototype.refresh = function(changedTiddlers) {
 		var changedAttributes = this.computeAttributes();
 		// Completely rerender if any of our attributes have changed
-		if(changedAttributes.tiddler || changedAttributes.field || changedAttributes.index || changedAttributes["default"] || changedAttributes.placeholder || changedAttributes.size || changedAttributes.autoHeight || changedAttributes.minHeight || changedAttributes.focusPopup ||  changedAttributes.rows || changedAttributes.tabindex || changedAttributes.cancelPopups || changedAttributes.inputActions || changedAttributes.refreshTitle || changedAttributes.autocomplete || changedTiddlers[HEIGHT_MODE_TITLE] || changedTiddlers[ENABLE_TOOLBAR_TITLE] || changedTiddlers["$:/palette"] || changedAttributes.disabled || changedAttributes.fileDrop) {
+		if(changedAttributes.tiddler || changedAttributes.field || changedAttributes.index || changedAttributes["default"] || changedAttributes.placeholder || changedAttributes.size || changedAttributes.autoHeight || changedAttributes.minHeight || changedAttributes.focusPopup ||  changedAttributes.rows || changedAttributes.tabindex || changedAttributes.cancelPopups || changedAttributes.inputActions || changedAttributes.refreshTitle || changedAttributes.autocomplete || changedAttributes.tag || changedAttributes.type || changedTiddlers[HEIGHT_MODE_TITLE] || changedTiddlers[ENABLE_TOOLBAR_TITLE] || changedTiddlers["$:/palette"] || changedAttributes.disabled || changedAttributes.fileDrop) {
 			this.refreshSelf();
 			return true;
 		} else if(changedTiddlers[this.editRefreshTitle]) {

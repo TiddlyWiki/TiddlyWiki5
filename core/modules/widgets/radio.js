@@ -80,12 +80,13 @@ RadioWidget.prototype.getValue = function() {
 
 RadioWidget.prototype.setValue = function() {
 	if(this.radioIndex) {
-		this.wiki.setText(this.radioTitle,"",this.radioIndex,this.radioValue);
+		this.wiki.setText(this.radioTitle,"",this.radioIndex,this.radioValue,this.getTimestampOptions());
 	} else {
 		var tiddler = this.wiki.getTiddler(this.radioTitle),
-			addition = {};
+			addition = {},
+			{creationFields, modificationFields} = this.getTimestampFields();
 		addition[this.radioField] = this.radioValue;
-		this.wiki.addTiddler(new $tw.Tiddler(this.wiki.getCreationFields(),{title: this.radioTitle},tiddler,addition,this.wiki.getModificationFields()));
+		this.wiki.addTiddler(new $tw.Tiddler(creationFields,{title: this.radioTitle},tiddler,addition,modificationFields));
 	}
 };
 

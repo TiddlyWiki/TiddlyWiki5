@@ -31,9 +31,7 @@ EventWidget.prototype.render = function(parent,nextSibling) {
 	this.execute();
 	// Create element
 	var tag = this.parseTreeNode.isBlock ? "div" : "span";
-	if(this.elementTag && $tw.config.htmlUnsafeElements.indexOf(this.elementTag) === -1) {
-		tag = this.elementTag;
-	}
+	tag = $tw.utils.makeTagNameSafe(this.elementTag,tag);
 	var domNode = this.document.createElement(tag);
 	this.domNode = domNode;
 	// Assign classes
@@ -54,7 +52,7 @@ EventWidget.prototype.execute = function() {
 	// Get attributes that require a refresh on change
 	this.types = [];
 	$tw.utils.each(this.attributes,function(value,key) {
-		if(key.charAt(0) === "$") {
+		if(key.charAt(0) === "$" && key !== "$timestamp") {
 			self.types.push(key.slice(1));
 		}
 	});
@@ -285,9 +283,10 @@ EventWidget.prototype.toggleListeners = function() {
 Assign DOM node classes
 */
 EventWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-eventcatcher");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-eventcatcher"
+	});
 };
 
 /*

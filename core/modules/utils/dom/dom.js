@@ -75,6 +75,7 @@ exports.resizeTextAreaToFit = function(domNode,minHeight) {
 	var container = $tw.utils.getScrollContainer(domNode),
 		scrollTop = container.scrollTop;
 	// Measure the specified minimum height
+	// Measure the specified minimum height
 	domNode.style.height = minHeight;
 	var measuredHeight = domNode.offsetHeight || parseInt(minHeight,10);
 	// Temporarily force rows=1 during auto-measurement so the intrinsic floor
@@ -86,8 +87,9 @@ exports.resizeTextAreaToFit = function(domNode,minHeight) {
 	}
 	// Set its height to auto so that it snaps to the correct height
 	domNode.style.height = "auto";
-	// Calculate the revised height
-	var newHeight = Math.max(domNode.scrollHeight + domNode.offsetHeight - domNode.clientHeight,measuredHeight);
+	// Calculate the revised height. The +1 covers the subpixel shortfall from
+	// scrollHeight, offsetHeight and clientHeight all being rounded to integers
+	var newHeight = Math.max(domNode.scrollHeight + domNode.offsetHeight - domNode.clientHeight + 1,measuredHeight);
 	// Restore the original rows attribute state
 	if(!hadRowsAttr) {
 		domNode.removeAttribute("rows");
@@ -154,7 +156,7 @@ exports.getPassword = function(name) {
 };
 
 /*
-Force layout of a dom node and its descendents
+Reading element.offsetWidth, forces layout reflow of a dom node and its descendents
 */
 exports.forceLayout = function(element) {
 	void element.offsetWidth;
@@ -288,11 +290,7 @@ exports.collectDOMVariables = function(selectedNode,domNode,event) {
 			};
 			variables["tv-popup-coords"] = Popup.buildCoordinates(Popup.coordinatePrefix.csOffsetParent,nodeRect);
 
-			var absRect = $tw.utils.extend({}, nodeRect);
-			for(var currentNode = selectedNode.offsetParent; currentNode; currentNode = currentNode.offsetParent) {
-				absRect.left += currentNode.offsetLeft;
-				absRect.top += currentNode.offsetTop;
-			}
+			var absRect = Popup.offsetPopup($tw.utils.extend({},nodeRect),selectedNode,1);
 			variables["tv-popup-abs-coords"] = Popup.buildCoordinates(Popup.coordinatePrefix.csAbsolute,absRect);
 
 			// Add variables for offset of selected node
@@ -349,4 +347,39 @@ exports.querySelectorAllSafe = function(selector,baseElement) {
 	} catch(e) {
 		console.log("Invalid selector: ",selector);
 	}
+};
+
+/*
+Sanitize HTML tag- and custom web component names
+	Check function parameters for invalid character ranges up to \uFFFF. This detects problems in a range JS RegExp can handle
+	We assume that everything out of js RegExp-range is valid, which is OK for \u10000-\uEFFFF according to the spec
+	Unicode overview: https://symbl.cc/en/unicode-table/
+*/
+exports.makeTagNameSafe = function(tag,defaultTag) {
+	const tagLower = (tag || "").toLowerCase();
+
+	if( $tw.config.htmlStandardElements.includes(tagLower) ||
+		$tw.config.SvgStandardElements.includes(tagLower) ||
+		$tw.config.MathMlElements.includes(tagLower)
+	) {
+		// Return early for standard HTML, SVG and MathML elements
+		return tag;
+	}
+
+	// Web-components spec 2017 see: https://html.spec.whatwg.org/#valid-custom-element-name
+	const regxSanitizeChars = new RegExp($tw.config.htmlCustomPrimitives.sanitizePCENChar,"mg");
+	const sanitizedDefaultTag = defaultTag.replace(regxSanitizeChars,"") || "SPAN";
+
+	tag = tag || sanitizedDefaultTag;
+
+	// Sanitize inputs. If empty use default
+	let result = tag.replace(regxSanitizeChars,"") || sanitizedDefaultTag;
+
+	// Custom elements have to have a hyphen in the name and have to be lower case
+	result = (result.includes("-")) ? result.toLowerCase() : result;
+	// Check for unsafe tag and unsafe defaultTag
+	if($tw.config.htmlUnsafeElements.includes(result.toLowerCase())) {
+		result = ($tw.config.htmlUnsafeElements.includes(sanitizedDefaultTag.toLowerCase())) ? "safe-" + sanitizedDefaultTag : sanitizedDefaultTag;
+	}
+	return result;
 };

@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#9827
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: usability
+description: Fixed pretty links to URLs with spaces around the URL becoming tiddler links
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9827
+github-contributors: MAmmaadTehseen
+type: text/vnd.tiddlywiki
+
+A pretty link like `[[my link| https://example.com]]` now links to the website instead of a tiddler titled " https://example.com". Spaces around a tiddler title are kept as before.

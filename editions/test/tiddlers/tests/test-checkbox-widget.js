@@ -570,7 +570,53 @@ describe("Checkbox widget", function() {
 			}
 		});
 	});
-    
+
+	// Browser repro: paste the widget text below into a tiddler at tiddlywiki.com, then tick and untick
+	it("tag mode stays unchecked, not indeterminate, when a shadow without tags returns", function() {
+		var title = "$:/language/DefaultNewTiddlerTitle",
+			widgetText = `<$checkbox tiddler="${title}" tag="done" uncheckactions='<$action-deletetiddler $tiddler="${title}"/>'/>`,
+			wiki = $tw.test.wiki();
+		// Test scaffolding: a plugin provides the shadow tiddler without tags
+		wiki.addTiddler({
+			title: "$:/plugins/test/checkbox-shadow",
+			type: "application/json",
+			"plugin-type": "plugin",
+			text: JSON.stringify({tiddlers: {[title]: {title: title, text: "New Tiddler"}}})
+		});
+		wiki.readPluginInfo();
+		wiki.registerPluginTiddlers("plugin");
+		wiki.unpackPluginTiddlers();
+		var widgetNode = createWidgetNode(parseText(widgetText,wiki),wiki);
+		renderWidgetNode(widgetNode);
+		var widget = findNodeOfType("checkbox",widgetNode),
+			changed = {[title]: {modified: true}};
+		widget.inputDomNode.checked = true;
+		widget.handleChangeEvent(null);
+		widgetNode.refresh(changed);
+		widget.inputDomNode.checked = false;
+		widget.handleChangeEvent(null);
+		widgetNode.refresh(changed);
+		expect(wiki.tiddlerExists(title)).toBe(false);
+		expect(widget.getValue()).toBe(false);
+		expect(widget.inputDomNode.indeterminate).toBe(false);
+	});
+
+	// A JS spec because fakedom has no classList and does not serialise the checked property, so the update is not visible in wikitext test output
+	it("in filter mode updates when the filter result changes because of another tiddler, and only then reports a refresh",function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Source",text: "no"});
+		var widgetNode = createWidgetNode(parseText("<$checkbox filter='[{Source}]' checked='yes' unchecked='no'/>",wiki),wiki);
+		renderWidgetNode(widgetNode);
+		var widget = findNodeOfType("checkbox",widgetNode);
+		// An unrelated change leaves the state alone
+		expect(widgetNode.refresh({Unrelated: {modified: true}})).toBe(false);
+		wiki.addTiddler({title: "Source",text: "yes"});
+		expect(widgetNode.refresh({Source: {modified: true}})).toBe(true);
+		expect(widget.inputDomNode.checked).toBe(true);
+		// The state is now unchanged again
+		expect(widgetNode.refresh({Unrelated: {modified: true}})).toBe(false);
+	});
+
 });
     
     
