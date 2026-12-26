@@ -1,0 +1,7 @@
+title: $:/docs/widgets/ActionCreateTiddlerWidget/attributes/$basetitle
+schema: $:/schemas/WidgetAttributeDocs
+field-type: string
+required: no
+type: text/vnd.tiddlywiki
+
+The initial title that will be attempted. If omitted or empty, a unique title is generated from `$template` or, if no template is specified, the default new tiddler title. Unless `$overwrite` is "yes", a numerical suffix is added as needed to make the title unique.

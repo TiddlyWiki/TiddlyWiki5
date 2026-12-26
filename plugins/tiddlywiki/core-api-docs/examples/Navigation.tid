@@ -1,0 +1,26 @@
+title: $:/plugins/tiddlywiki/core-api-docs/examples/Navigation
+type: text/vnd.tiddlywiki
+
+\define navigation-attribute() ^\$[a-z][a-z0-9-]*$
+<$let target=<<qualify "$:/temp/core-api-docs/navigation">> prefix="$:/docs/widgets/ActionNavigateWidget/attributes/">
+
+Include an attribute to supply a literal value. Leave it out to use the context of the click. The preview is not executed.
+
+<$list filter="[all[shadows+tiddlers]prefix<prefix>!is[draft]schema[$:/schemas/WidgetAttributeDocs]regexp:attribute-name<navigation-attribute>sort[attribute-name]]">
+<$let descriptor=<<currentTiddler>> field={{!!attribute-name}}>
+<div>
+	<$checkbox tiddler=<<target>> listField="list" checked=<<field>>>Include <code><$text text=<<field>>/></code></$checkbox>
+	<%if [<target>contains<field>] %>
+		{{$:/SchemaDemo/RenderInput}}
+	<%else%>
+		<small> (omitted: <$view field="default-source"/>)</small>
+	<%endif%>
+</div>
+</$let>
+</$list>
+
+<$codeblock code=<<core-api-navigation-source state=<<target>> >>/>
+
+<$button>Clear example<$action-deletetiddler $tiddler=<<target>>/></$button>
+
+</$let>

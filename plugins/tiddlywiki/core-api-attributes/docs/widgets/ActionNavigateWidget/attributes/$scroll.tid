@@ -1,0 +1,10 @@
+title: $:/docs/widgets/ActionNavigateWidget/attributes/$scroll
+schema: $:/schemas/WidgetAttributeDocs
+attribute-name: $scroll
+field-type: yes-no
+required: no
+default-kind: contextual
+default-source: triggering-event
+type: text/vnd.tiddlywiki
+
+Optional parameter determining whether the navigation will also cause a scroll to the target tiddler. Can be set to "yes" to force scrolling or "no" to prevent it.
