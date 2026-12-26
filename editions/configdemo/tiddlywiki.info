@@ -1,0 +1,12 @@
+{
+	"description": "Find and edit settings using descriptors and tagged input templates",
+	"themes": [
+		"tiddlywiki/vanilla",
+		"tiddlywiki/snowwhite"
+	],
+	"build": {
+		"index": [
+			"--render","$:/core/save/all","index.html","text/plain"
+		]
+	}
+}

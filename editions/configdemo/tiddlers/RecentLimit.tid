@@ -1,0 +1,7 @@
+title: Recent tab limit
+tags: ConfigDemoItem
+field-type: number
+value-title: $:/config/RecentLimit
+setting-title: $:/core/ui/ControlPanel/Settings/RecentLimit
+
+The maximum number of entries in the Recent tab. Try setting it to 17 and compare the stored text with the shadow.
