@@ -31,6 +31,7 @@ function matchesWidget(wiki,widget,tag) {
 		name = tag.slice(1),
 		exported = info && info.exports && Object.getOwnPropertyDescriptor(info.exports,name);
 	return owner && !wiki.tiddlerExists(title) && wiki.getShadowSource(title) === owner &&
+		wiki.getTiddlerText("$:/status/RequireReloadDueToPluginChange") !== "yes" &&
 		exported && typeof exported.value === "function" && exported.value === $tw.rootWidget.widgetClasses[name];
 }
 
@@ -49,6 +50,9 @@ exports.run = function(state,action) {
 	const context = $tw.rootWidget.makeFakeWidgetWithVariables({prefix: root + "/attributes/"}),
 		descriptors = wiki.filterTiddlers("[all[shadows+tiddlers]prefix<prefix>!is[draft]schema[$:/schemas/WidgetAttributeDocs]]",context)
 			.map((title) => wiki.getTiddler(title).fields);
+	if(descriptors.some((fields) => fields.required !== "no")) {
+		return "This example only supports optional attributes.";
+	}
 	for(const name of included) {
 		const matches = descriptors.filter((fields) => fields["attribute-name"] === name);
 		if(matches.length !== 1 || !/^\$[a-z][a-z0-9-]*$/.test(name)) {

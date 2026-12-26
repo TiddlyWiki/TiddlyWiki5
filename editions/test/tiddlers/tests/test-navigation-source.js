@@ -86,6 +86,18 @@ describe("Navigation source example",function() {
 		}
 	});
 
+	it("does not silently omit required attributes on another action",function() {
+		const action = "$:/plugins/tiddlywiki/core-api-docs/examples/Markdown",
+			title = action + "/attributes/$tiddler";
+		try {
+			$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(title),{required: "yes"}));
+			expect(compile({},action)).toContain("only supports optional attributes");
+			expect(compile({})).toBe("<$action-navigate/>");
+		} finally{
+			$tw.wiki.deleteTiddler(title);
+		}
+	});
+
 	it("rejects the wrong implementation, owner, tag or draft",function() {
 		const title = "$:/temp/test-action-description",
 			original = $tw.wiki.getTiddler("$:/docs/widgets/ActionNavigateWidget");
