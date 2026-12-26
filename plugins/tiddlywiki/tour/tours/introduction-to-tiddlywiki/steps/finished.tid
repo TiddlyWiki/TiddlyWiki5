@@ -2,7 +2,7 @@ title: $:/plugins/tiddlywiki/tour/introduction-to-tiddlywiki/steps/finished
 caption: Congratulations
 tags: $:/tags/Tour/IntroductionToTiddlyWiki
 
-You have completed the tour.
+You have completed the tour. To find more tours later, open the control panel and choose ''Appearance → Layout → Tutorial Center''.
 
 <%if [all[shadows+tiddlers]tag[$:/tags/Tour]] -[<currentTour>] %>
 

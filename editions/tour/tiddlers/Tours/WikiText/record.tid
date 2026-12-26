@@ -1,0 +1,24 @@
+title: Record a step
+tags: $:/tags/Tour/WikiText
+caption: Record a step
+step-success-filter: [[$:/state/tour/demo/completed]contains:list[Record a step]]
+
+Tour: ''<$text text={{$:/config/CurrentTour}}/>''<br>
+Step: ''<$text text={{$:/state/tour/step}}/>''
+
+```
+{{$:/state/tour/demo/completed!!list}}
+```
+
+List: ''<$text text={{$:/state/tour/demo/completed!!list}}/>''
+
+<<tour-task "Click twice. How does the list change?">>
+
+<$button>
+	<$let operation="add">
+		{{$:/plugins/tiddlywiki/tour/actions/progress}}
+	</$let>
+	Mark complete
+</$button>
+
+The [[progress action|$:/plugins/tiddlywiki/tour/actions/progress]] adds each title only once.

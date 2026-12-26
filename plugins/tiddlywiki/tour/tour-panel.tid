@@ -19,6 +19,10 @@ tags: $:/tags/PageTemplate
 		</$button>
 	<%endif%>
 	<%if [function[tour-is-last-step]] %>
+		<$button class="tc-btn-big-green tc-tour-panel-navigation-finish">
+			<<tour-finish>>
+			Finish
+		</$button>
 		<$confetti/>
 		<$confetti delay=300 originY=0.6  spread=100 scalar=1.5/>
 		<$confetti delay=400 originY=0.55 spread=130/>
@@ -54,16 +58,35 @@ tags: $:/tags/PageTemplate
 </p>
 <<tour-buttons>>
 \end tour-step-success-filter-satisfied
+
+\procedure tour-progress()
+<$let
+	currentTour={{$:/config/CurrentTour}}
+	totalSteps={{{ [tour.steps<currentTour>count[]max[1]] }}}
+	completion={{{ [tour.completed<currentTour>count[]] }}}
+	percentage={{{ [<completion>divide<totalSteps>multiply[100]] }}}
+>
+	<div class="tc-tour-panel-progress" style=`width: ${ [<percentage>!is[blank]then<percentage>else[0]] }$%;`></div>
+</$let>
+\end
+
 \import [[$:/plugins/tiddlywiki/tour/variables]]
 
 <%if [{$:/config/ShowTour}!is[blank]else[show]match[show]] %>
+<!-- Give each step its own scroll position, starting at the top. -->
+<$list filter="[{$:/layout}!match[$:/plugins/tiddlywiki/tour/layouts/tutorial-center]then{$:/state/tour/step}]" variable="currentTourStep">
 	<div class=`tc-tour-panel tc-tour-panel-${ [{$:/state/tour/step}get[display-mode]else[normal]] }$ ${ [{$:/config/CurrentTour}get[class]] }$`>
 		<$image class="tc-tour-panel-banner-image" source={{{ [{$:/config/CurrentTour}get[logo]] }}}/>
 		<div class="tc-tour-panel-inner">
 			<div class="tc-tiddler-controls tc-tour-panel-controls">
-				<$button set="$:/config/ShowTour" setTo="no" class="tc-btn-invisible">{{$:/core/images/close-button}}</$button>
+				<<tour-progress>>
 				<$button popup=<<qualify "$:/state/popup/tour-dropdown">> class="tc-btn-invisible tc-tour-panel-list-button" selectedClass="tc-selected">
 					<span class="tc-small-gap-right">''Tour'':</span> <<tour-display-current-tour>>
+				</$button>
+				<$button class="tc-btn-invisible">
+					<$action-setfield $tiddler="$:/config/ShowTour" text="no"/>
+					<$action-setfield $tiddler="$:/layout" text="$:/plugins/tiddlywiki/tour/layouts/tutorial-center"/>
+					{{$:/core/images/close-button}}
 				</$button>
 				<$reveal state=<<qualify "$:/state/popup/tour-dropdown">> type="popup" position="belowleft" tag="div">
 					<div class="tc-drop-down">
@@ -78,7 +101,6 @@ tags: $:/tags/PageTemplate
 			</div>
 			<$let
 				currentTour={{$:/config/CurrentTour}}
-				currentTourStep={{$:/state/tour/step}}
 				step-success-filter-var={{{ [<currentTourStep>get[step-success-filter-var]] :map[subfilter<currentTiddler>] }}}
 			>
 				<%if [<currentTourStep>has[caption]] %>
@@ -101,4 +123,5 @@ tags: $:/tags/PageTemplate
 			</$let>
 		</div>
 	</div>
+</$list>
 <%endif%>

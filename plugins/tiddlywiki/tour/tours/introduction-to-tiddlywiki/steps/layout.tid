@@ -1,0 +1,13 @@
+title: $:/plugins/tiddlywiki/tour/introduction-to-tiddlywiki/steps/layout
+caption: Find more tours
+tags: $:/tags/Tour/IntroductionToTiddlyWiki
+hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/snippets/LayoutSwitcher"]
+hint-selector-fallback-1: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Appearance"]
+hint-selector-fallback-2: .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fcontrol-panel
+step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]] :filter[{$:/state/tab-1749438307}match[$:/core/ui/ControlPanel/Appearance]] :filter[{$:/state/tab--1963855381}match[$:/snippets/LayoutSwitcher]]
+
+<<tour-task "In the control panel, select Appearance, then Layout.">>
+
+A layout changes how the whole wiki is displayed. Find ''Tutorial Center'' in the list. You can stay in the standard layout for now.
+
+After this tour, choose ''Tutorial Center'' to browse all the tours. Use ''Back to standard layout'' to return to your wiki.

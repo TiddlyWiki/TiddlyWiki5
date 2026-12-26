@@ -1,0 +1,19 @@
+title: Read the current step
+tags: $:/tags/Tour/WikiText
+caption: Read the current step
+
+Double braces show a tiddler's text:
+
+```
+{{$:/state/tour/step}}
+```
+
+Step: ''<$text text={{$:/state/tour/step}}/>''
+
+```
+{{$:/config/CurrentTour}}
+```
+
+Tour: ''<$text text={{$:/config/CurrentTour}}/>''
+
+''next'' changes the step, not the tour.

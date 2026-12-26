@@ -7,3 +7,9 @@ tags: [[$:/tags/Stylesheet]]
 max-width: 300px;
 max-height: 300px;
 }
+
+/* Keep the toolbar tabs and checkboxes on the left accessible. */
+.tc-tour-panel.tc-control-panel-tour {
+	left: auto;
+	right: 0;
+}

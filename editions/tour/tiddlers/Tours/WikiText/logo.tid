@@ -1,0 +1,6 @@
+title: $:/tour/images/wikitext
+type: image/svg+xml
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+	<path d="M22 22 8 36l14 14m28-28 14 14-14 14M42 14 30 58" fill="none" stroke="#365790" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
