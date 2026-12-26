@@ -9,7 +9,11 @@
 		"tiddlywiki/railroad",
 		"tiddlywiki/tour",
 		"tiddlywiki/dom-to-image",
-		"tiddlywiki/highlight"
+		"tiddlywiki/highlight",
+		"tiddlywiki/markdown",
+		"tiddlywiki/prosemirror",
+		"tiddlywiki/editor-command-menu",
+		"tiddlywiki/wikitext-serialize"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

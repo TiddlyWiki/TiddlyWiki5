@@ -1,0 +1,11 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: Core line breaks in paragraphs, list items and headings round-trip byte-exact
+title: Serialize/InlineBreaks
+type: text/vnd.tiddlywiki
+
+Roses are red<br>Violets are blue<br>Sugar is sweet
+
+* one<br>two
+* three
+
+! heading<br>continued

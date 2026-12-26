@@ -1,0 +1,87 @@
+/*\
+title: $:/plugins/tiddlywiki/prosemirror/blocks/pragma/styles.css
+type: text/css
+tags: $:/tags/Stylesheet
+
+Styles for pragma and opaque blocks in ProseMirror editor.
+Uses the unified pm-nodeview pattern from blocks/nodeview-common.
+
+\*/
+
+.pm-source-block > .pm-nodeview-content {
+	white-space: normal;
+}
+
+.pm-source-block > .pm-nodeview-header .pm-nodeview-title,
+.pm-source-block:not(.pm-nodeview-editing) .pm-nodeview-btn-preview,
+.pm-source-block:not(.pm-nodeview-editing) .pm-preview-types,
+.pm-source-block.pm-nodeview-editing > .pm-block-footer {
+	display: none;
+}
+
+.pm-source-block > .pm-block-footer {
+	position: static;
+	width: fit-content;
+	margin-top: 3px;
+}
+
+.pm-block-preview {
+	max-height: 40vh;
+	overflow: auto;
+}
+
+.pm-source-block > .pm-nodeview-header .pm-preview-types {
+	position: relative;
+	width: 1.5em;
+	padding: 0;
+}
+
+/* Match the narrow toolbar chevron while keeping the select hit area. */
+.pm-source-block > .pm-nodeview-header .pm-preview-types svg {
+	width: 0.5rem;
+}
+
+.pm-preview-types select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.pm-preview-types:focus-within {
+	outline: 1px solid currentColor;
+}
+
+@media (hover: none) {
+	.pm-source-block > .pm-nodeview-header {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.pm-source-block.pm-nodeview-editing > .pm-nodeview-header .pm-nodeview-btn {
+		width: 36px;
+		height: 36px;
+	}
+
+	.pm-source-block .pm-nodeview-editor {
+		font-size: 16px;
+	}
+}
+
+/* Pragma/opaque label in view mode */
+.pm-nodeview-label {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: monospace;
+	font-size: 12px;
+	cursor: pointer;
+	user-select: none;
+	min-height: 28px;
+	line-height: 28px;
+	padding: 0 4px;
+}
+
+/* Colour overrides are defined in styles.color.tid via <<colour>> macros */

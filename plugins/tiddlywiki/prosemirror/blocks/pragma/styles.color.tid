@@ -1,0 +1,28 @@
+title: $:/plugins/tiddlywiki/prosemirror/blocks/pragma/styles/color
+type: text/vnd.tiddlywiki
+tags: $:/tags/Stylesheet
+
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock
+
+.pm-nodeview.pm-source-block {
+	border-color: transparent;
+	background: transparent;
+}
+
+.pm-nodeview.pm-source-block:hover,
+.pm-nodeview.pm-source-block:focus-within {
+	border-color: <<colour tiddler-editor-border>>;
+}
+
+.pm-nodeview.pm-source-block.pm-nodeview-selected,
+.pm-nodeview.pm-source-block.pm-nodeview-editing {
+	border-color: <<colour primary>>;
+}
+
+.pm-nodeview-label {
+	color: <<colour muted-foreground>>;
+}
+
+.pm-nodeview.pm-nodeview-pragma:hover .pm-nodeview-label {
+	color: <<colour primary>>;
+}

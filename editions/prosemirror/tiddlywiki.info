@@ -1,0 +1,15 @@
+{
+	"description": "Standalone demonstration of the experimental ProseMirror editor",
+	"plugins": [
+		"tiddlywiki/prosemirror",
+		"tiddlywiki/editor-command-menu",
+		"tiddlywiki/wikitext-serialize"
+	],
+	"themes": [
+		"tiddlywiki/vanilla",
+		"tiddlywiki/snowwhite"
+	],
+	"build": {
+		"index": ["--render", "$:/core/save/all", "index.html", "text/plain"]
+	}
+}
