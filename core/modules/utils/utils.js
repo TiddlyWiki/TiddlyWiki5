@@ -939,6 +939,41 @@ exports.makeDataUri = function(text,type,_canonical_uri) {
 };
 
 /*
+Return a cached Set of all tiddler titles that are descendants in a tree rooted at the given node.
+The root node itself is not included in the returned Set.
+Results are cached via wiki.getGlobalCache and automatically invalidated when the wiki changes.
+	wiki: wiki object
+	root: title of the root node
+	fieldName: optional field name whose value is parsed as a title list to obtain children.
+	           When omitted the tag hierarchy (getTiddlersWithTag) is used.
+*/
+exports.getTreeDescendants = function(wiki,root,fieldName) {
+	wiki = wiki || $tw.wiki;
+	if(!root) {
+		return new Set();
+	}
+	const cacheKey = "tree-descendants:" + JSON.stringify([fieldName || null,root]);
+	return wiki.getGlobalCache(cacheKey,() => {
+		const results = new Set([root]),
+			pending = [root];
+		while(pending.length) {
+			const title = pending.pop(),
+				children = (fieldName
+					? wiki.getTiddlerList(title,fieldName)
+					: wiki.getTiddlersWithTag(title)) || [];
+			for(const childTitle of children) {
+				if(!results.has(childTitle)) {
+					results.add(childTitle);
+					pending.push(childTitle);
+				}
+			}
+		}
+		results.delete(root);
+		return results;
+	});
+};
+
+/*
 Return system information useful for debugging
 */
 exports.getSystemInfo = function(str,ending,position) {
