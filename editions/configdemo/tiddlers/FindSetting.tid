@@ -1,6 +1,9 @@
 title: Find a setting
+tags: $:/tags/ControlPanel/SettingsTab
+caption: Find a setting
 
 \define config-title() ^\$:/config/[\w.-]+(?:/[\w.-]+)*$
+\function config.owners() [all[shadows+tiddlers]tag[ConfigDemoItem]!is[draft]field:value-title<target>]
 Search by name or storage title, for example `RecentLimit`. Changes take effect immediately.
 
 <$edit-text tiddler="$:/temp/configdemo/search" tag="input" placeholder="Find a setting" default=""/>
@@ -13,9 +16,13 @@ Search by name or storage title, for example `RecentLimit`. Changes take effect 
 
 <code><$text text=<<target>>/></code><$list filter="[all[current]get[setting-title]has:field[title]]" variable="editor"> · <$link to=<<editor>>>Open settings editor</$link></$list>
 
-<$let descriptor=<<currentTiddler>> field="text">
-	{{$:/SchemaDemo/RenderInput}}
-</$let>
+<%if [config.owners[]count[]match[1]] %>
+	<$let descriptor=<<currentTiddler>> field="text">
+		{{$:/SchemaDemo/RenderInput}}
+	</$let>
+<%else%>
+	Read only: multiple descriptors for this setting. <$list filter="[config.owners[]sort[]]" join=", "><$link/></$list>
+<%endif%>
 
 |!Stored text |!Shadow text |!Ordinary tiddler |
 |<$list filter="[<target>has:field[text]]" variable="found" emptyMessage="absent">"<$view tiddler=<<target>>/>"</$list> |<$list filter="[<target>shadowsource[]]" variable="plugin" emptyMessage="unavailable">"<$view tiddler=<<plugin>> subtiddler=<<target>>/>"</$list> |<$list filter="[<target>is[tiddler]]" variable="found" emptyMessage="absent">present</$list> |
@@ -29,5 +36,7 @@ Search by name or storage title, for example `RecentLimit`. Changes take effect 
 An ordinary tiddler may be supplied by an edition. Its presence does not mean it is safe to delete.
 
 To add a setting, tag a descriptor `ConfigDemoItem` and give it a `value-title` and `field-type`. The `setting-title` link is optional. For `enum`, supply a TiddlyWiki list in `enum-values`. For `yes-no`, use `default-kind: literal` and `default-value` to describe a fallback.
+
+Each setting has one descriptor, including those supplied by plugins. If two descriptors point to the same title, both generated inputs are disabled even when the search only finds one. Drafts do not count.
 
 Tag exactly one template `SchemaDemoInput` per `field-type`. It receives the descriptor title in `descriptor`, the destination title in `target` and the field name in `field` (here, `text`).
