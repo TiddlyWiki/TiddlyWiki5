@@ -42,6 +42,15 @@ describe("WikiText tests", function() {
 	it("should support attributes specified as macro invocations", function() {
 		expect(wiki.renderTiddler("text/html","TiddlerFour")).toBe("<p><a class=\"tc-tiddlylink tc-tiddlylink-missing\" href=\"#This%20is%20my%20%27%27amazingly%27%27%20groovy%20macro%21\">This is a link</a></p>");
 	});
+	it("should treat a pretty link to a URL with surrounding spaces as an external link", function() {
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link| https://example.com]]")).toBe("<p><a class=\"tc-tiddlylink-external\" href=\"https://example.com\" rel=\"noopener noreferrer\" target=\"_blank\">my link</a></p>");
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link|https://example.com ]]")).toBe("<p><a class=\"tc-tiddlylink-external\" href=\"https://example.com\" rel=\"noopener noreferrer\" target=\"_blank\">my link</a></p>");
+		// Spaces around a tiddler title are still part of the title
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link| TiddlerOne]]")).toBe("<p><a class=\"tc-tiddlylink tc-tiddlylink-missing\" href=\"#%20TiddlerOne\">my link</a></p>");
+		// The href attribute keeps its source position, without the spaces
+		var link = wiki.parseText("text/vnd.tiddlywiki","[[my link| https://example.com ]]").tree[0].children[0];
+		expect(link.attributes.href).toEqual({type: "string", value: "https://example.com", start: 11, end: 30});
+	});
 	it("handles style wikitext notation", function() {
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","@@.myclass\n!header\n@@")).toBe("<h1 class=\"myclass\">header</h1>");
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","@@.myclass\n<div>\n\nContent</div>\n@@")).toBe("<div class=\"myclass\"><p>Content</p></div>");

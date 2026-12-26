@@ -171,6 +171,8 @@ function detectQuoteStyle(node,source) {
 Check whether a quoting style can hold the given value without breaking the parse
 */
 function styleAllows(style,value,isMacroParameter) {
+	// Markdown list start attributes can be numeric.
+	value = String(value);
 	switch(style) {
 		case "bare":
 			return value === "true";

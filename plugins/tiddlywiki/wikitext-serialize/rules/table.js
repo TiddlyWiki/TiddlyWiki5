@@ -79,7 +79,9 @@ function serializeFromTree(tree,serialize) {
 				if(cell.tag === "th") {
 					text += "!";
 				}
-				text += serialize(cell.children);
+				text += cell.children.map(function(child) {
+					return child.type === "text" ? child.text.replace(/\|/g,"&#124;") : serialize(child);
+				}).join("");
 				if(align === "left" || align === "center") {
 					text += " ";
 				}
