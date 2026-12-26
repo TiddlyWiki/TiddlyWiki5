@@ -4,44 +4,23 @@ tags: PluginMechanism
 title: Plugin Ordering
 type: text/vnd.tiddlywiki
 
-Using the Node.js client-server configuration plugins are activated in the following order:
+!! Unpacking plugins
 
-# Plugins found using the OS environment variables
-#* See: [[PluginFolders]]
-#* and: [[Environment Variables on Node.js]]
+At startup, TiddlyWiki unpacks registered [[Plugins]] in ascending order of the `plugin-priority` [[field|Plugin Fields]]. Set this field on the plugin tiddler (in `plugin.info` when using [[PluginFolders]]), not on its constituent tiddlers. The default is `1`. For example, `$:/core` has priority `0` and `$:/plugins/tiddlywiki/tiddlyweb` has priority `10`, so a plugin without this field is unpacked between them.
 
-# Plugins stored in the wiki `/plugins` path
-#* See: [[PluginFolders]]
+Plugins with identical priority fields (or both without the field) are unpacked in ascending order of plugin title. For example, `$:/plugins/example/base` comes before `$:/plugins/example/custom`. Values such as `"1"` and `"01"` compare equal numerically but do not trigger the title comparison.
 
-# Plugins specified in the command line
-#* See: [[Using TiddlyWiki on Node.js]] ... the notes about <<.from-version "5.1.20">>
+If both plugins contain a tiddler with the same title, the last plugin unpacked supplies the shadow tiddler. An ordinary tiddler of that title overrides the shadow regardless of priority (see ShadowTiddlers).
 
-# Plugins imported by drag and drop as wiki content
-#* See: [[Installing a plugin from the plugin library]] or [[Manually installing a plugin]]
+<<.from-version "5.5.0">> The same plugin order applies when different shadow [[modules|Modules]] list the same name in their `module-aliases` fields. It does not determine the order in which modules are defined or executed. See [[Module Aliases|https://tiddlywiki.com/dev/#Module%20Aliases]] for examples and for how to inspect a conflict.
 
-''Important:''
+!! Loading plugin tiddlers on Node.js
 
-* ''Elements lower in the list take precedence''
+Loading a plugin tiddler is a separate step, before unpacking. For a single [[wiki folder|TiddlyWikiFolders]], Node.js loads plugins from the following sources in order:
 
-*Including a plugin as an ordinary tiddler by drag and drop  into the browser, will result in the plugin only being active in the browser
-** It will not be available under Node.js
+# Extra plugins specified on the [[command line|Using TiddlyWiki on Node.js]]. These can be used without changing `tiddlywiki.info`.
+# Plugins listed in `tiddlywiki.info`. TiddlyWiki searches the built-in library and then the directories specified by [[Environment Variables on Node.js]]. Several wikis can share the same plugins this way.
+# Plugin tiddlers stored in the wiki's `tiddlers` folder, for example after [[installing a plugin from the library|Installing a plugin from the plugin library]] or [[manually installing a plugin|Manually installing a plugin]].
+# [[PluginFolders]] in the wiki's `plugins` folder. These allow a wiki to keep its own copy of a plugin.
 
-Option 1:
-
-* Using a Node.js configuration option 1 is the most common one
-* It lowers maintenence, because all plugins can be updated in one go
-
-Option 2:
-
-* Option 2 is preferred if you want to work with a fixed configuration
-* Plugin updates only effect the corresponding wiki
-
-Option 3:
-
-* This option allows to ''add and start'' an edition without the need to overwrite an existing `tiddlywiki.info` file
-* It allows you to start any edition as a client-server edition, even if the tiddlywiki.info file didn't specify it.
-
-Option 4:
-
-* Is the exact same mechanism used for a single-file wiki
-* This mechanism should only be used in a Node.js configuration for ''testing and debugging'' purposes, since the plugins are stored in the `tiddlers/` directory
+If several sources supply the ''same plugin title'', the later copy replaces the earlier one. Rearranging the list in `tiddlywiki.info` does not set the unpack order of different plugins. Installing a plugin in the browser does not load new JavaScript into a running server.

@@ -1,0 +1,34 @@
+change-category: hackability
+change-type: feature
+created: 20260226000000000
+description: Add module-aliases field for require() alias resolution in JavaScript modules
+github-contributors: linonetwo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9698
+modified: 20260227000000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9698
+type: text/vnd.tiddlywiki
+
+Adds a new `module-aliases` tiddler field that allows JavaScript library tiddlers to declare one or more short names for use with `require()`.
+
+Plugin developers can now write:
+
+```
+module-aliases: prosemirror-model
+```
+
+on a library tiddler at `$:/plugins/myplugin/lib/prosemirror-model.js`, and any JavaScript module inside that plugin can then call:
+
+```javascript
+const {Node} = require("prosemirror-model");
+```
+
+instead of the full tiddler path. This resolves the problem described in [[issue #8999|https://github.com/TiddlyWiki/TiddlyWiki5/issues/8999]].
+
+Notes:
+
+* The field value uses the same string-array format as `tags` (space-separated; use `[[double brackets]]` for names containing spaces)
+* Real module titles always take priority over aliases
+* If plugins declare the same alias, the last plugin in shadow unpack order wins. Within a plugin, aliases follow module title order. Ordinary modules register their aliases last.
+* Only modules that survive shadow overrides register aliases.

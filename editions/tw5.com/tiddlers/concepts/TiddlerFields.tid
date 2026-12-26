@@ -36,8 +36,9 @@ Other fields used by the core are:
 |`library` |<<lingo library>> |
 |`list-after` |<<lingo list-after>> |
 |`list-before` |<<lingo list-before>> |
+|`module-aliases` |<<.from-version "5.5.0">> A list of [[alternative names|https://tiddlywiki.com/dev/#Module%20Aliases]] for use with `require()` in [[Modules]] |
 |`name` |<<lingo name>> |
-|`plugin-priority` |<<lingo plugin-priority>> |
+|`plugin-priority` |<<lingo plugin-priority>> -- see [[Plugin Ordering]] |
 |`plugin-type` |<<lingo plugin-type>> |
 |`stability` |<<lingo stability>> |
 |`source` |<<lingo source>> |

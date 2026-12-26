@@ -12,7 +12,7 @@ Plugins are stored as tiddlers with the following fields:
 |description |Description of plugin |
 |list |Names of exposed plugin information tiddlers (see below) |
 |name |Brief name of the plugin |
-|plugin-priority |//(optional)// Numerical priority (higher numbers install later, the core plugin has a priority of zero |
+|plugin-priority |//(optional)// Numerical priority for unpacking plugins. Higher numbers are unpacked later. The default is `1` and the core has priority `0`. See [[Plugin Ordering]] |
 |plugin-type |Generally ''plugin'', ''language'' or ''theme''; see PluginMechanism for details |
 |parent-plugin |//(optional)// <<.from-version "5.1.22">> Title of the plugin under which this plugin should be displayed as a sub-plugin in the control panel plugin chooser |
 |source |//(optional)// Source URL of plugin |
