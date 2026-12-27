@@ -13,18 +13,12 @@ Structured metadata fields (such as `op-purpose`, `op-input`, widget attributes,
 
 Display templates/macros remain in the tw5.com edition. tw5.com pages consume `$:/docs/...` metadata so that site rendering and editor tooling share the same source of truth while prose content stays centralized in this plugin.
 
-!! Using a plugin's action
+!! Build an action from an installed plugin
 
-The navigation example also accepts an explicit descriptor title. For example, the [[Markdown action descriptor|$:/plugins/tiddlywiki/core-api-docs/examples/Markdown]] and its [[attribute|$:/plugins/tiddlywiki/core-api-docs/examples/Markdown/attributes/$tiddler]] live outside `$:/docs/`. The action itself belongs to the Markdown plugin. No changes to that plugin are needed.
+Choose `$action-navigate` or install the Markdown plugin to also try `$action-convert-markdown`. The preview never invokes the action.
 
-```
-<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action="$:/plugins/tiddlywiki/core-api-docs/examples/Markdown"/>
-```
+{{$:/plugins/tiddlywiki/core-api-docs/examples/ActionPicker}}
 
-<%if [[$:/plugins/tiddlywiki/markdown/md-to-tid/converters/action-convert-markdown.js]is[shadow]] %>
-<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action="$:/plugins/tiddlywiki/core-api-docs/examples/Markdown"/>
-<%else%>
-Load the Markdown plugin to try this example.
-<%endif%>
+The picker looks for unmodified `$:/schemas/WidgetDocs` shadows from the same plugin as the implementation, or from `core-api-attributes` for the core. Publish each attribute under `<description title>/attributes/` with `schema: $:/schemas/WidgetAttributeDocs`. No central list of plugin names is needed.
 
-The example only emits self-closing actions with optional literal title and yes/no attributes. Choose a trusted description of a globally registered action. The module title, shadow source and loaded widget must agree. These checks do not prove that an attribute is supported. The preview never invokes the action.
+The example only emits self-closing actions with optional literal title and yes/no attributes. The compiler checks the selected module title, shadow source and loaded widget. Use trusted descriptions: these checks do not prove that an attribute is supported.

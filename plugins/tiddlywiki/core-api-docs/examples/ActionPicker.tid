@@ -1,0 +1,24 @@
+title: $:/plugins/tiddlywiki/core-api-docs/examples/ActionPicker
+
+\define action-tag() ^\$action-[a-z][a-z0-9-]*$
+\function action.provider() [shadowsource[]match{!!owner-plugin}] [shadowsource[]match[$:/plugins/tiddlywiki/core-api-attributes]then{!!owner-plugin}match[$:/core]]
+\function action.descriptions()
+	[all[shadows]!is[tiddler]!is[draft]schema[$:/schemas/WidgetDocs]regexp:widget-tag-name<action-tag>has[owner-plugin]has[module-title]]
+	:filter[action.provider[]]
+	:filter[get[module-title]!is[tiddler]shadowsource[]match{!!owner-plugin}]
+	:and[sort[widget-tag-name]]
+\end
+<$let state=<<qualify "$:/temp/core-api-docs/action">> selected={{{ [<state>get[text]] }}}>
+<label>Action: <$select tiddler=<<state>> default="">
+	<option value="">Choose an action</option>
+	<$list filter="[action.descriptions[]]">
+		<option value=<<currentTiddler>>><$view field="widget-tag-name"/> — <$view field="owner-plugin"/></option>
+	</$list>
+</$select></label>
+
+<$list filter="[action.descriptions[]match<selected>]" variable="action">
+	Description: <$link to=<<action>>/>
+
+	<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action=<<action>>/>
+</$list>
+</$let>

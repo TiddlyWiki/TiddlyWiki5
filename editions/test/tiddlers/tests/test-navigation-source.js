@@ -9,7 +9,9 @@ Exercise the literal action produced by the documentation example.
 
 describe("Navigation source example",function() {
 	const compiler = require("$:/plugins/tiddlywiki/core-api-docs/examples/navigation-source.js"),
-		state = "$:/temp/test-navigation-source";
+		state = "$:/temp/test-navigation-source",
+		picker = "$:/plugins/tiddlywiki/core-api-docs/examples/ActionPicker",
+		markdown = "$:/plugins/tiddlywiki/markdown/api/ActionConvertMarkdown";
 
 	function compile(fields,action) {
 		$tw.wiki.addTiddler(new $tw.Tiddler({title: state},fields));
@@ -67,13 +69,40 @@ describe("Navigation source example",function() {
 		expect(compile({list: ["$to","$unknown"]})).toContain("Expected a unique attribute");
 	});
 
-	it("uses the same template and compiler for a plugin action outside the core docs tree",function() {
-		const action = "$:/plugins/tiddlywiki/core-api-docs/examples/Markdown",
-			html = $tw.wiki.renderTiddler("text/html","$:/plugins/tiddlywiki/core-api-docs/readme");
+	it("discovers the core and plugin together without offering ordinary overrides",function() {
+		const options = () => $tw.wiki.renderTiddler("text/html",picker);
+		expect(options()).toContain('value="$:/docs/widgets/ActionNavigateWidget"');
+		expect(options()).toContain('value="' + markdown + '"');
+		expect(options()).not.toContain("$action-createtiddler");
+		for(const title of[markdown,markdown + "/attributes/$tiddler"]) {
+			expect($tw.wiki.getShadowSource(title)).toBe("$:/plugins/tiddlywiki/markdown");
+		}
+		try {
+			$tw.wiki.addTiddler($tw.wiki.getTiddler(markdown));
+			expect(options()).not.toContain(markdown);
+			expect(options()).toContain("$action-navigate");
+		} finally{
+			$tw.wiki.deleteTiddler(markdown);
+		}
+	});
+
+	it("builds the plugin action and converts just the supplied Markdown tiddler",function() {
+		const html = $tw.wiki.renderText("text/html","text/vnd.tiddlywiki",
+				'<$transclude $tiddler="$:/plugins/tiddlywiki/core-api-docs/examples/Navigation" action="' + markdown + '"/>'),
+			title = "$:/temp/test-markdown example",
+			source = compile({list: ["$tiddler"],$tiddler: title},markdown);
 		expect(html).toContain("Include <code>$tiddler</code>");
 		expect(html).toContain("&lt;$action-convert-markdown/&gt;");
-		expect(compile({list: ["$tiddler"],$tiddler: "A note"},action)).toBe('<$action-convert-markdown $tiddler="A note"/>');
-		expect(compile({list: ["$scroll"]},action)).toContain("Expected a unique attribute");
+		expect(source).toBe('<$action-convert-markdown $tiddler="' + title + '"/>');
+		expect(compile({list: ["$scroll"]},markdown)).toContain("Expected a unique attribute");
+		try {
+			$tw.wiki.addTiddler({title: title,type: "text/markdown",text: "**Hello**"});
+			invoke(source);
+			expect($tw.wiki.getTiddler(title).fields.type).toBe("text/vnd.tiddlywiki");
+			expect($tw.wiki.getTiddlerText(title).trim()).toBe("''Hello''");
+		} finally{
+			$tw.wiki.deleteTiddler(title);
+		}
 	});
 
 	it("keeps valid source when the editor cannot choose a template",function() {
@@ -87,11 +116,10 @@ describe("Navigation source example",function() {
 	});
 
 	it("does not silently omit required attributes on another action",function() {
-		const action = "$:/plugins/tiddlywiki/core-api-docs/examples/Markdown",
-			title = action + "/attributes/$tiddler";
+		const title = markdown + "/attributes/$tiddler";
 		try {
 			$tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getTiddler(title),{required: "yes"}));
-			expect(compile({},action)).toContain("only supports optional attributes");
+			expect(compile({},markdown)).toContain("only supports optional attributes");
 			expect(compile({})).toBe("<$action-navigate/>");
 		} finally{
 			$tw.wiki.deleteTiddler(title);

@@ -27,6 +27,8 @@ Note that if navigating to multiple tiddlers at once you should use the same `$s
 
 {{$:/plugins/tiddlywiki/core-api-docs/examples/Navigation}}
 
+The [[$:/plugins/tiddlywiki/core-api-docs/readme]] also offers a picker for actions described by installed plugins.
+
 !! Navigate to two tiddlers
 
 Here is an example of button that navigates to two different tiddlers at once:
