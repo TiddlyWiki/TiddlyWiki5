@@ -1,0 +1,16 @@
+title: $:/changenotes/5.5.0/#10217-variable-parse-cache/compatibility-break/shared-parse-trees
+tags: $:/tags/ImpactNote
+changenote: $:/changenotes/5.5.0/#10217-variable-parse-cache
+impact-type: compatibility-break
+description: Plugins must not assume that each macro, procedure or custom widget definition has its own freshly parsed tree
+created: 20261227090500000
+modified: 20261227090500000
+
+Definitions with identical text now share one parse tree, which is reused until it is dropped from the cache or the wiki is reloaded. This affects JavaScript plugins in these cases:
+
+* A widget that modifies its parse tree nodes. The change can now appear in other instances. Keep per-instance state on the widget object instead
+* Code that uses parse tree nodes as keys for per-instance data, for example in a `WeakMap`. Use the widget object as the key instead
+* A wikitext parse rule whose result depends on more than the source text, such as other tiddlers or settings. It can now return an outdated result
+* A wikitext parse rule with side effects, such as one that writes footnote numbers or unique ids into the parse tree. It no longer runs for every new definition
+
+Definitions whose text contains `$$$` do not use the shared cache.
