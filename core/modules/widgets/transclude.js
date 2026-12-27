@@ -291,7 +291,8 @@ TranscludeWidget.prototype.parseTransclusionTarget = function(parseAsInline) {
 						isDefinition = srcVariable && (srcVariable.isMacroDefinition || srcVariable.isProcedureDefinition || srcVariable.isWidgetDefinition),
 						isWikiText = !this.transcludeType || this.transcludeType === "text/vnd.tiddlywiki";
 					// A typed block can render or read settings while being parsed, so its result does not depend on the text alone
-					if(isDefinition && isWikiText && variableInfo.text.indexOf("$$$") === -1) {
+					// Texts too long for the shared cache are cached on the variable object instead
+					if(isDefinition && isWikiText && variableInfo.text.indexOf("$$$") === -1 && this.wiki.canCacheParseText(variableInfo.text)) {
 						// Keyed by the text after any substitutions, so it is shared between widgets and calls
 						parser = this.wiki.parseWikiTextCached(variableInfo.text,parseOptions);
 					} else {

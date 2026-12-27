@@ -29,4 +29,21 @@ describe("parseWikiTextCached", function() {
 		expect(wiki.parseWikiTextCached(text("a"))).toBe(a);
 		expect(wiki.parseWikiTextCached(text("b"))).not.toBe(b);
 	});
+
+	it("should cache an oversized definition on its variable", function() {
+		var wiki = new $tw.Wiki(),
+			body = "x".repeat(600000),
+			parses = 0,
+			parseText = wiki.parseText;
+		wiki.parseText = function(type,text) {
+			if(text === body) {
+				parses++;
+			}
+			return parseText.apply(this,arguments);
+		};
+		var parser = wiki.parseText("text/vnd.tiddlywiki","\\procedure big()\n" + body + "\n\\end\n\n<<big>><<big>>"),
+			widgetNode = wiki.makeWidget(parser,{document: $tw.fakeDocument});
+		widgetNode.render($tw.fakeDocument.createElement("div"),null);
+		expect(parses).toBe(1);
+	});
 });

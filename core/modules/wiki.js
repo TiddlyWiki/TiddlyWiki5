@@ -1162,6 +1162,13 @@ exports.parseText = function(type,text,options) {
 var PARSE_CACHE_MAX_CHARS = 500000;
 
 /*
+Check whether a text is short enough to be held by parseWikiTextCached()
+*/
+exports.canCacheParseText = function(text) {
+	return (text || "").length <= PARSE_CACHE_MAX_CHARS;
+};
+
+/*
 Parse wikitext, reusing the result of an earlier parse of the same text. Intended for the bodies of macros, procedures and custom widgets.
 	text: wikitext to parse
 	options: parseAsInline and configTrimWhiteSpace, as for parseText()
@@ -1181,7 +1188,7 @@ exports.parseWikiTextCached = function(text,options) {
 		this.parseCache.set(text,entry);
 	} else {
 		entry = [];
-		if(text.length <= PARSE_CACHE_MAX_CHARS) {
+		if(this.canCacheParseText(text)) {
 			this.parseCache.set(text,entry);
 			this.parseCacheChars += text.length;
 			var oldestTexts = this.parseCache.keys();
