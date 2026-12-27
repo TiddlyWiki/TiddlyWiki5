@@ -72,13 +72,46 @@ exports.setText = function(title,field,index,value,options) {
 		modificationFields = options.suppressTimestamp ? {} : this.getModificationFields();
 	// Check if it is a reference to a tiddler field
 	if(index) {
-		var data = this.getTiddlerData(title,Object.create(null));
-		if(value !== undefined) {
-			data[index] = value;
+		var existingTiddler = this.getTiddler(title);
+		if(existingTiddler && existingTiddler.fields.type === "application/x-tiddler-dictionary") {
+			var existingText = existingTiddler.fields.text || "",
+				eol = existingText.indexOf("\r\n") !== -1 ? "\r\n" : "\n",
+				lines = existingText ? existingText.split(/\r?\n/) : [],
+				found = false,
+				output = [];
+			lines.forEach(function(line) {
+				if(line.charAt(0) !== "#") {
+					var p = line.indexOf(":");
+					if(p !== -1 && line.substr(0,p).trim() === index) {
+						if(value !== undefined && !found) {
+							output.push(index + ": " + value);
+							found = true;
+						}
+						return;
+					}
+				}
+				output.push(line);
+			});
+			if(value !== undefined && !found) {
+				if(output.length > 0 && output[output.length - 1] === "") {
+					output.splice(output.length - 1,0,index + ": " + value);
+				} else {
+					output.push(index + ": " + value);
+				}
+			}
+			this.addTiddler(new $tw.Tiddler(creationFields,existingTiddler,{
+				title: title,
+				text: output.join(eol)
+			},modificationFields));
 		} else {
-			delete data[index];
+			var data = this.getTiddlerData(title,Object.create(null));
+			if(value !== undefined) {
+				data[index] = value;
+			} else {
+				delete data[index];
+			}
+			this.setTiddlerData(title,data,{},{suppressTimestamp: options.suppressTimestamp});
 		}
-		this.setTiddlerData(title,data,{},{suppressTimestamp: options.suppressTimestamp});
 	} else {
 		var tiddler = this.getTiddler(title),
 			fields = {title: title};

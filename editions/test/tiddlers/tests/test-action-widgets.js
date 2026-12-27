@@ -89,5 +89,65 @@ describe("Action widget tests", function() {
 		expect(info.wiki.getTiddlerText("Output")).toBe("Elephants!");
 	});
 
+	it("should preserve comments and blank lines when updating dictionary tiddler indexes", function() {
+		var info = setupWiki();
+		var invokeActions = function(actions) {
+			info.widgetNode.invokeActionString(actions,info.widgetNode,null,{});
+		};
+		var initialText = [
+			"# Base colours",
+			"base-alert: #7dd1c4",
+			"base-background: #45DCD3",
+			"",
+			"# Overrides",
+			"alert-border: #005586"
+		].join("\n");
+		info.wiki.addTiddler({
+			title: "Palette",
+			type: "application/x-tiddler-dictionary",
+			text: initialText
+		});
+		// Add a new index
+		invokeActions("<$action-setfield $tiddler='Palette' $index='newitem' $value='newvalue'/>");
+		expect(info.wiki.getTiddlerText("Palette")).toBe(initialText + "\nnewitem: newvalue");
+		// Update an existing index
+		invokeActions("<$action-setfield $tiddler='Palette' $index='base-alert' $value='#123456'/>");
+		expect(info.wiki.getTiddlerText("Palette")).toBe([
+			"# Base colours",
+			"base-alert: #123456",
+			"base-background: #45DCD3",
+			"",
+			"# Overrides",
+			"alert-border: #005586",
+			"newitem: newvalue"
+		].join("\n"));
+		// Delete an index
+		invokeActions("<$action-setfield $tiddler='Palette' $index='alert-border'/>");
+		expect(info.wiki.getTiddlerText("Palette")).toBe([
+			"# Base colours",
+			"base-alert: #123456",
+			"base-background: #45DCD3",
+			"",
+			"# Overrides",
+			"newitem: newvalue"
+		].join("\n"));
+	});
+
+	it("should preserve trailing newlines and ignore commented keys in dictionary tiddlers", function() {
+		var info = setupWiki();
+		var invokeActions = function(actions) {
+			info.widgetNode.invokeActionString(actions,info.widgetNode,null,{});
+		};
+		info.wiki.addTiddler({
+			title: "Dict",
+			type: "application/x-tiddler-dictionary",
+			text: "# alpha: commented\nalpha: one\n"
+		});
+		invokeActions("<$action-setfield $tiddler='Dict' $index='alpha' $value='two'/>");
+		expect(info.wiki.getTiddlerText("Dict")).toBe("# alpha: commented\nalpha: two\n");
+		invokeActions("<$action-setfield $tiddler='Dict' $index='beta' $value='three'/>");
+		expect(info.wiki.getTiddlerText("Dict")).toBe("# alpha: commented\nalpha: two\nbeta: three\n");
+	});
+
 });
 
