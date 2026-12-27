@@ -1158,6 +1158,47 @@ exports.parseText = function(type,text,options) {
 	});
 };
 
+// Upper limit on the total length of the source texts held by parseWikiTextCached()
+var PARSE_CACHE_MAX_CHARS = 500000;
+
+/*
+Parse wikitext, reusing the result of an earlier parse of the same text. Intended for the bodies of macros, procedures and custom widgets.
+	text: wikitext to parse
+	options: parseAsInline and configTrimWhiteSpace, as for parseText()
+Returns an object {tree:,source:,type:} that is shared between callers and so must not be modified.
+The least recently used texts are discarded once the total length exceeds PARSE_CACHE_MAX_CHARS
+*/
+exports.parseWikiTextCached = function(text,options) {
+	text = text || "";
+	options = options || {};
+	this.parseCache = this.parseCache || new Map();
+	this.parseCacheChars = this.parseCacheChars || 0;
+	var slot = (options.parseAsInline ? 1 : 0) + (options.configTrimWhiteSpace ? 2 : 0),
+		entry = this.parseCache.get(text);
+	if(entry) {
+		// A Map iterates in insertion order, so reinserting marks the entry as most recently used
+		this.parseCache.delete(text);
+		this.parseCache.set(text,entry);
+	} else {
+		entry = [];
+		if(text.length <= PARSE_CACHE_MAX_CHARS) {
+			this.parseCache.set(text,entry);
+			this.parseCacheChars += text.length;
+			var oldestTexts = this.parseCache.keys();
+			while(this.parseCacheChars > PARSE_CACHE_MAX_CHARS) {
+				var oldestText = oldestTexts.next().value;
+				this.parseCache.delete(oldestText);
+				this.parseCacheChars -= oldestText.length;
+			}
+		}
+	}
+	if(!entry[slot]) {
+		var parser = this.parseText("text/vnd.tiddlywiki",text,options);
+		entry[slot] = {tree: parser.tree, source: parser.source, type: parser.type};
+	}
+	return entry[slot];
+};
+
 /*
 Parse a tiddler according to its MIME type
 */
