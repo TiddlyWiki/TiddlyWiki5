@@ -50,6 +50,33 @@ if($tw.node) {
 			expect(wiki.tiddlerExists("$:/config/codemirror/tabSize")).toBe(false);
 		});
 
+		it("writes through the generated controls without modifying the packaged defaults",function() {
+			const wiki = setup([bibtex,codemirror]),
+				root = wiki.makeWidget(wiki.parseTiddler("Find a setting"),{document: $tw.fakeDocument}),
+				standard = "$:/config/BibTeX/Standard",
+				width = "$:/config/codemirror/tabSize";
+			root.render($tw.fakeDocument.createElement("div"),null);
+			function control(target) {
+				const queue = [root];
+				while(queue.length) {
+					const widget = queue.shift();
+					if(widget.getAttribute("tiddler") === target && ["checkbox","edit-text"].includes(widget.parseTreeNode.type)) {
+						return widget;
+					}
+					queue.push(...(widget.children || []));
+				}
+			}
+			const checkbox = control(standard);
+			checkbox.inputDomNode.checked = true;
+			checkbox.handleChangeEvent(null);
+			control(width).saveChanges("6");
+			expect(wiki.getTiddlerText(standard)).toBe("yes");
+			expect(wiki.getTiddlerText(width)).toBe("6");
+			expect(wiki.getTiddler(width).fields.type).toBe("integer");
+			expect(wiki.getPluginInfo(bibtex).tiddlers[standard].text).toBe("no");
+			expect(wiki.getPluginInfo(codemirror).tiddlers[width].text).toBe("2");
+		});
+
 		it("counts a conflicting descriptor even outside the search results",function() {
 			const wiki = setup([bibtex]);
 			wiki.addTiddler({title: "Other",tags: ["ConfigDemoItem"],"value-title": "$:/config/BibTeX/Standard"});
