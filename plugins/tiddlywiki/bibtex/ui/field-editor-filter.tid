@@ -1,0 +1,6 @@
+title: $:/plugins/tiddlywiki/bibtex/field-editor-filter
+tags: $:/tags/FieldEditorFilter
+list-before: $:/config/FieldEditorFilters/default
+
+[<currentField>!is[blank]match<currentTiddler>then<..currentTiddler>get[@schema]match[$:/schemas/tiddlywiki/bibtex/Entry]contains:fields<currentTiddler>]
+  :and[addsuffix[/]addsuffix<currentTiddler>field:field-type[enum]get[enum-values]enlist-input[]!is[blank]then[$:/plugins/tiddlywiki/bibtex/choice-editor]]

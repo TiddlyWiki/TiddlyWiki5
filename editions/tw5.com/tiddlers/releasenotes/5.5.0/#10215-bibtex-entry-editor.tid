@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10215
+description: Offer common entry types when editing imported BibTeX entries
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10215
+github-contributors: linonetwo
+
+The BibTeX importer adds an `@schema` field to each entry. The plugin uses it to offer common `bibtex-entry-type` values alongside free text. Older entries are not changed.

@@ -27,6 +27,7 @@ describe("BibTeX search results", function() {
 			{title: "Plain tiddler", text: "Rune hypertext", "other-field": "Rune"},
 			{
 				title: "Stamped2003",
+				"@schema": "$:/schemas/tiddlywiki/bibtex/Entry",
 				"bibtex-entry-type": "book",
 				created: new Date(Date.UTC(1999,5,15)),
 				modified: new Date(Date.UTC(1998,5,15)),
@@ -49,6 +50,7 @@ describe("BibTeX search results", function() {
 		expect(search(wiki,"Yannick")).toEqual([]);
 		expect(search(wiki,"1999")).toEqual([]);
 		expect(search(wiki,"1998")).toEqual([]);
+		expect(search(wiki,"schemas")).toEqual([]);
 	});
 
 	it("shows the empty message when no entry matches", function() {

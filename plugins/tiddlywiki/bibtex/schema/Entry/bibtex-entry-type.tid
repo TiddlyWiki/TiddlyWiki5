@@ -1,0 +1,5 @@
+title: $:/schemas/tiddlywiki/bibtex/Entry/bibtex-entry-type
+field-type: enum
+enum-values: article book booklet conference inbook incollection inproceedings manual mastersthesis misc phdthesis proceedings techreport unpublished
+
+Common entry types. These choices are suggestions, not a validation rule.

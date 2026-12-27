@@ -203,6 +203,7 @@ exports["application/x-bibtex"] = function(text,fields) {
 	$tw.utils.each(parsed.entries,function(entry) {
 		var fields = {
 			title: entry.citationKey,
+			"@schema": "$:/schemas/tiddlywiki/bibtex/Entry",
 			"bibtex-entry-type": standard ? entry.entryType.toLowerCase() : entry.entryType
 		};
 		$tw.utils.each(entry.entryTags,function(value,name) {

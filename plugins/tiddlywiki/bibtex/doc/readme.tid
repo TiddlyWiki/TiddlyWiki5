@@ -6,17 +6,22 @@ You can use it in the browser by dragging and dropping a `.bib` file into the Ti
 
 The ''config'' tab of this plugin, also found under [[Control Panel|$:/ControlPanel]] > Settings > BibTeX, has two options. Both are off by default:
 
-* ''Show the "BibTeX" tab in the search results''. The tab searches every field of the imported entries except `created`, `modified`, `creator` and `modifier`
+* ''Show the "BibTeX" tab in the search results''. The tab searches every field of the imported entries except `created`, `modified`, `creator`, `modifier` and `@schema`
 * ''Follow BibTeX's own rules and convert field values to plain text'', described below
 
 The conversion is as follows:
 
 * `title` comes from citationKey
 * `bibtex-entry-type` comes from entryType
+* `@schema` points to [[$:/schemas/tiddlywiki/bibtex/Entry]] on each imported entry
 * all `entryTags` are assigned to fields with the prefix `bibtex-`
 * `@string` macros are expanded, ignoring case. An undefined macro keeps its name
 
 A bad entry does not stop the import. The other entries are imported, and the tiddler "BibTeX import error" lists the line and problem of each bad one.
+
+When editing an imported entry, choose a common `bibtex-entry-type` from the drop-down or type any value in the text box. The choices come from the `enum-values` list on the [[field definition|$:/schemas/tiddlywiki/bibtex/Entry/bibtex-entry-type]]. They do not restrict imports.
+
+Installing the plugin does not change old entries. To opt an existing entry in, add the field `@schema` with the value `$:/schemas/tiddlywiki/bibtex/Entry` after checking that it has no other schema. Do not re-import just to add this field: that can overwrite your notes.
 
 The option ''Follow BibTeX's own rules and convert field values to plain text'' applies to later imports only. When it is on:
 
