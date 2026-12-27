@@ -1,0 +1,10 @@
+title: $:/plugins/tiddlywiki/bibtex/settings/Standard
+tags: ConfigDemoItem
+caption: BibTeX import rules
+field-type: yes-no
+default-kind: literal
+default-value: no
+value-title: $:/config/BibTeX/Standard
+setting-title: $:/plugins/tiddlywiki/bibtex/readme
+
+Follow BibTeX's own rules and convert field values to plain text on subsequent imports.

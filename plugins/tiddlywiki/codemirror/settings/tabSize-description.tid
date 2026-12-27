@@ -1,0 +1,8 @@
+title: $:/plugins/tiddlywiki/codemirror/settings/tabSize
+tags: ConfigDemoItem
+caption: CodeMirror tab width
+field-type: number
+value-title: $:/config/codemirror/tabSize
+setting-title: $:/core/ui/ControlPanel/Settings/codemirror/tabSize
+
+Width of a tab character in a new ~CodeMirror editor. Try changing it from 2 to 6.

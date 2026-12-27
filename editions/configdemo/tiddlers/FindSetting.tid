@@ -4,13 +4,15 @@ caption: Find a setting
 
 \define config-title() ^\$:/config/[\w.-]+(?:/[\w.-]+)*$
 \function config.owners() [all[shadows+tiddlers]tag[ConfigDemoItem]!is[draft]field:value-title<target>]
-Search by name or storage title, for example `RecentLimit`. Changes take effect immediately.
+Search by name or storage title, for example `RecentLimit`. Changes are saved immediately. [[Try the plugin settings|Plugin settings in use]].
 
 <$edit-text tiddler="$:/temp/configdemo/search" tag="input" placeholder="Find a setting" default=""/>
 
-<$list filter="[all[shadows+tiddlers]tag[ConfigDemoItem]!is[draft]search:title,value-title:literal{$:/temp/configdemo/search}sort[title]]" emptyMessage="No matching setting">
+<$list filter="[all[shadows+tiddlers]tag[ConfigDemoItem]!is[draft]search:title,caption,value-title:literal{$:/temp/configdemo/search}sort[title]]" emptyMessage="No matching setting">
 
-!!! <$link/>
+!!! <$link><$text text={{{ [all[current]get[caption]else<currentTiddler>] }}}/></$link>
+
+<$list filter="[all[current]is[shadow]!is[tiddler]shadowsource[]]">Provided by <$link/></$list>
 
 <$list filter="[all[current]get[value-title]regexp<config-title>]" variable="target" emptyMessage="Read only: expected a single $:/config/ path in value-title.">
 

@@ -1,5 +1,9 @@
 {
 	"description": "Find and edit settings using descriptors and tagged input templates",
+	"plugins": [
+		"tiddlywiki/bibtex",
+		"tiddlywiki/codemirror"
+	],
 	"themes": [
 		"tiddlywiki/vanilla",
 		"tiddlywiki/snowwhite"
