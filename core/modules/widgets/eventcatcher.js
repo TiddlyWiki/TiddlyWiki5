@@ -295,7 +295,7 @@ EventWidget.prototype.removeAllListeners = function() {
 };
 
 EventWidget.prototype.isEnabled = function() {
-	return this.getAttribute("enabled","yes") !== "no";
+	return this.getAttribute("enable","yes") !== "no";
 };
 
 /*
@@ -331,7 +331,7 @@ EventWidget.prototype.refresh = function(changedTiddlers) {
 	if(changedAttributes["class"]) {
 		this.assignDomNodeClasses();
 	}
-	if(changedAttributes.enabled) {
+	if(changedAttributes.enable) {
 		this.toggleListeners();
 	}
 	return this.refreshChildren(changedTiddlers);
