@@ -13,6 +13,12 @@ var ALERT_TAG = "$:/tags/Alert";
 
 /*
 Make a new logger
+componentName: logger name, eg: "filesystem" as found in: $:/plugins/tiddlywiki/filesystem/filesystemadaptor.js
+Options:
+- colour ... default colour used to style text output
+- enable ... default: true - logger is enabled
+- save ... default: true - message will be saved to buffer
+- saveLimit ... default 100kByte - limit buffer size
 */
 function Logger(componentName,options) {
 	options = options || {};
@@ -31,25 +37,57 @@ Logger.prototype.setSaveBuffer = function(logger) {
 };
 
 /*
-Log a message
+Save a message to the buffer and write it with the console method "log", "info", "warn" or "error"
 */
-Logger.prototype.log = function(/* args */) {
+Logger.prototype.writeMessage = function(method,colour,args) {
 	var self = this;
 	if(this.enable) {
 		if(this.saveBufferLogger.save) {
 			this.saveBufferLogger.buffer += $tw.utils.formatDateString(new Date(),"YYYY MM DD 0hh:0mm:0ss.0XXX") + ":";
-			$tw.utils.each(Array.prototype.slice.call(arguments,0),function(arg,index) {
+			$tw.utils.each(args,function(arg) {
 				self.saveBufferLogger.buffer += " " + arg;
 			});
 			this.saveBufferLogger.buffer += "\n";
 			this.saveBufferLogger.buffer = this.saveBufferLogger.buffer.slice(-this.saveBufferLogger.saveLimit);
 		}
-		if(console !== undefined && console.log !== undefined) {
-			var logMessage = [$tw.utils.terminalColour(this.colour) + this.componentName + ":"].concat(Array.prototype.slice.call(arguments,0));
-			logMessage[logMessage.length-1] += $tw.utils.terminalColour();
-			return Function.apply.call(console.log, console, logMessage);
+		if(console !== undefined && console[method] !== undefined) {
+			var logMessage = [$tw.utils.terminalColour(colour) + this.componentName + ":"].concat(args),
+				reset = $tw.utils.terminalColour();
+			// Appending only a real reset keeps objects such as errors inspectable in browser consoles
+			if(reset) {
+				logMessage[logMessage.length-1] += reset;
+			}
+			return Function.apply.call(console[method],console,logMessage);
 		}
-	} 
+	}
+};
+
+/*
+Log a message
+*/
+Logger.prototype.log = function(/* args */) {
+	return this.writeMessage("log",this.colour,Array.prototype.slice.call(arguments,0));
+};
+
+/*
+Log a message that browsers show with an info icon
+*/
+Logger.prototype.info = function(/* args */) {
+	return this.writeMessage("info",this.colour,Array.prototype.slice.call(arguments,0));
+};
+
+/*
+Log a warning that browsers highlight, without raising an alert
+*/
+Logger.prototype.warn = function(/* args */) {
+	return this.writeMessage("warn","brown/orange",Array.prototype.slice.call(arguments,0));
+};
+
+/*
+Log an error that browsers highlight, without the red screen of $tw.utils.error()
+*/
+Logger.prototype.error = function(/* args */) {
+	return this.writeMessage("error","red",Array.prototype.slice.call(arguments,0));
 };
 
 /*
@@ -57,6 +95,13 @@ Read the message buffer
 */
 Logger.prototype.getBuffer = function() {
 	return this.saveBufferLogger.buffer;
+};
+
+/*
+Clear the message buffer
+*/
+Logger.prototype.clearBuffer = function() {
+	this.saveBufferLogger.buffer = "";
 };
 
 /*
@@ -105,8 +150,8 @@ Logger.prototype.alert = function(/* args */) {
 				alertFields.count = undefined;
 			}
 			$tw.wiki.addTiddler(new $tw.Tiddler(alertFields));
-			// Log the alert as well
-			this.log.apply(this,Array.prototype.slice.call(arguments,0));
+			// Log the alert as an error, as Node does below
+			this.error.apply(this,Array.prototype.slice.call(arguments,0));
 		} else {
 			// Print an orange message to the console if not in the browser
 			console.error("\x1b[1;33m" + text + "\x1b[0m");

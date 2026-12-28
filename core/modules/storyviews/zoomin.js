@@ -225,7 +225,7 @@ ZoominListView.prototype.remove = function(widget) {
 };
 
 ZoominListView.prototype.logTextNodeRoot = function(node) {
-	this.textNodeLogger.log($tw.language.getString("Error/ZoominTextNode") + " " + node.textContent);
+	this.textNodeLogger.error($tw.language.getString("Error/ZoominTextNode") + " " + node.textContent);
 };
 
 exports.zoomin = ZoominListView;

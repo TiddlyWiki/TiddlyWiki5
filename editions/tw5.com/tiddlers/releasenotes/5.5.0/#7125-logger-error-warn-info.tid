@@ -1,0 +1,16 @@
+change-category: developer
+change-type: enhancement
+created: 20261221020230000
+description: Loggers gain error(), warn() and info() methods
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/7125
+modified: 20261221020230000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#7125
+type: text/vnd.tiddlywiki
+
+* `$tw.utils.Logger` gains `error()`, `warn()` and `info()`, which write through `console.error`, `console.warn` and `console.info`, so browsers highlight the message. Plugins can now report an error without the red screen of `$tw.utils.error()`
+* Error objects passed to a logger stay inspectable in browser consoles
+* The syncer's network failures, the zoomin story view error and alerts now log as errors; the filesystem adaptor's retry after a failed save logs as a warning
+* The browser storage plugin logs through its logger, with storage failures as errors

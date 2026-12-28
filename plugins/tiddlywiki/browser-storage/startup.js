@@ -59,7 +59,11 @@ exports.startup = function() {
 		requestPersistence = function() {
 			setPersistedState("requested");
 			navigator.storage.persist().then(function(persisted) {
-				console.log("Request for persisted storage " + (persisted ? "granted" : "denied"));
+				if(persisted) {
+					logger.info("User GRANTED access to browser PERSISTED storage");
+				} else {
+					logger.warn("User DENIED access to persisted storage. Storage MAY BE CLEARED by the UA under storage pressure.");
+				}
 				setPersistedState(persisted ? "granted" : "denied");
 			});
 		},
