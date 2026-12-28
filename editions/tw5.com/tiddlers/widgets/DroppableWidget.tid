@@ -67,22 +67,6 @@ The `enable` attribute is evaluated when the widget is rendered or refreshed. Th
 
 This only applies to widgets that are nested one inside another. Overlapping elements that are not nested do not pass drops to each other.
 
-<$macrocall $name="wikitext-example-without-html" src="""\procedure drop-actions(name)
-<$action-setfield $tiddler="$:/temp/drop/target" text=<<name>>/>
-\end
-
-<$let outer-actions="<$transclude $variable='drop-actions' name='outer'/>" inner-actions="<$transclude $variable='drop-actions' name='inner'/>">
-<$droppable actions=<<outer-actions>>>
-<div style="padding:1em; border:1px solid;">
-Outer
-<$droppable enable="no" actions=<<inner-actions>>>
-<div style="padding:1em; border:1px dashed;">Inner (disabled)</div>
-</$droppable>
-Last drop received by: {{$:/temp/drop/target}}
-</div>
-</$droppable>
-</$let>"""/>
-
 ! Interactive Examples
 
 <<<
