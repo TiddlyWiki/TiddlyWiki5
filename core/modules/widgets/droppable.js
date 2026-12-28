@@ -61,15 +61,12 @@ DroppableWidget.prototype.hasDropActions = function() {
 };
 
 /*
-A disabled widget ignores drags. An enabled one handles them if it has actions, or has been told to always consume them
+A disabled widget ignores drags, an enabled one handles them if it has actions, or has been told to always consume them
 */
 DroppableWidget.prototype.handlesDrag = function() {
 	return this.droppableEnable && (this.hasDropActions() || this.droppableStopPropagation === "always");
 };
 
-/*
-Stop propagation following the same rules as the eventcatcher widget
-*/
 DroppableWidget.prototype.applyStopPropagation = function(event) {
 	if(this.droppableStopPropagation === "always" || (this.droppableStopPropagation === "onaction" && this.hasDropActions())) {
 		event.stopPropagation();
@@ -198,7 +195,6 @@ DroppableWidget.prototype.readAttributes = function() {
 	this.droppableTag = this.getAttribute("tag");
 	this.droppableEnable = (this.getAttribute("enable") || "yes") === "yes";
 	this.disabledClass = this.getAttribute("disabledClass","");
-	// "always" (the default), "onaction" or "never"
 	this.droppableStopPropagation = this.getAttribute("stopPropagation","always");
 };
 
@@ -219,7 +215,7 @@ DroppableWidget.prototype.refresh = function(changedTiddlers) {
 		this.refreshSelf();
 		return true;
 	}
-	// Update in place so that the children keep their state and an ongoing drag from within is not interrupted
+	// Update in place so an ongoing drag from within is not interrupted
 	this.readAttributes();
 	if(changedAttributes["class"] || changedAttributes.enable || changedAttributes.disabledClass) {
 		this.assignDomNodeClasses();

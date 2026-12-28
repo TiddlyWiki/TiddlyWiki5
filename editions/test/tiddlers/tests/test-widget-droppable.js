@@ -77,7 +77,7 @@ describe("Droppable widget", function() {
 	// Drop onto an inner widget nested in an outer one and report who received it
 	function dropNested(innerAttributes) {
 		var wiki = new $tw.Wiki(),
-			root = render('<$droppable actions="""' + log("outer") + '"""><$droppable ' + innerAttributes + '>x</$droppable></$droppable>',wiki),
+			root = render('<$droppable actions="""' + log("outer") + '"""><$droppable ' + innerAttributes + ">x</$droppable></$droppable>",wiki),
 			widgets = findAll(root,"droppable").reverse();
 		dispatch(widgets,"handleDropEvent");
 		return wiki.getTiddlerList("Log").join(" ");
@@ -109,7 +109,7 @@ describe("Droppable widget", function() {
 	});
 
 	it("does not touch any drag event when disabled",function() {
-		var root = render('<$droppable enable="no"' + actions + '>x</$droppable>',new $tw.Wiki()),
+		var root = render('<$droppable enable="no"' + actions + ">x</$droppable>",new $tw.Wiki()),
 			widgets = findAll(root,"droppable");
 		["handleDragEnterEvent","handleDragOverEvent","handleDragLeaveEvent","handleDropEvent"].forEach(function(handler) {
 			var event = dispatch(widgets,handler);
@@ -121,7 +121,7 @@ describe("Droppable widget", function() {
 	it("updates enable and disabledClass in place",function() {
 		var wiki = new $tw.Wiki();
 		wiki.addTiddler({title: "Enable",text: "yes"});
-		var root = render('<$droppable class="box" disabledClass="off" enable={{Enable}}' + actions + '>x</$droppable>',wiki),
+		var root = render('<$droppable class="box" disabledClass="off" enable={{Enable}}' + actions + ">x</$droppable>",wiki),
 			droppable = findAll(root,"droppable")[0],
 			domNode = droppable.domNodes[0];
 		function setEnable(value) {
