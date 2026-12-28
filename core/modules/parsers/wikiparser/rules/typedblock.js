@@ -30,17 +30,17 @@ exports.types = {block: true};
 
 exports.init = function(parser) {
 	this.parser = parser;
-	// Regexp to match
-	this.matchRegExp = /\$\$\$([^ >\r\n]*)(?: *> *([^ \r\n]+))?\r?\n/mg;
+	// Types are literal: inline rules would turn e.g. "--" into an entity.
+	this.matchRegExp = /\$\$\$([^ >\t\r\n]*)(?: *> *([^ \t\r\n]+))?(?=(?:[ \t]+\^[^\s^]+[ \t]*)?\r?\n)/mg;
 };
 
 exports.parse = function() {
 	var reEnd = /\r?\n\$\$\$\r?(?:\n|$)/mg;
-	// Save the type
-	var parseType = this.match[1],
+	const parseType = this.match[1],
 		renderType = this.match[2];
-	// Move past the match
+	// Only the optional anchor suffix is wikitext.
 	this.parser.pos = this.matchRegExp.lastIndex;
+	const openingLineNodes = this.parser.parseInlineRun(/\r?\n/mg,{eatTerminator: true});
 	var start = this.parser.pos;
 	// Look for the end of the block
 	reEnd.lastIndex = this.parser.pos;
@@ -58,7 +58,7 @@ exports.parse = function() {
 	var parser = this.parser.wiki.parseText(parseType,text,{defaultType: "text/plain"});
 	// If there's no render type, just return the parse tree
 	if(!renderType) {
-		return  [{
+		const voidNode = {
 			type: "void",
 			children: $tw.utils.isArray(parser.tree) ? parser.tree : [parser.tree],
 			parseType: parseType,
@@ -66,7 +66,9 @@ exports.parse = function() {
 			text: text,
 			start: start,
 			end: this.parser.pos
-		}];
+		};
+		if(openingLineNodes.length > 0) voidNode.openingLineNodes = openingLineNodes;
+		return [voidNode];
 	} else {
 		// Otherwise, render to the rendertype and return in a <PRE> tag
 		var widgetNode = this.parser.wiki.makeWidget(parser),
@@ -74,7 +76,7 @@ exports.parse = function() {
 		widgetNode.render(container,null);
 		var renderResult = renderType === "text/html" ? container.innerHTML : container.textContent;
 		// Use void node to carry important info for typedblock
-		return [{
+		const voidNode2 = {
 			type: "void",
 			children: [{
 				type: "element",
@@ -89,6 +91,8 @@ exports.parse = function() {
 			text: text,
 			start: start,
 			end: this.parser.pos
-		}];
+		};
+		if(openingLineNodes.length > 0) voidNode2.openingLineNodes = openingLineNodes;
+		return [voidNode2];
 	}
 };

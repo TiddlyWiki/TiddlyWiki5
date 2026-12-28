@@ -45,6 +45,33 @@ describe("Backlinks tests", function() {
 		it("should have a backlink", function() {
 			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").join(",")).toBe("TestOutgoing");
 		});
+
+		const anchorCases = [
+			["backlinks[]", ["TestOutgoing"]],
+			["backlinks:anchor[ToThisBlock]", ["TestOutgoing"]],
+			["backlinks:anchor[WrongAnchor]", []]
+		];
+		for(const [operator,expected] of anchorCases) {
+			it("checks anchor links with " + operator, function() {
+				const wiki = setupWiki();
+				wiki.addTiddler({title: "TestIncoming", text: "With a mark. ^ToThisBlock"});
+				wiki.addTiddler({title: "TestOutgoing", text: "A link to [[TestIncoming^ToThisBlock]]"});
+				expect(wiki.filterTiddlers("TestIncoming +[" + operator + "]")).toEqual(expected);
+			});
+		}
+
+		it("should track anchor links for the anchors filter", function() {
+			wiki.addTiddler({
+				title: "TestIncoming",
+				text: "First. ^anchor1\n\nSecond. ^anchor2",
+			});
+			wiki.addTiddler({
+				title: "TestOutgoing",
+				text: "Link to [[TestIncoming^anchor1]] and [[TestIncoming^anchor2]]",
+			});
+			const anchors = wiki.getTiddlerAnchorLinks("TestOutgoing","TestIncoming");
+			expect(anchors.sort().join(",")).toBe("anchor1,anchor2");
+		});
 	});
 
 	describe("A tiddler that has a link added to it later", function() {

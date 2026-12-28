@@ -20,8 +20,10 @@ exports.types = {inline: true};
 
 exports.init = function(parser) {
 	this.parser = parser;
-	// Regexp to match
-	this.matchRegExp = /\[\[(.*?)(?:\|(.*?))?\]\]/mg;
+	// Regexp to match `[[Alias|Title^anchor]]`, the `Alias|` and `^anchor` are optional.
+	// Note: no inner `?` after the capture groups — `[[Title|]]` (empty alias) or `[[Title^]]`
+	// (empty anchor) are not valid syntax and should not match.
+	this.matchRegExp = /\[\[(.*?)(?:\|(.*?))?(?:\^([^|\s^]+))?\]\]/mg;
 };
 
 exports.parse = function() {
@@ -31,16 +33,21 @@ exports.parse = function() {
 	// Process the link
 	var text = this.match[1],
 		link = this.match[2] || text,
+		anchor = this.match[3] || "",
 		textEndPos = this.parser.source.indexOf("|", start);
 	if(textEndPos < 0 || textEndPos > this.matchRegExp.lastIndex) {
 		textEndPos = this.matchRegExp.lastIndex - 2;
 	}
 	var linkStart = this.match[2] ? (start + this.match[1].length + 1) : start;
 	var linkEnd = linkStart + link.length;
-	// Ignore spaces around a URL, eg [[Link description| https://tiddlywiki.com/]]
-	var url = link.trim();
+	// A caret in an external URL belongs to the URL, not a section anchor.
+	const target = anchor ? link + "^" + anchor : link,
+		url = target.trim();
 	if($tw.utils.isLinkExternal(url)) {
-		var urlStart = linkStart + link.indexOf(url);
+		const urlStart = linkStart + target.indexOf(url);
+		if(!this.match[2]) {
+			text = target;
+		}
 		return [{
 			type: "element",
 			tag: "a",
@@ -55,10 +62,13 @@ exports.parse = function() {
 			}]
 		}];
 	} else {
+		const anchorStart = anchor ? (linkEnd + 1) : linkEnd;
+		const anchorEnd = anchorStart + anchor.length;
 		return [{
 			type: "link",
 			attributes: {
-				to: {type: "string", value: link, start: linkStart, end: linkEnd}
+				to: {type: "string", value: link, start: linkStart, end: linkEnd},
+				anchor: {type: "string", value: anchor, start: anchorStart, end: anchorEnd},
 			},
 			children: [{
 				type: "text", text: text, start: start, end: textEndPos

@@ -579,6 +579,32 @@ exports.extractLinks = function(parseTreeRoot) {
 };
 
 /*
+Return an array of "title^anchor" strings for links with anchors, plus plain titles.
+Used by the anchorlink back-indexer for block-level backlink tracking.
+*/
+exports.extractLinkDetails = function(parseTreeRoot) {
+	const details = [],
+		checkParseTree = function(parseTree) {
+			for(let t=0; t<parseTree.length; t++) {
+				const parseTreeNode = parseTree[t];
+				if(parseTreeNode.type === "link" && parseTreeNode.attributes.to && parseTreeNode.attributes.to.type === "string") {
+					const title = parseTreeNode.attributes.to.value;
+					const anchor = parseTreeNode.attributes.anchor && parseTreeNode.attributes.anchor.value;
+					const key = anchor ? (title + "^" + anchor) : title;
+					if(details.indexOf(key) === -1) {
+						details.push(key);
+					}
+				}
+				if(parseTreeNode.children) {
+					checkParseTree(parseTreeNode.children);
+				}
+			}
+		};
+	checkParseTree(parseTreeRoot);
+	return details;
+};
+
+/*
 Return an array of tiddler titles that are directly linked from the specified tiddler
 */
 exports.getTiddlerLinks = function(title) {
@@ -617,6 +643,44 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 		return backlinks;
 	}
 	return backlinks.slice(0);
+};
+
+/*
+Return an array of tiddler titles that link to the specified tiddler+anchor combination
+*/
+exports.getTiddlerAnchorBacklinks = function(targetTitle,anchor) {
+	const backIndexer = this.getIndexer("BackIndexer"),
+		key = targetTitle + "^" + anchor,
+		backlinks = backIndexer && backIndexer.subIndexers.anchorlink.lookup(key);
+	return backlinks || [];
+};
+
+/*
+Return an array of anchors that a source tiddler links to in a given target tiddler
+*/
+exports.getTiddlerAnchorLinks = function(sourceTitle,targetTitle) {
+	const self = this;
+	const parser = self.parseTiddler(sourceTitle);
+	if(!parser) {
+		return [];
+	}
+	const marks = [],
+		checkParseTree = function(parseTree) {
+			for(let t=0; t<parseTree.length; t++) {
+				const node = parseTree[t];
+				if(node.type === "link" && node.attributes.to && node.attributes.to.type === "string" && node.attributes.to.value === targetTitle) {
+					const anchor = node.attributes.anchor && node.attributes.anchor.value;
+					if(anchor && marks.indexOf(anchor) === -1) {
+						marks.push(anchor);
+					}
+				}
+				if(node.children) {
+					checkParseTree(node.children);
+				}
+			}
+		};
+	checkParseTree(parser.tree);
+	return marks;
 };
 
 

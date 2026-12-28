@@ -148,6 +148,8 @@ TranscludeWidget.prototype.collectAttributes = function() {
 		this.transcludeField = this.getAttribute("$field");
 		this.transcludeIndex = this.getAttribute("$index");
 		this.transcludeMode = this.getAttribute("$mode");
+		this.transcludeAnchor = this.getAttribute("$anchor");
+		this.transcludeAnchorEnd = this.getAttribute("$anchorEnd");
 		this.recursionMarker = this.getAttribute("$recursionMarker","yes");
 	}
 };
@@ -353,10 +355,41 @@ TranscludeWidget.prototype.parseTransclusionTarget = function(parseAsInline) {
 			this.transcludeField,
 			this.transcludeIndex,
 			{
-				parseAsInline: parseAsInline,
+				// Inline parsing only produces name markers, not the blocks they identify.
+				parseAsInline: parseAsInline && !this.transcludeAnchor,
 				subTiddler: this.transcludeSubTiddler,
 				defaultType: this.transcludeType
 			});
+	}
+	// If an anchor is specified, extract only the matching block(s) from the parse tree
+	if(this.transcludeAnchor && parser) {
+		const anchorNodes = $tw.utils.extractAnchorNodes(parser.tree,this.transcludeAnchor,this.transcludeAnchorEnd);
+		if(anchorNodes) {
+			let tree = anchorNodes;
+			if(parseAsInline && !this.hasAttribute("$variable")) {
+				// Reuse parsed paragraph contents without nesting <p> elements or
+				// reinterpreting the source outside its original parser rules.
+				tree = [];
+				for(const node of anchorNodes) {
+					const block = node.type === "anchor" && node.attributes && node.attributes.target ? node.children[0] : node;
+					if(tree.length) {
+						tree.push({type: "text", text: "\n\n"});
+					}
+					tree.push(...(block && block.rule === "parseblock" ? block.children : [node]));
+				}
+			}
+			parser = {
+				tree: tree,
+				source: parser.source,
+				type: parser.type
+			};
+		} else if(parseAsInline && !this.hasAttribute("$variable")) {
+			parser = this.wiki.parseTextReference(this.transcludeTitle,this.transcludeField,this.transcludeIndex,{
+				parseAsInline: true,
+				subTiddler: this.transcludeSubTiddler,
+				defaultType: this.transcludeType
+			});
+		}
 	}
 	// Return the parse tree
 	return {

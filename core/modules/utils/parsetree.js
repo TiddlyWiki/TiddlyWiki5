@@ -101,6 +101,84 @@ exports.findParseTreeNode = function(nodeArray,search) {
 };
 
 /*
+Recursively search for an anchor container node with a matching id attribute.
+Returns the matching anchor node or null.
+*/
+exports.findNodeWithAnchor = function(tree,anchor) {
+	for(let i = 0; i < tree.length; i++) {
+		const node = tree[i];
+		if(node.type === "anchor" && node.attributes && node.attributes.id && node.attributes.id.value === anchor) {
+			return node;
+		}
+		if(node.children) {
+			const found = exports.findNodeWithAnchor(node.children,anchor);
+			if(found) {
+				return found;
+			}
+		}
+	}
+	return null;
+};
+
+/*
+Extract a single anchor container (or range of anchor containers) from a parse tree.
+If anchorEnd is provided, extracts all top-level nodes from anchor to anchorEnd (inclusive).
+Returns an array of parse tree nodes, or null if anchor not found.
+*/
+exports.extractAnchorNodes = function(tree,anchor,anchorEnd) {
+	if(!anchorEnd) {
+		// Single anchor extraction
+		const node = exports.findNodeWithAnchor(tree,anchor);
+		if(node) {
+			return [node];
+		}
+		return null;
+	}
+	// Range extraction: find both anchors in the flat top-level list
+	// First, try to find both anchors at the same level of nesting
+	const result = exports.extractAnchorRange(tree,anchor,anchorEnd);
+	if(result) {
+		return result;
+	}
+	return null;
+};
+
+/*
+Extract a range of nodes between two anchor containers at the same level of a tree.
+Returns the matching nodes array, or null if not found at this level.
+Searches recursively into children if not found at the current level.
+*/
+exports.extractAnchorRange = function(tree,anchorStart,anchorEnd) {
+	let startIndex = -1, endIndex = -1;
+	// Search at this level
+	for(let i = 0; i < tree.length; i++) {
+		const node = tree[i];
+		if(node.type === "anchor" && node.attributes && node.attributes.id) {
+			if(node.attributes.id.value === anchorStart) {
+				startIndex = i;
+			}
+			if(node.attributes.id.value === anchorEnd) {
+				endIndex = i;
+			}
+		}
+	}
+	// Both found at this level
+	if(startIndex !== -1 && endIndex !== -1 && startIndex <= endIndex) {
+		return tree.slice(startIndex,endIndex + 1);
+	}
+	// Not found at this level - search in children
+	for(let j = 0; j < tree.length; j++) {
+		if(tree[j].children) {
+			const found = exports.extractAnchorRange(tree[j].children,anchorStart,anchorEnd);
+			if(found) {
+				return found;
+			}
+		}
+	}
+	return null;
+};
+
+/*
 Helper to get the text of a parse tree node or array of nodes
 */
 exports.getParseTreeText = function getParseTreeText(tree) {
