@@ -89,16 +89,22 @@ title: $:/core/ui/EditTemplate/body/toolbar/button
  
   tag="span"
 
-><div
+><$keyboard
 
+  tag="div"
   class="tc-drop-down tc-popup-keep"
+  key="((input-cancel))"
+  actions="""
+    <$action-deletetiddler $tiddler=<<dropdown-state>>/>
+    <$action-sendmessage $message="tm-edit-text-operation" $param="focus-editor"/>
+  """
 
 ><$transclude
 
   tiddler={{!!dropdown}}
   mode="block"
 
-/></div></$reveal></$set></$list></$wikify></$list>
+/></$keyboard></$reveal></$set></$list></$wikify></$list>
 \end
 
 \define toolbar-button-outer()
