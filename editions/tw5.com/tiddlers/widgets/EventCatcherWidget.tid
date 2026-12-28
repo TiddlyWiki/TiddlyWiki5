@@ -1,5 +1,5 @@
 created: 20201123113532200
-modified: 20260125202715594
+modified: 20261228130000000
 tags: Widgets TriggeringWidgets
 title: EventCatcherWidget
 type: text/vnd.tiddlywiki
@@ -20,7 +20,7 @@ In order for the events to be trapped:
 * The event must target a DOM node with an ancestor that matches the widget's `selector` attribute
 * <<.from-version "5.2.2">> Optionally, the DOM node targeted by the event must also match the widget's `matchSelector` attribute
 * The event must support event bubbling
-* <<.from-version "5.4.0">> The widget must be enabled (`enabled="yes"`)
+* <<.from-version "5.5.0">> The widget must be enabled, which it is unless `enable="no"`
 * <<.from-version "5.4.0">> Pointer events may continue to be trapped outside the widget DOM boundaries if pointer capture is enabled
 
 ! Content and Attributes
@@ -34,7 +34,7 @@ The content of the `<$eventcatcher>` widget is displayed normally.
 |tag |Optional. The HTML element the widget creates to capture the events, defaults to:<br>» `span` when parsed in inline-mode<br>» `div` when parsed in block-mode |
 |class |Optional. A CSS class name (or names) to be assigned to the widget HTML element |
 |stopPropagation |<<.from-version "5.2.0">> Optional. Set to "always" to always stop event propagation even if there are no corresponding actions to invoke, "never" to never stop event propagation, or the default value "onaction" with which event propagation is only stopped if there are corresponding actions that are invoked |
-|enabled |<<.from-version "5.4.0">> Optional. Enables or disables the event catcher widget. Set to "no" to remove all event listeners while keeping the widget’s DOM structure intact. Defaults to "yes" |
+|enable |<<.from-version "5.5.0">> Optional. Enables or disables the event catcher widget. Set to "no" to remove all event listeners while keeping the widget’s DOM structure intact. Defaults to "yes" |
 |pointerCapture |<<.from-version "5.4.0">> Optional. Enables native pointer capture for pointer events. Possible values are "no", "yes", or "dynamic". Defaults to "no" |
 |events |//(removed – see below)// Space separated list of JavaScript events to be trapped, for example "click" or "click dblclick" |
 |actions-* |//(removed – see below)// Action strings to be invoked when a matching event is trapped. Each event is mapped to an action attribute name of the form <code>actions-<em>event</em></code> |
@@ -69,10 +69,10 @@ This mode minimizes active event listeners and is recommended for performance-se
 
 ! Enabling and Disabling the Widget
 
-<<.from-version "5.4.0">>  
-The `enabled` attribute allows the event catcher widget to be temporarily disabled without removing it from the DOM.
+<<.from-version "5.5.0">>  
+The `enable` attribute allows the event catcher widget to be temporarily disabled without removing it from the DOM.
 
-When `enabled="no"`:
+When `enable="no"`:
 
 * All event listeners are removed
 * No actions are invoked
