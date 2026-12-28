@@ -37,7 +37,6 @@ One attempt at upgrading the wiki. The state tiddler holds one of:
 * "invalid-url": the upgrade page address is not an HTTP or HTTPS address
 * "unsupported": this wiki is not a single file wiki
 *
-*
 * State tiddlers are deleted when the modal is closed
 */
 function UpgradeHost() {
@@ -121,7 +120,6 @@ UpgradeHost.prototype.start = function() {
 UpgradeHost.prototype.stopListening = function() {
 	if(this.stopMessages) {
 		this.stopMessages();
-		this.stopMessages = null;
 	}
 	window.clearTimeout(this.timer);
 };
@@ -137,18 +135,19 @@ UpgradeHost.prototype.sendWiki = function(target) {
 		text = $tw.wiki.renderTiddler("text/plain",template),
 		encrypted = $tw.crypto.hasPassword(),
 		channel = new MessageChannel();
-	// The upgrade page sends one result
-	this.port = new $tw.utils.BrowserMessagingPort(channel.port1,{
-		"UPGRADE-RESULT": function(data) {
-			if(self.status !== "upgrading") {
-				return;
-			}
-			const reason = $tw.utils.checkUpgradedWiki(data.body,{version: $tw.version, encrypted: encrypted});
-			// A result that is rejected is not kept, so there is nothing to save
-			self.result = reason ? null : data.body;
-			self.finish(reason || "valid");
+	this.port = channel.port1;
+	this.port.onmessage = function(event) {
+		const data = event.data;
+		// The upgrade page sends one result
+		if(!data || data.verb !== "UPGRADE-RESULT" || self.status !== "upgrading") {
+			return;
 		}
-	});
+		const reason = $tw.utils.checkUpgradedWiki(data.body,{version: $tw.version, encrypted: encrypted});
+		// A result that is rejected is not kept, so there is nothing to save
+		self.result = reason ? null : data.body;
+		self.port.close();
+		self.setStatus(reason || "valid");
+	};
 	// The browser only delivers the wiki if the frame still has the origin of the upgrade page
 	target.postMessage({verb: "UPGRADE-OPEN", body: text},this.origin,[channel.port2]);
 	this.setStatus("upgrading");
@@ -176,22 +175,12 @@ UpgradeHost.prototype.save = function() {
 };
 
 /*
-End the exchange with the upgrade page
-*/
-UpgradeHost.prototype.finish = function(status) {
-	this.port.close();
-	this.port = null;
-	this.setStatus(status);
-};
-
-/*
 End the upgrade when the modal is closed
 */
 UpgradeHost.prototype.close = function() {
 	this.stopListening();
 	if(this.port) {
 		this.port.close();
-		this.port = null;
 	}
 	this.status = "closed";
 	$tw.wiki.deleteTiddler(STATUS_TITLE);

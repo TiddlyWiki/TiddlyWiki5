@@ -3,7 +3,7 @@ title: test-messaging-helpers.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests the shared helpers for window and port messages
+Tests the shared helper for window messages
 
 \*/
 
@@ -91,30 +91,6 @@ describe("Messaging helpers", function() {
 		test.stop();
 		test.win.receive(hello);
 		expect(test.handler).not.toHaveBeenCalled();
-	});
-
-	it("should exchange messages over a port", function() {
-		const port = jasmine.createSpyObj("port",["postMessage","close"]),
-			handler = jasmine.createSpy("handler"),
-			channel = new messaging.BrowserMessagingPort(port,{HELLO: handler});
-		port.onmessage({data: null});
-		port.onmessage({data: {verb: "OTHER"}});
-		expect(handler).not.toHaveBeenCalled();
-		port.onmessage({data: {verb: "HELLO"}});
-		expect(handler).toHaveBeenCalledTimes(1);
-		channel.send({verb: "REPLY"});
-		expect(port.postMessage).toHaveBeenCalledWith({verb: "REPLY"});
-	});
-
-	it("should send the last message, if there is one, before closing the port", function() {
-		const calls = [],
-			port = {
-				postMessage: (message) => calls.push(message.verb),
-				close: () => calls.push("closed")
-			};
-		new messaging.BrowserMessagingPort(port,{}).close({verb: "BYE"});
-		new messaging.BrowserMessagingPort(port,{}).close();
-		expect(calls).toEqual(["BYE","closed","closed"]);
 	});
 
 });

@@ -27,5 +27,5 @@ Single file wikis have a new //Upgrade// tab in the Control Panel. Its button se
 * `BrowserMessagingSubscriber` takes an optional `targetOrigin`, so that a host page can restrict its subscription request to the origin of the wiki. It defaults to `*`
 * `decryptStoreAreaInteractive()`, `readFile()` and `readFiles()` take an optional `cancelCallback`, called if the user cancels the password prompt
 * The `tm-upgrade-wiki` message sends a single file wiki to the upgrade page at $:/config/Upgrade/URL, and checks what comes back. The user is first asked to make a backup, and then chooses when to save the upgraded wiki. The page has to be refreshed to load it. If the wiki was downloaded, the user first replaces the old file with it
-* `$tw.utils.listenForMessages()` and `$tw.utils.BrowserMessagingPort` are shared helpers for window and port messages. They are in $:/core/modules/utils/messaging.js, which still has no dependencies
+* `$tw.utils.listenForMessages()` is a shared helper for window messages. It is in $:/core/modules/utils/messaging.js, which still has no dependencies
 * The saver handler has a new `saveText()` method that hands already rendered content to the savers. `saveWiki()` behaves as before.

@@ -58,39 +58,6 @@ function listenForMessages(options) {
 exports.listenForMessages = listenForMessages;
 
 /*
-Class to exchange messages over a MessagePort
-
-port: The MessagePort
-handlers: Object with a function for each verb that can be received, invoked with (data,event)
-*/
-function BrowserMessagingPort(port,handlers) {
-	this.port = port;
-	port.onmessage = function(event) {
-		const data = event.data,
-			verb = data && data.verb;
-		if(hasHandler(handlers,verb)) {
-			handlers[verb](data,event);
-		}
-	};
-}
-
-BrowserMessagingPort.prototype.send = function(message) {
-	this.port.postMessage(message);
-};
-
-/*
-Close the port, first sending the last message if one is given
-*/
-BrowserMessagingPort.prototype.close = function(message) {
-	if(message) {
-		this.send(message);
-	}
-	this.port.close();
-};
-
-exports.BrowserMessagingPort = BrowserMessagingPort;
-
-/*
 Class to handle subscribing to publishers
 
 target: Target window (eg iframe.contentWindow)
