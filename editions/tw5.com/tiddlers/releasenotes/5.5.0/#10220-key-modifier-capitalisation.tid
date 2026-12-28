@@ -1,0 +1,17 @@
+title: $:/changenotes/5.5.0/#10220-key-modifier-capitalisation
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: enhancement
+change-category: usability
+description: Improve display of key modifiers in keyboard shortcuts
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10220
+github-contributors: superuser-does
+
+Change the rendering of keyboard shortcut modifiers:
+
+* Capitalised the key names (for example, from <kbd>ctrl</kbd> to <kbd>Ctrl</kbd>)
+* Changed notation linking keys from `-` to `+`.
+
+Appears in places like the [[keyboard shortcuts view|$:/core/ui/ControlPanel/KeyboardShortcuts]].
+
+This exclusively affects the way shortcuts are displayed. The way you write [[keyboard shortcut descriptors|Keyboard Shortcut Descriptor]] is unchanged.
