@@ -1,0 +1,71 @@
+title: DroppableWidget/Example/Propagation
+description: Disable droppable widgets and control what reaches enclosing ones
+created: 20261228220000000
+modified: 20261228220000000
+tags: [[$:/tags/wiki-test-spec]]
+type: text/vnd.tiddlywiki-multiple
+
+title: Narrative
+
+Three things to try by hand:
+
+# Disabling a widget keeps the state of its content
+# A widget can be disabled while an item inside it is being dragged
+# `enable` and `stopPropagation` determine what reaches an enclosing widget
+
+Drag and drop needs a desktop browser.
++
+title: Output
+
+\procedure reset-log()
+<$action-deletetiddler $tiddler="$:/temp/test/log"/>
+\end
+
+\procedure log(name)
+<$action-listops $tiddler="$:/temp/test/log" $subfilter="[<name>]"/>
+\end
+
+\procedure chip(id)
+<$draggable tiddler="Item" startactions=<<reset-log>>><span id=<<id>> class="test-chip">Drag me</span></$draggable>
+\end
+
+<style>
+.test-box { border: 2px solid #888; padding: 1em; margin: 0.5em 0; }
+.test-chip { display: inline-block; border: 1px solid; border-radius: 1em; padding: 0.3em 1em; cursor: grab; }
+.tc-dragover > .test-box, .test-box.tc-dragover { background: #cfe8ff; }
+.test-disabled { opacity: 0.5; }
+</style>
+
+!! 1. Content keeps its state
+
+Type `off` in the box. The area fades at the third character. Keep typing.
+
+<$droppable tag="div" class="test-box" disabledClass="test-disabled" enable={{{ [{$:/temp/test/text}prefix[off]then[no]else[yes]] }}}>
+<$edit-text tiddler="$:/temp/test/text" tag="input" class="test-input" default=""/>
+</$droppable>
+
+!! 2. Disabling while dragging an item from inside
+
+Drag the item a little and release it. Do this three times.
+
+<$droppable tag="div" class="test-box" disabledClass="test-disabled" enable={{{ [{$:/temp/test/dragging}match[yes]then[no]else[yes]] }}}>
+<$draggable tiddler="Item" startactions="""<$action-setfield $tiddler="$:/temp/test/dragging" text="yes"/>""" endactions="""<$action-setfield $tiddler="$:/temp/test/dragging" text="no"/><$action-setfield $tiddler="$:/temp/test/ends" text={{{ [{$:/temp/test/ends}add[1]] }}}/>"""><span id="chip2" class="test-chip">Drag me</span></$draggable>
+</$droppable>
+
+Drags finished: <span id="ends">{{{ [{$:/temp/test/ends}add[0]] }}}</span>. Still dragging: <span id="dragging">{{{ [{$:/temp/test/dragging}match[yes]then[yes]else[no]] }}}</span>
+
+!! 3. Nested widgets
+
+<<chip chip3>>
+
+Inner enable: <$select tiddler="$:/temp/test/enable" default="yes" class="test-enable"><option>yes</option><option>no</option></$select>
+Inner stopPropagation: <$select tiddler="$:/temp/test/stop" default="onaction" class="test-stop"><option>onaction</option><option>always</option><option>never</option></$select>
+
+<$droppable tag="div" class="test-box test-outer" actions="""<<log outer>>""">
+Outer
+<$droppable tag="div" class="test-box test-inner" disabledClass="test-disabled" enable={{{ [{$:/temp/test/enable}!is[blank]else[yes]] }}} stopPropagation={{{ [{$:/temp/test/stop}!is[blank]else[onaction]] }}} actions="""<<log inner>>""">
+Inner
+</$droppable>
+</$droppable>
+
+Received by: <span id="log">{{$:/temp/test/log!!list}}</span>

@@ -41,23 +41,39 @@ DroppableWidget.prototype.render = function(parent,nextSibling) {
 		sourcePrefix: "data-",
 		destPrefix: "data-"
 	});
-	// Add event handlers
-	if(this.droppableEnable) {
-		$tw.utils.addEventListeners(domNode,[
-			{name: "dragenter", handlerObject: this, handlerMethod: "handleDragEnterEvent"},
-			{name: "dragover", handlerObject: this, handlerMethod: "handleDragOverEvent"},
-			{name: "dragleave", handlerObject: this, handlerMethod: "handleDragLeaveEvent"},
-			{name: "drop", handlerObject: this, handlerMethod: "handleDropEvent"}
-		]);
-	} else {
-		$tw.utils.addClass(this.domNode,this.disabledClass);
-	}
+	// Add event handlers. Each handler checks whether the widget is currently interested in drags
+	$tw.utils.addEventListeners(domNode,[
+		{name: "dragenter", handlerObject: this, handlerMethod: "handleDragEnterEvent"},
+		{name: "dragover", handlerObject: this, handlerMethod: "handleDragOverEvent"},
+		{name: "dragleave", handlerObject: this, handlerMethod: "handleDragLeaveEvent"},
+		{name: "drop", handlerObject: this, handlerMethod: "handleDropEvent"}
+	]);
 	// Insert element
 	parent.insertBefore(domNode,nextSibling);
 	this.domNodes.push(domNode);
 	this.renderChildren(domNode,null);
 	// Stack of outstanding enter/leave events
 	this.currentlyEntered = [];
+};
+
+DroppableWidget.prototype.hasDropActions = function() {
+	return !!(this.droppableActions || this.droppableListActions);
+};
+
+/*
+A disabled widget ignores drags. An enabled one handles them if it has actions, or has been told to always consume them
+*/
+DroppableWidget.prototype.handlesDrag = function() {
+	return this.droppableEnable && (this.hasDropActions() || this.droppableStopPropagation === "always");
+};
+
+/*
+Stop propagation following the same rules as the eventcatcher widget
+*/
+DroppableWidget.prototype.applyStopPropagation = function(event) {
+	if(this.droppableStopPropagation === "always" || (this.droppableStopPropagation === "onaction" && this.hasDropActions())) {
+		event.stopPropagation();
+	}
 };
 
 DroppableWidget.prototype.enterDrag = function(event) {
@@ -83,17 +99,23 @@ DroppableWidget.prototype.leaveDrag = function(event) {
 };
 
 DroppableWidget.prototype.handleDragEnterEvent  = function(event) {
+	if(!this.handlesDrag()) {
+		return false;
+	}
 	this.enterDrag(event);
 	// Tell the browser that we're ready to handle the drop
 	event.preventDefault();
-	// Tell the browser not to ripple the drag up to any parent drop handlers
-	event.stopPropagation();
+	// Possibly tell the browser not to ripple the drag up to any parent drop handlers
+	this.applyStopPropagation(event);
 	return false;
 };
 
 DroppableWidget.prototype.handleDragOverEvent  = function(event) {
 	// Check for being over a TEXTAREA or INPUT
 	if(["TEXTAREA","INPUT"].indexOf(event.target.tagName) !== -1) {
+		return false;
+	}
+	if(!this.handlesDrag()) {
 		return false;
 	}
 	// Tell the browser that we're still interested in the drop
@@ -113,6 +135,9 @@ DroppableWidget.prototype.handleDropEvent  = function(event) {
 	this.leaveDrag(event);
 	// Check for being over a TEXTAREA or INPUT
 	if(["TEXTAREA","INPUT"].indexOf(event.target.tagName) !== -1) {
+		return false;
+	}
+	if(!this.handlesDrag()) {
 		return false;
 	}
 	var dataTransfer = event.dataTransfer;
@@ -138,8 +163,8 @@ DroppableWidget.prototype.handleDropEvent  = function(event) {
 	}
 	// Tell the browser that we handled the drop
 	event.preventDefault();
-	// Stop the drop ripple up to any parent handlers
-	event.stopPropagation();
+	// Possibly stop the drop ripple up to any parent handlers
+	this.applyStopPropagation(event);
 	return false;
 };
 
@@ -161,19 +186,26 @@ DroppableWidget.prototype.performActions = function(title,event) {
 Compute the internal state of the widget
 */
 DroppableWidget.prototype.execute = function() {
+	this.readAttributes();
+	// Make child widgets
+	this.makeChildWidgets();
+};
+
+DroppableWidget.prototype.readAttributes = function() {
 	this.droppableActions = this.getAttribute("actions");
 	this.droppableListActions = this.getAttribute("listActions");
 	this.droppableEffect = this.getAttribute("effect","copy");
 	this.droppableTag = this.getAttribute("tag");
 	this.droppableEnable = (this.getAttribute("enable") || "yes") === "yes";
 	this.disabledClass = this.getAttribute("disabledClass","");
-	// Make child widgets
-	this.makeChildWidgets();
+	// "always" (the default), "onaction" or "never"
+	this.droppableStopPropagation = this.getAttribute("stopPropagation","always");
 };
 
 DroppableWidget.prototype.assignDomNodeClasses = function() {
 	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
 		oldClassString: this.appliedClass,
+		newClassString: [this.getAttribute("class",""),this.droppableEnable ? "" : this.disabledClass].join(" ").trim(),
 		reservedClasses: "tc-droppable"
 	});
 };
@@ -183,20 +215,24 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 DroppableWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.tag || changedAttributes.enable || changedAttributes.disabledClass ||
-		changedAttributes.actions|| changedAttributes.listActions || changedAttributes.effect) {
+	if(changedAttributes.tag) {
 		this.refreshSelf();
 		return true;
-	} else {
-		if(changedAttributes["class"]) {
-			this.assignDomNodeClasses();
-		}
-		this.assignAttributes(this.domNodes[0],{
-			changedAttributes: changedAttributes,
-			sourcePrefix: "data-",
-			destPrefix: "data-"
-		});
 	}
+	// Update in place so that the children keep their state and an ongoing drag from within is not interrupted
+	this.readAttributes();
+	if(changedAttributes["class"] || changedAttributes.enable || changedAttributes.disabledClass) {
+		this.assignDomNodeClasses();
+	}
+	if(!this.handlesDrag()) {
+		this.currentlyEntered = [];
+		$tw.utils.removeClass(this.domNodes[0],"tc-dragover");
+	}
+	this.assignAttributes(this.domNodes[0],{
+		changedAttributes: changedAttributes,
+		sourcePrefix: "data-",
+		destPrefix: "data-"
+	});
 	return this.refreshChildren(changedTiddlers);
 };
 
