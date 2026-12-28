@@ -911,10 +911,10 @@ function registerLanguage(core) {
 
 			// Tab behavior callbacks (called on each keypress for live config updates)
 			getTabOutsideListBehavior: function() {
-				return $tw.wiki.getTiddlerText("$:/config/codemirror-6/lang-tiddlywiki/tabOutsideList", "indent");
+				return $tw.wiki.getTiddlerText("$:/config/codemirror-6/lang-tiddlywiki/tabOutsideList", "none");
 			},
 			getShiftTabOutsideListBehavior: function() {
-				return $tw.wiki.getTiddlerText("$:/config/codemirror-6/lang-tiddlywiki/shiftTabOutsideList", "indent");
+				return $tw.wiki.getTiddlerText("$:/config/codemirror-6/lang-tiddlywiki/shiftTabOutsideList", "none");
 			},
 
 			// Filter operator completion bracket mode (called on each completion)

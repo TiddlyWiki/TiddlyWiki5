@@ -1,0 +1,7 @@
+title: $:/config/codemirror-6/editor/indentWithTab
+caption: Indent with the Tab key
+description: Tab and Shift-Tab indent and outdent lines. If disabled, they move the focus to the next or the previous field, same as everywhere else in the browser. Ctrl-] and Ctrl-[ always indent and outdent.
+config-type: checkbox
+config-category: Indentation
+default: no
+text: no

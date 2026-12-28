@@ -14,8 +14,8 @@ name: default
 <tr><td class="cm-keymap-key">Ctrl+Z</td><td>Undo</td></tr>
 <tr><td class="cm-keymap-key">Ctrl+Shift+Z / Ctrl+Y</td><td>Redo</td></tr>
 <tr><td class="cm-keymap-key">Ctrl+A</td><td>Select all</td></tr>
-<tr><td class="cm-keymap-key">Tab</td><td>Indent / Accept autocomplete</td></tr>
-<tr><td class="cm-keymap-key">Shift+Tab</td><td>Dedent</td></tr>
+<tr><td class="cm-keymap-key">Tab</td><td>Accept autocomplete / Indent list item / Next field</td></tr>
+<tr><td class="cm-keymap-key">Shift+Tab</td><td>Dedent list item / Previous field</td></tr>
 <tr><td class="cm-keymap-key">Ctrl+]</td><td>Indent line(s)</td></tr>
 <tr><td class="cm-keymap-key">Ctrl+[</td><td>Dedent line(s)</td></tr>
 <tr><td class="cm-keymap-key">Enter</td><td>Insert line below</td></tr>

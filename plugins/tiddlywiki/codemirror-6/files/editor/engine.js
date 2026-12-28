@@ -121,12 +121,8 @@ function getCachedExtensions() {
 	// Default keymap (without focus navigation - that needs wiki reference)
 	if(!_defaultKeymapExtension && cmKeymap) {
 		var defaultKeymap = (core.commands || {}).defaultKeymap || [];
-		var indentWithTab = (core.commands || {}).indentWithTab;
-		var km = [];
-		if(defaultKeymap.length) km = km.concat(defaultKeymap);
-		if(indentWithTab) km.push(indentWithTab);
-		if(km.length) {
-			_defaultKeymapExtension = cmKeymap.of(km);
+		if(defaultKeymap.length) {
+			_defaultKeymapExtension = cmKeymap.of(defaultKeymap);
 		}
 	}
 
@@ -1154,6 +1150,21 @@ class CodeMirrorEngine {
 		// Core: Basic keymap (cached) + focus navigation (instance-specific)
 		if(cached.defaultKeymap) {
 			extensions.push(cached.defaultKeymap);
+		}
+
+		// Tab/Shift-Tab only indent if it's enabled in the settings. Otherwise the browser
+		// handles them, so that they move the focus to the next or the previous field
+		var indentWithTab = (core.commands || {}).indentWithTab;
+		if(indentWithTab && cmKeymap) {
+			extensions.push(cmKeymap.of([{
+				key: "Tab",
+				run: function(view) {
+					return self._indentWithTab && indentWithTab.run(view);
+				},
+				shift: function(view) {
+					return self._indentWithTab && indentWithTab.shift(view);
+				}
+			}]));
 		}
 
 		// Focus navigation: configurable shortcuts (instance-specific, depends on wiki)
@@ -2358,6 +2369,8 @@ class CodeMirrorEngine {
 
 		// Indentation settings
 		if(settings.indent) {
+			this._indentWithTab = !!settings.indent.indentWithTab;
+
 			var indentUnit = (core.language || {}).indentUnit;
 			var EditorState = core.state.EditorState;
 
