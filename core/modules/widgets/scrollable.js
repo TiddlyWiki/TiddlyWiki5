@@ -107,8 +107,10 @@ ScrollableWidget.prototype.scrollIntoView = function(element,callback,options) {
 				t = 1;
 			}
 			t = $tw.utils.slowInSlowOut(t);
-			self.outerDomNode.scrollLeft = scrollPosition.x + (endX - scrollPosition.x) * t;
-			self.outerDomNode.scrollTop = scrollPosition.y + (endY - scrollPosition.y) * t;
+			self.outerDomNode.scrollTo({
+				left: scrollPosition.x + (endX - scrollPosition.x) * t,
+				top: scrollPosition.y + (endY - scrollPosition.y) * t
+			});
 			if(t < 1) {
 				self.idRequestFrame = self.requestAnimationFrame.call(srcWindow,drawFrame);
 			}
