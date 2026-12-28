@@ -1,0 +1,117 @@
+title: $:/core/ui/Modals/UpgradeWiki
+subtitle: {{$:/language/Upgrade/Caption}}
+footer: <%if [{$:/temp/upgrade-host/status}!match[saved]] %><$button><$action-sendmessage $message="tm-upgrade-wiki-close"/><$action-sendmessage $message="tm-close-tiddler"/>{{$:/language/Buttons/Close/Caption}}</$button><%endif%>
+mask-closable: no
+class: tc-modal-tall
+
+\define lingo-base() $:/language/Upgrade/
+
+<%if [<upgrade-origin>!match[]] :filter[{$:/temp/upgrade-host/status}!match[saved]] %>
+<div class="tc-muted"><span class="tc-icon-wrapper">{{$:/core/images/globe}}</span> <<lingo Origin>> ''<$text text=<<upgrade-origin>>/>''</div>
+<%endif%>
+
+<%if [{$:/temp/upgrade-host/status}match[confirm]] %>
+
+<div class="tc-message-box">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/Confirm>>
+
+</div>
+
+<$button message="tm-upgrade-wiki-start" class="tc-btn-big-green"><<lingo Continue/Caption>> {{$:/core/images/right-arrow}}</$button>
+
+<%elseif [{$:/temp/upgrade-host/status}match[connecting]] %>
+
+<div class="tc-message-box">
+
+<span class="tc-icon-wrapper">{{$:/core/images/network-activity}}</span> <<lingo Status/Connecting>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[upgrading]] %>
+
+<div class="tc-message-box">
+
+<span class="tc-icon-wrapper">{{$:/core/images/info-button}}</span> <<lingo Status/Upgrading>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[valid]] %>
+
+<div class="tc-message-box tc-message-box-success">
+
+<span class="tc-icon-wrapper">{{$:/core/images/done-button}}</span> <<lingo Status/Valid>>
+
+</div>
+
+<$button message="tm-upgrade-wiki-save" class="tc-btn-big-green"><<lingo Save/Caption>> {{$:/core/images/save-button}}</$button>
+
+<%elseif [{$:/temp/upgrade-host/status}match[saved]] %>
+
+<div class="tc-message-box tc-message-box-success">
+
+<span class="tc-icon-wrapper">{{$:/core/images/done-button}}</span> <<lingo Status/Saved>>
+
+<<lingo Status/Saved/Download>>
+
+<<lingo Status/Saved/Refresh>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[not-a-wiki]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/NotAWiki>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[older]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/Older>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[not-encrypted]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/NotEncrypted>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[timeout]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/Timeout>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[invalid-url]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/InvalidURL>>
+
+</div>
+
+<%elseif [{$:/temp/upgrade-host/status}match[unsupported]] %>
+
+<div class="tc-message-box tc-message-box-error">
+
+<span class="tc-icon-wrapper">{{$:/core/images/warning}}</span> <<lingo Status/Unsupported>>
+
+</div>
+
+<%endif%>
+
+<%if [{$:/temp/upgrade-host/status}] :intersection[enlist[connecting upgrading timeout]] :then[[yes]] %>
+
+<iframe class="tc-upgrade-frame" src=<<upgrade-url>> style="width: 100%; border: none;">
+
+</iframe>
+
+<%endif%>

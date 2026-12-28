@@ -2236,6 +2236,51 @@ html body.tc-body.tc-single-tiddler-window {
 	padding: 15px;
 }
 
+.tc-modal-body .tc-message-box {
+	margin: 1em 0;
+	font-size: 1em;
+}
+
+.tc-modal-body .tc-message-box-success {
+	border-inline-start: 4px solid <<colour download-background>>;
+}
+
+.tc-modal-body .tc-message-box-error {
+	border-inline-start: 4px solid <<colour alert-highlight>>;
+}
+
+.tc-upgrade-frame {
+	height: 60vh;
+}
+
+/*
+** Modals with the class tc-modal-tall may use the whole height of a narrow screen. A frame in one takes the height that the rest of the modal leaves
+*/
+@media (max-width: 55em) {
+	.tc-modal-tall .tc-modal {
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100% - 2em);
+	}
+
+	/* The modal wraps the content of its tiddler in a div */
+	.tc-modal-tall .tc-modal-body,
+	.tc-modal-tall .tc-modal-body > div {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	.tc-modal-tall .tc-modal-body {
+		max-height: none;
+	}
+
+	.tc-modal-tall .tc-modal-body iframe {
+		flex: 0 1 100vh;
+		min-height: 40vh;
+	}
+}
+
 .tc-modal-footer {
 	padding: 14px 15px 15px;
 	margin-bottom: 0;

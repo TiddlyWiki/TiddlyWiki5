@@ -28,7 +28,7 @@ exports.startup = function() {
 			$tw.faviconPublisher.send({verb: "FAVICON",body: dataURI});
 		}
 	};
-	$tw.faviconPublisher = new $tw.utils.BrowserMessagingPublisher({type: "FAVICON", onsubscribe: setFavicon});
+	$tw.faviconPublisher = new $tw.utils.BrowserMessagingPublisher({type: "FAVICON", onsubscribe: setFavicon, isTrusted: $tw.utils.isTrustedSubscriber});
 	// Set up the favicon
 	setFavicon();
 	// Reset the favicon when the tiddler changes

@@ -137,4 +137,14 @@ describe("Browser Messaging", function() {
 
 	});
 
+	it("should ignore a plugin library message from a window that is not a library iframe", function() {
+		if(!$tw.browser) { pending("browser-only: requires window events"); return; }
+		window.dispatchEvent(new MessageEvent("message",{
+			data: {verb: "GET-RESPONSE", status: "200", cookies: {type: "save-tiddler"}, body: JSON.stringify({title: "Injected by a stranger"})},
+			origin: window.origin,
+			source: window
+		}));
+		expect($tw.wiki.tiddlerExists("Injected by a stranger")).toBe(false);
+	});
+
 });

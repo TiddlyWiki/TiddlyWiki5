@@ -1,0 +1,3 @@
+title: $:/plugins/tiddlywiki/upgrade/send
+
+<$button message="tm-upgrade-send-wiki" param="$:/plugins/tiddlywiki/upgrade/save-tiddler-filter" class="tc-btn-big-green" disabled={{{ [{$:/temp/upgrade/send-status}match[ready]then[no]else[yes]] }}}>Send to host wiki {{$:/core/images/save-button}}</$button>

@@ -1,0 +1,63 @@
+created: 20261214234500000
+modified: 20261214234500000
+tags: Mechanisms
+title: Saving through a Host Window
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">>
+
+A "host" page that shows a wiki in an iframe, or opens it in a window, can save that wiki on its behalf. The host subscribes to the wiki, and the wiki then sends its content to the host whenever it saves.
+
+! Trust
+
+The wiki only replies to hosts that it trusts. A host on another origin must be listed in the wiki, as described in [[Hidden Setting: Trusted Messaging Origins]].
+
+! Messages
+
+Each subscription is for one type of message:
+
+|!Type |!`body` of each message |
+|`SAVE` |The HTML of the whole wiki |
+|`PAGETITLE` |The title of the page |
+|`FAVICON` |The favicon as a data URI |
+
+! Subscribing
+
+A host running ~TiddlyWiki can use the `$tw.utils.BrowserMessagingSubscriber` class. Other hosts can copy the module $:/core/modules/utils/messaging.js, which has no dependencies.
+
+```
+const wikiOrigin = new URL(iframe.src,window.location.href).origin;
+
+new $tw.utils.BrowserMessagingSubscriber({
+	target: iframe.contentWindow,
+	type: "SAVE",
+	targetOrigin: wikiOrigin,
+	onsubscribe: function(err) {
+		// err is null on success, or "NO_RESPONSE"
+	},
+	onmessage: function(data,callback) {
+		saveWikiSomewhere(data.body).then(
+			() => callback({verb: "OK"}),
+			() => callback({verb: "ERROR"})
+		);
+	}
+});
+```
+
+Answer each `SAVE` message with `{verb: "OK"}` once the content is stored. The wiki treats any other reply as a failed save.
+
+! Target origin
+
+Set `targetOrigin` to the origin of the wiki. The browser then delivers the request only if the target window still has that origin, so another page loaded into the iframe cannot pose as the wiki.
+
+Leave `targetOrigin` unset if the wiki is loaded from a local file, or is in a sandboxed iframe without `allow-same-origin`. Such a wiki has no origin that can be named, and the request would not be delivered.
+
+! No response
+
+The subscription fails with `NO_RESPONSE` after 2 seconds. This happens if:
+
+* The wiki has not finished loading. An encrypted wiki does not reply until its password has been entered
+* The wiki does not trust the host
+* The `targetOrigin` does not match the wiki
+
+In the first case, subscribe again with a new subscriber.

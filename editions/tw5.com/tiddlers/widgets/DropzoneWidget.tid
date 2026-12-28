@@ -1,6 +1,6 @@
 caption: dropzone
 created: 20131024141900000
-modified: 20211009122205481
+modified: 20261217000000000
 tags: Widgets TriggeringWidgets
 title: DropzoneWidget
 type: text/vnd.tiddlywiki
@@ -22,6 +22,7 @@ It sends a [[WidgetMessage: tm-import-tiddlers]] carrying a JSON representation 
 |actions|<<.from-version "5.2.0">> Optional actions string to be invoked after the `tm-import-tiddlers` message has been sent. The variable `importTitle` provides the title of the tiddler used for the import process. |
 |contentTypesFilter |<<.from-version "5.2.0">> Optional filter that specifies the [[content types|ContentType]] accepted by the dropzone. |
 |filesOnly|<<.from-version "5.2.0">> Optional. When set to "yes", the dropzone only accepts files and not string data. Defaults to "no" |
+|receiveUpgrade|<<.from-version "5.5.0">> Optional. Used by the upgrade page. When set to "yes" and the page is shown in an iframe, the dropzone tells the framing page that it is ready, and imports the wiki that the framing page sends. It does this only if the upgrade plugin is installed. The content of the dropzone can use the variable `tv-upgrade-framed`, which is "yes" or "no". Defaults to "no" |
 
 <<.tip """Use the `prefix` filter operator to easily accept multiple related content types. For example this filter will accept all image content types: `[prefix[image/]]`""">>
 

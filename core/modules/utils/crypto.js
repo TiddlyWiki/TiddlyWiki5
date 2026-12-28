@@ -48,6 +48,7 @@ exports.decryptStoreArea = function(encryptedStoreArea,password) {
 Attempt to extract the tiddlers from an encrypted store area using the current password. If that fails, the user is prompted for a password.
 encryptedStoreArea: text of the TiddlyWiki encrypted store area
 callback: function(tiddlers) called with the array of decrypted tiddlers
+options.cancelCallback: optional function() called if the user cancels the password prompt
 
 The following configuration settings are supported:
 
@@ -68,6 +69,9 @@ exports.decryptStoreAreaInteractive = function(encryptedStoreArea,callback,optio
 			callback: function(data) {
 				// Exit if the user cancelled
 				if(!data) {
+					if(options && options.cancelCallback) {
+						options.cancelCallback();
+					}
 					return false;
 				}
 				// Attempt to decrypt the tiddlers

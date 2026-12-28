@@ -37,7 +37,7 @@ exports.startup = function() {
 		$tw.titlePublisher.send({verb: "PAGETITLE",body: document.title});
 		document.title = $tw.titleContainer.textContent;
 	};
-	$tw.titlePublisher = new $tw.utils.BrowserMessagingPublisher({type: "PAGETITLE", onsubscribe: publishTitle});
+	$tw.titlePublisher = new $tw.utils.BrowserMessagingPublisher({type: "PAGETITLE", onsubscribe: publishTitle, isTrusted: $tw.utils.isTrustedSubscriber});
 	publishTitle();
 	$tw.wiki.addEventListener("change",function(changes) {
 		if($tw.titleWidgetNode.refresh(changes,$tw.titleContainer,null)) {

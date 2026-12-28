@@ -1,5 +1,5 @@
 created: 20131202102427114
-modified: 20160617105124677
+modified: 20261217000000000
 tags: Features [[Working with TiddlyWiki]]
 title: Upgrading
 type: text/vnd.tiddlywiki
@@ -15,6 +15,32 @@ When upgrading, please remember the [[The First Rule of Using TiddlyWiki]]:
 
 //You are responsible for looking after your own data; take care to make backups, especially when upgrading the ~TiddlyWiki core//
 <<<
+
+! Upgrading from the Control Panel
+
+<<.from-version "5.5.0">> A single file wiki can upgrade itself. The upgrade page is shown inside your wiki, and the upgraded wiki is saved in the usual way. A wiki made with an older version has to be upgraded once using one of the other methods below before it can do this.
+
+# Make a backup of your wiki, and save your work
+# Open the Control Panel, choose the ''Upgrade'' tab and click ''Upgrade this wiki''
+# Check the address that the upgrade page is loaded from, and click ''Continue''
+# If your wiki is encrypted, enter the password when the upgrade page asks for it
+# Review the list of tiddlers that will be upgraded, click ''Upgrade'' and then ''Send to host wiki''
+# Click ''Save upgraded wiki''
+# Refresh the page to load the upgraded wiki
+
+If your browser downloads the upgraded wiki instead of saving over your file, replace your file with the downloaded one before refreshing.
+
+<<.warning "Refresh as soon as the upgraded wiki has been saved. Until then the old version is still running, and if it saves again, including by autosave, it overwrites the upgraded wiki">>
+
+Where saving publishes the wiki to a web server some time later, such as with GitHub Pages, refreshing may load the old version for a while.
+
+Nothing is changed until you click ''Save upgraded wiki''. Before that you can stop by clicking ''Close''. Once a save has started, closing does not stop it.
+
+The wiki checks what the upgrade page returns. It is not offered for saving if it is not a complete ~TiddlyWiki file, is an older version, or has lost its encryption.
+
+The upgrade page receives your whole wiki, so only use an address that you trust. See [[Hidden Setting: Upgrade Page Address]].
+
+Wikis that sync with a server, such as those served by [[TiddlyWiki on Node.js]], do not have the ''Upgrade'' tab.
 
 ! Online upgrading
 

@@ -2,6 +2,8 @@ created: 20150228154208000
 title: $:/UpgradeWizard
 tags: $:/tags/AboveStory
 
+<$dropzone receiveUpgrade="yes" enable=<<tv-enable-drag-and-drop>>>
+
 <div class="tc-upgrade-wizard-wrapper">
 
 <div class="tc-upgrade-wizard">
@@ -10,13 +12,35 @@ tags: $:/tags/AboveStory
 
 !! ~TiddlyWiki version <<version>>
 
+<%if [{$:/temp/upgrade/send-status}match[cancelled]] %>
+
+Upgrade cancelled
+
+<%elseif [{$:/temp/upgrade/send-status}match[not-a-wiki]] %>
+
+The file sent by the host wiki is not a ~TiddlyWiki file
+
+<%else%>
+
 <$list filter="[[$:/Import]is[missing]]">
+
+<$list filter="[<tv-upgrade-framed>match[yes]]">
+
+{{$:/core/images/download-button}}
+
+Waiting for the ~TiddlyWiki file to upgrade from the page that opened this one
+
+</$list>
+
+<$list filter="[<tv-upgrade-framed>match[no]]">
 
 {{$:/core/images/download-button}}
 
 Drag a ~TiddlyWiki file here to upgrade it
 
 or click to pick a file <$browse/>
+
+</$list>
 
 </$list>
 
@@ -30,7 +54,15 @@ The following tiddlers will be included in the upgrade <$button message="tm-perf
 
 <$reveal state="$:/Import!!status" type="match" text="complete">
 
+<%if [{$:/temp/upgrade/send-status}match[ready]] [{$:/temp/upgrade/send-status}match[sent]] %>
+
+Upgrade completed
+
+<%else%>
+
 Upgrade completed. Click the button below to save your upgraded ~TiddlyWiki file
+
+<%endif%>
 
 Make sure that you keep a safe copy of your previous ~TiddlyWiki file.
 
@@ -40,15 +72,37 @@ Make sure that you keep a safe copy of your previous ~TiddlyWiki file.
 
 </$reveal>
 
+<%if [{$:/temp/upgrade/send-status}match[sent]] %>
+
+The upgraded ~TiddlyWiki file has been sent to the host wiki
+
+<%endif%>
+
+<%if [{$:/temp/upgrade/send-status}match[ready]] [{$:/temp/upgrade/send-status}match[sent]] %>
+
+{{$:/plugins/tiddlywiki/upgrade/send}}
+
+<%else%>
+
 {{$:/plugins/tiddlywiki/upgrade/save}}
 
+<%endif%>
+
+<%if [<tv-upgrade-framed>match[no]] %>
+
 Close this browser window to prevent others from being able to access your data.
+
+<%endif%>
 
 For help and support, visit [[the TiddlyWiki discussion forum|https://talk.tiddlywiki.org]].
 
 </$reveal>
 
+<%endif%>
+
 </div>
+
+<%if [<tv-upgrade-framed>match[no]] %>
 
 //Your data will not leave your browser. <a href="" download="upgrade.html">Download</a> this upgrader to use it offline//
 
@@ -56,4 +110,8 @@ For help and support, visit [[the TiddlyWiki discussion forum|https://talk.tiddl
 
 //Your browser may ask you to accept the download before it begins.//
 
+<%endif%>
+
 </div>
+
+</$dropzone>

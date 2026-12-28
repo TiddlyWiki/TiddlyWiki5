@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#XXXX/impacts/trusted-messaging-origins
+changenote: $:/changenotes/5.5.0/#XXXX
+created: 20261214230000000
+modified: 20261214230000000
+tags: $:/tags/ImpactNote
+description: Saving through a host on another origin needs a new setting
+impact-type: compatibility-break
+
+If you save your wiki through a host page on a different origin, saving through that host stops working after you upgrade. Saving falls back to the next available method, such as downloading the file.
+
+To restore it, add the origin of the host to $:/config/Messaging/TrustedOrigins before or after upgrading. The setting is read when the wiki starts, so save and reload the wiki after changing it. See [[Hidden Setting: Trusted Messaging Origins]].
+
+Hosts on the same origin as the wiki need no changes, with one exception: a host that shows the wiki in a sandboxed iframe without `allow-same-origin`. The browser then treats the wiki as having an opaque origin, so no host counts as the same origin, even one on the same site. Add the origin of the host to $:/config/Messaging/TrustedOrigins to keep saving through it, or add `*` to trust every window.

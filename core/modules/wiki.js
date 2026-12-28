@@ -1687,14 +1687,14 @@ exports.readFile = function(file,options) {
 		isBinary: isBinary,
 		callback: callback
 	}) !== true) {
-		this.readFileContent(file,type,isBinary,options.deserializer,callback);
+		this.readFileContent(file,type,isBinary,options.deserializer,callback,{cancelCallback: options.cancelCallback});
 	}
 };
 
 /*
 Lower level utility to read the content of a browser File object, invoking callback(tiddlerFieldsArray) with an array of tiddler fields objects
 */
-exports.readFileContent = function(file,type,isBinary,deserializer,callback) {
+exports.readFileContent = function(file,type,isBinary,deserializer,callback,options) {
 	var self = this;
 	// Create the FileReader
 	var reader = new FileReader();
@@ -1714,7 +1714,7 @@ exports.readFileContent = function(file,type,isBinary,deserializer,callback) {
 			// If so, attempt to decrypt it with the current password
 			$tw.utils.decryptStoreAreaInteractive(encryptedJson,function(tiddlers) {
 				callback(tiddlers);
-			});
+			},options);
 		} else {
 			// Otherwise, just try to deserialise any tiddlers in the file
 			callback(self.deserializeTiddlers(type,text,tiddlerFields,{deserializer: deserializer}));

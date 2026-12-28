@@ -1,0 +1,32 @@
+title: $:/changenotes/5.5.0/#XXXX
+description: Trusted host windows for saving, and in-place upgrades
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: security
+change-category: hackability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/YYYY
+github-contributors: saqimtiaz
+
+''Saving through a host window''
+
+A wiki shown in an iframe, or opened by another page, used to send its content to any window that asked for it. It now only responds to hosts with the same origin, hosts listed in $:/config/Messaging/TrustedOrigins, and, for a wiki loaded from a local file, the local page that framed or opened it. An entry of `*` in the setting turns the protection off, and the wiki warns in the browser console when it is used.
+
+See [[Hidden Setting: Trusted Messaging Origins]] and [[Saving through a Host Window]].
+
+''Upgrading from a host page''
+
+When the upgrade page is shown in an iframe, the page that frames it can send it a wiki, and receive the upgraded wiki back. The host page can be on another origin, or loaded from a local file. An encrypted wiki stays encrypted. The upgrade page says so when the host sends something that is not a wiki, or when the password prompt is cancelled. Nothing changes when the upgrade page is opened on its own.
+
+''Upgrading from the Control Panel''
+
+Single file wikis have a new //Upgrade// tab in the Control Panel. Its button sends the wiki to the upgrade page, and saves the upgraded wiki when you ask. Wikis that sync with a server through the ~TiddlyWeb plugin do not show the tab. See [[Upgrading]] and [[Hidden Setting: Upgrade Page Address]].
+
+''For developers''
+
+* `BrowserMessagingPublisher` now accepts subscriptions only from the same origin by default. It takes an optional `isTrusted` function to decide which subscription requests to accept
+* `BrowserMessagingSubscriber` takes an optional `targetOrigin`, so that a host page can restrict its subscription request to the origin of the wiki. It defaults to `*`
+* `decryptStoreAreaInteractive()`, `readFile()` and `readFiles()` take an optional `cancelCallback`, called if the user cancels the password prompt
+* The `tm-upgrade-wiki` message sends a single file wiki to the upgrade page at $:/config/Upgrade/URL, and checks what comes back. The user is first asked to make a backup, and then chooses when to save the upgraded wiki. The page has to be refreshed to load it. If the wiki was downloaded, the user first replaces the old file with it
+* `$tw.utils.listenForMessages()` and `$tw.utils.BrowserMessagingPort` are shared helpers for window and port messages. They are in $:/core/modules/utils/messaging.js, which still has no dependencies
+* The saver handler has a new `saveText()` method that hands already rendered content to the savers. `saveWiki()` behaves as before.
+* The [[dropzone widget|DropzoneWidget]] has a new `receiveUpgrade` attribute, which the upgrade page uses to receive a wiki from the page that frames it

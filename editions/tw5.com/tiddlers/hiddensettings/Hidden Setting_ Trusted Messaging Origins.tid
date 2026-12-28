@@ -1,0 +1,39 @@
+created: 20261214230000000
+modified: 20261214230000000
+tags: [[Hidden Settings]]
+title: Hidden Setting: Trusted Messaging Origins
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">>
+
+A wiki shown in an iframe, or opened by another page, can hand its content to that "host" page to be saved. It only does so for hosts that it trusts:
+
+* A host with the same origin as the wiki. The origin is the protocol, domain and port of the address
+* A host whose origin is listed in the configuration tiddler $:/config/Messaging/TrustedOrigins
+* For a wiki loaded from a local file, a local page that frames or opens it
+
+The same rules apply to the page title and favicon that the wiki sends to its host. A host that is not trusted gets no reply, and the wiki writes a message to the browser console.
+
+To trust a host on another origin, create the tiddler $:/config/Messaging/TrustedOrigins with a space separated list of origins:
+
+```
+https://host.example.com http://localhost:8080
+```
+
+The setting is read once, when the wiki starts. After changing it, save the wiki and reload it.
+
+Each entry must match the origin exactly, with no path or trailing slash. Patterns such as `https://*.example.com` are not supported.
+
+! Trusting every window
+
+An entry of `*` makes the wiki trust every window that asks, including pages with no origin of their own, such as a sandboxed iframe, and local files that did not frame the wiki. It is the only way to save through a host that cannot be listed:
+
+```
+*
+```
+
+The wiki writes a warning to the browser console when it starts with this setting.
+
+Authors of host pages and plugins should see [[Saving through a Host Window]].
+
+<<.warning "A trusted host receives the whole content of your wiki. Only list origins that you control or trust completely. With `*`, any page that frames or opens your wiki can take its whole content, so avoid it unless you control everything that can load the wiki">>

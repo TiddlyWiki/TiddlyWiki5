@@ -1,0 +1,2 @@
+title: $:/core/ui/ControlPanel/Upgrade
+description: Hides the Upgrade tab, as a wiki that syncs with a server cannot be upgraded in this way
