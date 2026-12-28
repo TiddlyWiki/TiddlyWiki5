@@ -431,7 +431,7 @@ what survives here is the small deterministic case each one pointed at.
 
 Setting the timezone
 
-	$env:TZ = 'Europe/Vienna'; node editions/test/quick-test.js test-dates
+	$env:TZ = 'Europe/Vienna'; node ./tiddlywiki.js editions/test --test file=test-dates
 
 Use PowerShell, and set TZ as its own statement. A TZ=Europe/Vienna prefix is dropped
 silently in Git Bash, so the run uses the machine's own zone and a matrix becomes one
@@ -543,7 +543,7 @@ The sweeps
 		file again:
 
 			git checkout ADDED~1 -- boot core
-			node editions/test/quick-test.js test-dates
+			node ./tiddlywiki.js editions/test --test file=test-dates
 			git checkout HEAD -- boot core
 
 		11 specs fail in Europe/Vienna and 8 in UTC. The three that fail only in

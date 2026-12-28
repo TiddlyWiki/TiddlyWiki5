@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10179
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: plugin
+description: Add a file parameter to the Jasmine test command
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10179
+github-contributors: pmario
+type: text/vnd.tiddlywiki
+
+The `--test` command accepts `file=<regex>` to load only the test spec tiddlers whose title matches, for example `--test file=test-dates`. It replaces `editions/test/quick-test.js`.
