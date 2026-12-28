@@ -29,4 +29,3 @@ Single file wikis have a new //Upgrade// tab in the Control Panel. Its button se
 * The `tm-upgrade-wiki` message sends a single file wiki to the upgrade page at $:/config/Upgrade/URL, and checks what comes back. The user is first asked to make a backup, and then chooses when to save the upgraded wiki. The page has to be refreshed to load it. If the wiki was downloaded, the user first replaces the old file with it
 * `$tw.utils.listenForMessages()` and `$tw.utils.BrowserMessagingPort` are shared helpers for window and port messages. They are in $:/core/modules/utils/messaging.js, which still has no dependencies
 * The saver handler has a new `saveText()` method that hands already rendered content to the savers. `saveWiki()` behaves as before.
-* The [[dropzone widget|DropzoneWidget]] has a new `receiveUpgrade` attribute, which the upgrade page uses to receive a wiki from the page that frames it

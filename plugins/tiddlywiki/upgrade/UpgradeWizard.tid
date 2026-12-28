@@ -2,7 +2,7 @@ created: 20150228154208000
 title: $:/UpgradeWizard
 tags: $:/tags/AboveStory
 
-<$dropzone receiveUpgrade="yes" enable=<<tv-enable-drag-and-drop>>>
+<$upgrade-dropzone enable=<<tv-enable-drag-and-drop>>>
 
 <div class="tc-upgrade-wizard-wrapper">
 
@@ -114,4 +114,4 @@ For help and support, visit [[the TiddlyWiki discussion forum|https://talk.tiddl
 
 </div>
 
-</$dropzone>
+</$upgrade-dropzone>

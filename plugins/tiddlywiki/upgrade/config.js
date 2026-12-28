@@ -18,6 +18,4 @@ exports.startup = function() {
 	// See $tw.utils.decryptStoreAreaInteractive() in $:/core/modules/utils/crypto.js
 	$tw.config.usePasswordVault = true;
 	$tw.config.disableAutoSave = true;
-	// Allow a dropzone with receiveUpgrade="yes" to take a wiki from a framing page and send it back
-	$tw.config.allowUpgradeExchange = true;
 };

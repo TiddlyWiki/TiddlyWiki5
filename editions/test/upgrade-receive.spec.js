@@ -77,9 +77,9 @@ test.beforeAll(async () => {
 	fs.writeFileSync(tiddlerPath,"title: User tiddler\n\nHello from the old wiki\n");
 	runTiddlyWiki(root,"empty",["--load",tiddlerPath,"--render","$:/core/save/all","plain.html","text/plain"]);
 	runTiddlyWiki(root,"empty",["--load",tiddlerPath,"--password",PASSWORD,"--render","$:/core/save/all","encrypted.html","text/plain"]);
-	// A wiki without the upgrade plugin, holding a dropzone that asks to receive one
+	// A wiki without the upgrade plugin, holding the widget that would receive one
 	const dropzonePath = path.join(tempDir,"dropzone.tid");
-	fs.writeFileSync(dropzonePath,"title: Dropzone\ntags: $:/tags/AboveStory\n\n<$dropzone receiveUpgrade=\"yes\">Dropzone</$dropzone>\n");
+	fs.writeFileSync(dropzonePath,"title: Dropzone\ntags: $:/tags/AboveStory\n\n<$upgrade-dropzone>Dropzone</$upgrade-dropzone>\n");
 	runTiddlyWiki(root,"empty",["--load",dropzonePath,"--render","$:/core/save/all","ordinary.html","text/plain"]);
 	wikis = {};
 	["plain","encrypted"].forEach((name) => {
