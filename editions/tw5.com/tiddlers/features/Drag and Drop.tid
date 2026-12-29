@@ -38,8 +38,6 @@ Some common scenarios for drag and drop tiddler manipulation are available as re
 |<<.tid "$:/config/DragAndDrop/revert-outside">> |`no` |Whether a list goes back to its original order while the pointer is outside it, rather than holding what it would look like until the tiddler is dropped or the drag is abandoned |
 |<<.tid "$:/config/DragAndDrop/animation/duration">> |`400` |How long, in milliseconds, a tiddler takes to settle into its new place. Zero animates nothing |
 |<<.tid "$:/config/DragAndDrop/animation/easing">> |`cubic-bezier(0.05,0.7,0.1,1)` |How that movement is paced. The choices offered are the tiddlers tagged <<.tag "$:/tags/DragAndDrop/Easing">>, and adding one of your own to that tag adds it to the list |
-|<<.tid "$:/config/StoryRiver/masonry">> |`no` |Whether to lay the story river out as a masonry grid, placing tiddlers in columns rather than one below another. Only on screens wide enough to show the sidebar |
-|<<.tid "$:/config/StoryRiver/masonry-columns">> |`2` |How many columns that grid has |
 
 <<.tip "The easing decides how hurried the movement feels rather more than the duration does. A curve that covers most of the distance at once, as the default one does, reads as a jump followed by a slow settle however long it is given, while a gentler curve spreads the movement out.">>
 

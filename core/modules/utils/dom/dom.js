@@ -156,7 +156,7 @@ exports.getPassword = function(name) {
 };
 
 /*
-The ancestor of a node that a column layout, such as the masonry story river, lays out
+The ancestor of a node that a CSS column layout lays out
 */
 exports.getColumnLayoutItem = function(domNode) {
 	var view = domNode && domNode.ownerDocument && domNode.ownerDocument.defaultView;

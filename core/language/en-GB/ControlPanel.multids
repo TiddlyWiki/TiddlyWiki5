@@ -42,10 +42,7 @@ DragAndDrop/Easings/ease-out: Ease out
 DragAndDrop/Easings/emphasised-decelerate: Emphasised decelerate
 DragAndDrop/Easings/linear: Linear
 DragAndDrop/Easings/spring: Spring
-DragAndDrop/Hint: Settings for dragging tiddlers to reorder them, and for the layout they are dragged within.
-DragAndDrop/Layout/Caption: Story river layout
-DragAndDrop/Layout/Columns/Prompt: Columns
-DragAndDrop/Layout/Masonry/Description: Lay the story river out as a masonry grid
+DragAndDrop/Hint: Settings for dragging tiddlers to reorder them.
 DragAndDrop/Reordering/Caption: Reordering
 DragAndDrop/Reordering/Description: Enable drag-and-drop reordering
 DragAndDrop/Reordering/DropTarget/Description: Outline the place where a dragged tiddler will land
