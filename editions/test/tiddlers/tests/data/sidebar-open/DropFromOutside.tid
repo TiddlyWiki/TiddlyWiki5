@@ -1,0 +1,23 @@
+title: SideBar/Open/DropFromOutside
+description: A title dragged in from elsewhere is inserted where dropped
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[$:/StoryList]get[list]] }}}/>
++
+title: Actions
+
+\import [[$:/core/ui/SideBar/Open]]
+<$let tv-story-list="$:/StoryList" actionTiddler="Outside" currentTiddler="Beta">
+<$transclude $variable="sidebar-open-drop-actions" $mode="block"/>
+</$let>
++
+title: $:/StoryList
+list: Alpha Beta Gamma
++
+title: ExpectedResult
+
+<p>Alpha Outside Beta Gamma</p>

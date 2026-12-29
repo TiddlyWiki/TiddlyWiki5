@@ -1,0 +1,23 @@
+title: Macros/list-links-draggable/DropBefore
+description: Dropping on an item places the dragged item before it
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[Items]get[list]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let targetTiddler="Items" targetField="list" field-reference="Items!!list" actionTiddler="Gamma" currentTiddler="Alpha">
+<$transclude $variable="list-links-draggable-drop-actions" $mode="block"/>
+</$let>
++
+title: Items
+list: Alpha Beta Gamma
++
+title: ExpectedResult
+
+<p>Gamma Alpha Beta</p>

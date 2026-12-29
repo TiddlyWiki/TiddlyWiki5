@@ -717,12 +717,6 @@ a.tc-tiddlylink-external:hover {
 	from { background-color: <<colour message-background>>; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.tc-sortable-dropped > .tc-sortable-row {
-		animation: none;
-	}
-}
-
 /* Sortable trees: the strip above a row places before it, the row itself makes a child, the strip after a list appends */
 .tc-sortable-list .tc-sortable-list {
 	padding-left: 1.8em;
@@ -764,6 +758,29 @@ a.tc-tiddlylink-external:hover {
 
 .tc-sortable-target.tc-sortable-dropped > .tc-sortable-row {
 	animation: tc-sortable-flash 1s ease-out;
+}
+
+/* A very short animation rather than none, so that animationend still clears the dropped state */
+@media (prefers-reduced-motion: reduce) {
+	.tc-sortable-dropped > .tc-sortable-row,
+	.tc-sortable-target.tc-sortable-dropped > .tc-sortable-row {
+		animation-duration: 1ms;
+	}
+}
+
+/* Ordered lists keep their numbers, except on the space at the end */
+ol.tc-sortable-list {
+	list-style: revert;
+	padding-left: 2em;
+}
+
+.tc-sortable-list > .tc-sortable-end {
+	list-style: none;
+}
+
+/* In the Open tab the end space holds the close all button */
+.tc-sidebar-tab-open .tc-sortable-end::after {
+	content: none;
 }
 
 .tc-sortable-empty {

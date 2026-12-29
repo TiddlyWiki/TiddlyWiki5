@@ -1,0 +1,19 @@
+title: Macros/list-links-draggable/EmptyMessage
+description: The emptyMessage sits in a drop zone and keeps the outer currentTiddler
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import [[$:/core/macros/list]]
+\procedure message() <$text text=<<currentTiddler>>/>&#32;is empty
+<$tiddler tiddler="Items">
+<<list-links-draggable emptyMessage:"<<message>>">>
+</$tiddler>
++
+title: Items
++
+title: ExpectedResult
+
+<p><ul class="tc-links-draggable-list tc-sortable-list tc-eventcatcher"><li class="tc-sortable-empty tc-droppable">Items is empty</li></ul></p>

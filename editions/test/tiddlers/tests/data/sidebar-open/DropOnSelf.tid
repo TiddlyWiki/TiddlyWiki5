@@ -1,0 +1,23 @@
+title: SideBar/Open/DropOnSelf
+description: Dropping an item on itself does not move it
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[$:/StoryList]get[list]] }}}/>
++
+title: Actions
+
+\import [[$:/core/ui/SideBar/Open]]
+<$let tv-story-list="$:/StoryList" actionTiddler="Alpha" currentTiddler="Alpha">
+<$transclude $variable="sidebar-open-drop-actions" $mode="block"/>
+</$let>
++
+title: $:/StoryList
+list: Alpha Beta Gamma
++
+title: ExpectedResult
+
+<p>Alpha Beta Gamma</p>

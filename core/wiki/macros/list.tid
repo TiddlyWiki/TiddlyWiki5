@@ -18,58 +18,92 @@ tags: $:/tags/Macro
 </$genesis>
 \end
 
-\define list-links-draggable-drop-actions()
-<$action-listops $tiddler=<<targetTiddler>> $field=<<targetField>> $subfilter="+[insertbefore<actionTiddler>,<currentTiddler>]"/>
+\procedure list-links-draggable-drop-actions()
+\whitespace trim
+<!-- Dropping an item just before or just after itself does not move it. An empty currentTiddler is the end of the list -->
+<%if [<actionTiddler>match<currentTiddler>] [list<field-reference>after<actionTiddler>match<currentTiddler>] [list<field-reference>last[]match<actionTiddler>addsuffix<currentTiddler>match<actionTiddler>] %>
+<%else%>
+	<$action-listops $tiddler=<<targetTiddler>> $field=<<targetField>> $subfilter="+[insertbefore<actionTiddler>,<currentTiddler>]"/>
+	<!-- Briefly highlight the dropped item -->
+	<$action-setfield $tiddler=`$:/temp/list-links-draggable/dropped/$(targetTiddler)$/$(targetField)$` text=<<actionTiddler>>/>
+<%endif%>
 \end
 
-\define list-links-draggable(tiddler,field:"list",emptyMessage,type:"ul",subtype:"li",class:"",itemTemplate,displayField:"caption",startactions,endactions)
+\procedure list-links-draggable-empty-template()
 \whitespace trim
-<$set name="_tiddler" value="""$tiddler$""" emptyValue=<<currentTiddler>> >
-	<$let field-reference={{{ [<_tiddler>] "!!" [[$field$]] +[join[]] }}}
-		targetTiddler=<<_tiddler>>
-		targetField="""$field$"""
+<!-- currentTiddler is empty for the drop, but not for the emptyMessage -->
+<$let outerTiddler=<<currentTiddler>> currentTiddler="">
+	<$droppable
+		actions=<<list-links-draggable-drop-actions>>
+		enable=<<tv-enable-drag-and-drop>>
+		tag=<<subtype>>
+		class="tc-sortable-empty"
 	>
-		<span class="tc-links-draggable-list">
-			<$genesis $type=<<__type__>> class="$class$">
-				<$list filter="[list<field-reference>]" emptyMessage=<<__emptyMessage__>>>
-					<$droppable
-						actions=<<list-links-draggable-drop-actions>>
-						tag="""$subtype$"""
-						enable=<<tv-enable-drag-and-drop>>
-					>
-						<div class="tc-droppable-placeholder"/>
-						<div>
-							<$transclude tiddler=<<__itemTemplate__>>>
-								<$link to={{!!title}}
-									startactions=<<__startactions__>>
-									endactions=<<__endactions__>>
-								>
-									<$let tv-wikilinks="no">
-										<$transclude field=<<__displayField__>>>
-											<$view field="title"/>
-										</$transclude>
-									</$let>
-								</$link>
-							</$transclude>
-						</div>
-					</$droppable>
-				</$list>
-				<$tiddler tiddler="">
-					<$droppable
-						actions=<<list-links-draggable-drop-actions>> 
-						tag="div"
-						enable=<<tv-enable-drag-and-drop>>
-					>
-						<div class="tc-droppable-placeholder">
-							{{$:/core/images/blank}}
-						</div>
-						<div style="height:0.5em;"/>
-					</$droppable>
-				</$tiddler>
-			</$genesis>
-		</span>
-	</$let>
-</$set>
+		<$let currentTiddler=<<outerTiddler>>>
+			<<emptyMessage>>
+		</$let>
+	</$droppable>
+</$let>
+\end
+
+\procedure list-links-draggable(tiddler,field:"list",emptyMessage,type:"ul",subtype:"li",class:"",itemTemplate,displayField:"caption",startactions,endactions)
+\whitespace trim
+<$let
+	targetTiddler={{{ [<tiddler>!is[blank]else<currentTiddler>] }}}
+	targetField=<<field>>
+	field-reference={{{ [<targetTiddler>] "!!" [<targetField>] +[join[]] }}}
+	droppedState=`$:/temp/list-links-draggable/dropped/$(targetTiddler)$/$(targetField)$`
+	dragEnable={{{ [<tv-enable-drag-and-drop>!is[blank]else[yes]] }}}
+>
+	<$eventcatcher
+		$animationend="<$action-deletetiddler $tiddler=<<droppedState>>/>"
+		selector=".tc-sortable-dropped"
+		tag=<<type>>
+		class={{{ [[tc-links-draggable-list tc-sortable-list]] [<class>!match[]] +[join[ ]] }}}
+	>
+		<$list filter="[list<field-reference>]" emptyMessage=<<list-links-draggable-empty-template>>>
+			<$droppable
+				actions=<<list-links-draggable-drop-actions>>
+				enable=<<tv-enable-drag-and-drop>>
+				tag=<<subtype>>
+				class={{{ [[tc-sortable-item]] [<droppedState>get[text]match<currentTiddler>then[tc-sortable-dropped]] +[join[ ]] }}}
+			>
+				<$draggable
+					tiddler=<<currentTiddler>>
+					class="tc-sortable-row"
+					enable=<<dragEnable>>
+					startactions=<<startactions>>
+					endactions=<<endactions>>
+				>
+					<%if [<dragEnable>match[yes]] %>
+						<span class="tc-sortable-handle">{{$:/core/images/drag-handle}}</span>
+					<%endif%>
+					<div class="tc-sortable-content">
+						<$transclude tiddler=<<itemTemplate>>>
+							<$link to={{!!title}} draggable="no">
+								<$let tv-wikilinks="no">
+									<$transclude field=<<displayField>>>
+										<$view field="title"/>
+									</$transclude>
+								</$let>
+							</$link>
+						</$transclude>
+					</div>
+				</$draggable>
+			</$droppable>
+		</$list>
+		<$list filter="[list<field-reference>limit[1]]" variable="ignore">
+			<$tiddler tiddler="">
+				<$droppable
+					actions=<<list-links-draggable-drop-actions>>
+					enable=<<tv-enable-drag-and-drop>>
+					tag=<<subtype>>
+					class="tc-sortable-end"
+				/>
+			</$tiddler>
+		</$list>
+	</$eventcatcher>
+</$let>
 \end
 
 \procedure list-tagged-draggable-drop-actions(tag)
@@ -98,16 +132,19 @@ tags: $:/tags/Macro
 
 \procedure list-tagged-draggable-empty-template()
 \whitespace trim
-<$tiddler tiddler="">
+<!-- currentTiddler is empty for the drop, but not for the emptyMessage -->
+<$let outerTiddler=<<currentTiddler>> currentTiddler="">
 	<$droppable
 		actions=<<list-tagged-draggable-drop-actions>>
 		enable=<<tv-enable-drag-and-drop>>
 		tag=<<elementTag>>
 		class="tc-sortable-empty"
 	>
-		<<emptyMessage>>
+		<$let currentTiddler=<<outerTiddler>>>
+			<<emptyMessage>>
+		</$let>
 	</$droppable>
-</$tiddler>
+</$let>
 \end
 
 \procedure list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions,class:"")
