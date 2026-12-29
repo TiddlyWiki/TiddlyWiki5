@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#ZZZZZ-sortable-tree
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: feature
+change-category: usability
+description: New list-tree-draggable procedure for rearranging a tag hierarchy
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/ZZZZZ
+github-contributors: saqimtiaz
+
+* The <<.mlink list-tree-draggable>> procedure renders a tag hierarchy as a nested list, rearranged by drag and drop at every level

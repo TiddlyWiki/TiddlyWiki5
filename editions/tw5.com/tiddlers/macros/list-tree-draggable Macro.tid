@@ -1,0 +1,21 @@
+caption: list-tree-draggable
+created: 20261229030000000
+modified: 20261229030000000
+tags: Macros [[Core Macros]]
+title: list-tree-draggable Macro
+type: text/vnd.tiddlywiki
+
+The <<.def list-tree-draggable>> [[procedure|Procedures]] <<.from-version "5.5.0">> renders a hierarchy of tags as a nested list that can be rearranged via [[drag and drop|Drag and Drop]]. The children of an item are the tiddlers tagged with it, ordered by its `list` field.
+
+Drop onto a row to make the item a child of it, onto the space above a row to place it before, or onto the space after a list to place it at the end. A gap opens for the last two. The dragged item and everything under it are dimmed, and places where it cannot go or would not move do not respond. An item dragged from another place in a tree loses the tag of its old parent. An item dragged from elsewhere keeps its tags.
+
+!! Parameters
+
+; tag
+: The tag at the root of the tree
+
+; subFilter
+: An optional subfilter applied at every level
+
+; emptyMessage, itemTemplate, storyview, displayField, startactions, endactions, class
+: As for the [[list-tagged-draggable Macro]]

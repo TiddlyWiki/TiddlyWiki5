@@ -718,6 +718,49 @@ a.tc-tiddlylink-external:hover {
 	}
 }
 
+/* Sortable trees: the strip above a row places before it, the row itself makes a child, the strip after a list appends */
+.tc-sortable-list .tc-sortable-list {
+	padding-left: 1.8em;
+}
+
+.tc-sortable-before,
+.tc-sortable-tree-end {
+	display: block;
+	height: .4em;
+	border-radius: 4px;
+}
+
+.tc-sortable-before.tc-dragover,
+.tc-sortable-tree-end.tc-dragover {
+	height: 1.6em;
+}
+
+.tc-sortable-target {
+	display: block;
+	border-radius: 4px;
+}
+
+.tc-sortable-target.tc-dragover {
+	background-color: <<colour code-background>>;
+	box-shadow: inset 0 0 0 2px <<colour primary>>;
+}
+
+.tc-sortable-target:hover > .tc-sortable-row {
+	background-color: <<colour code-background>>;
+}
+
+.tc-sortable-target:hover .tc-sortable-handle {
+	opacity: 1;
+}
+
+.tc-sortable-source {
+	opacity: .5;
+}
+
+.tc-sortable-target.tc-sortable-dropped > .tc-sortable-row {
+	animation: tc-sortable-flash 1s ease-out;
+}
+
 .tc-sortable-empty {
 	display: block;
 	min-height: 2em;

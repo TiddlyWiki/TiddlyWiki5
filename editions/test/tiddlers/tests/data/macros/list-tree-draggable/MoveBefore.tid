@@ -1,0 +1,43 @@
+title: Macros/list-tree-draggable/MoveBefore
+description: Dropping before an item on another level moves it there and keeps unrelated tags
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+Root:<$text text={{{ [[Root]tagging[]join[,]] }}}/>;Fruit:<$text text={{{ [[Fruit]tagging[]join[,]] }}}/>;Veg:<$text text={{{ [[Veg]tagging[]join[,]] }}}/>;Apple:<$text text={{{ [[Apple]tags[]sort[]join[,]] }}}/>;Outside:<$text text={{{ [[Outside]tags[]sort[]join[,]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let actionTiddler="Apple" newParent="Root" newPath="Root" beforeTitle="Veg" draggingState="$:/temp/dragging" droppedState="$:/temp/dropped">
+<$transclude $variable="list-tree-draggable-drop-actions" $mode="block"/>
+</$let>
++
+title: Root
+list: Fruit Veg
++
+title: Fruit
+tags: Root
+list: Apple Pear
++
+title: Veg
+tags: Root
++
+title: Apple
+tags: Fruit Other
++
+title: Pear
+tags: Fruit
++
+title: Outside
+tags: Other
++
+title: $:/temp/dragging
+text: Apple
+parent: Fruit
++
+title: ExpectedResult
+
+<p>Root:Fruit,Apple,Veg;Fruit:Pear;Veg:;Apple:Other,Root;Outside:Other</p>

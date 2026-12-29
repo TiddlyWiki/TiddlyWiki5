@@ -1,0 +1,23 @@
+title: Macros/list-tree-draggable/Cycle
+description: A tag cycle does not recurse for ever
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import [[$:/core/macros/list]]
+<$let tv-enable-drag-and-drop="no">
+
+<<list-tree-draggable tag:"A">>
+
+</$let>
++
+title: A
+tags: B
++
+title: B
+tags: A
++
+title: ExpectedResult
+
+<p><div class="tc-sortable-tree tc-eventcatcher"><ul class="tc-sortable-list"><li class="tc-sortable-node"><div class="tc-sortable-before tc-droppable"></div><div class="tc-sortable-target tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#B">B</a></div></div></div></li><li class="tc-sortable-node"><div class="tc-sortable-tree-end tc-droppable"></div></li></ul></div></p>
