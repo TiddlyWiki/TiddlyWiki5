@@ -1,4 +1,4 @@
-title: $:/changenotes/5.5.0/#10226-droppable-stop-propagation
+title: $:/changenotes/5.5.0/#10227-droppable-stop-propagation
 description: Add a stopPropagation attribute to the droppable widget
 release: 5.5.0
 tags: $:/tags/ChangeNote
