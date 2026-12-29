@@ -1,0 +1,32 @@
+title: LiveReorder/CancelLeavesDeferredList
+description: A cancelled drag does not write to a deferred list
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+A deferred list is only written to by a drop, so cancelling must not create the tiddler of a tag that has none.
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
++
+title: $:/state/drag/preview/Subject
+start: Alpha Beta
+list: Beta Alpha
+mode: drop
++
+title: Actions
+
+\import [[$:/core/wiki/macros/dragndrop]]
+<$let dragState="$:/state/drag" list="Subject" commit="drop"><<live-reorder-restore-actions>></$let>
++
+title: Output
+
+<$text text={{{ [[Subject]is[missing]then[missing]] :else[[Subject]get[list]] :else[[empty]] }}}/>
++
+title: ExpectedResult
+
+<p>missing</p>

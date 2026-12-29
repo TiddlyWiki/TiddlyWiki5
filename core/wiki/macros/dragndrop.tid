@@ -202,7 +202,7 @@ code-body: yes
 		lrShown={{{ [<lrPreview>get[list]] }}}
 	>
 		<%if [<lrPreview>get[mode]match[drop]] %>
-			<%if [<lrList>get[list]!match<lrShown>] %>
+			<%if [<lrList>get[list]else[]!match<lrShown>] %>
 				<$action-setfield
 					$tiddler=<<lrList>>
 					$field="list"
@@ -291,12 +291,14 @@ code-body: yes
 		lrList={{{ [<lrPreview>removeprefix<tf.lr.get-preview-prefix>] }}}
 		lrStart={{{ [<lrPreview>get[start]] }}}
 	>
-		<%if [<lrList>get[list]!match<lrStart>] %>
-			<$action-setfield
-				$tiddler=<<lrList>>
-				$field="list"
-				$value=<<lrStart>>
-			/>
+		<%if [<lrPreview>get[mode]match[live]] %>
+			<%if [<lrList>get[list]else[]!match<lrStart>] %>
+				<$action-setfield
+					$tiddler=<<lrList>>
+					$field="list"
+					$value=<<lrStart>>
+				/>
+			<% endif %>
 		<% endif %>
 	</$let>
 </$list>
