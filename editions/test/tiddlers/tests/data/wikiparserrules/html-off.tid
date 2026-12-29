@@ -1,0 +1,47 @@
+title: WikiParserRules/html-off
+description: html switched off by config, which switches off both elements and widgets
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/html
+
+disable
++
+title: $:/config/WikiParserRules/Inline/html
+
+disable
++
+title: Output
+
+{{Inline}}
+
+{{Reversed}}
+
+{{Block}}
+
+{{OnlyHtmlPragma}}
++
+title: Inline
+
+<span>element</span> <$text text="widget"/>
++
+title: Reversed
+
+<$text text="widget"/> <span>element</span>
++
+title: Block
+
+<div>
+
+<$text text="widget"/>
+
+</div>
++
+title: OnlyHtmlPragma
+
+\rules only html
+<span>element</span> <$text text="widget"/>
++
+title: ExpectedResult
+
+<p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p><p>&lt;$text text="widget"/&gt; &lt;span&gt;element&lt;/span&gt;</p><p>&lt;div&gt;</p><p>&lt;$text text="widget"/&gt;</p><p>&lt;/div&gt;</p><p>&lt;span&gt;element&lt;/span&gt; &lt;$text text="widget"/&gt;</p>

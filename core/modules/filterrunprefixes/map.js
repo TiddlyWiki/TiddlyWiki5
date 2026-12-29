@@ -13,6 +13,7 @@ exports.map = function(operationSubFunction,options) {
 	return function(results,source,widget) {
 		if(results.length > 0) {
 			var inputTitles = results.toArray(),
+				output = [],
 				index = 0,
 				suffixes = options.suffixes,
 				flatten = (suffixes[0] && suffixes[0][0] === "flat") ? true : false;
@@ -27,13 +28,14 @@ exports.map = function(operationSubFunction,options) {
 				}));
 				if(filtered.length && flatten) {
 					$tw.utils.each(filtered,function(value) {
-						results.push(value);
+						output.push(value);
 					});
 				} else {
-					results.push(filtered[0]||"");
+					output.push(filtered[0]||"");
 				}
 				++index;
 			});
+			results.push(output);
 		}
 	};
 };

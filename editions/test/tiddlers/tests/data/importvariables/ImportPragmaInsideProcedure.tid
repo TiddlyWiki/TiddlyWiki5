@@ -1,0 +1,24 @@
+title: ImportVariables/ImportPragmaInsideProcedure
+description: An indented import pragma inside an imported procedure body
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Definitions
+<<animal>>
++
+title: Definitions
+
+\procedure animal()
+	\import Inner
+	<$text text=<<name>>/>
+\end
++
+title: Inner
+
+\procedure name() giraffe
++
+title: ExpectedResult
+
+<p>giraffe</p>

@@ -4,7 +4,7 @@ title: $:/plugins/tiddlywiki/highlight/usage
 
 ! Usage
 
-Syntax highlighting is triggered when you add language information to code blocks defined with triple backticks or with the `<$codeblock>` widget. For fenced code blocks, specify the code's language immediately after the first set of backticks:
+This plugin applies syntax highlighting to fenced code blocks and the `<$codeblock>` widget output. For fenced code blocks, add the language identifier (or an alias) immediately after the opening triple backticks:
 
 ```
  ```js
@@ -12,16 +12,27 @@ Syntax highlighting is triggered when you add language information to code block
  ```
 ```
 
+See [[Highlight.js Supported Languages|https://highlightjs.readthedocs.io/en/latest/supported-languages.html]] for valid language IDs and aliases. For code blocks without a language ID, this plugin autodetects WikiText or a filter expression (see below) before falling back to plain text.
+
+! Highlighting TiddlyWiki
+
+Choose the appropriate language identifier for highlighting TiddlyWiki content:
+
+* Use `tiddlywiki` (or aliases: `tw`, `tid`) to highlight WikiText content.
+* Use `tiddlywiki-filter` (or alias: `tw-filter`) to highlight standalone filter expressions.
+
+For improved readability, this plugin can further detect and highlight triple-quoted widget attribute values as WikiText and single-quoted values as filter expressions. Similarly, it can highlight triple-quoted string arguments in procedure or macro calls as WikiText.
+
 ! Adding Themes
 
 The available themes can be found from the following CDNs:
 
-* <a href=`https://www.jsdelivr.com/package/gh/highlightjs/cdn-release?path=build%2Fstyles&version=$(highlightVersion)$` class="tc-tiddlylink-external" target="_blank">jsDelivr</a>
+* <a href=`https://www.jsdelivr.com/package/gh/highlightjs/cdn-release?path=build%2Fstyles&version=$(highlightVersion)$&tab=files` class="tc-tiddlylink-external" target="_blank">jsDelivr</a>
 * <a href=`https://unpkg.com/browse/@highlightjs/cdn-assets@$(highlightVersion)$/styles/` class="tc-tiddlylink-external" target="_blank">unpkg</a>
 
-You can add themes from highlight.js by copying the CSS to a new tiddler and tagging it with [[$:/tags/Stylesheet/Highlight]], with type set to `text/css`.
+You can add themes from highlight.js by copying a theme's CSS into a new tiddler, tagging it with <<tag-pill $:/tags/Stylesheet/Highlight>>, and setting its ''type'' field to `text/css`.
 
-Then, check the new theme in the following list and uncheck others: 
+Then, ''choose only one theme'' from the following list:
 
 <$list filter="[all[tiddlers+shadows]tag[$:/tags/Stylesheet/Highlight]sort[title]!is[draft]]">
 
@@ -29,17 +40,19 @@ Then, check the new theme in the following list and uncheck others:
 
 </$list>
 
+Selecting more than one theme will likely cause styling conflicts and inconsistent syntax highlighting.
+
 ! Supporting Additional Languages
 
-The [[highlight.js|https://github.com/highlightjs/highlight.js]] project supports many languages. Only a subset of these languages are supported by the plugin. You can change the language set using either of the following methods:
+The [[highlight.js|https://github.com/highlightjs/highlight.js]] project supports many languages, but only a subset of them are included in the plugin. You can change the language set using either of the following methods:
 
 !! Browser-based Method
 
-You can import language definitions into <$text text="JavaScript"/> tiddlers, with their `module-type` set to "highlight".
+You can import language definitions into <$text text="JavaScript"/> tiddlers, with their ''module-type'' set to `highlight`.
 
 First, locate the language file(s) you need. You can fetch the files from the following CDNs:
 
-* <a href=`https://www.jsdelivr.com/package/gh/highlightjs/cdn-release?path=build%2Flanguages&version=$(highlightVersion)$` class="tc-tiddlylink-external" target="_blank">jsDelivr</a>
+* <a href=`https://www.jsdelivr.com/package/gh/highlightjs/cdn-release?path=build%2Flanguages&version=$(highlightVersion)$&tab=files` class="tc-tiddlylink-external" target="_blank">jsDelivr</a>
 * <a href=`https://unpkg.com/browse/@highlightjs/cdn-assets@$(highlightVersion)$/languages/` class="tc-tiddlylink-external" target="_blank">unpkg</a>
 
 Then, click the button below to create a "highlight" module. Copy and paste the content of a language file into the the text area. Give your tiddler a meaningful title so you can keep track of the languages you've installed. You may choose to either create one tiddler per language or lump all language definitions into one tiddler. Save and reload your wiki.
@@ -53,7 +66,7 @@ Add New Language(s)
 
 !!! Keeping Your Language Definitions Up-to-date
 
-Remember to update installed languages whenever this plugin is upgraded: 
+Remember to update installed languages whenever this plugin is upgraded:
 
 <ul>
 <$list filter="[[highlight]modules[]]" emptyMessage="""<li>(none installed)</li>""">

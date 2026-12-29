@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10185
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: nodejs
+description: Fixed --fetch crashing when the transform filter drops a title
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10185 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10183
+github-contributors: pmario
+type: text/vnd.tiddlywiki
+
+The `--fetch` command skips incoming tiddlers for which the transform filter returns no title, instead of stopping with an error.

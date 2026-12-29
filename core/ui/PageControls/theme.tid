@@ -14,7 +14,7 @@ description: {{$:/language/Buttons/Theme/Hint}}
 <%endif%>
 </$button>
 </span>
-<$reveal state=<<qualify "$:/state/popup/theme">> type="popup" position="below" animate="yes">
+<$reveal state=<<qualify "$:/state/popup/theme">> type="popup" position="below">
 <div class="tc-drop-down">
 <$linkcatcher to="$:/theme">
 {{$:/snippets/themeswitcher}}

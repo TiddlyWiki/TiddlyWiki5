@@ -1,0 +1,530 @@
+title: Timestamp/ActionListops
+description: $action-listops respects $timestamp and tv-timestamp
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/status/UserName
+
+Tester
++
+title: filter/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: filter/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: subfilter/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+list: a b
+old
++
+title: tags/default/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/attr-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/attr-other/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/var-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/var-empty/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/var-no-attr-yes/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: tags/var-yes-attr-no/existing
+created: 20000101000000000
+creator: Old
+modified: 20000101000000000
+modifier: Old
+tags: x
+old
++
+title: Output
+
+\function tok(field) [<t>get<field>else[-]] :map[match[20000101000000000]then[old]else<currentTiddler>] :map[regexp[^\d{17}$]then[new]else<currentTiddler>]
+\function sig() [<tok created>addsuffix[ ]addsuffix<tok creator>addsuffix[ ]addsuffix<tok modified>addsuffix[ ]addsuffix<tok modifier>]
+\procedure verdict(title,expected,value) <$let t=<<title>>><%if [<t>is[missing]] %>not written<%elseif [<value>!match<expected>] %>WRONG VALUE (<$text text=<<value>>/>)<%elseif [<sig>match[old Old new Tester]] [<sig>match[new Tester new Tester]] %>STAMPED<%elseif [<sig>match[old Old old Old]] [<sig>match[- - - -]] %>no timestamp<%else%>UNEXPECTED (<$text text=<<sig>>/>)<%endif%></$let>
+\procedure state(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] }}}/>
+\procedure state-index(title,expected,index) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>getindex<index>else[(none)]] }}}/>
+\procedure state-prefix(title,expected,field) <$transclude $variable=verdict title=<<title>> expected=<<expected>> value={{{ [<title>get<field>else[(none)]] :map[prefix<expected>then<expected>else<currentTiddler>] }}}/>
+
+<pre>
+$action-listops $filter
+  existing tiddler
+    no attribute, no variable: <<state "filter/default/existing" "c" "list">>
+    $timestamp=yes: <<state "filter/attr-yes/existing" "c" "list">>
+    $timestamp=no: <<state "filter/attr-no/existing" "c" "list">>
+    $timestamp= (empty): <<state "filter/attr-empty/existing" "c" "list">>
+    $timestamp=Yes (only yes counts): <<state "filter/attr-other/existing" "c" "list">>
+    tv-timestamp=no: <<state "filter/var-no/existing" "c" "list">>
+    tv-timestamp= (empty): <<state "filter/var-empty/existing" "c" "list">>
+    tv-timestamp=no and $timestamp=yes: <<state "filter/var-no-attr-yes/existing" "c" "list">>
+    tv-timestamp=yes and $timestamp=no: <<state "filter/var-yes-attr-no/existing" "c" "list">>
+  new tiddler
+    no attribute, no variable: <<state "filter/default/new" "c" "list">>
+    $timestamp=yes: <<state "filter/attr-yes/new" "c" "list">>
+    $timestamp=no: <<state "filter/attr-no/new" "c" "list">>
+    $timestamp= (empty): <<state "filter/attr-empty/new" "c" "list">>
+    $timestamp=Yes (only yes counts): <<state "filter/attr-other/new" "c" "list">>
+    tv-timestamp=no: <<state "filter/var-no/new" "c" "list">>
+    tv-timestamp= (empty): <<state "filter/var-empty/new" "c" "list">>
+    tv-timestamp=no and $timestamp=yes: <<state "filter/var-no-attr-yes/new" "c" "list">>
+    tv-timestamp=yes and $timestamp=no: <<state "filter/var-yes-attr-no/new" "c" "list">>
+
+$action-listops $subfilter
+  existing tiddler
+    no attribute, no variable: <<state "subfilter/default/existing" "a b c" "list">>
+    $timestamp=yes: <<state "subfilter/attr-yes/existing" "a b c" "list">>
+    $timestamp=no: <<state "subfilter/attr-no/existing" "a b c" "list">>
+    $timestamp= (empty): <<state "subfilter/attr-empty/existing" "a b c" "list">>
+    $timestamp=Yes (only yes counts): <<state "subfilter/attr-other/existing" "a b c" "list">>
+    tv-timestamp=no: <<state "subfilter/var-no/existing" "a b c" "list">>
+    tv-timestamp= (empty): <<state "subfilter/var-empty/existing" "a b c" "list">>
+    tv-timestamp=no and $timestamp=yes: <<state "subfilter/var-no-attr-yes/existing" "a b c" "list">>
+    tv-timestamp=yes and $timestamp=no: <<state "subfilter/var-yes-attr-no/existing" "a b c" "list">>
+  new tiddler
+    no attribute, no variable: <<state "subfilter/default/new" "c" "list">>
+    $timestamp=yes: <<state "subfilter/attr-yes/new" "c" "list">>
+    $timestamp=no: <<state "subfilter/attr-no/new" "c" "list">>
+    $timestamp= (empty): <<state "subfilter/attr-empty/new" "c" "list">>
+    $timestamp=Yes (only yes counts): <<state "subfilter/attr-other/new" "c" "list">>
+    tv-timestamp=no: <<state "subfilter/var-no/new" "c" "list">>
+    tv-timestamp= (empty): <<state "subfilter/var-empty/new" "c" "list">>
+    tv-timestamp=no and $timestamp=yes: <<state "subfilter/var-no-attr-yes/new" "c" "list">>
+    tv-timestamp=yes and $timestamp=no: <<state "subfilter/var-yes-attr-no/new" "c" "list">>
+
+$action-listops $tags
+  existing tiddler
+    no attribute, no variable: <<state "tags/default/existing" "x y" "tags">>
+    $timestamp=yes: <<state "tags/attr-yes/existing" "x y" "tags">>
+    $timestamp=no: <<state "tags/attr-no/existing" "x y" "tags">>
+    $timestamp= (empty): <<state "tags/attr-empty/existing" "x y" "tags">>
+    $timestamp=Yes (only yes counts): <<state "tags/attr-other/existing" "x y" "tags">>
+    tv-timestamp=no: <<state "tags/var-no/existing" "x y" "tags">>
+    tv-timestamp= (empty): <<state "tags/var-empty/existing" "x y" "tags">>
+    tv-timestamp=no and $timestamp=yes: <<state "tags/var-no-attr-yes/existing" "x y" "tags">>
+    tv-timestamp=yes and $timestamp=no: <<state "tags/var-yes-attr-no/existing" "x y" "tags">>
+  new tiddler
+    no attribute, no variable: <<state "tags/default/new" "y" "tags">>
+    $timestamp=yes: <<state "tags/attr-yes/new" "y" "tags">>
+    $timestamp=no: <<state "tags/attr-no/new" "y" "tags">>
+    $timestamp= (empty): <<state "tags/attr-empty/new" "y" "tags">>
+    $timestamp=Yes (only yes counts): <<state "tags/attr-other/new" "y" "tags">>
+    tv-timestamp=no: <<state "tags/var-no/new" "y" "tags">>
+    tv-timestamp= (empty): <<state "tags/var-empty/new" "y" "tags">>
+    tv-timestamp=no and $timestamp=yes: <<state "tags/var-no-attr-yes/new" "y" "tags">>
+    tv-timestamp=yes and $timestamp=no: <<state "tags/var-yes-attr-no/new" "y" "tags">>
+</pre>
++
+title: Actions
+
+<!-- $action-listops $filter, existing tiddler, no attribute, no variable -->
+<$action-listops $tiddler="filter/default/existing" $filter="c"/>
+<!-- $action-listops $filter, existing tiddler, $timestamp=yes -->
+<$action-listops $tiddler="filter/attr-yes/existing" $timestamp="yes" $filter="c"/>
+<!-- $action-listops $filter, existing tiddler, $timestamp=no -->
+<$action-listops $tiddler="filter/attr-no/existing" $timestamp="no" $filter="c"/>
+<!-- $action-listops $filter, existing tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="filter/attr-empty/existing" $timestamp="" $filter="c"/>
+<!-- $action-listops $filter, existing tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="filter/attr-other/existing" $timestamp="Yes" $filter="c"/>
+<!-- $action-listops $filter, existing tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no/existing" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, existing tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="filter/var-empty/existing" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, existing tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no-attr-yes/existing" $timestamp="yes" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, existing tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="filter/var-yes-attr-no/existing" $timestamp="no" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, new tiddler, no attribute, no variable -->
+<$action-listops $tiddler="filter/default/new" $filter="c"/>
+<!-- $action-listops $filter, new tiddler, $timestamp=yes -->
+<$action-listops $tiddler="filter/attr-yes/new" $timestamp="yes" $filter="c"/>
+<!-- $action-listops $filter, new tiddler, $timestamp=no -->
+<$action-listops $tiddler="filter/attr-no/new" $timestamp="no" $filter="c"/>
+<!-- $action-listops $filter, new tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="filter/attr-empty/new" $timestamp="" $filter="c"/>
+<!-- $action-listops $filter, new tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="filter/attr-other/new" $timestamp="Yes" $filter="c"/>
+<!-- $action-listops $filter, new tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no/new" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, new tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="filter/var-empty/new" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, new tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="filter/var-no-attr-yes/new" $timestamp="yes" $filter="c"/>
+</$let>
+<!-- $action-listops $filter, new tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="filter/var-yes-attr-no/new" $timestamp="no" $filter="c"/>
+</$let>
+<!-- $action-listops $subfilter, existing tiddler, no attribute, no variable -->
+<$action-listops $tiddler="subfilter/default/existing" $subfilter="c"/>
+<!-- $action-listops $subfilter, existing tiddler, $timestamp=yes -->
+<$action-listops $tiddler="subfilter/attr-yes/existing" $timestamp="yes" $subfilter="c"/>
+<!-- $action-listops $subfilter, existing tiddler, $timestamp=no -->
+<$action-listops $tiddler="subfilter/attr-no/existing" $timestamp="no" $subfilter="c"/>
+<!-- $action-listops $subfilter, existing tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="subfilter/attr-empty/existing" $timestamp="" $subfilter="c"/>
+<!-- $action-listops $subfilter, existing tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="subfilter/attr-other/existing" $timestamp="Yes" $subfilter="c"/>
+<!-- $action-listops $subfilter, existing tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no/existing" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, existing tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="subfilter/var-empty/existing" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, existing tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no-attr-yes/existing" $timestamp="yes" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, existing tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="subfilter/var-yes-attr-no/existing" $timestamp="no" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, new tiddler, no attribute, no variable -->
+<$action-listops $tiddler="subfilter/default/new" $subfilter="c"/>
+<!-- $action-listops $subfilter, new tiddler, $timestamp=yes -->
+<$action-listops $tiddler="subfilter/attr-yes/new" $timestamp="yes" $subfilter="c"/>
+<!-- $action-listops $subfilter, new tiddler, $timestamp=no -->
+<$action-listops $tiddler="subfilter/attr-no/new" $timestamp="no" $subfilter="c"/>
+<!-- $action-listops $subfilter, new tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="subfilter/attr-empty/new" $timestamp="" $subfilter="c"/>
+<!-- $action-listops $subfilter, new tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="subfilter/attr-other/new" $timestamp="Yes" $subfilter="c"/>
+<!-- $action-listops $subfilter, new tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no/new" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, new tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="subfilter/var-empty/new" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, new tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="subfilter/var-no-attr-yes/new" $timestamp="yes" $subfilter="c"/>
+</$let>
+<!-- $action-listops $subfilter, new tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="subfilter/var-yes-attr-no/new" $timestamp="no" $subfilter="c"/>
+</$let>
+<!-- $action-listops $tags, existing tiddler, no attribute, no variable -->
+<$action-listops $tiddler="tags/default/existing" $tags="y"/>
+<!-- $action-listops $tags, existing tiddler, $timestamp=yes -->
+<$action-listops $tiddler="tags/attr-yes/existing" $timestamp="yes" $tags="y"/>
+<!-- $action-listops $tags, existing tiddler, $timestamp=no -->
+<$action-listops $tiddler="tags/attr-no/existing" $timestamp="no" $tags="y"/>
+<!-- $action-listops $tags, existing tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="tags/attr-empty/existing" $timestamp="" $tags="y"/>
+<!-- $action-listops $tags, existing tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="tags/attr-other/existing" $timestamp="Yes" $tags="y"/>
+<!-- $action-listops $tags, existing tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no/existing" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, existing tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="tags/var-empty/existing" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, existing tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no-attr-yes/existing" $timestamp="yes" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, existing tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="tags/var-yes-attr-no/existing" $timestamp="no" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, new tiddler, no attribute, no variable -->
+<$action-listops $tiddler="tags/default/new" $tags="y"/>
+<!-- $action-listops $tags, new tiddler, $timestamp=yes -->
+<$action-listops $tiddler="tags/attr-yes/new" $timestamp="yes" $tags="y"/>
+<!-- $action-listops $tags, new tiddler, $timestamp=no -->
+<$action-listops $tiddler="tags/attr-no/new" $timestamp="no" $tags="y"/>
+<!-- $action-listops $tags, new tiddler, $timestamp= (empty) -->
+<$action-listops $tiddler="tags/attr-empty/new" $timestamp="" $tags="y"/>
+<!-- $action-listops $tags, new tiddler, $timestamp=Yes (only yes counts) -->
+<$action-listops $tiddler="tags/attr-other/new" $timestamp="Yes" $tags="y"/>
+<!-- $action-listops $tags, new tiddler, tv-timestamp=no -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no/new" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, new tiddler, tv-timestamp= (empty) -->
+<$let tv-timestamp="">
+<$action-listops $tiddler="tags/var-empty/new" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, new tiddler, tv-timestamp=no and $timestamp=yes -->
+<$let tv-timestamp="no">
+<$action-listops $tiddler="tags/var-no-attr-yes/new" $timestamp="yes" $tags="y"/>
+</$let>
+<!-- $action-listops $tags, new tiddler, tv-timestamp=yes and $timestamp=no -->
+<$let tv-timestamp="yes">
+<$action-listops $tiddler="tags/var-yes-attr-no/new" $timestamp="no" $tags="y"/>
+</$let>
++
+title: ExpectedResult
+
+<p><pre>
+$action-listops $filter
+  existing tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+  new tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+
+$action-listops $subfilter
+  existing tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+  new tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+
+$action-listops $tags
+  existing tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+  new tiddler
+    no attribute, no variable: STAMPED
+    $timestamp=yes: STAMPED
+    $timestamp=no: no timestamp
+    $timestamp= (empty): no timestamp
+    $timestamp=Yes (only yes counts): no timestamp
+    tv-timestamp=no: no timestamp
+    tv-timestamp= (empty): STAMPED
+    tv-timestamp=no and $timestamp=yes: STAMPED
+    tv-timestamp=yes and $timestamp=no: no timestamp
+</pre></p>

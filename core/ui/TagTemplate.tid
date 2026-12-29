@@ -11,7 +11,7 @@ title: $:/core/ui/TagTemplate
 		element-tag="$button"
 		element-attributes="""popup=<<qualify "$:/state/popup/tag">> dragFilter="[subfilter{$:/core/config/TagPillDragFilter}]" tag='span'"""
 	/>
-	<$reveal state=<<qualify "$:/state/popup/tag">> type="popup" position="below" animate="yes" class="tc-drop-down">
+	<$reveal state=<<qualify "$:/state/popup/tag">> type="popup" position="below" class="tc-drop-down">
 		<$set name="tv-show-missing-links" value="yes">
 			<$transclude tiddler="$:/core/ui/ListItemTemplate"/>
 		</$set>

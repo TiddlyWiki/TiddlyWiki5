@@ -1,0 +1,20 @@
+title: Widgets/Attributes/RevealTagChange
+description: Refreshing RevealTagChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$reveal state="Target" type="match" text="yes" default="yes" tag={{Source}}>x</$reveal>
++
+title: Source
+
+span
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="div"/>
++
+title: ExpectedResult
+
+<p><div class="tc-reveal">x</div></p>

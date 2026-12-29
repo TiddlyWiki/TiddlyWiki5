@@ -44,7 +44,7 @@ title: $:/core/ui/EditorToolbar/size-dropdown
 {{$:/core/images/down-arrow}}
 </$button>
 
-<$reveal tag="span" state="""$config-title$/presets-popup""" type="popup" position="belowleft" animate="yes">
+<$reveal tag="span" state="""$config-title$/presets-popup""" type="popup" position="belowleft">
 
 <div class="tc-drop-down tc-popup-keep">
 

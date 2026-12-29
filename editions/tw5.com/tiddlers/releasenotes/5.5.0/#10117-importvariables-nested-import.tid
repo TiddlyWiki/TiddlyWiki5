@@ -1,0 +1,32 @@
+change-category: widget
+change-type: enhancement
+created: 20261213213025000
+description: Allow nested \import
+github-contributors: pmario yaisog
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10117 https://github.com/TiddlyWiki/TiddlyWiki5/issues/9383 https://github.com/TiddlyWiki/TiddlyWiki5/pull/9389
+modified: 20261213213025000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10117
+type: text/vnd.tiddlywiki
+
+A tiddler that is imported, for example a global tiddler, can now use `\import` itself. The definitions it imports are passed on, together with its own definitions:
+
+```
+title: $:/my/helpers
+
+\procedure greet() Hello
+```
+
+```
+title: $:/my/globals
+tags: $:/tags/Global
+
+\import $:/my/helpers
+\procedure welcome() <<greet>> and welcome
+```
+
+Both `greet` and `welcome` are now available in every tiddler. Previously `$:/my/globals` contributed nothing at all.
+
+* Tiddlers that import each other are imported only once
+* The filter of a nested `\import` can use variables defined earlier in the same tiddler, as in `\import [<source>]`

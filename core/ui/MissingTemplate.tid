@@ -5,7 +5,7 @@ title: $:/core/ui/MissingTemplate
 <$button popup=<<qualify "$:/state/popup/missing">> class="tc-btn-invisible tc-missing-tiddler-label">
 <$view field="title" format="text" />
 </$button>
-<$reveal state=<<qualify "$:/state/popup/missing">> type="popup" position="below" animate="yes">
+<$reveal state=<<qualify "$:/state/popup/missing">> type="popup" position="below">
 <div class="tc-drop-down">
 <$transclude tiddler="$:/core/ui/ListItemTemplate"/>
 <hr>

@@ -1,0 +1,11 @@
+change-category: filters
+change-type: enhancement
+description: Add a caseinsensitive flag to the sortsub operator
+release: 5.5.0
+title: $:/changenotes/5.5.0/#10161-sortsub-case-sensitivity
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10161
+github-contributors: saqimtiaz
+tags: $:/tags/ChangeNote
+type: text/vnd.tiddlywiki
+
+The [[sortsub Operator]] now accepts a second suffix containing flags. The new `caseinsensitive` flag makes string comparisons ignore case, as in `[sortsub:string:caseinsensitive<subfilter>]`. The default behaviour remains case-sensitive. The flag relies on the existing `isCaseSensitive` option of `$tw.utils.makeCompareFunction()`.

@@ -1,0 +1,12 @@
+created: 20261218010000000
+modified: 20261218010000000
+tags: [[Operator Examples]] [[escape Operator]]
+title: escape Operator (Examples)
+type: text/vnd.tiddlywiki
+
+<<.operator-example 1 "[[a < b & c]escape:html[]]">>
+<<.operator-example 2 "[[Hello There]escape:css[]]">>
+<<.operator-example 3 "[[a.b*c]escape:regexp[]]">>
+<<.operator-example 4 "[[Say \"hi\"]escape:json[]]">>
+<<.operator-example 5 "[[Accents -> äñøßπ]escape:javascript[rawunicode]]">>
+<<.operator-example 6 "[[a b/c?d]escape:uricomponent[]]">>
