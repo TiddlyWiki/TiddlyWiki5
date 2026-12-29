@@ -90,8 +90,8 @@ ClassicStoryView.prototype.remove = function(widget) {
 	// Don't animate a movement that is already being animated
 	if(duration && !$tw.utils.isMovementAnimated(targetElement)) {
 		var removeElement = function() {
-				widget.removeChildDomNodes();
-			};
+			widget.removeChildDomNodes();
+		};
 		$tw.utils.markLeaving(targetElement);
 		// Blur the focus if it is within the descendents of the node we are removing
 		if($tw.utils.domContains(targetElement,targetElement.ownerDocument.activeElement)) {
