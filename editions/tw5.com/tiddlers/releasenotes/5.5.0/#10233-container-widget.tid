@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#10233
+description: New container widget that tracks the dimensions of an element
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: feature
+change-category: widget
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10233
+github-contributors: BurningTreeC
+
+The new ContainerWidget wraps its content in an HTML element, and can keep the current width and height of the element in a tiddler, so that other parts of the user interface can respond to them.
+
+The menubar plugin uses it to position sticky tiddler titles below the menubar, instead of partly hidden behind it.
