@@ -40,7 +40,7 @@ title: $:/core/ui/EditorToolbar/StampDropdown/ItemTemplate
 
 """>
 
-<$link tooltip={{{ [<currentTiddler>get[description]] }}}>
+<$link tooltip={{{ [<currentTiddler>get[description]] }}} draggable="no">
 
 <$transclude tiddler=<<currentTiddler>> field="caption" mode="inline">
 

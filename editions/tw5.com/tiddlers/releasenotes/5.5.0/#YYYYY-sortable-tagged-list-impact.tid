@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#YYYYY-sortable-tagged-list/compatibility-break/YYYYY
+tags: $:/tags/ImpactNote
+changenote: $:/changenotes/5.5.0/#YYYYY-sortable-tagged-list
+impact-type: compatibility-break
+description: list-tagged-draggable has new markup and is now a procedure
+created: 20261226030000000
+modified: 20261226030000000
+
+* Custom CSS or scripts that rely on the old markup need updating. The `tc-droppable-placeholder` elements are gone, the wrapper is a `div` or `ul` instead of a `span`, and each item is itself the droppable element
+* Item templates can no longer use `<<__tag__>>` and the other macro parameter variables. Use `<<tag>>` instead
+* `$(variable)$` placeholders inside parameter values are no longer substituted
+* The core toolbar item templates no longer contain a `$draggable` widget, so lists elsewhere that reuse them lose dragging
+* A `$draggable` or link inside a custom item template should be removed or disabled, or only that element is dimmed while it is dragged

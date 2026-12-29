@@ -1,0 +1,5 @@
+title: $:/core/images/drag-handle
+tags: $:/tags/Image
+
+\parameters (size:"1em")
+<svg width=<<size>> height=<<size>> class="tc-image-drag-handle tc-image-button" viewBox="0 0 128 128"><circle cx="44" cy="24" r="12"/><circle cx="84" cy="24" r="12"/><circle cx="44" cy="64" r="12"/><circle cx="84" cy="64" r="12"/><circle cx="44" cy="104" r="12"/><circle cx="84" cy="104" r="12"/></svg>

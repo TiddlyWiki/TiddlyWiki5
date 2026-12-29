@@ -1,0 +1,35 @@
+title: Macros/list-tagged-draggable/DropAfterSelf
+description: Dropping an item just after itself changes nothing
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[Subject]tagging[]join[,]] }}}/>|<$text text={{{ [[Subject]get[list]] }}}/>|<$text text={{{ [[Beta]has[list-after]then[has list-after]else[no list-after]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let tag="Subject" actionTiddler="Alpha" currentTiddler="Beta">
+<$transclude $variable="list-tagged-draggable-drop-actions" $mode="block" tag=<<tag>>/>
+</$let>
++
+title: Subject
+list: Alpha Beta Gamma
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
+list-after: Alpha
++
+title: Gamma
+tags: Subject
++
+title: Outside
++
+title: ExpectedResult
+
+<p>Alpha,Beta,Gamma|Alpha Beta Gamma|has list-after</p>

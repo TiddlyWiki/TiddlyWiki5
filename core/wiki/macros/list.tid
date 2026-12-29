@@ -72,68 +72,119 @@ tags: $:/tags/Macro
 </$set>
 \end
 
-\define list-tagged-draggable-drop-actions(tag)
+\procedure list-tagged-draggable-drop-actions(tag)
 \whitespace trim
-<!-- Save the current ordering of the tiddlers with this tag -->
-<$set name="order" filter="[<__tag__>tagging[]]">
-	<!-- Remove any list-after or list-before fields from the tiddlers with this tag -->
-	<$list filter="[<__tag__>tagging[]]">
-		<$action-deletefield $field="list-before"/>
-		<$action-deletefield $field="list-after"/>
-	</$list>
-	<!-- Save the new order to the Tag Tiddler -->
-	<$action-listops $tiddler=<<__tag__>> $field="list" $filter="+[enlist<order>] +[insertbefore<actionTiddler>,<currentTiddler>]"/>
-	<!-- Make sure the newly added item has the right tag -->
-	<!-- Removing this line makes dragging tags within the dropdown work as intended -->
-	<!--<$action-listops $tiddler=<<actionTiddler>> $tags=<<__tag__>>/>-->
-	<!-- Using the following 5 lines as replacement makes dragging titles from outside into the dropdown apply the tag -->
-	<$list filter="[<actionTiddler>!contains:tags<__tag__>]">
-		<$action-listops $tiddler=<<actionTiddler>> $field="tags" $subfilter="[<__tag__>trim[]]"/>
-	</$list>
-</$set>
+<!-- Clear the marker here too, because dragend does not fire if the dragged row has been re-rendered -->
+<$action-deletetiddler $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$`/>
+<!-- Dropping an item just before or just after itself does not move it. An empty currentTiddler is the end of the list -->
+<%if [<actionTiddler>match<currentTiddler>] [<tag>tagging[]after<actionTiddler>match<currentTiddler>] [<tag>tagging[]last[]match<actionTiddler>addsuffix<currentTiddler>match<actionTiddler>] %>
+<%else%>
+	<!-- Save the current ordering of the tiddlers with this tag -->
+	<$set name="order" filter="[<tag>tagging[]]">
+		<!-- Remove any list-after or list-before fields from the tiddlers with this tag -->
+		<$list filter="[<tag>tagging[]]">
+			<$action-deletefield $field="list-before"/>
+			<$action-deletefield $field="list-after"/>
+		</$list>
+		<!-- Save the new order to the Tag Tiddler. An empty currentTiddler is the end of the list -->
+		<$action-listops $tiddler=<<tag>> $field="list" $filter="+[enlist<order>] +[insertbefore<actionTiddler>,<currentTiddler>]"/>
+		<!-- Add the tag to items dragged in from elsewhere -->
+		<$list filter="[<actionTiddler>!contains:tags<tag>]">
+			<$action-listops $tiddler=<<actionTiddler>> $field="tags" $subfilter="[<tag>trim[]]"/>
+		</$list>
+		<!-- Briefly highlight the dropped item -->
+		<$action-setfield $tiddler=`$:/temp/list-tagged-draggable/dropped/$(tag)$` text=<<actionTiddler>>/>
+	</$set>
+<%endif%>
 \end
 
-\define list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions,class:"")
+\procedure list-tagged-draggable-start-actions()
 \whitespace trim
-<span class={{{ [[tc-tagged-draggable-list]] [<__class__>!match[]] +[join[ ]] }}}>
-	<$set name="tag" value=<<__tag__>>>
+<$action-setfield $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$` text=<<currentTiddler>>/>
+<<startactions>>
+\end
+
+\procedure list-tagged-draggable-end-actions()
+\whitespace trim
+<$action-deletetiddler $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$`/>
+<<endactions>>
+\end
+
+\procedure list-tagged-draggable-empty-template()
+\whitespace trim
+<$tiddler tiddler="">
+	<$droppable
+		actions=<<list-tagged-draggable-drop-actions>>
+		enable=<<tv-enable-drag-and-drop>>
+		tag=<<elementTag>>
+		class="tc-sortable-empty"
+	>
+		<<emptyMessage>>
+	</$droppable>
+</$tiddler>
+\end
+
+\procedure list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions,class:"")
+\whitespace trim
+<$let
+	droppedState=`$:/temp/list-tagged-draggable/dropped/$(tag)$`
+	draggingState=`$:/temp/list-tagged-draggable/dragging/$(tag)$`
+	visible=`[<tag>tagging[]$(subFilter)$]`
+	dragEnable={{{ [<tv-enable-drag-and-drop>!is[blank]else[yes]] }}}
+>
+	<$eventcatcher
+		$animationend="<$action-deletetiddler $tiddler=<<droppedState>>/>"
+		selector=".tc-sortable-dropped"
+		tag={{{ [<elementTag>match[li]then[ul]else[div]] }}}
+		class={{{ [[tc-tagged-draggable-list tc-sortable-list]] [<class>!match[]] +[join[ ]] }}}
+	>
 		<$list
-			filter="[<__tag__>tagging[]$subFilter$]"
-			emptyMessage=<<__emptyMessage__>>
-			storyview=<<__storyview__>>
+			filter=`[<tag>tagging[]$(subFilter)$]`
+			emptyMessage=<<list-tagged-draggable-empty-template>>
+			storyview=<<storyview>>
 		>
-			<$genesis $type=<<__elementTag__>> class="tc-menu-list-item">
-				<$droppable
-					actions="""<$macrocall $name="list-tagged-draggable-drop-actions" tag=<<__tag__>>/>"""
-					enable=<<tv-enable-drag-and-drop>>
+			<$droppable
+				actions=<<list-tagged-draggable-drop-actions>>
+				enable=<<tv-enable-drag-and-drop>>
+				tag=<<elementTag>>
+				effect={{{ [<currentTiddler>] [subfilter<visible>before<currentTiddler>] :filter[<draggingState>get[text]match<currentTiddler>] +[then[none]else[copy]] }}}
+				class={{{ [[tc-menu-list-item tc-sortable-item]] [<droppedState>get[text]match<currentTiddler>then[tc-sortable-dropped]] +[join[ ]] }}}
+			>
+				<$draggable
+					tiddler=<<currentTiddler>>
+					class="tc-sortable-row"
+					enable=<<dragEnable>>
+					startactions=<<list-tagged-draggable-start-actions>>
+					endactions=<<list-tagged-draggable-end-actions>>
 				>
-					<$genesis $type=<<__elementTag__>> class="tc-droppable-placeholder"/>
-					<$genesis $type=<<__elementTag__>>>
-						<$transclude tiddler=<<__itemTemplate__>>>
-							<$link to={{!!title}}
-								startactions=<<__startactions__>>
-								endactions=<<__endactions__>>
-							>
+					<%if [<dragEnable>match[yes]] %>
+						<span class="tc-sortable-handle">{{$:/core/images/drag-handle}}</span>
+					<%endif%>
+					<div class="tc-sortable-content">
+						<$transclude tiddler=<<itemTemplate>>>
+							<$link to={{!!title}} draggable="no">
 								<$let tv-wikilinks="no">
-									<$transclude field=<<__displayField__>>>
+									<$transclude field=<<displayField>>>
 										<$view field="title"/>
 									</$transclude>
 								</$let>
 							</$link>
 						</$transclude>
-					</$genesis>
-				</$droppable>
-			</$genesis>
-		</$list>
-		<$tiddler tiddler="">
-			<$droppable
-				actions="""<$macrocall $name="list-tagged-draggable-drop-actions" tag=<<__tag__>>/>"""
-				enable=<<tv-enable-drag-and-drop>>
-			>
-				<$genesis $type=<<__elementTag__>> class="tc-droppable-placeholder"/>
-				<$genesis $type=<<__elementTag__>> style="height:0.5em;"/>
+					</div>
+				</$draggable>
 			</$droppable>
-		</$tiddler>
-	</$set>
-</span>
+		</$list>
+		<$list filter="[<tag>tagging[]limit[1]]" variable="ignore">
+			<$tiddler tiddler="">
+				<$droppable
+					actions=<<list-tagged-draggable-drop-actions>>
+					enable=<<tv-enable-drag-and-drop>>
+					tag=<<elementTag>>
+					effect={{{ [subfilter<visible>last[]] :filter[<draggingState>get[text]match<currentTiddler>] +[then[none]else[copy]] }}}
+					class="tc-sortable-end"
+				/>
+			</$tiddler>
+		</$list>
+	</$eventcatcher>
+</$let>
 \end
