@@ -62,7 +62,6 @@ exports.startup = function() {
 			$tw.wiki.removeEventListener("change",refreshHandler);
 			$tw.eventBus.emit("window:closed",{windowID});
 		},false);
-		// Destroy the widgets once the window has really closed. "beforeunload" is too early, browsers can also trigger it for links that leave the window open, such as mailto: links
 		srcWindow.addEventListener("pagehide",function(event) {
 			// The DOM nodes disappear along with the window
 			widgetNode.destroy({removeDOMNodes: false});
