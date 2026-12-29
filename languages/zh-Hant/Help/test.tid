@@ -1,0 +1,9 @@
+title: $:/language/Help/test
+description: 執行 Jasmine 測試套件（需要 tiddlywiki/jasmine 插件）
+
+測試命令由 `tiddlywiki/jasmine` 插件提供。測試應用版包含它：
+
+```
+tiddlywiki editions/test --help test
+tiddlywiki editions/test --test
+```

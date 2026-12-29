@@ -1,0 +1,16 @@
+change-category: performance
+change-type: performance
+created: 20261217120001000
+description: The eventcatcher widget no longer rebuilds its child content when action attributes change
+modified: 20261228130000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10213-eventcatcher-refresh-performance
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10213
+
+Previously the EventCatcherWidget re-rendered itself, including all of its child widgets and DOM nodes, whenever any attribute other than `class` changed. This included the action attributes such as `$click`, which are typically macro or variable calls that are re-evaluated frequently.
+
+The widget now only re-renders itself when `tag` or `pointerCapture` change, because these are the only attributes that are built into the DOM node and the listener set up when the widget is rendered. Changes to the action attributes, `selector`, `matchSelector` and `stopPropagation` are picked up the next time an event fires, and changes to `class` and `enable` are applied in place.
+
+This is most noticeable when the widget wraps large content such as a story river or a long list.

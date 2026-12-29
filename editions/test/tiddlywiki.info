@@ -2,8 +2,13 @@
 	"description": "TiddlyWiki core tests",
 	"plugins": [
 		"tiddlywiki/jasmine",
+		"tiddlywiki/markdown",
 		"tiddlywiki/wikitext-serialize",
-		"tiddlywiki/geospatial"
+		"tiddlywiki/extended-wikitext",
+		"tiddlywiki/geospatial",
+		"tiddlywiki/bibtex",
+		"tiddlywiki/markdown",
+		"tiddlywiki/freelinks"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",
@@ -11,7 +16,11 @@
 	],
 	"build": {
 		"index": [
-			"--rendertiddler","$:/core/save/all","test.html","text/plain",
-			"--test"]
+			"--rendertiddler",
+			"$:/core/save/all",
+			"test.html",
+			"text/plain",
+			"--test"
+		]
 	}
 }

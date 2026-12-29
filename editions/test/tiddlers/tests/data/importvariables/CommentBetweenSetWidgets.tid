@@ -1,0 +1,21 @@
+title: ImportVariables/CommentBetweenSetWidgets
+description: Import nested set widgets separated by an inline comment
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Definitions
+<$text text=<<one>>/>,<$text text=<<two>>/>
++
+title: Definitions
+
+<$set name="one" value="elephant">
+<!-- the comment must not stop the import -->
+<$set name="two" value="giraffe">
+</$set>
+</$set>
++
+title: ExpectedResult
+
+<p>elephant,giraffe</p>

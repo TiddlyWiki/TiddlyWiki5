@@ -1,0 +1,36 @@
+title: Filters/Escape
+description: Test the escape operator, and that the legacy escaping operators give the same results
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\procedure show(filter) <$text text={{{ [subfilter<filter>join[|]] }}}/>
+\define s() a<b>&"c' \ d
+\define u() ä 🎄
+html: <<show "[<s>escape:html[]]">><br>
+css: <<show "[[a b.c]escape:css[]]">><br>
+regexp: <<show "[[a.b*c]escape:regexp[]]">><br>
+json: <<show "[<s>escape:json[]]">><br>
+javascript: <<show "[<s>escape:javascript[]]">><br>
+json-unicode: <<show "[<u>escape:json[]]">><br>
+json-rawunicode: <<show "[<u>escape:json[rawunicode]]">><br>
+javascript-unicode: <<show "[<u>escape:javascript[]]">><br>
+javascript-rawunicode: <<show "[<u>escape:javascript[rawunicode]]">><br>
+uri: <<show "[[a b/ä?x=1&y]escape:uri[]]">><br>
+uricomponent: <<show "[[a b/ä?x=1&y!]escape:uricomponent[]]">><br>
+unknown: <<show "[<s>escape:nonsense[]]">><br>
+no-suffix: <<show "[<s>escape[]]">><br>
+multiple: <<show "[[<a>]] [[<b>]] +[escape:html[]]">><br>
+same-html: <<show "[<s>escape:html[]] [<s>encodehtml[]] +[unique[]count[]]">><br>
+same-css: <<show "[[a b.c]escape:css[]] [[a b.c]escapecss[]] +[unique[]count[]]">><br>
+same-regexp: <<show "[[a.b*c]escape:regexp[]] [[a.b*c]escaperegexp[]] +[unique[]count[]]">><br>
+same-json: <<show "[<u>escape:json[]] [<u>jsonstringify[]] [<u>escape:json[rawunicode]] [<u>jsonstringify:rawunicode[]] +[unique[]count[]]">><br>
+same-javascript: <<show "[<u>escape:javascript[]] [<u>stringify[]] [<u>escape:javascript[rawunicode]] [<u>stringify:rawunicode[]] +[unique[]count[]]">><br>
+same-uri: <<show "[[a b/ä?x=1&y]escape:uri[]] [[a b/ä?x=1&y]encodeuri[]] +[unique[]count[]]">><br>
+same-uricomponent: <<show "[[a b/ä?x=1&y!]escape:uricomponent[]] [[a b/ä?x=1&y!]encodeuricomponent[]] +[unique[]count[]]">>
++
+title: ExpectedResult
+
+<p>html:a&amp;lt;b&amp;gt;&amp;amp;&amp;quot;c' \ d<br>css:a\ b\.c<br>regexp:a\.b\*c<br>json:a&lt;b&gt;&amp;\"c' \\ d<br>javascript:a&lt;b&gt;&amp;\"c\' \\ d<br>json-unicode:\u00E4 \uD83C\uDF84<br>json-rawunicode:ä 🎄<br>javascript-unicode:\xE4 \uD83C\uDF84<br>javascript-rawunicode:ä 🎄<br>uri:a%20b/%C3%A4?x=1&amp;y<br>uricomponent:a%20b%2F%C3%A4%3Fx%3D1%26y%21<br>unknown:Filter Error: Unknown type for the 'escape' filter operator<br>no-suffix:a&lt;b&gt;&amp;"c' \ d<br>multiple:&amp;lt;a&amp;gt;|&amp;lt;b&amp;gt;<br>same-html:1<br>same-css:1<br>same-regexp:1<br>same-json:2<br>same-javascript:2<br>same-uri:1<br>same-uricomponent:1</p>

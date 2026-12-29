@@ -1,6 +1,6 @@
 caption: importvariables
 created: 20140612142500000
-modified: 20180928150043777
+modified: 20261216194633000
 tags: Widgets
 title: ImportVariablesWidget
 type: text/vnd.tiddlywiki
@@ -39,3 +39,27 @@ So-called global macros are implemented within the main page template ([[$:/core
 ```
 \import [[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]
 ```
+
+! Nested Imports
+
+<<.from-version "5.5.0">> An imported tiddler can itself use the `\import` pragma. The definitions it imports are passed on, together with the definitions that follow the pragma. For example, with these two tiddlers:
+
+```
+title: MyBaseProcedures
+
+\procedure greet() Hello
+```
+
+```
+title: MyProcedures
+
+\import MyBaseProcedures
+\procedure farewell() Goodbye
+```
+
+the widget `<$importvariables filter="MyProcedures">` makes both `greet` and `farewell` available.
+
+* Each tiddler is imported only once, even if tiddlers import each other
+* A later definition overrides an earlier definition of the same name
+* The filter of a nested `\import` can use variables defined earlier in the same tiddler
+* Each imported tiddler keeps its own `\whitespace` setting

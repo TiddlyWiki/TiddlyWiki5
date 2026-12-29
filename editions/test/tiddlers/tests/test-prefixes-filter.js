@@ -387,6 +387,8 @@ describe("'reduce' and 'intersection' filter prefix tests", function() {
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[food]]").join(",")).toBe("Brownies,Chick Peas");
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[drinks]]").join(",")).toBe("Milk");
 		expect(wiki.filterTiddlers("[tag[shopping]] :intersection[tag[wine]]").join(",")).toBe("");
+		// A first run of more than 20 titles takes the Set path; the result keeps the first run's order
+		expect(wiki.filterTiddlers("[range[25],[1]] :intersection[range[5],[30]]").join(",")).toBe("25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5");
 	});
 	
 	it("should handle the :filter prefix and filter operator", function() {
@@ -434,6 +436,12 @@ describe("'reduce' and 'intersection' filter prefix tests", function() {
 		expect(wiki.filterTiddlers("[tag[shopping]] :map:flat[tags[]]").join(",")).toBe("shopping,food,shopping,food,shopping,dairy,drinks,shopping,dairy");
 		// Prepend the position in the list using the index and length variables
 		expect(wiki.filterTiddlers("[tag[shopping]] :map[get[title]addprefix[-]addprefix<length>addprefix[of]addprefix<index>]").join(",")).toBe("0of4-Brownies,1of4-Chick Peas,2of4-Milk,3of4-Rice Pudding");
+	});
+
+	it("should keep duplicates in the output of :sort, :intersection and :cascade", function() {
+		expect(wiki.filterTiddlers("=[[b]] =[[a]] =[[b]] :sort[<currentTiddler>]").join(",")).toBe("a,b,b");
+		expect(wiki.filterTiddlers("=[[a]] =[[b]] =[[a]] :intersection[[a]]").join(",")).toBe("a,a");
+		expect(wiki.filterTiddlers("[[a]] [[b]] [[c]] :cascade[[x]]").join(",")).toBe("x,x,x");
 	});
 
 	it("should handle the :then prefix", function() {

@@ -1,6 +1,6 @@
 caption: action-setmultiplefields
 created: 20211023160110220
-modified: 20211023160110220
+modified: 20261217110500000
 tags: Widgets ActionWidgets
 title: ActionSetMultipleFieldsWidget
 type: text/vnd.tiddlywiki
@@ -18,7 +18,7 @@ The ''action-setmultiplefields'' widget is invisible. Any content within it is i
 |$fields |Optional filter evaluating to the names of a list of fields to assign. Either `$fields` or `$indexes` must be specified  |
 |$indexes |Optional filter evaluating to the names of a list of indexes to assign. Either `$fields` or `$indexes` must be specified |
 |$values |Filter evaluating to the values to be assigned to the fields or indexes |
-|$timestamp |Specifies whether the timestamp(s) of the target tiddler will be updated (''modified'' and ''modifier'', plus ''created'' and ''creator'' for newly created tiddlers). Can be "yes" (the default) or "no" |
+|$timestamp |<<.from-version "5.5.0">> Optional. Defaults to "yes". Set to "no" to disable updating the timestamps (''modified'' and ''modifier'', plus ''created'' and ''creator'' where a tiddler is created) of tiddlers written by this widget. If omitted, timestamps are also disabled when the <<.var tv-timestamp>> variable is "no". See [[tv-timestamp Variable]] |
 
 ! Examples
 

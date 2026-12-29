@@ -1,0 +1,12 @@
+change-category: plugin
+change-type: bugfix
+created: 20261211080000000
+description: The raw HTML edit preview now respects the tiddler type
+github-contributors: Abdullah-5603
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10103
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10103
+type: text/vnd.tiddlywiki
+
+The "raw HTML" preview in the internals plugin always parsed the tiddler text as WikiText. It now uses the tiddler's `type` field, so Markdown and plain text tiddlers are previewed correctly.

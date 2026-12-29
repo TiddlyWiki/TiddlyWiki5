@@ -1,0 +1,64 @@
+title: Pragmas/Rules-include
+description: rules pragma include switches on rules and flags that the config switched off
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Inline/dash
+
+disable
++
+title: $:/config/WikiParserRules/Inline/html/element
+
+disable
++
+title: $:/config/WikiParserRules/Block/html/element
+
+disable
++
+title: Output
+
+{{NoPragma}}
+
+{{IncludeDash}}
+
+{{IncludeElement}}
+
+{{IncludeHtml}}
+
+{{ExceptThenInclude}}
+
+{{IncludeUnknown}}
++
+title: NoPragma
+
+a -- b <span>element</span> <$text text="widget"/>
++
+title: IncludeDash
+
+\rules include dash
+a -- b
++
+title: IncludeElement
+
+\rules include html/element
+<span>element</span> <$text text="widget"/>
++
+title: IncludeHtml
+
+\rules include html
+<span>element</span> <$text text="widget"/>
++
+title: ExceptThenInclude
+
+\rules except html
+\rules include html/widget
+<span>element</span> <$text text="widget"/>
++
+title: IncludeUnknown
+
+\rules include nosuchrule
+a -- b
++
+title: ExpectedResult
+
+<p>a -- b &lt;span&gt;element&lt;/span&gt; widget</p><p>a – b</p><p><span>element</span> widget</p><p><span>element</span> widget</p><p>&lt;span&gt;element&lt;/span&gt; widget</p><p>a -- b</p>

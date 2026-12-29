@@ -11,10 +11,15 @@ Each spec has a "manual:" comment with a by-hand recipe so a reviewer
 can sanity-check the test against a live wiki.
 
 NOT covered (need a real browser — Playwright territory):
-* `focus`, `focusSelectFromStart`/`End`, `focusPopup`, `cancelPopups` — real DOM focus + selection APIs
+* `focus`, `focusSelectFromStart`/`End` — real DOM focus + selection APIs
 * `inputActions`, `fileDrop` — synthetic events not dispatched by fakedom
 * Pixel measurement / growth of auto-height textareas — `$tw.utils.resizeTextAreaToFit` needs real layout
 * FramedEngine — requires a real iframe document
+
+`focusPopup` and `cancelPopups` are covered in [[test-tag-picker.js]]
+(editions/test/tiddlers/tests/test-tag-picker.js) instead: $tw.popup is
+undefined under Node, so a stub records what a focus would do without a
+real focus event.
 
 \*/
 
@@ -348,6 +353,34 @@ describe("Edit-text widget (attribute propagation and value handling)", function
 			// Re-locate the widget because a full refresh creates a new instance
 			var fresh = findEditTextWidget(w.root);
 			expect(fresh.engine.domNode.className).toBe("second-class");
+		});
+
+		// manual: render <$edit-text tiddler="T" class={{ClassSrc}}/> with the
+		// editor toolbar shown and change ClassSrc's text. The <iframe> should get the new class.
+		it("updates the class of the framed engine's iframe", function() {
+			if(!$tw.browser) { pending("browser-only: requires a real iframe - run in browser"); return; }
+			var Widget = require("$:/core/modules/widgets/widget.js").widget;
+			var wiki = makeWiki([
+				{title: "T", text: "body"},
+				{title: "ClassSrc", text: "first-class"}
+			]);
+			// A child widget shows the toolbar, which selects the framed engine
+			var parser = wiki.parseText("text/vnd.tiddlywiki",'<$edit-text tiddler="T" class={{ClassSrc}}><$text text="toolbar"/></$edit-text>');
+			var root = new Widget({type: "widget", children: parser.tree},{wiki: wiki, document: document});
+			// The iframe only gets a contentWindow inside the document
+			var wrapper = document.createElement("div");
+			document.body.appendChild(wrapper);
+			try {
+				root.render(wrapper,null);
+				var iframe = findEditTextWidget(root).engine.iframeNode;
+				expect(iframe).toBeDefined();
+				expect(iframe.className).toBe("first-class");
+				wiki.addTiddler({title: "ClassSrc", text: "second-class"});
+				refresh(root,wrapper,["ClassSrc"]);
+				expect(iframe.className).toBe("second-class");
+			} finally{
+				wrapper.remove();
+			}
 		});
 	});
 });

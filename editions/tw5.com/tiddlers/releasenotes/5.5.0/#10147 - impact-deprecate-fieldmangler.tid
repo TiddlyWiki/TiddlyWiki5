@@ -1,0 +1,8 @@
+title: $:/changenotes/5.5.0/#10147/impacts/deprecate-field-mangler
+changenote: $:/changenotes/5.5.0/#10147-fieldmangler-deprecation
+tags: $:/tags/ImpactNote
+impact-type: deprecation
+description: Deprecated fieldmangler widget and associated widget messages.
+
+The [[FieldManglerWidget]] and the messages it handles ([[WidgetMessage: tm-add-tag]], [[WidgetMessage: tm-remove-tag]], [[WidgetMessage: tm-add-field]] and [[WidgetMessage: tm-remove-field]]) are deprecated. They continue to work, but a warning is logged to the browser console the first time each message is handled. They will be removed in a future release.
+

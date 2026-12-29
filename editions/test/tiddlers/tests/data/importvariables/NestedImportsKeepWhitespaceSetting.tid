@@ -1,0 +1,34 @@
+title: ImportVariables/NestedImportsKeepWhitespaceSetting
+description: Each tiddler of a nested import keeps its own whitespace setting for its procedures
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Middle
+<<innerTrim>>,<<innerPlain>>,<<middle>>
++
+title: Middle
+
+\whitespace trim
+\import InnerTrim InnerPlain
+\procedure middle()
+<$text text="a"/> <$text text="b"/>
+\end
++
+title: InnerTrim
+
+\whitespace trim
+\procedure innerTrim()
+<$text text="a"/> <$text text="b"/>
+\end
++
+title: InnerPlain
+
+\procedure innerPlain()
+<$text text="a"/> <$text text="b"/>
+\end
++
+title: ExpectedResult
+
+<p>ab,a b,ab</p>

@@ -1,0 +1,12 @@
+change-category: internal
+change-type: performance
+created: 20260711183618000
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9731
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#9731
+type: text/vnd.tiddlywiki
+description: getMissingTitles() collects missing links about twice as fast
+
+* `getMissingTitles()` uses the store's cached title list instead of sorting all tiddlers on every call, and collects missing link targets in a `Set`, making `[all[missing]]` about twice as fast on large wikis. The titles and their order stay the same, and system tiddlers stay excluded as sources

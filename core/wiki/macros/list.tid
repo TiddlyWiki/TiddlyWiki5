@@ -73,6 +73,7 @@ tags: $:/tags/Macro
 \end
 
 \procedure list-tagged-draggable-item()
+\whitespace trim
 <$transclude tiddler=<<taggedItemTemplate>>>
 	<$link to={{!!title}} draggable="no" startactions=<<taggedStartActions>> endactions=<<taggedEndActions>>>
 		<$let tv-wikilinks="no">
@@ -86,15 +87,13 @@ tags: $:/tags/Macro
 
 \procedure list-tagged-draggable-drop-actions()
 <$list filter="[enlist<tf.lr.get-titles>!contains:tags<list>]" variable="taggedNewcomer">
-	<$fieldmangler tiddler=<<taggedNewcomer>>>
-		<$action-sendmessage $message="tm-add-tag" $param=<<list>>/>
-	</$fieldmangler>
+	<$action-listops $tiddler=<<taggedNewcomer>> $field="tags" $subfilter="[<list>trim[]]"/>
 </$list>
 \end
 
-\define list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions)
+\define list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions,class:"")
 \whitespace trim
-<span class="tc-tagged-draggable-list">
+<span class={{{ [[tc-tagged-draggable-list]] [<__class__>!match[]] +[join[ ]] }}}>
 <$let
 	taggedTag="""$tag$"""
 	taggedItemTemplate="""$itemTemplate$"""
@@ -108,6 +107,7 @@ tags: $:/tags/Macro
 	filter="[[$tag$]tagging[]$subFilter$]"
 	content=<<list-tagged-draggable-item>>
 	class="tc-menu-list-item"
+	direction={{{ [<__class__>split[ ]match[tc-horizontal-list]then[horizontal]] :else[[vertical]] }}}
 	itemDisplay="block"
 	acceptDrops="yes"
 	transfer="copy"

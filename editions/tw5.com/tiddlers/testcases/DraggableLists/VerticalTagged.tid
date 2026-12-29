@@ -1,0 +1,32 @@
+created: 20260825210000000
+description: list-tagged-draggable with no class, the default column
+modified: 20260825210000000
+tags: $:/tags/wiki-test-spec
+title: TestCases/DraggableLists/VerticalTagged
+type: text/vnd.tiddlywiki-multiple
+
+title: Narrative
+
+The macro gained a `class` parameter. Passing none must leave the wrapper exactly as it was, reading `tc-tagged-draggable-list` with no trailing space.
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
++
+title: Gamma
+tags: Subject
++
+title: Delta
+tags: Subject
++
+title: Output
+
+\import [[$:/core/macros/list]] [[$:/core/wiki/macros/dragndrop]]
+
+<<list-tagged-draggable tag:"Subject">>
++
+title: ExpectedResult
+
+<p><span class="tc-tagged-draggable-list"><div class="tc-menu-list-item tc-live-reorderable tc-draggable" data-animate-detached="" data-animate-key="Alpha" draggable="true" style="display:block;position:relative;--tc-live-reorder-ghost-opacity:0.3;--tc-live-reorder-drop-target-bottom:;--tc-live-reorder-drop-target-offset:;"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Alpha">Alpha</a><span class="tc-live-reorderable-drop-before tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:0;left:0;width:100%;height:50%;z-index:501;"></div></span><span class="tc-live-reorderable-drop-after tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:50%;left:0;width:100%;height:50%;z-index:501;"></div></span></div><div class="tc-menu-list-item tc-live-reorderable tc-draggable" data-animate-detached="" data-animate-key="Beta" draggable="true" style="display:block;position:relative;--tc-live-reorder-ghost-opacity:0.3;--tc-live-reorder-drop-target-bottom:;--tc-live-reorder-drop-target-offset:;"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Beta">Beta</a><span class="tc-live-reorderable-drop-before tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:0;left:0;width:100%;height:50%;z-index:501;"></div></span><span class="tc-live-reorderable-drop-after tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:50%;left:0;width:100%;height:50%;z-index:501;"></div></span></div><div class="tc-menu-list-item tc-live-reorderable tc-draggable" data-animate-detached="" data-animate-key="Delta" draggable="true" style="display:block;position:relative;--tc-live-reorder-ghost-opacity:0.3;--tc-live-reorder-drop-target-bottom:;--tc-live-reorder-drop-target-offset:;"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Delta">Delta</a><span class="tc-live-reorderable-drop-before tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:0;left:0;width:100%;height:50%;z-index:501;"></div></span><span class="tc-live-reorderable-drop-after tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:50%;left:0;width:100%;height:50%;z-index:501;"></div></span></div><div class="tc-menu-list-item tc-live-reorderable tc-draggable" data-animate-detached="" data-animate-key="Gamma" draggable="true" style="display:block;position:relative;--tc-live-reorder-ghost-opacity:0.3;--tc-live-reorder-drop-target-bottom:;--tc-live-reorder-drop-target-offset:;"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Gamma">Gamma</a><span class="tc-live-reorderable-drop-before tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:0;left:0;width:100%;height:50%;z-index:501;"></div></span><span class="tc-live-reorderable-drop-after tc-droppable"><div class="tc-live-reorderable-drop-placeholder" data-animate-hold="yes" style="position:absolute;top:50%;left:0;width:100%;height:50%;z-index:501;"></div></span></div></span></p>

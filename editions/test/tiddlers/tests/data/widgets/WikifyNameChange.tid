@@ -1,0 +1,23 @@
+title: Widgets/WikifyNameChange
+description: Changing the name of a wikify widget does not leave the old variable defined
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$wikify name={{N}} text="content">
+<$text text={{{ [[old]is[variable]then[yes]else[no]] }}}/>,<$text text={{{ [[new]is[variable]then[yes]else[no]] }}}/>
+</$wikify>
++
+title: N
+
+old
++
+title: Actions
+
+<$action-setfield $tiddler="N" text="new"/>
++
+title: ExpectedResult
+
+<p>no,yes</p>

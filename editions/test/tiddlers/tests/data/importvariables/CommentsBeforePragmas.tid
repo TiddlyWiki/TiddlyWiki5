@@ -1,0 +1,19 @@
+title: ImportVariables/CommentsBeforePragmas
+description: Several comments before the pragmas of an imported tiddler
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import MultiComment
+<<animal>>
++
+title: MultiComment
+
+<!-- First comment -->
+<!-- Second comment -->
+\procedure animal() elephant
++
+title: ExpectedResult
+
+<p>elephant</p>

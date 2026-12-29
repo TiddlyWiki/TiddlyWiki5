@@ -1,0 +1,6 @@
+title: $:/changenotes/5.5.0/#10137/impacts/timestamp
+changenote: $:/changenotes/5.5.0/#10137
+tags: $:/tags/ImpactNote
+description: The `$timestamp` attribute now propagates to the children of [[ActionCreateTiddlerWidget]]. Existing uses of `timestamp="no"` may therefore disable timestamp updates that previously occurred.
+impact-type: compatibility-break
+text: The [[ActionCreateTiddlerWidget]] widget already supported the `$timestamp` attribute. With this change, setting `$timestamp="no"` on the parent widget also disables timestamp updates for actions and action strings triggered by their children.
