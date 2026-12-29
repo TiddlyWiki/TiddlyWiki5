@@ -7,9 +7,9 @@ type: text/vnd.tiddlywiki
 
 The <<.def list-tagged-draggable>> [[macro|Macros]] renders the tiddlers with a particular tag as a list of links that can be reordered via [[drag and drop|Drag and Drop]].
 
-<<.from-version "5.5.0">> Items can be dragged by any part of their row, which has a grip to show this. While dragging, the row is dimmed and a gap opens where the item will land: before the item under the pointer, or at the end of the list. Tiddlers dragged in from elsewhere are given the tag.
+<<.from-version "5.5.0">> Items can be dragged by any part of their row, which has a grip to show this. While dragging, the row is hidden and a gap opens where the item will land: before the item under the pointer, or at the end of the list. Tiddlers dragged in from elsewhere are given the tag.
 
-An item template does not need its own `$draggable` widget, and links within it should use `draggable="no"`. Otherwise dragging them dims only that element rather than the whole row.
+An item template does not need its own `$draggable` widget, and links within it should use `draggable="no"`. Otherwise dragging them hides only that element rather than the whole row.
 
 !! Parameters
 

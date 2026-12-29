@@ -58,20 +58,4 @@ describe("Sortable list drag and drop", function() {
 		test.droppables[3].performActions("Alpha",{});
 		expect(test.wiki.getTiddlerList("Subject")).toEqual(["Beta","Gamma","Alpha"]);
 	});
-
-	it("refuses a drop just before or after the dragged item",function() {
-		var test = setup();
-		function effects() {
-			return test.droppables.map(function(droppable) { return droppable.droppableEffect; }).join(" ");
-		}
-		function drag(title) {
-			var changes = {"$:/temp/list-tagged-draggable/dragging/Subject": {modified: true}};
-			test.wiki.addTiddler({title: "$:/temp/list-tagged-draggable/dragging/Subject",text: title});
-			test.widgetNode.refresh(changes);
-		}
-		drag("Alpha");
-		expect(effects()).toBe("none none copy copy");
-		drag("Gamma");
-		expect(effects()).toBe("copy copy none none");
-	});
 });

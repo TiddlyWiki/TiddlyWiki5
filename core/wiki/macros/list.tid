@@ -74,8 +74,6 @@ tags: $:/tags/Macro
 
 \procedure list-tagged-draggable-drop-actions(tag)
 \whitespace trim
-<!-- Clear the marker here too, because dragend does not fire if the dragged row has been re-rendered -->
-<$action-deletetiddler $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$`/>
 <!-- Dropping an item just before or just after itself does not move it. An empty currentTiddler is the end of the list -->
 <%if [<actionTiddler>match<currentTiddler>] [<tag>tagging[]after<actionTiddler>match<currentTiddler>] [<tag>tagging[]last[]match<actionTiddler>addsuffix<currentTiddler>match<actionTiddler>] %>
 <%else%>
@@ -98,18 +96,6 @@ tags: $:/tags/Macro
 <%endif%>
 \end
 
-\procedure list-tagged-draggable-start-actions()
-\whitespace trim
-<$action-setfield $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$` text=<<currentTiddler>>/>
-<<startactions>>
-\end
-
-\procedure list-tagged-draggable-end-actions()
-\whitespace trim
-<$action-deletetiddler $tiddler=`$:/temp/list-tagged-draggable/dragging/$(tag)$`/>
-<<endactions>>
-\end
-
 \procedure list-tagged-draggable-empty-template()
 \whitespace trim
 <$tiddler tiddler="">
@@ -128,8 +114,6 @@ tags: $:/tags/Macro
 \whitespace trim
 <$let
 	droppedState=`$:/temp/list-tagged-draggable/dropped/$(tag)$`
-	draggingState=`$:/temp/list-tagged-draggable/dragging/$(tag)$`
-	visible=`[<tag>tagging[]$(subFilter)$]`
 	dragEnable={{{ [<tv-enable-drag-and-drop>!is[blank]else[yes]] }}}
 >
 	<$eventcatcher
@@ -147,15 +131,14 @@ tags: $:/tags/Macro
 				actions=<<list-tagged-draggable-drop-actions>>
 				enable=<<tv-enable-drag-and-drop>>
 				tag=<<elementTag>>
-				effect={{{ [<currentTiddler>] [subfilter<visible>before<currentTiddler>] :filter[<draggingState>get[text]match<currentTiddler>] +[then[none]else[copy]] }}}
 				class={{{ [[tc-menu-list-item tc-sortable-item]] [<droppedState>get[text]match<currentTiddler>then[tc-sortable-dropped]] +[join[ ]] }}}
 			>
 				<$draggable
 					tiddler=<<currentTiddler>>
 					class="tc-sortable-row"
 					enable=<<dragEnable>>
-					startactions=<<list-tagged-draggable-start-actions>>
-					endactions=<<list-tagged-draggable-end-actions>>
+					startactions=<<startactions>>
+					endactions=<<endactions>>
 				>
 					<%if [<dragEnable>match[yes]] %>
 						<span class="tc-sortable-handle">{{$:/core/images/drag-handle}}</span>
@@ -180,7 +163,6 @@ tags: $:/tags/Macro
 					actions=<<list-tagged-draggable-drop-actions>>
 					enable=<<tv-enable-drag-and-drop>>
 					tag=<<elementTag>>
-					effect={{{ [subfilter<visible>last[]] :filter[<draggingState>get[text]match<currentTiddler>] +[then[none]else[copy]] }}}
 					class="tc-sortable-end"
 				/>
 			</$tiddler>

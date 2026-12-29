@@ -695,13 +695,18 @@ a.tc-tiddlylink-external:hover {
 	width: 2em;
 }
 
-/* The dragged row stays where it is. The delay lets the browser capture the drag image before the row dims */
+/* The gap stands in for the dragged row, which is hidden once the browser has captured the drag image */
 .tc-sortable-item .tc-dragging {
-	animation: tc-sortable-dim 0s .01s forwards;
+	animation: tc-sortable-hide 0s .01s forwards;
 }
 
-@keyframes tc-sortable-dim {
-	to { opacity: .35; }
+@keyframes tc-sortable-hide {
+	to {
+		visibility: hidden;
+		overflow: hidden;
+		width: 0;
+		height: 0;
+	}
 }
 
 .tc-sortable-dropped > .tc-sortable-row {

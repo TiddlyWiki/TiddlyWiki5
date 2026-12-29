@@ -9,5 +9,4 @@ github-contributors: saqimtiaz
 
 * <<.mlink list-tagged-draggable>> is now a procedure with the same parameters
 * Items have a grip and can be dragged by any part of their row
-* While dragging, the source row is dimmed and a gap shows where it will land
-* No gap is shown where dropping would not move the item
+* While dragging, the source row is hidden and a gap shows where it will land
