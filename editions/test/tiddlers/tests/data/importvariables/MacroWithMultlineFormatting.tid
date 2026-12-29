@@ -1,0 +1,24 @@
+title: ImportVariables/MultilineMacroFormatting
+description: Import a macro containing intentionally formatted multiline text
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import Definitions
+<<test>>
++
+title: Definitions
+
+\define test()
+First line
+  Second line, indented
+Third line
+\end
++
+title: ExpectedResult
+
+<p>First line
+  Second line, indented
+Third line</p>

@@ -1,0 +1,23 @@
+title: ImportVariables/CircularImports
+description: Tiddlers that import each other are processed once without looping
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import A
+<<a>> <<b>>
++
+title: A
+
+\import B
+\procedure a() elephant
++
+title: B
+
+\import A
+\procedure b() giraffe
++
+title: ExpectedResult
+
+<p>elephant giraffe</p>

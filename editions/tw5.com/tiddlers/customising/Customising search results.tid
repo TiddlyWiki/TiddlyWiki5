@@ -15,6 +15,8 @@ To create a new search result visualisation:
 
 If you'd like the new visualisation to be the default, create a tiddler called [[$:/config/SearchResults/Default]] containing the title of the tiddler containing the search visualisation that you want to display by default.
 
+<<.from-version "5.5.0">> To hide a visualisation without removing its tag, create a tiddler whose title is `$:/config/SearchResults/Visibility/` followed by the title of the visualisation, and set its text to `hide`. The [[BibTeX Plugin]] ships `$:/config/SearchResults/Visibility/$:/plugins/tiddlywiki/bibtex/ui/search-results` set to `hide`, so its tab only shows once it is switched on in its plugin settings.
+
 Here is an example of an alternative visualisation that displays results in reverse chronological order:
 
 ```

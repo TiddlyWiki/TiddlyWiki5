@@ -1,0 +1,23 @@
+title: ImportVariables/NestedImportFilterUsesVariable
+description: A nested import pragma whose filter uses a variable defined earlier in the same tiddler
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Definitions
+<$text text=<<one>>/>,<$text text=<<two>>/>
++
+title: Definitions
+
+\procedure source() Inner
+\import [<source>]
+\procedure one() elephant
++
+title: Inner
+
+\procedure two() giraffe
++
+title: ExpectedResult
+
+<p>elephant,giraffe</p>

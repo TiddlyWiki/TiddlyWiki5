@@ -1,0 +1,13 @@
+change-category: widget
+change-type: enhancement
+created: 20261218174501000
+description: Add opt-in auto positioning for reveal popups
+github-contributors: linonetwo
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10144
+modified: 20261218174501000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10144
+type: text/vnd.tiddlywiki
+
+Set `clamp="auto"` on a [[RevealWidget]] popup to let it change direction when space is limited. See the [[popup clamping example|RevealWidget (Popup Clamping Example)]].

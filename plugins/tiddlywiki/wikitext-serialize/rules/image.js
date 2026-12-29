@@ -9,10 +9,13 @@ module-type: wikiruleserializer
 exports.name = "image";
 
 exports.serialize = function(tree,serialize) {
-	var width = tree.attributes.width ? " " + $tw.utils.serializeAttribute(tree.attributes.width) : "";
-	var height = tree.attributes.height ? " " + $tw.utils.serializeAttribute(tree.attributes.height) : "";
-	var padSpace = width || height ? " " : "";
-	var tooltip = tree.attributes.tooltip ? tree.attributes.tooltip.value + "|" : "";
-	var source = tree.attributes.source.value;
-	return "[img" + width + height + padSpace + "[" + tooltip + source + "]]";
+	const attributes = tree.attributes,
+		options = ["width","height","alt"].filter((name) => attributes[name]).map((name) => $tw.utils.serializeAttribute(attributes[name]));
+	let tooltip = attributes.tooltip ? attributes.tooltip.value : "";
+	if(tooltip && (tooltip.includes("|") || tooltip.includes("]") || tooltip !== tooltip.trim())) {
+		options.push($tw.utils.serializeAttribute(attributes.tooltip));
+		tooltip = "";
+	}
+	return "[img" + (options.length ? " " + options.join(" ") + " " : "") +
+		"[" + (tooltip ? tooltip + "|" : "") + attributes.source.value + "]]";
 };

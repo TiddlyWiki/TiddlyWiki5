@@ -88,16 +88,14 @@ tags: $:/tags/Macro
 	<!--<$action-listops $tiddler=<<actionTiddler>> $tags=<<__tag__>>/>-->
 	<!-- Using the following 5 lines as replacement makes dragging titles from outside into the dropdown apply the tag -->
 	<$list filter="[<actionTiddler>!contains:tags<__tag__>]">
-		<$fieldmangler tiddler=<<actionTiddler>>>
-			<$action-sendmessage $message="tm-add-tag" $param=<<__tag__>>/>
-		</$fieldmangler>
+		<$action-listops $tiddler=<<actionTiddler>> $field="tags" $subfilter="[<__tag__>trim[]]"/>
 	</$list>
 </$set>
 \end
 
-\define list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions)
+\define list-tagged-draggable(tag,subFilter,emptyMessage,itemTemplate,elementTag:"div",storyview:"",displayField:"title",startactions,endactions,class:"")
 \whitespace trim
-<span class="tc-tagged-draggable-list">
+<span class={{{ [[tc-tagged-draggable-list]] [<__class__>!match[]] +[join[ ]] }}}>
 	<$set name="tag" value=<<__tag__>>>
 		<$list
 			filter="[<__tag__>tagging[]$subFilter$]"

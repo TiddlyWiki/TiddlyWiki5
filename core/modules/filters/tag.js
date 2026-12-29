@@ -10,6 +10,14 @@ Filter operator for checking for the presence of a tag
 "use strict";
 
 /*
+Check the stored tiddler, which costs the same however many tiddlers carry the tag
+*/
+function hasStoredTag(wiki,title,tag) {
+	const tiddler = wiki.getTiddler(title);
+	return !!tiddler && tiddler.hasTag(tag);
+}
+
+/*
 Export our filter function
 */
 exports.tag = function(source,operator,options) {
@@ -22,12 +30,10 @@ exports.tag = function(source,operator,options) {
 		});
 	} else {
 		// Old semantics:
-		var tiddlers;
 		if(operator.prefix === "!") {
 			// Returns a copy of the input if operator.operand is missing
-			tiddlers = options.wiki.getTiddlersWithTag(operator.operand);
 			source(function(tiddler,title) {
-				if(tiddlers.indexOf(title) === -1) {
+				if(!hasStoredTag(options.wiki,title,operator.operand)) {
 					results.push(title);
 				}
 			});
@@ -39,9 +45,8 @@ exports.tag = function(source,operator,options) {
 					return indexedResults;
 				}
 			} else {
-				tiddlers = options.wiki.getTiddlersWithTag(operator.operand);
 				source(function(tiddler,title) {
-					if(tiddlers.indexOf(title) !== -1) {
+					if(hasStoredTag(options.wiki,title,operator.operand)) {
 						results.push(title);
 					}
 				});

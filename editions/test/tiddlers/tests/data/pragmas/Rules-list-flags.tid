@@ -1,0 +1,181 @@
+title: Pragmas/Rules-list-flags
+description: rules pragma switches list types off individually
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+{{Ordered}}
+
+{{OrderedClass}}
+
+{{ListEnds}}
+
+{{ParagraphBeforeList}}
+
+{{ParagraphThenList}}
+
+{{OtherTypes}}
+
+{{Nested}}
+
+{{ExceptUnordered}}
+
+{{ExceptDefinition}}
+
+{{ExceptQuote}}
+
+{{OnlyOrdered}}
+
+{{OnlyOrderedMixed}}
+
+{{ExceptList}}
+
+{{OnlyList}}
+
+{{SuccessiveExcept}}
+
+{{NoPragma}}
++
+title: Ordered
+
+\rules except list/ordered
+# one
+
+*# two
+
+#* three
+
+* four
+*# five
++
+title: OrderedClass
+
+\rules except list/ordered
+#.cls one
+
+*#.cls two
+
+**#* three
++
+title: ListEnds
+
+\rules except list/ordered
+* a
+# b
++
+title: ParagraphBeforeList
+
+\rules except list/ordered
+# b
+* c
++
+title: ParagraphThenList
+
+\rules except list/ordered
+# b
+
+* c
++
+title: OtherTypes
+
+\rules except list/ordered
+* a
+
+; a
+: b
+
+> a
++
+title: Nested
+
+\rules except list/ordered
+<div>
+
+*# a
+
+</div>
++
+title: ExceptUnordered
+
+\rules except list/unordered
+* one
+
+#* two
+
+*# three
+
+# four
+#* five
++
+title: ExceptDefinition
+
+\rules except list/definition
+; term
+: definition
+
+*; nested
+
+* item
++
+title: ExceptQuote
+
+\rules except list/quote
+> quote
+
+*> nested
+
+* item
++
+title: OnlyOrdered
+
+\rules only list/ordered
+# one
+#* two
+
+* three
++
+title: OnlyOrderedMixed
+
+\rules only list/ordered
+#* a
++
+title: ExceptList
+
+\rules except list
+* one
+
+# two
++
+title: OnlyList
+
+\rules only list
+* one
+*# two
+
+; term
+: definition
++
+title: SuccessiveExcept
+
+\rules except list/ordered
+\rules except list/unordered
+*# a
++
+title: NoPragma
+
+* one
+*# two
+
+# three
+
+; term
+: definition
+
+> quote
++
+title: ExpectedResult
+
+<p># one</p><ul><li># two</li></ul><p>#* three</p><ul><li>four</li><li># five</li></ul><p>#.cls one</p><ul><li>#.cls two<ul><li>#* three</li></ul></li></ul><ul><li>a</li></ul><p># b</p><p># b
+* c</p><p># b</p><ul><li>c</li></ul><ul><li>a</li></ul><dl><dt>a</dt><dd>b</dd></dl><blockquote><div>a</div></blockquote><div><ul><li># a</li></ul></div><p>* one</p><ol><li>* two</li></ol><p>*# three</p><ol><li>four</li><li>* five</li></ol><p>; term
+: definition</p><ul><li>; nested</li><li>item</li></ul><p>&gt; quote</p><ul><li>&gt; nested</li><li>item</li></ul><ol><li>one</li><li>* two</li></ol><p>* three</p><ol><li>* a</li></ol><p>* one</p><p># two</p><ul><li>one<ol><li>two</li></ol></li></ul><dl><dt>term</dt><dd>definition</dd></dl><p>*# a</p><ul><li>one<ol><li>two</li></ol></li></ul><ol><li>three</li></ol><dl><dt>term</dt><dd>definition</dd></dl><blockquote><div>quote</div></blockquote>

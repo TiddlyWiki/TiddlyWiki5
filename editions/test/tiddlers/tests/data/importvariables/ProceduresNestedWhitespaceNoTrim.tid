@@ -1,0 +1,24 @@
+title: ImportVariables/Procedures/Nested/WhitespaceNotrim
+description: Nested procedures inherit an explicit notrim setting through multiple levels
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace notrim
+\procedure alpha()
+\procedure beta()
+\procedure gamma()
+[<$text text="Elephant"/>   ]
+[<$text text="Giraffe"/>]
+\end gamma
+<<gamma>>
+\end beta
+<<beta>>
+\end alpha
+<<alpha>>
++
+title: ExpectedResult
+
+<p>[Elephant   ]
+[Giraffe]</p>

@@ -11,6 +11,8 @@ title: encodeuricomponent Operator
 type: text/vnd.tiddlywiki
 from-version: 5.1.14
 
+<<.deprecated-since 5.5.0 "escape Operator">> Use the <<.olink escape>> operator instead: `[encodeuricomponent[]]` is equivalent to `[escape:uricomponent[]]`.
+
 See Mozilla Developer Network for details of the [[encodeURIComponent|https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent]] operation.
 
 <<.from-version "5.2.6">> In addition to the characters mentioned in the article above, the following additional characters are also percent encoded: `!'()*`

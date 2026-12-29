@@ -50,6 +50,10 @@ GenesisWidget.prototype.execute = function() {
 	this.genesisNames = this.getAttribute("$names","");
 	this.genesisValues = this.getAttribute("$values","");
 	this.genesisIsBlock = this.getAttribute("$mode",this.parseTreeNode.isBlock && "block") === "block";
+	// Evaluate $names and $values before the early return below so that refresh() can compare against them
+	var attributeLists = this.getAttributeLists();
+	this.attributeNames = attributeLists.names;
+	this.attributeValues = attributeLists.values;
 	// Do not create a child widget if the $type attribute is missing or blank
 	if(!this.genesisType) {
 		this.makeChildWidgets(this.parseTreeNode.children);
@@ -69,15 +73,9 @@ GenesisWidget.prototype.execute = function() {
 		isNotRemappable: !this.genesisRemappable
 	}];
 	// Apply attributes in $names/$values
-	this.attributeNames = [];
-	this.attributeValues = [];
-	if(this.genesisNames && this.genesisValues) {
-		this.attributeNames = this.wiki.filterTiddlers(self.genesisNames,this);
-		this.attributeValues = this.wiki.filterTiddlers(self.genesisValues,this);
-		$tw.utils.each(this.attributeNames,function(varname,index) {
-			$tw.utils.addAttributeToParseTreeNode(parseTreeNodes[0],varname,self.attributeValues[index] || "");
-		});
-	}
+	$tw.utils.each(this.attributeNames,function(varname,index) {
+		$tw.utils.addAttributeToParseTreeNode(parseTreeNodes[0],varname,self.attributeValues[index] || "");
+	});
 	// Apply explicit attributes
 	$tw.utils.each($tw.utils.getOrderedAttributesFromParseTreeNode(this.parseTreeNode),function(attribute) {
 		var name = attribute.name;
@@ -97,15 +95,26 @@ GenesisWidget.prototype.execute = function() {
 };
 
 /*
+Evaluate the $names and $values filters. They only apply when both are set and $type is not blank, so the same rule is used by execute() and refresh()
+*/
+GenesisWidget.prototype.getAttributeLists = function() {
+	var filterNames = this.getAttribute("$names",""),
+		filterValues = this.getAttribute("$values",""),
+		result = {names: [], values: []};
+	if(this.getAttribute("$type") && filterNames && filterValues) {
+		result.names = this.wiki.filterTiddlers(filterNames,this);
+		result.values = this.wiki.filterTiddlers(filterValues,this);
+	}
+	return result;
+};
+
+/*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 GenesisWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes(),
-		filterNames = this.getAttribute("$names",""),
-		filterValues = this.getAttribute("$values",""),
-		attributeNames = this.wiki.filterTiddlers(filterNames,this),
-		attributeValues = this.wiki.filterTiddlers(filterValues,this);
-	if($tw.utils.count(changedAttributes) > 0 || !$tw.utils.isArrayEqual(this.attributeNames,attributeNames) || !$tw.utils.isArrayEqual(this.attributeValues,attributeValues)) {
+		attributeLists = this.getAttributeLists();
+	if($tw.utils.count(changedAttributes) > 0 || !$tw.utils.isArrayEqual(this.attributeNames,attributeLists.names) || !$tw.utils.isArrayEqual(this.attributeValues,attributeLists.values)) {
 		this.refreshSelf();
 		return true;
 	} else {

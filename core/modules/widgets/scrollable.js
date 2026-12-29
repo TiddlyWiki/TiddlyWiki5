@@ -34,7 +34,7 @@ Handle a scroll event
 */
 ScrollableWidget.prototype.handleScrollEvent = function(event) {
 	// Pass the scroll event through if our offsetsize is larger than our scrollsize
-	if(this.outerDomNode.scrollWidth <= this.outerDomNode.offsetWidth && this.outerDomNode.scrollHeight <= this.outerDomNode.offsetHeight && this.fallthrough === "yes") {
+	if(this.outerDomNode.scrollWidth <= this.outerDomNode.offsetWidth && this.outerDomNode.scrollHeight <= this.outerDomNode.offsetHeight && this.getAttribute("fallthrough","yes") === "yes") {
 		return true;
 	}
 	var options = {};
@@ -107,8 +107,10 @@ ScrollableWidget.prototype.scrollIntoView = function(element,callback,options) {
 				t = 1;
 			}
 			t = $tw.utils.slowInSlowOut(t);
-			self.outerDomNode.scrollLeft = scrollPosition.x + (endX - scrollPosition.x) * t;
-			self.outerDomNode.scrollTop = scrollPosition.y + (endY - scrollPosition.y) * t;
+			self.outerDomNode.scrollTo({
+				left: scrollPosition.x + (endX - scrollPosition.x) * t,
+				top: scrollPosition.y + (endY - scrollPosition.y) * t
+			});
 			if(t < 1) {
 				self.idRequestFrame = self.requestAnimationFrame.call(srcWindow,drawFrame);
 			}
@@ -224,7 +226,6 @@ Compute the internal state of the widget
 ScrollableWidget.prototype.execute = function() {
 	// Get attributes
 	this.scrollableBind = this.getAttribute("bind");
-	this.fallthrough = this.getAttribute("fallthrough","yes");
 	this["class"] = this.getAttribute("class");
 	// Make child widgets
 	this.makeChildWidgets();

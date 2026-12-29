@@ -1,0 +1,31 @@
+title: WikiParserRules/html-element-off-block-only
+description: html/element switched off for block mode only
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/html/element
+
+disable
++
+title: Output
+
+{{BlockMode}}
+
+{{InlineMode}}
++
+title: BlockMode
+
+<aside>
+
+text
+
+</aside>
++
+title: InlineMode
+
+\parsermode inline
+<aside>text</aside>
++
+title: ExpectedResult
+
+<p><aside><p>text</p></aside></p><aside>text</aside>

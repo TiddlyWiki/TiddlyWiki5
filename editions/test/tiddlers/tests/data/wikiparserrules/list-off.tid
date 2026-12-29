@@ -1,0 +1,40 @@
+title: WikiParserRules/list-off
+description: list switched off by config, which switches off every list type
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list
+
+disable
++
+title: Output
+
+{{Unordered}}
+
+{{Ordered}}
+
+{{Definition}}
+
+{{Quote}}
++
+title: Unordered
+
+* a
++
+title: Ordered
+
+# a
++
+title: Definition
+
+; a
+: b
++
+title: Quote
+
+> a
++
+title: ExpectedResult
+
+<p>* a</p><p># a</p><p>; a
+: b</p><p>&gt; a</p>
