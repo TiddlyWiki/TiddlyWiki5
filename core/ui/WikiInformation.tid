@@ -13,10 +13,6 @@ A custom implementation of the lingo macro that works even if this tiddler has b
 This page summarises high level information about the configuration of this ~TiddlyWiki. It is designed to enable users to quickly share relevant aspects of the configuration of their ~TiddlyWiki with others, for example when seeking help in one of the forums. No private or personal information is included, and nothing is shared without being explicitly copied and pasted elsewhere
 \end intrinsic-lingo-Hint
 
-\procedure intrinsic-lingo-Drag/Caption()
-Drag this link to copy this tool to another wiki
-\end intrinsic-lingo-Drag/Caption
-
 \procedure intrinsic-lingo-Generate/Caption()
 Click to generate wiki information report
 \end intrinsic-lingo-Generate/Caption
@@ -111,10 +107,6 @@ Click to generate wiki information report
 <<display-wiki-info-modal>>
 <<lingo title:"Generate/Caption">>
 </$button>
-
-<$link to="$:/core/ui/ControlPanel/WikiInformation">
-<<lingo title:"Drag/Caption" mode:"inline">>
-</$link>
 \end story-content
 
 \procedure modal-content()
