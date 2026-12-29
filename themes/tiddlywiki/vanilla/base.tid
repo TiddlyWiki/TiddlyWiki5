@@ -695,8 +695,8 @@ a.tc-tiddlylink-external:hover {
 	width: 2em;
 }
 
-/* The gap stands in for the dragged row, which is hidden once the browser has captured the drag image */
-.tc-sortable-item .tc-dragging {
+/* The gap stands in for the dragged row. The row is only hidden once a gap is open, as touch devices may not report a drag target until the finger moves. The delay lets the browser capture the drag image */
+.tc-sortable-list:has(.tc-dragover) .tc-sortable-item .tc-dragging {
 	animation: tc-sortable-hide 0s .01s forwards;
 }
 
