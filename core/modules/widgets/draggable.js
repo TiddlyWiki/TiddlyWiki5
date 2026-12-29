@@ -55,7 +55,6 @@ DraggableWidget.prototype.render = function(parent,nextSibling) {
 	this.domNodes.push(domNode);
 	this.renderChildren(domNode,null);
 	this.makeDraggable(domNode);
-	this.domNodes.push(domNode);
 };
 
 DraggableWidget.prototype.makeDraggable = function(domNode) {
