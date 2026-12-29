@@ -24,8 +24,7 @@ DraggableWidget.prototype = new Widget();
 Render this widget into the DOM
 */
 DraggableWidget.prototype.render = function(parent,nextSibling) {
-	var self = this,
-		tag,
+	var tag,
 		domNode,
 		classes = [];
 	// Save the parent dom node

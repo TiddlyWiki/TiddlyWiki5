@@ -538,7 +538,7 @@ AnimateLayoutWidget.prototype.refresh = function(changedTiddlers) {
 	this.setMovingKeys(moving,true);
 	try {
 		hasRefreshed = this.refreshChildren(changedTiddlers);
-	} finally {
+	} finally{
 		this.setMovingKeys(moving,false);
 	}
 	if(hasRefreshed) {
