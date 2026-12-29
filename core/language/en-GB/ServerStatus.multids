@@ -10,4 +10,4 @@ LogOut/Caption: log out
 ReadOnly:  &#32;(read-only)
 SaveSnapshot/Caption: save snapshot for offline use
 Status/Caption: server status
-Status/Hint: Status of synchronisation with server
+Status/Hint: Status of synchronisation with the server
