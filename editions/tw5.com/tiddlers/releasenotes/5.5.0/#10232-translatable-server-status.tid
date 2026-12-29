@@ -1,0 +1,11 @@
+change-category: translation
+change-type: enhancement
+description: The "server status" dropdown is now translatable
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10232
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10232-translatable-server-status
+type: text/vnd.tiddlywiki
+
+The dropdown for "server status" which appears when running [[TiddlyWiki on Node.js]], is now fully translatable.
