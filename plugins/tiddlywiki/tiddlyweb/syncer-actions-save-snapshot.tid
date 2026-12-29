@@ -1,9 +1,11 @@
 title: $:/plugins/tiddlywiki/tiddlyweb/syncer-actions/save-snapshot
 tags: $:/tags/SyncerDropdown
 
+\procedure lingo-base() $:/language/ServerStatus/
+
 <$button class="tc-btn-invisible">
 <$wikify name="site-title" text={{$:/config/SaveWikiButton/Filename}}>
 <$action-sendmessage $message="tm-download-file" $param={{$:/config/SaveWikiButton/Template}} filename=<<site-title>>/>
 </$wikify>
-{{$:/core/images/download-button}} Save snapshot for offline use
+{{$:/core/images/download-button}} <<lingo SaveSnapshot/Caption>>
 </$button>

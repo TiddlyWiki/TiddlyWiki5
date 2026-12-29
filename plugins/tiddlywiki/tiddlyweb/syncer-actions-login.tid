@@ -1,8 +1,10 @@
 title: $:/plugins/tiddlywiki/tiddlyweb/syncer-actions/login
 tags: $:/tags/SyncerDropdown
 
+\procedure lingo-base() $:/language/ServerStatus/
+
 <$reveal state="$:/status/IsLoggedIn" type="nomatch" text="yes">
 <$button message="tm-login" class="tc-btn-invisible">
-{{$:/core/images/unlocked-padlock}} Login
+{{$:/core/images/unlocked-padlock}} <<lingo LogIn/Caption>>
 </$button>
 </$reveal>

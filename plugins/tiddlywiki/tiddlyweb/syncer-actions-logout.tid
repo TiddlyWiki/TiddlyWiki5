@@ -1,8 +1,10 @@
 title: $:/plugins/tiddlywiki/tiddlyweb/syncer-actions/logout
 tags: $:/tags/SyncerDropdown
 
+\procedure lingo-base() $:/language/ServerStatus/
+
 <$reveal state="$:/status/IsLoggedIn" type="match" text="yes">
 <$button message="tm-logout" class="tc-btn-invisible">
-{{$:/core/images/cancel-button}} Logout
+{{$:/core/images/cancel-button}} <<lingo LogOut/Caption>>
 </$button>
 </$reveal>

@@ -1,0 +1,13 @@
+title: $:/language/ServerStatus/
+
+CopyLogs/Caption: copy sync logs to clipboard
+GetLatestChanges/Caption: get latest changes from the server
+GetLatestChanges/Hint: Refresh from server
+LoggedIn: You are logged in
+LoggedInAs: You are logged in as <strong><$text text={{$:/status/UserName}}/></strong>
+LogIn/Caption: log in
+LogOut/Caption: log out
+ReadOnly:  &#32;(read-only)
+SaveSnapshot/Caption: save snapshot for offline use
+Status/Caption: server status
+Status/Hint: Status of synchronisation with server
