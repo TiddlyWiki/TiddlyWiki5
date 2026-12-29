@@ -1,7 +1,7 @@
 title: $:/plugins/tiddlywiki/codemirror-6/styles
 tags: $:/tags/Stylesheet
 
-\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock conditional
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline macrocallblock
 
 /* CodeMirror 6 Editor - Base Styles */
 
@@ -176,7 +176,7 @@ tags: $:/tags/Stylesheet
 .tc-editor-codemirror6 .cm-panels-top {
     /* Make the panel container sticky below the tiddler title */
     position: sticky;
-    /* Top offset: menubar height (set by JS) + title offset (set by JS for sticky titles) */
+    /* Top offset: menubar height (set by the menubar plugin) + title offset (set by search.js for sticky titles) */
     top: calc(var(--tv-menubar-height, 0px) + var(--cm-panels-top-offset, 0px));
     /* Below sticky tiddler titles (z-index: 500) but above editor content */
     z-index: 499;
@@ -510,16 +510,3 @@ tags: $:/tags/Stylesheet
     background-color: rgba(255, 0, 0, 0.3);
     border-radius: 2px;
 }
-
-/* ============================================================================
-   Sticky Tiddler Titles (menubar offset)
-   ============================================================================ */
-
-/* Adjust sticky tiddler titles to account for fixed menubar */
-<%if [{$:/themes/tiddlywiki/vanilla/options/stickytitles}match[yes]] %>
-
-.tc-tiddler-title {
-    top: var(--tv-menubar-height, 0px);
-}
-
-<%endif%>

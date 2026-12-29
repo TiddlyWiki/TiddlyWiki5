@@ -105,14 +105,6 @@
             }
         },
         {
-            "file": "startup/menubar-height.js",
-            "fields": {
-                "type": "application/javascript",
-                "title": "$:/plugins/tiddlywiki/codemirror-6/startup/menubar-height.js",
-                "module-type": "startup"
-            }
-        },
-        {
             "file": "language-registry.js",
             "fields": {
                 "type": "application/javascript",
