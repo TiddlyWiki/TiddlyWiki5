@@ -1,0 +1,16 @@
+title: $:/changenotes/5.5.0/#10226-droppable-stop-propagation/compatibility-break/10227
+tags: $:/tags/ImpactNote
+changenote: $:/changenotes/5.5.0/#10227-droppable-stop-propagation
+impact-type: compatibility-break
+description: An enclosing element no longer replaces the drop effect of a droppable widget
+created: 20261229030000000
+modified: 20261229030000000
+
+An enabled <<.wlink DroppableWidget>> widget now applies `stopPropagation` to `dragover` events, as well as to `dragenter` and `drop`. With the default, enclosing elements no longer receive `dragover`, so they can neither react to it nor replace the drop effect. Use `stopPropagation="never"` to pass the events on.
+
+In practice this affects drags from outside the window over a droppable inside the page dropzone, which previously treated them all as copies:
+
+* With an `effect` of `move` or `link`, the drop is now refused if the source of the drag only allows copying
+* With an `effect` of `none`, the drop is now refused. Previously it was accepted and the actions of the droppable were performed. The page dropzone does not import the item either
+
+Drags within the same window, and droppables with the default effect of `copy`, are not affected.

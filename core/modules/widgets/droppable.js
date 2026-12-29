@@ -67,6 +67,21 @@ DroppableWidget.prototype.handlesDrag = function() {
 	return this.droppableEnable && (this.hasDropActions() || this.droppableStopPropagation === "always");
 };
 
+/*
+An effect of "none" refuses the drop: there is no highlighting and no actions are performed
+*/
+DroppableWidget.prototype.acceptsDrop = function() {
+	return this.droppableEffect !== "none";
+};
+
+DroppableWidget.prototype.updateHighlight = function() {
+	if(this.currentlyEntered.length > 0 && this.acceptsDrop()) {
+		$tw.utils.addClass(this.domNodes[0],"tc-dragover");
+	} else {
+		$tw.utils.removeClass(this.domNodes[0],"tc-dragover");
+	}
+};
+
 DroppableWidget.prototype.applyStopPropagation = function(event) {
 	if(this.droppableStopPropagation === "always" || (this.droppableStopPropagation === "onaction" && this.hasDropActions())) {
 		event.stopPropagation();
@@ -77,8 +92,7 @@ DroppableWidget.prototype.enterDrag = function(event) {
 	if(this.currentlyEntered.indexOf(event.target) === -1) {
 		this.currentlyEntered.push(event.target);
 	}
-	// If we're entering for the first time we need to apply highlighting
-	$tw.utils.addClass(this.domNodes[0],"tc-dragover");
+	this.updateHighlight();
 };
 
 DroppableWidget.prototype.leaveDrag = function(event) {
@@ -119,6 +133,8 @@ DroppableWidget.prototype.handleDragOverEvent  = function(event) {
 	event.preventDefault();
 	// Set the drop effect
 	event.dataTransfer.dropEffect = this.droppableEffect;
+	// Stop enclosing elements from replacing the drop effect
+	this.applyStopPropagation(event);
 	return false;
 };
 
@@ -135,6 +151,11 @@ DroppableWidget.prototype.handleDropEvent  = function(event) {
 		return false;
 	}
 	if(!this.handlesDrag()) {
+		return false;
+	}
+	if(!this.acceptsDrop()) {
+		event.preventDefault();
+		this.applyStopPropagation(event);
 		return false;
 	}
 	var dataTransfer = event.dataTransfer;
@@ -223,6 +244,9 @@ DroppableWidget.prototype.refresh = function(changedTiddlers) {
 	if(!this.handlesDrag()) {
 		this.currentlyEntered = [];
 		$tw.utils.removeClass(this.domNodes[0],"tc-dragover");
+	} else {
+		// The effect may have changed during a drag
+		this.updateHighlight();
 	}
 	this.assignAttributes(this.domNodes[0],{
 		changedAttributes: changedAttributes,

@@ -4,11 +4,13 @@ release: 5.5.0
 tags: $:/tags/ChangeNote
 change-type: enhancement
 change-category: widget
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10226
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10227
 github-contributors: saqimtiaz
 
 The <<.wlink DroppableWidget>> widget has a new `stopPropagation` attribute, with the values `always`, `onaction` and `never`, that controls whether dropped items are passed on to enclosing elements.
 
-The default is `always`, which keeps the existing behaviour.
+The default is `always`, which consumes dropped items as before.
+
+A widget with `effect="none"` now refuses drops and is not highlighted. An inner widget's `effect` is no longer replaced by that of an enclosing element.
 
 Changing `enable`, `actions`, `listActions`, `effect` or `disabledClass` now updates the widget in place instead of rebuilding it, so its content keeps its state.

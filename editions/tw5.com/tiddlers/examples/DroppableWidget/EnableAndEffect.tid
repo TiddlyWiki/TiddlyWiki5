@@ -1,0 +1,50 @@
+title: DroppableWidget/Example/EnableAndEffect
+description: Accept, refuse or ignore dragged items
+created: 20261229030000000
+modified: 20261229030000000
+tags: [[$:/tags/wiki-test-spec]]
+type: text/vnd.tiddlywiki-multiple
+
+title: Narrative
+
+Change the settings, then drag the item onto the box. The box is highlighted and receives the item only when it is enabled and the effect is not `none`. The other effects change the pointer.
+
+Drag and drop needs a desktop browser.
++
+title: Output
+
+\procedure reset-log()
+<$action-deletetiddler $tiddler="$:/temp/test/log"/>
+\end
+
+\procedure log(name)
+<$action-listops $tiddler="$:/temp/test/log" $subfilter="[<name>]"/>
+\end
+
+\procedure chip(id)
+<$draggable tiddler="Item" startactions=<<reset-log>>><span id=<<id>> class="test-chip">Drag me</span></$draggable>
+\end
+
+\procedure choose(key,values,default,label)
+<<label>>: <$select tiddler=`$:/temp/test/$(key)$` default=<<default>> class=`test-$(key)$`><$list filter="[enlist<values>]"><option><<currentTiddler>></option></$list></$select>
+\end
+
+\function setting(key,default) [<key>addprefix[$:/temp/test/]get[text]!is[blank]else<default>]
+
+<style>
+.test-box { border: 2px solid #888; padding: 1em; margin: 0.5em 0; }
+.test-chip { display: inline-block; border: 1px solid; border-radius: 1em; padding: 0.3em 1em; cursor: grab; }
+.test-box.tc-dragover { background: #cfe8ff; }
+.test-disabled { opacity: 0.5; }
+</style>
+
+<<chip chip>>
+
+<<choose enable "yes no" yes "enable">>
+<<choose effect "copy move link none" copy "effect">>
+
+<$droppable tag="div" class="test-box test-target" disabledClass="test-disabled" enable=<<setting enable yes>> effect=<<setting effect copy>> actions="""<<log box>>""">
+Drop here
+</$droppable>
+
+Received by: <span id="log">{{$:/temp/test/log!!list}}</span>

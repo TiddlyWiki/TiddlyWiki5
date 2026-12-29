@@ -3,7 +3,7 @@ title: test-widget-droppable.js
 type: application/javascript
 tags: [[$:/tags/test-spec]]
 
-Tests for the enable and stopPropagation attributes of the droppable widget. These need JS specs because wikitext
+Tests for the enable, effect and stopPropagation attributes of the droppable widget. These need JS specs because wikitext
 tests cannot dispatch drag events.
 
 \*/
@@ -139,5 +139,59 @@ describe("Droppable widget", function() {
 		expect(droppable.domNodes[0] === domNode).toBe(true);
 		expect(classes()).toBe("box tc-droppable");
 		expect(dispatch([droppable],"handleDropEvent").defaultPrevented).toBe(true);
+	});
+
+	it("keeps dragover from enclosing widgets according to stopPropagation",function() {
+		function dropEffect(innerAttributes) {
+			var root = render('<$droppable effect="copy"' + actions + '><$droppable effect="move" ' + innerAttributes + ">x</$droppable></$droppable>",new $tw.Wiki());
+			return dispatch(findAll(root,"droppable").reverse(),"handleDragOverEvent").dataTransfer.dropEffect;
+		}
+		expect(dropEffect(actions)).toBe("move");
+		expect(dropEffect('stopPropagation="never"' + actions)).toBe("copy");
+		expect(dropEffect('enable="no"' + actions)).toBe("copy");
+	});
+
+	it("refuses drops with an effect of none",function() {
+		expect(dropNested('effect="none"' + actions)).toBe("");
+		expect(dropNested('effect="none" stopPropagation="onaction"' + actions)).toBe("");
+		expect(dropNested('effect="none" stopPropagation="never"' + actions)).toBe("outer");
+	});
+
+	it("highlights only while enabled and accepting drops",function() {
+		var wiki = new $tw.Wiki();
+		wiki.addTiddler({title: "Effect",text: "none"});
+		wiki.addTiddler({title: "Enable",text: "yes"});
+		var root = render("<$droppable effect={{Effect}} enable={{Enable}}" + actions + ">x</$droppable>",wiki),
+			droppable = findAll(root,"droppable")[0],
+			domNode = droppable.domNodes[0];
+		// The fake DOM has no classList, which adding and removing classes relies on
+		function update(add,name) {
+			var classes = domNode.className.split(" ").filter(function(c) { return c !== name; });
+			domNode.className = classes.concat(add ? [name] : []).join(" ");
+		}
+		domNode.classList = {
+			add: function(name) { update(true,name); },
+			remove: function(name) { update(false,name); }
+		};
+		function set(title,value) {
+			var changes = {};
+			changes[title] = {modified: true};
+			wiki.addTiddler({title: title,text: value});
+			root.refresh(changes);
+		}
+		function highlighted() {
+			return droppable.domNodes[0].getAttribute("class").split(" ").indexOf("tc-dragover") !== -1;
+		}
+		dispatch([droppable],"handleDragEnterEvent");
+		expect(highlighted()).toBe(false);
+		set("Effect","copy");
+		expect(highlighted()).toBe(true);
+		set("Effect","none");
+		expect(highlighted()).toBe(false);
+		set("Effect","copy");
+		set("Enable","no");
+		expect(highlighted()).toBe(false);
+		dispatch([droppable],"handleDragEnterEvent");
+		expect(highlighted()).toBe(false);
 	});
 });

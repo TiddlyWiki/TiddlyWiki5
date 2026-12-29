@@ -1,6 +1,6 @@
 caption: droppable
 created: 20170406082820317
-modified: 20261228220000000
+modified: 20261229030000000
 tags: Widgets TriggeringWidgets
 title: DroppableWidget
 type: text/vnd.tiddlywiki
@@ -36,6 +36,7 @@ See DragAndDropMechanism for an overview.
 |listActions |<<.from-version "5.3.4">> Actions to be performed when items are dropped. It activates ''1 action for'' a the whole ''list of items'' |
 |class |Optional CSS classes to assign to the draggable element. The class `tc-droppable` is added automatically, and the class `tc-dragover` is applied while an item is being dragged over the droppable element |
 |tag |Optional tag to override the default of a "div" element when the widget is rendered in block mode, or a "span" element when it is rendered in inline mode |
+|effect |Optional. The [[drop effect|https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/dropEffect]]: "copy" (the default), "move", "link" or "none". <<.from-version "5.5.0">> With "none" the widget refuses the drop: it is not highlighted and performs no actions |
 |enable |<<.from-version "5.1.22">> Optional. Defaults to "yes". Any other value disables the widget, which then does not interact with drag and drop events. |
 |stopPropagation |<<.from-version "5.5.0">> Optional. Set to "always" (the default) to always consume dropped items even if there are no actions to invoke, "onaction" to consume them only if there are `actions` or `listActions`, or "never" to perform any actions and pass the items on to enclosing elements |
 |data-* |<<.from-version "5.3.2">> Optional [[data attributes|https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes]] to be assigned to the HTML element |
@@ -59,11 +60,19 @@ See DragAndDropMechanism for an overview.
 |`onaction` |Performs the actions and consumes the item |Ignores the item, which passes to the enclosing widget |
 |`never` |Performs the actions and passes the item to the enclosing widget |Ignores the item, which passes to the enclosing widget |
 
-A disabled widget (`enable="no"`) always ignores the item, whatever the value of `stopPropagation`.
+<<.from-version "5.5.0">> There are two ways to stop a widget receiving items, with different results for nested widgets:
+
+|!Attribute |!Meaning |!Enclosing widgets |
+|`enable="no"` |The widget takes no part in drag and drop |Always receive the item |
+|`effect="none"` |The widget refuses the drop |Receive the item only if `stopPropagation` would pass it on |
+
+With the default `stopPropagation`, `effect="none"` therefore also prevents any enclosing element from accepting the item.
+
+The `effect` of an inner widget applies unless it passes the drag on. When it does, the outermost widget to receive the drag determines the effect.
 
 The values have the same meaning as for the EventCatcherWidget, although the default there is `onaction`.
 
-The `enable` attribute is evaluated when the widget is rendered or refreshed. The droppable widget does not know which item is being dragged until it is dropped. To enable it according to the item, use the `startactions` of the DraggableWidget to record the item in a tiddler that the `enable` filter reads. This does not work for items dragged from outside the window.
+The `enable` and `effect` attributes are evaluated when the widget is rendered or refreshed. The droppable widget does not know which item is being dragged until it is dropped. To set them according to the item, use the `startactions` of the DraggableWidget to record the item in a tiddler that the filter reads. This does not work for items dragged from outside the window.
 
 This only applies to widgets that are nested one inside another. Overlapping elements that are not nested do not pass drops to each other.
 
