@@ -30,6 +30,7 @@ caption: {{$:/language/SideBar/Open/Caption}}
 	dragState=<<tf.get-open-tab-drag-state>>
 	commit="drop"
 	emptyHeight="2em"
+	edgeHeight="1.5em"
 />
 </div>
 <$button message="tm-close-all-tiddlers" class="tc-btn-invisible tc-btn-mini"><<lingo Button>></$button>

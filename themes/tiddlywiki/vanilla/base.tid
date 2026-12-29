@@ -645,6 +645,21 @@ a.tc-tiddlylink-external:hover {
 	position: relative;
 }
 
+.tc-live-reorderable-edge {
+	position: absolute;
+	left: 0;
+	right: 0;
+	z-index: 0;
+}
+
+.tc-live-reorderable-edge-top {
+	bottom: 100%;
+}
+
+.tc-live-reorderable-edge-bottom {
+	top: 100%;
+}
+
 .tc-live-reorderable-drop-placeholder {
 	pointer-events: none;
 }

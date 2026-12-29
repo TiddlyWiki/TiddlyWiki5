@@ -265,6 +265,23 @@ code-body: yes
 <% endif %>
 \end
 
+\procedure live-reorder-prepend-actions()
+<<live-reorder-adopt-actions>>
+<<live-reorder-preview-actions>>
+<%if [<list>!is[blank]] %>
+	<%if [enlist<tf.lr.get-titles>count[]!match[0]] %>
+		<<live-reorder-carry-actions>>
+		<$list filter="[enlist<tf.lr.get-titles>reverse[]]" variable="lrTitle">
+			<$action-listops
+				$tiddler=<<tf.lr.get-order-tiddler>>
+				$field=<<tf.lr.get-order-field>>
+				$subfilter="-[<lrTitle>] [<lrTitle>] +[putfirst[]]"
+			/>
+		</$list>
+	<% endif %>
+<% endif %>
+\end
+
 \procedure live-reorder-empty-drag-enter-actions()
 <$let
 	itemsHere={{{ [enlist<tf.lr.get-preview>] :else[subfilter<filter>] :else[list<list>] +[count[]] }}}
@@ -383,7 +400,7 @@ code-body: yes
 </$let>
 \end
 
-\procedure make-live-reorderable-list(list:"",filter:"",content:"",class:"",enable:"",acceptDrops:"no",tailHeight:"",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",emptyHeight:"",scale:"no",animate:"",dropActions:"",history:"",storyview:"",emptyMessage:"",duration:"",easing:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live",enter:"no",exit:"no",travel:"no")
+\procedure make-live-reorderable-list(list:"",filter:"",content:"",class:"",enable:"",acceptDrops:"no",tailHeight:"",edgeHeight:"",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",emptyHeight:"",scale:"no",animate:"",dropActions:"",history:"",storyview:"",emptyMessage:"",duration:"",easing:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live",enter:"no",exit:"no",travel:"no")
 \whitespace trim
 <$let dragState=<<tf.lr.get-drag-state>>>
 	<$transclude $variable="make-live-reorder-backstop"
@@ -439,6 +456,26 @@ code-body: yes
 				enable=<<tf.lr.get-enable>>
 				class="tc-live-reorderable-tail"
 				style.min-height=<<tailHeight>>
+				actions=<<live-reorder-drop-actions>>
+				dragEnterActions=<<live-reorder-append-actions>>
+			/>
+		<% endif %>
+	<% endif %>
+	<%if [<edgeHeight>!is[blank]] %>
+		<%if [<tf.lr.is-dragging>match[yes]] %>
+			<$droppable
+				tag="div"
+				enable=<<tf.lr.get-enable>>
+				class="tc-live-reorderable-edge tc-live-reorderable-edge-top"
+				style.height=<<edgeHeight>>
+				actions=<<live-reorder-drop-actions>>
+				dragEnterActions=<<live-reorder-prepend-actions>>
+			/>
+			<$droppable
+				tag="div"
+				enable=<<tf.lr.get-enable>>
+				class="tc-live-reorderable-edge tc-live-reorderable-edge-bottom"
+				style.height=<<edgeHeight>>
 				actions=<<live-reorder-drop-actions>>
 				dragEnterActions=<<live-reorder-append-actions>>
 			/>

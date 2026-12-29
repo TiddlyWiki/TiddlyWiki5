@@ -1,0 +1,44 @@
+title: LiveReorder/EnterTopEdge
+description: Dragging above the first item shows the dragged items at the start
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+The dragged items keep their order, and the list itself is only written to by the drop.
++
+title: Story
+list: Alpha Beta Gamma Delta Epsilon
++
+title: $:/state/dragging
+drag-id: 1
+list: Beta Delta
+text: yes
++
+title: $:/state/drag
+tags: $:/tags/dragState
+drag-id: 1
+drag-titles: Beta Delta
+source-list: Story
+from-list: Story
+commit: drop
+transfer: copy
+text: yes
++
+title: $:/state/drag/preview/Story
+start: Alpha Beta Gamma Delta Epsilon
+list: Alpha Beta Gamma Delta Epsilon
+mode: drop
++
+title: Actions
+
+\import [[$:/core/wiki/macros/dragndrop]]
+<$let dragState="$:/state/drag" list="Story" commit="drop" acceptDrops="yes" transfer="copy"><<live-reorder-prepend-actions>></$let>
++
+title: Output
+
+<$text text={{{ [[$:/state/drag/preview/Story]get[list]else[none]] }}}/>, <$text text={{{ [[Story]get[list]] }}}/>
++
+title: ExpectedResult
+
+<p>Beta Delta Alpha Gamma Epsilon, Alpha Beta Gamma Delta Epsilon</p>
