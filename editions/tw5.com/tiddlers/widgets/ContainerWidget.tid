@@ -1,0 +1,41 @@
+caption: container
+created: 20261229120000000
+modified: 20261229120000000
+tags: Widgets
+title: ContainerWidget
+type: text/vnd.tiddlywiki
+
+! Introduction
+
+<<.from-version "5.5.0">> The container widget wraps its content in an HTML element. The dimensions of the element can be bound to a tiddler, so that other parts of the user interface can respond to them.
+
+! Content and Attributes
+
+The content of the `<$container>` widget is displayed within the element.
+
+|!Attribute |!Description |
+|tag |The HTML tag of the element. Defaults to `div` in block mode and `span` in inline mode |
+|class |Optional CSS class(es) to be assigned to the element |
+|bind |Optional title of the tiddler to which the dimensions of the element should be bound |
+|style.* |Optional [[CSS properties|HTML in WikiText]] to be assigned to the element |
+|data-* |Optional [[data attributes|https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes]] to be assigned to the element |
+|aria-* |Optional [[ARIA attributes|https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA]] to be assigned to the element |
+
+! Binding dimensions to a tiddler
+
+The `width` and `height` fields of the bound tiddler are set to the size of the element in pixels, without a unit. The size includes padding and borders, but not margins. The fields are updated whenever the size changes, and removed when the element is no longer displayed by the widget. If the tiddler has no other fields then it is deleted.
+
+* The binding works in one direction: changing the fields does not resize the element
+* Each container needs its own bound tiddler. Titles starting with `$:/state/` are recommended because they are not saved with the wiki. Use the [[qualify Macro]] if the container can be displayed more than once
+* Browsers do not report the size of inline elements such as `span`. Use a block element, or set `style.display="inline-block"`
+* Avoid making the size of the element depend on its own bound tiddler, because each update can trigger another one
+
+! Example
+
+Drag the bottom right corner to resize the box:
+
+<<wikitext-example-without-html """<$container tag="div" bind="$:/state/container-demo" style.resize="both" style.overflow="auto" style.border="1px solid" style.width="200px" style.height="80px">
+Resize me
+</$container>
+
+Width: {{$:/state/container-demo!!width}}, height: {{$:/state/container-demo!!height}}""">>
