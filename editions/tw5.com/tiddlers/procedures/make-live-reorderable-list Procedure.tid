@@ -47,6 +47,8 @@ The procedure renders three things: the items themselves, an AnimateLayoutWidget
 |group |Optional name of a group of lists that exchange items. Lists given the same group share the state of a drag, which is what lets an item dragged out of one of them be carried into another. Left blank, the list keeps its items to itself |
 |transfer |What becomes of an item carried out of this list: `move` (the default) takes it out, `copy` leaves it behind. It describes only what happens to the list the drag started in, since an item carried on from a list it was dropped into is always moved |
 |acceptDrops |Optional value "yes" to let whatever is dragged from elsewhere be taken into the list (defaults to "no"). The list opens up and shows what has been dragged in its place as the pointer passes, in the same way as when its own items are reordered, and keeps it if it is dropped there. A drag that carries several tiddlers, as a tag pill does, brings all of them. The "Open" tab of the sidebar uses this, so that dragging tiddler titles into it opens them at that position |
+|startActions |Optional actions to be performed when an item of this list starts being dragged. The <<.var actionTiddler>> variable holds its title |
+|endActions |Optional actions to be performed when that drag ends, whether the item was dropped or not. The <<.var actionTiddler>> variable holds its title |
 |dropActions |Optional actions to be performed after an item has been dropped |
 |tailHeight |Optional height of a strip kept past the last item while a drag is under way, so that something can be put at the end of a list that still has items. Without it the end of a list is reached by aiming at the lower half of its last item. A list laid out in a row has no use for it |
 |edgeHeight |Optional height of two strips laid over the page just above and just below the list while a drag is under way. An item dragged onto the upper one goes to the start of the list, and onto the lower one to its end, so that a drag that overshoots the first or the last item still lands. Unlike <<.param tailHeight>> they take up no space of their own. The "Open" tab of the sidebar and the <<.mlink list-tagged-draggable>> macro use this. It is ignored for a list laid out in a row |
@@ -65,6 +67,7 @@ The procedure renders three things: the items themselves, an AnimateLayoutWidget
 |duration |Optional length of the settling animation in milliseconds (defaults to {{$:/config/DragAndDrop/animation/duration}}) |
 |easing |Optional easing of the settling animation (defaults to the value of `$:/config/DragAndDrop/animation/easing`) |
 |direction |`vertical` (the default) if the items are stacked one above another, or `horizontal` if they sit side by side. It decides whether an item is split into a top and a bottom half or a left and a right one |
+|itemTag |Optional HTML element for each item (defaults to `div`) |
 |itemDisplay |Optional CSS `display` value for each item (defaults to `flow-root`) |
 |ghostOpacity |Optional opacity of the item being dragged (defaults to `0.3`) |
 |styleZIndex |Optional `z-index` for the drop targets (defaults to `501`) |

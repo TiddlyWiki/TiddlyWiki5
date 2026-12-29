@@ -77,6 +77,7 @@ code-body: yes
 \procedure live-reorder-drag-start-actions()
 <<live-reorder-discard-stale-actions>>
 <$transclude $variable="live-reorder-begin-actions" beginFilter="[<tiddler>]" beginTransfer=<<transfer>>/>
+<<startActions>>
 \end
 
 \procedure live-reorder-adopt-actions()
@@ -334,6 +335,7 @@ code-body: yes
 <$action-deletetiddler
 	$tiddler=<<dragState>>
 />
+<<endActions>>
 \end
 
 
@@ -400,7 +402,7 @@ code-body: yes
 </$let>
 \end
 
-\procedure make-live-reorderable-list(list:"",filter:"",content:"",class:"",enable:"",acceptDrops:"no",tailHeight:"",edgeHeight:"",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",emptyHeight:"",scale:"no",animate:"",dropActions:"",history:"",storyview:"",emptyMessage:"",duration:"",easing:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live",enter:"no",exit:"no",travel:"no")
+\procedure make-live-reorderable-list(list:"",filter:"",content:"",class:"",enable:"",acceptDrops:"no",tailHeight:"",edgeHeight:"",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",emptyHeight:"",scale:"no",animate:"",startActions:"",endActions:"",dropActions:"",history:"",storyview:"",emptyMessage:"",duration:"",easing:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemTag:"div",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live",enter:"no",exit:"no",travel:"no")
 \whitespace trim
 <$let dragState=<<tf.lr.get-drag-state>>>
 	<$transclude $variable="make-live-reorder-backstop"
@@ -436,9 +438,12 @@ code-body: yes
 				transfer=<<transfer>>
 				dropTargetInset=<<dropTargetInset>>
 				dropTargetOffset=<<dropTargetOffset>>
+				startActions=<<startActions>>
+				endActions=<<endActions>>
 				dropActions=<<dropActions>>
 				dragState=<<dragState>>
 				direction=<<direction>>
+				itemTag=<<itemTag>>
 				itemDisplay=<<itemDisplay>>
 				ghostOpacity=<<ghostOpacity>>
 				styleZIndex=<<styleZIndex>>
@@ -484,11 +489,12 @@ code-body: yes
 </$let>
 \end
 
-\procedure make-live-reorderable(tiddler:"",class:"",content:"",list:"",filter:"",enable:"",acceptDrops:"no",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",dropActions:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live")
+\procedure make-live-reorderable(tiddler:"",class:"",content:"",list:"",filter:"",enable:"",acceptDrops:"no",group:"",transfer:"move",dropTargetInset:"",dropTargetOffset:"",startActions:"",endActions:"",dropActions:"",dragState:"$:/state/tiddlywiki/live-reorder",direction:"vertical",itemTag:"div",itemDisplay:"flow-root",ghostOpacity:"0.3",styleZIndex:"501",commit:"live")
 \whitespace trim
 \rules except dash
 <$let dragState=<<tf.lr.get-drag-state>>>
 	<$draggable
+		tag=<<itemTag>>
 		enable=<<tf.lr.get-enable>>
 		tiddler=<<tiddler>>
 		startactions=<<live-reorder-drag-start-actions>>

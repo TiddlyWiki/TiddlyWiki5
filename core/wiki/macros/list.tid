@@ -76,7 +76,7 @@ tags: $:/tags/Macro
 \procedure list-tagged-draggable-item()
 \whitespace trim
 <$transclude tiddler=<<taggedItemTemplate>>>
-	<$link to={{!!title}} draggable="no" startactions=<<taggedStartActions>> endactions=<<taggedEndActions>>>
+	<$link to={{!!title}} draggable="no">
 		<$let tv-wikilinks="no">
 			<$transclude field=<<taggedDisplayField>>>
 				<$view field="title"/>
@@ -99,8 +99,6 @@ tags: $:/tags/Macro
 	taggedTag="""$tag$"""
 	taggedItemTemplate="""$itemTemplate$"""
 	taggedDisplayField="""$displayField$"""
-	taggedStartActions="""$startactions$"""
-	taggedEndActions="""$endactions$"""
 >
 <$transclude $variable="make-live-reorderable-list"
 	$mode="inline"
@@ -109,6 +107,7 @@ tags: $:/tags/Macro
 	content=<<list-tagged-draggable-item>>
 	class="tc-menu-list-item"
 	direction={{{ [<__class__>split[ ]match[tc-horizontal-list]then[horizontal]] :else[[vertical]] }}}
+	itemTag="""$elementTag$"""
 	itemDisplay="block"
 	acceptDrops="yes"
 	transfer="copy"
@@ -118,6 +117,8 @@ tags: $:/tags/Macro
 	emptyHeight="0.5em"
 	emptyMessage="""$emptyMessage$"""
 	storyview="""$storyview$"""
+	startActions="""$startactions$"""
+	endActions="""$endactions$"""
 	dropActions=<<list-tagged-draggable-drop-actions>>
 	dragState={{{ [[$:/state/tagged/]addsuffix<taggedTag>] }}}
 />
