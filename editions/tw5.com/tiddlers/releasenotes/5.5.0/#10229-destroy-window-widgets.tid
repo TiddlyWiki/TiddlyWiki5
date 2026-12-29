@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10229
+description: Widgets in a popup window are destroyed when the window closes
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: widget
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10229
+github-contributors: BurningTreeC
+
+Closing a window that was opened with `tm-open-window` now destroys the widgets inside it. Widgets that clean up after themselves, for example by removing a state tiddler, can now do so in such windows, too.
