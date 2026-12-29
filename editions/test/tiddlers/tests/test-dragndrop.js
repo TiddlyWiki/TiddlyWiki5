@@ -110,6 +110,19 @@ describe("Drag and drop data transfer", function() {
 		expect(drop({"text/html": misread("\uFEFF<b>Bold</b>")})).toEqual([{title: "Untitled", text: "<b>Bold</b>"}]);
 	});
 
+	it("imports the plain text if characters were lost when the HTML was misread",function() {
+		["","\uFEFF"].forEach(function(byteOrderMark) {
+			var damaged = misread(byteOrderMark + "<b>Grüße</b>"),
+				intact = misread(byteOrderMark + "<b>Bold</b> 漢");
+			expect(drop({"text/html": damaged, "text/plain": "Grüße"})).toEqual([{title: "Untitled", text: "Grüße"}]);
+			expect(drop({"text/html": intact, "text/plain": "Bold 漢"})).toEqual([{title: "Untitled", text: "<b>Bold</b> 漢"}]);
+			// There might not be any plain text
+			expect(drop({"text/html": damaged})).toEqual([{title: "Untitled", text: "<b>Gr\uFFFD\uFFFDe</b>"}]);
+		});
+		// HTML that was read correctly is always used
+		expect(drop({"text/html": "<b>Grüße \uFFFD</b>", "text/plain": "Grüße"})).toEqual([{title: "Untitled", text: "<b>Grüße \uFFFD</b>"}]);
+	});
+
 	it("imports other HTML as text",function() {
 		[
 			"<b>Bold</b>",
