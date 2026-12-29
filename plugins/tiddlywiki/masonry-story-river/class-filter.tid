@@ -1,0 +1,4 @@
+title: $:/plugins/tiddlywiki/masonry-story-river/class-filter
+tags: $:/tags/ClassFilters/StoryRiver
+
+[{$:/config/StoryRiver/masonry}match[yes]then[tc-story-river-masonry]]

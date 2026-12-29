@@ -1,0 +1,7 @@
+title: $:/plugins/tiddlywiki/masonry-story-river/settings
+tags: $:/tags/ControlPanel/SettingsTab
+caption: Masonry Story River
+
+<$checkbox tiddler="$:/config/StoryRiver/masonry" field="text" checked="yes" unchecked="no" default="no"> <$link to="$:/config/StoryRiver/masonry">Arrange the tiddlers of the story river in columns</$link></$checkbox>
+
+<$link to="$:/config/StoryRiver/masonry-columns">Number of columns</$link>: <$edit-text tiddler="$:/config/StoryRiver/masonry-columns" tag="input" type="number" min="1" size="6"/>

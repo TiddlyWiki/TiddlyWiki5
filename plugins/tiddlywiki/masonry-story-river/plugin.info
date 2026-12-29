@@ -1,0 +1,7 @@
+{
+	"title": "$:/plugins/tiddlywiki/masonry-story-river",
+	"name": "Masonry Story River",
+	"description": "Story river arranged in columns",
+	"list": "readme settings",
+	"stability": "STABILITY_1_EXPERIMENTAL"
+}

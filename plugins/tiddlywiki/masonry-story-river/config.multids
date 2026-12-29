@@ -1,0 +1,5 @@
+title: $:/config/StoryRiver/
+
+AnimateFilter: [{$:/config/StoryRiver/masonry}match[yes]]
+masonry: yes
+masonry-columns: 2
