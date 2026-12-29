@@ -1,6 +1,7 @@
 title: $:/core/macros/list
 tags: $:/tags/Macro
 
+\import [[$:/core/wiki/macros/dragndrop]]
 \define list-links(filter,type:"ul",subtype:"li",class:"",emptyMessage,field:"caption")
 \whitespace trim
 <$genesis $type=<<__type__>> class=<<__class__>>>

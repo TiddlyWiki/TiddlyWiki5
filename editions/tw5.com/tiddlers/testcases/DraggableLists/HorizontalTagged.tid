@@ -23,7 +23,7 @@ tags: Subject
 +
 title: Output
 
-\import [[$:/core/macros/list]] [[$:/core/wiki/macros/dragndrop]]
+\import [[$:/core/macros/list]]
 
 <<list-tagged-draggable tag:"Subject" class:"tc-horizontal-list">>
 +
