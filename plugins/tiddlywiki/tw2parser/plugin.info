@@ -4,5 +4,5 @@
 	"description": "TiddlyWiki Classic parser",
 	"author": "Jeffrey Wilkinson",
 	"list": "readme",
-	"stability": "STABILITY_2_STABLE"
+	"stability": "STABILITY_1_EXPERIMENTAL"
 }
