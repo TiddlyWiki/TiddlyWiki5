@@ -1,0 +1,14 @@
+title: $:/changenotes/5.5.0/#9874
+description: Tiddlers dragged between different browsers and applications keep all their fields
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: enhancement
+change-category: usability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9874
+github-contributors: BurningTreeC
+type: text/vnd.tiddlywiki
+
+* Dragging a tiddler into a wiki that is open in a different browser or application, such as ~TiddlyDesktop, now imports the complete tiddler. Previously, often only the title arrived, as the text of an "Untitled" tiddler. This was most noticeable on Linux with Wayland
+* Browsers don't pass on all of the data types that ~TiddlyWiki uses for dragged tiddlers to other applications. The tiddlers are now also included as a link in the `text/html` data, which does get passed on
+* Both wikis, the one that the tiddler is dragged from and the one that it is dropped on, usually need to include this change
+* A dragged link with tiddler data that can't be read is now imported as text. Previously, it was imported as an empty tiddler
