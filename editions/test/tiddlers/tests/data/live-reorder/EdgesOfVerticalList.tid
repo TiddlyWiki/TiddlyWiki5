@@ -1,0 +1,37 @@
+title: LiveReorder/EdgesOfVerticalList
+description: Only a vertical list has drop strips above and below it, and only during a drag
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+The space above and below a list laid out in a row says nothing about a place in that row.
++
+title: Story
+list: Alpha Beta
++
+title: $:/state/dragging
+drag-id: 1
+list: Beta
+text: yes
++
+title: $:/state/drag
+tags: $:/tags/dragState
+drag-id: 1
+drag-titles: Beta
+source-list: Story
+from-list: Story
+commit: drop
+text: yes
++
+title: Output
+
+\import [[$:/core/wiki/macros/dragndrop]]
+\procedure edges(direction,dragState:"$:/state/drag")
+<$wikify name="html" text="""<$transclude $variable="make-live-reorderable-list" $mode="inline" list="Story" commit="drop" edgeHeight="1em" direction=<<direction>> dragState=<<dragState>>/>""" output="html"><$text text={{{ [<html>split[tc-live-reorderable-edge-]butfirst[]count[]] }}}/></$wikify>
+\end
+<<edges direction:"vertical">> <<edges direction:"horizontal">> <<edges direction:"vertical" dragState:"$:/state/other">>
++
+title: ExpectedResult
+
+<p>2 0 0</p>

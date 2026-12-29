@@ -461,7 +461,7 @@ code-body: yes
 			/>
 		<% endif %>
 	<% endif %>
-	<%if [<edgeHeight>!is[blank]] %>
+	<%if [<edgeHeight>!is[blank]then<tf.lr.is-vertical>match[yes]] %>
 		<%if [<tf.lr.is-dragging>match[yes]] %>
 			<$droppable
 				tag="div"

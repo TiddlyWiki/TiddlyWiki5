@@ -113,6 +113,7 @@ tags: $:/tags/Macro
 	acceptDrops="yes"
 	transfer="copy"
 	tailHeight="0.5em"
+	edgeHeight="1.5em"
 	commit="drop"
 	emptyHeight="0.5em"
 	emptyMessage="""$emptyMessage$"""
