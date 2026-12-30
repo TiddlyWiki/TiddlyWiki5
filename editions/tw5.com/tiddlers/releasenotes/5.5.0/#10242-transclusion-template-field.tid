@@ -1,0 +1,13 @@
+change-category: developer
+change-type: enhancement
+created: 20261230171504000
+description: Transclusions with a template keep the field or index in the parse tree
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10242 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10241
+modified: 20261230171504000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10242
+type: text/vnd.tiddlywiki
+
+The `tiddler` node of `{{title!!field||template}}` and `{{title##index||template}}` now carries `targetField` or `targetIndex`, and the wikitext-serialize plugin writes them back. Rendered output is unchanged, because the template decides what is shown.

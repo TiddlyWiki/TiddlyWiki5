@@ -41,6 +41,13 @@ exports.serialize = function(tree,serialize) {
 		if(tree.attributes.tiddler.value) { 
 			result += tree.attributes.tiddler.value;
 		}
+		// Only set when there is a template
+		if(tree.targetField) {
+			result += "!!" + tree.targetField;
+		}
+		if(tree.targetIndex) {
+			result += "##" + tree.targetIndex;
+		}
 		$tw.utils.each(tree.children, function(child) {
 			if(child.type === "transclude") {
 				handleTransclude(child);

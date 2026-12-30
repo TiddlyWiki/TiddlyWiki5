@@ -1,0 +1,12 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: The field or index of a transclusion is kept when it has a template, as a block and inline
+title: Serialize/TranscludeTemplateField
+type: text/vnd.tiddlywiki
+
+{{MyTiddler!!field||TemplateTitle}}
+
+{{MyTiddler##index||TemplateTitle}}
+
+{{!!field||TemplateTitle|Parameter}}
+
+Inline {{MyTiddler!!field||TemplateTitle}} and {{MyTiddler##index||TemplateTitle}}

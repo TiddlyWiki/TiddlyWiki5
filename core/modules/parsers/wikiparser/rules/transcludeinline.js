@@ -61,6 +61,13 @@ exports.parse = function() {
 	if(template) {
 		transcludeNode.attributes["$tiddler"] = {name: "$tiddler", type: "string", value: template};
 		if(textRef) {
+			// Rendering ignores them when there is a template, but a serializer has to write them
+			if(targetField) {
+				tiddlerNode.targetField = targetField;
+			}
+			if(targetIndex) {
+				tiddlerNode.targetIndex = targetIndex;
+			}
 			return [tiddlerNode];
 		} else {
 			return [transcludeNode];
