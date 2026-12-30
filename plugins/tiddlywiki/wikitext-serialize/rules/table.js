@@ -26,8 +26,9 @@ exports.serialize = function(tree,serialize) {
 					serialized += "!";
 				}
 				// Cell content
+				// <$text> and ~WikiLink have the type "text" too, but their own rule
 				serialized += cell.children.map(function(child) {
-					return child.type === "text" ? child.text.replace(/\|/g,"&#124;") : serialize(child);
+					return child.type === "text" && !child.rule ? child.text.replace(/\|/g,"&#124;") : serialize(child);
 				}).join("");
 				// End the cell
 				serialized += "|";
