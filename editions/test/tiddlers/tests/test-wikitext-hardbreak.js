@@ -75,9 +75,9 @@ describe("WikiText hardbreak rule tests", function() {
 	});
 
 	it("should not double a break inside a hard line break region", function() {
-		// The region rule restamps the rule name of the nodes it returns, so compare tags only
-		var tags = parse("\"\"\"\nline  \nnext\n\"\"\"")[0].children.map(function(node) { return node.tag || node.text; });
-		expect(tags).toEqual(["line","br","next","br"]);
+		// The region is one void node around its lines and breaks
+		var region = parse("\"\"\"\nline  \nnext\n\"\"\"")[0].children[0];
+		expect(shape(region.children)).toEqual(["line","br:hardbreak","next","br:hardlinebreaks"]);
 	});
 
 	it("should be switched off by \\rules except", function() {
