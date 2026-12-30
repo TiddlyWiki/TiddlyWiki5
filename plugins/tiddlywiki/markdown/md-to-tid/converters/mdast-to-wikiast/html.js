@@ -13,9 +13,5 @@ exports.type = "html_block";
 exports.isBlock = true;
 
 exports.handler = function(token, context) {
-	return {
-		type: "raw",
-		html: token.content,
-		rule: "html"
-	};
+	return {type: "text", text: token.content.trimEnd() + "\n\n"};
 };

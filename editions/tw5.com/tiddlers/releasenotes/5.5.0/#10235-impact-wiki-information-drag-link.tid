@@ -1,0 +1,9 @@
+title: $:/changenotes/5.5.0/#10235/impacts/wiki-information-drag-link
+changenote: $:/changenotes/5.5.0/#10235-wiki-information-drag-link
+tags: $:/tags/ImpactNote
+impact-type: compatibility-break
+description: If Wiki Information is copied into an older ~TiddlyWiki (pre-5.3.8), the tool no longer displays fallback labels and help text.
+
+Labels and help text will no longer be displayed in ~TiddlyWikis before version 5.3.8.
+
+If you need to copy the wiki information tool into an old wiki, you can copy the tiddler `$:/core/ui/ControlPanel/WikiInformation` into your old wiki at its last backwards-compatible version at [[commit 304858c|https://github.com/TiddlyWiki/TiddlyWiki5/blob/41a1fde6adbe34ca4cfa47f75c1898951611f112/core/ui/WikiInformation.tid]].

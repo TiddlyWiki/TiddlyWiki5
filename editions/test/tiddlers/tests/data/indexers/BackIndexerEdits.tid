@@ -1,0 +1,36 @@
+title: Indexers/BackIndexerEdits
+description: Backlinks and backtranscludes stay correct across field, text and type edits
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+links:<$text text={{{ [[Target]backlinks[]join[,]] }}}/>; transcludes:<$text text={{{ [[Target]backtranscludes[]join[,]] }}}/>
++
+title: Actions
+
+<$action-setfield $tiddler="FieldEdit" caption="changed"/>
+<$action-setfield $tiddler="TextEdit" text="nothing"/>
+<$action-setfield $tiddler="NewLink" text="[[Target]] {{Target}}"/>
+<$action-setfield $tiddler="TypeEdit" type="text/plain"/>
++
+title: Target
+
+Target
++
+title: FieldEdit
+
+[[Target]] {{Target}}
++
+title: TextEdit
+
+[[Target]] {{Target}}
++
+title: TypeEdit
+
+[[Target]] {{Target}}
++
+title: ExpectedResult
+
+<p>links:FieldEdit,NewLink; transcludes:FieldEdit,NewLink</p>

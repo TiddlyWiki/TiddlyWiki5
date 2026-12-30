@@ -1,0 +1,48 @@
+created: 20261221163019401
+modified: 20261221163019401
+tags: howto
+title: Module Aliases
+type: text/vnd.tiddlywiki
+
+From TiddlyWiki 5.5.0, the `module-aliases` field gives a [[module|Module System]] one or more alternative names for use with `require()`. This is useful when packaging a library whose clients already refer to it by name. Aliases are shared by all plugins in the wiki. They do not create tiddlers or affect links or transclusions.
+
+! Example
+
+The `xmldom` plugin packages its parser as `$:/plugins/tiddlywiki/xmldom/dom-parser`. To let other modules use `require("xmldom")`, add `module-aliases` to the parser's fields in `files/tiddlywiki.files`:
+
+```json
+{
+    "type": "application/javascript",
+    "title": "$:/plugins/tiddlywiki/xmldom/dom-parser",
+    "module-type": "library",
+    "module-aliases": "xmldom [[XML parser]]"
+}
+```
+
+Like `tags`, the field is a space-separated list. Use double square brackets for names containing spaces. After rebuilding the plugin and reloading the wiki, another module can use either name:
+
+```js
+const {DOMParser} = require("xmldom");
+const doc = new DOMParser().parseFromString("<note/>", "text/xml");
+// doc.documentElement.tagName is "note"
+```
+
+`require("XML parser")` and `require("$:/plugins/tiddlywiki/xmldom/dom-parser")` return the same cached exports. The parser's own `require("./sax")` is still relative to its real module title.
+
+! Which module does require() use?
+
+TiddlyWiki tries registered module titles first, including relative paths and the `.js` and `/index.js` alternatives. For example, a module titled `xmldom/index.js` takes precedence over the alias `xmldom`. Only if no title matches does TiddlyWiki look up the original argument as an alias, before falling back to the host's `require()` if available.
+
+If several modules declare the same alias, the last one to register the alias wins:
+
+# Only active modules take part. A draft or an overridden shadow module does not contribute aliases. An ordinary tiddler that overrides a shadow does not inherit its aliases.
+# Shadow modules register aliases in [[plugin unpack order|https://tiddlywiki.com/#Plugin%20Ordering]], and in module title order within each plugin.
+# Ordinary module tiddlers register aliases last, in module title order. These can be ~JavaScript, JSON or dictionary tiddlers with a `module-type` field.
+
+For example, if `Zulu.js` in a plugin with `plugin-priority` set to `10` and `Alpha.js` in a plugin with priority `30` both declare `xmldom`, the alias refers to `Alpha.js`. Use the full module title if a particular implementation is required.
+
+To check the registered target of an alias, enter `$tw.modules.aliases["xmldom"]` in the browser console. To find the plugin supplying a shadow module, pass its full title to `$tw.wiki.getShadowSource()`. Remember that a matching module title takes precedence over an alias.
+
+The BootMechanism still defines shadow modules in module title order. Registering an alias does not execute the module. To specify dependencies between startup tasks, use `before` and `after` as described in StartupMechanism.
+
+Unpacking plugins again does not replace registered code or aliases. Reload the wiki to test changes.

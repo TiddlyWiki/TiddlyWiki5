@@ -1,0 +1,40 @@
+title: Indexers/FieldIndexerOrder
+description: Indexed field results stay in title order after edits
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+a:<$text text={{{ [kind[a]join[,]] }}}/>; b:<$text text={{{ [kind[b]join[,]] }}}/>
++
+title: Actions
+
+<$action-setfield $tiddler="Apple" caption="changed"/>
+<$action-setfield $tiddler="Banana" kind="a"/>
+<$action-createtiddler $basetitle="Bean" kind="a"/>
+<$action-setfield $tiddler="Damson" kind="b"/>
++
+title: Apple
+kind: a
+
++
+title: Banana
+kind: b
+
++
+title: Cherry
+kind: a
+
++
+title: Damson
+kind: a
+
++
+title: Elderberry
+kind: b
+
++
+title: ExpectedResult
+
+<p>a:Apple,Banana,Bean,Cherry; b:Damson,Elderberry</p>
