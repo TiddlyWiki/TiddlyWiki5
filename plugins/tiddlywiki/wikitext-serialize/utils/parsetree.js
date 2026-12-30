@@ -40,9 +40,7 @@ exports.serializeWikitextParseTree = function serializeWikitextParseTree(tree,op
 			initSerializers(Parser);
 			var serializeOneRule = Parser.prototype.serializers[tree.rule];
 			if(serializeOneRule) {
-				output.push(serializeOneRule(tree,function(children,childOptions) {
-					return serializeWikitextParseTree(children,childOptions || options);
-				},options));
+				output.push(serializeOneRule(tree,serializeWikitextParseTree));
 			} else if(tree.rule === "parseblock") {
 				output.push(serializeWikitextParseTree(tree.children,options),"\n\n");
 			} else {
