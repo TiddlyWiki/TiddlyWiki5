@@ -1,0 +1,14 @@
+title: $:/changenotes/5.5.0/#9556
+created: 20260106174849522
+modified: 20261228084500000
+tags: $:/tags/ChangeNote
+change-type: feature
+change-category: plugin
+description: The CodeMirror 6 plugins are made available as core plugins
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9556
+github-contributors: BurningTreeC
+type: text/vnd.tiddlywiki
+
+This pull request adds the [ext[CodeMirror 6|https://codemirror.net/]] plugins to TiddlyWiki
+

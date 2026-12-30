@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/invalidTags
+caption: Invalid Tags
+description: Point out tag[] operators with a tag that no tiddler has
+text: yes

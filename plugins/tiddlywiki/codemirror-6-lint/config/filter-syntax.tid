@@ -1,0 +1,4 @@
+title: $:/config/codemirror-6/lint/filterSyntax
+caption: Filter Syntax
+description: Check filters for syntax errors, unknown run prefixes and unknown operators
+text: yes
