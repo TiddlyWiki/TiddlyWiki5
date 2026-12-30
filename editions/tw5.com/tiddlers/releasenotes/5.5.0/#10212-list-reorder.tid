@@ -1,0 +1,19 @@
+title: $:/changenotes/5.5.0/#10212-list-reorder
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: performance
+change-category: widget
+description: The list widget reuses existing items when a list is reordered
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10212
+github-contributors: saqimtiaz
+
+When a list changes order, the [[ListWidget]] now moves its existing items instead of destroying and rendering them again. Previously, moving one item towards the start of a list re-rendered every item that it passed.
+
+* Items that are moved keep their widget state
+* Items that are only moved no longer trigger the storyview's insertion and removal animations
+* In browsers that support `moveBefore()`, moved items also keep focus and the contents of iframes
+* In other browsers, moved items can lose focus and DOM state such as the contents of iframes
+* Fixes a stray `join` that could be left behind when a list with repeated titles changed
+* Fixes a missing or stray `join` in lists with `counter`, when items were added or removed while an earlier item refreshed
+
+Lists that use the `counter` attribute still render an item again when its position changes, but no longer do so merely because an earlier item refreshed.

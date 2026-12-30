@@ -1,0 +1,20 @@
+title: ListWidget/ReorderItemsWithDuplicates
+description: List widget reorders a list containing repeated titles
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="[enlist:raw{Source!!items}]"><<currentTiddler>></$list>
++
+title: Source
+items: a b a c
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" items="c a a b"/>
++
+title: ExpectedResult
+
+<p>caab</p>

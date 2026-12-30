@@ -1,0 +1,20 @@
+title: ListWidget/ReorderItemsWithJoin
+description: List widget keeps joins correct when items are reordered
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="[list[Source]]" join=", "><<currentTiddler>></$list>|end
++
+title: Source
+list: a b c d
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" list="d a c b"/>
++
+title: ExpectedResult
+
+<p>d, a, c, b|end</p>

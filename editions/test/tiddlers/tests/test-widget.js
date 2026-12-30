@@ -630,6 +630,92 @@ describe("Widget module", function() {
 	it("the list widget with join should update correctly when the last item disappears at the same time as other edits 5", testListJoin("1 3 4", "3 1 2"));
 	it("the list widget with join should update correctly when the last item disappears at the same time as other edits 6", testListJoin("1 3 4", "3 2 1"));
 
+	// Output alone cannot show whether items were reused, so this needs a JS spec
+	it("the list widget should reuse DOM nodes when items are reordered", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Numbers", text: "", list: "1 2 3 4 5"});
+		var widgetNode = createWidgetNode(parseText("<$list filter='[list[Numbers]]'><b><<currentTiddler>></b></$list>",wiki),wiki),
+			wrapper = renderWidgetNode(widgetNode),
+			paragraph = wrapper.children[0],
+			before = paragraph.children.slice(0);
+		wiki.addTiddler({title: "Numbers", text: "", list: "5 1 2 3 4"});
+		refreshWidgetNode(widgetNode,wrapper,["Numbers"]);
+		expect(wrapper.innerHTML).toBe("<p><b>5</b><b>1</b><b>2</b><b>3</b><b>4</b></p>");
+		[4,0,1,2,3].forEach(function(oldIndex,newIndex) {
+			expect(paragraph.children[newIndex]).toBe(before[oldIndex]);
+		});
+	});
+
+	it("the list widget with a counter should not rebuild later items when an earlier item refreshes", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Numbers", text: "", list: "1 2 3"});
+		wiki.addTiddler({title: "1", text: "a"});
+		var widgetNode = createWidgetNode(parseText("<$list filter='[list[Numbers]]' counter='c'><b><$text text={{!!text}}/></b></$list>",wiki),wiki),
+			wrapper = renderWidgetNode(widgetNode),
+			paragraph = wrapper.children[0],
+			before = paragraph.children.slice(0);
+		wiki.addTiddler({title: "1", text: "z"});
+		refreshWidgetNode(widgetNode,wrapper,["1"]);
+		expect(wrapper.innerHTML).toBe("<p><b>z</b><b></b><b></b></p>");
+		expect(paragraph.children[1]).toBe(before[1]);
+		expect(paragraph.children[2]).toBe(before[2]);
+	});
+
+	it("the list widget should insert a replacement before removing the item it replaces", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Numbers", text: "", list: "1 2 3"});
+		var widgetNode = createWidgetNode(parseText("<$list filter='[list[Numbers]]'><b><<currentTiddler>></b></$list>",wiki),wiki),
+			wrapper = renderWidgetNode(widgetNode),
+			listWidget = widgetNode,
+			order = [];
+		while(!listWidget.insertListItem) {
+			listWidget = listWidget.children[0];
+		}
+		var remove = listWidget.removeListItem;
+		listWidget.removeListItem = function(index) {
+			order.push(wrapper.innerHTML);
+			return remove.apply(this,arguments);
+		};
+		wiki.addTiddler({title: "Numbers", text: "", list: "1 4 3"});
+		refreshWidgetNode(widgetNode,wrapper,["Numbers"]);
+		expect(order).toEqual(["<p><b>1</b><b>4</b><b>2</b><b>3</b></p>"]);
+		expect(wrapper.innerHTML).toBe("<p><b>1</b><b>4</b><b>3</b></p>");
+	});
+
+	it("the list widget with join should reuse whichever repeated item is in a matching position", function() {
+		var wiki = $tw.test.wiki();
+		wiki.addTiddler({title: "Source", items: "e e"});
+		var widgetNode = createWidgetNode(parseText("<$list filter='[enlist:raw{Source!!items}]' join=', '><b><<currentTiddler>></b></$list>",wiki),wiki),
+			wrapper = renderWidgetNode(widgetNode),
+			paragraph = wrapper.children[0],
+			oldLast = paragraph.children[2];
+		wiki.addTiddler({title: "Source", items: "b e"});
+		refreshWidgetNode(widgetNode,wrapper,["Source"]);
+		expect(wrapper.innerHTML).toBe("<p><b>b</b>, <b>e</b></p>");
+		expect(paragraph.children[2]).toBe(oldLast);
+	});
+
+	var testCounterJoin = function(oldList, newList) {
+		return function() {
+			var wiki = $tw.test.wiki();
+			wiki.addTiddler({title: "Numbers", text: "", list: oldList});
+			wiki.addTiddler({title: "1", text: "a"});
+			var widgetNode = createWidgetNode(parseText("<$list filter='[list[Numbers]]' counter='c' join=', '><$text text={{!!text}}/><<currentTiddler>></$list>",wiki),wiki),
+				wrapper = renderWidgetNode(widgetNode);
+			// Change the list and the first item at the same time
+			wiki.addTiddler({title: "Numbers", text: "", list: newList});
+			wiki.addTiddler({title: "1", text: "z"});
+			refreshWidgetNode(widgetNode,wrapper,["Numbers","1"]);
+			var expected = $tw.utils.parseStringArray(newList).map(function(title) {
+				return (title === "1" ? "z" : "") + title;
+			}).join(", ");
+			expect(wrapper.innerHTML).toBe("<p>" + expected + "</p>");
+		};
+	};
+
+	it("the list widget with counter and join should add a separator when an item is appended as another refreshes", testCounterJoin("1","1 2"));
+	it("the list widget with counter and join should drop the separator when the last item is removed as another refreshes", testCounterJoin("1 2","1"));
+
 	var testCounterLast = function(oldList, newList) {
 		return function() {
 			var wiki = $tw.test.wiki();

@@ -306,81 +306,46 @@ ListWidget.prototype.handleListChanges = function(changedTiddlers) {
 			this.removeChildDomNodes();
 			this.children = [];
 		}
-		// If we are providing an counter variable then we must refresh the items, otherwise we can rearrange them
+		// A counter depends on an item's position, so items with a counter cannot be moved
 		var hasRefreshed = false,t;
 		if(this.counterName) {
-			var mustRefreshOldLast = false;
-			var oldLength = this.children.length;
-			// Cycle through the list and remove and re-insert the first item that has changed, and all the remaining items
+			// Reuse an item only if its title, position and "last" status are all unchanged
 			for(t=0; t<this.list.length; t++) {
-				if(hasRefreshed || !this.children[t] || this.children[t].parseTreeNode.itemTitle !== this.list[t]) {
-					if(this.children[t]) {
+				var child = this.children[t];
+				if(child && child.parseTreeNode.itemTitle === this.list[t] && child.parseTreeNode.isLast === (t === this.list.length-1)) {
+					var childRefreshed = child.refresh(changedTiddlers);
+					hasRefreshed = hasRefreshed || childRefreshed;
+				} else {
+					if(child) {
 						this.removeListItem(t);
 					}
 					this.insertListItem(t,this.list[t]);
-					if(!hasRefreshed && t === oldLength) {
-						mustRefreshOldLast = true;
-					}
 					hasRefreshed = true;
-				} else {
-					// Refresh the item we're reusing
-					var refreshed = this.children[t].refresh(changedTiddlers);
-					hasRefreshed = hasRefreshed || refreshed;
 				}
-			}
-			// If items were inserted then we must recreate the item that used to be at the last position as it is no longer last
-			if(mustRefreshOldLast && oldLength > 0) {
-				var oldLastIdx = oldLength-1;
-				this.removeListItem(oldLastIdx);
-				this.insertListItem(oldLastIdx,this.list[oldLastIdx]);
-			}
-			// If there are items to remove and we have not refreshed then recreate the item that will now be at the last position
-			if(!hasRefreshed && this.children.length > this.list.length) {
-				this.removeListItem(this.list.length-1);
-				this.insertListItem(this.list.length-1,this.list[this.list.length-1]);
 			}
 		} else {
-			// Cycle through the list, inserting and removing list items as needed
-			var mustRecreateLastItem = false;
-			if(this.join && this.join.length) {
-				if(this.children.length !== this.list.length) {
-					mustRecreateLastItem = true;
-				} else if(prevList[prevList.length-1] !== this.list[this.list.length-1]) {
-					mustRecreateLastItem = true;
-				}
-			}
-			var isLast = false, wasLast = false;
+			// Move the reused items into their new order
+			var matched = this.reorderListItems();
+			hasRefreshed = matched.hasChanged;
+			// Cycle through the list, refreshing the reused items and inserting the new ones
+			var position = 0;
 			for(t=0; t<this.list.length; t++) {
-				isLast = t === this.list.length-1;
-				var index = this.findListItem(t,this.list[t]);
-				wasLast = index === this.children.length-1;
-				if(wasLast && (index !== t || this.children.length !== this.list.length)) {
-					mustRecreateLastItem = !!(this.join && this.join.length);
-				}
-				if(index === undefined) {
-					// The list item must be inserted
-					if(isLast && mustRecreateLastItem && t>0) {
-						// First re-create previosly-last item that will no longer be last
-						this.removeListItem(t-1);
-						this.insertListItem(t-1,this.list[t-1]);
+				if(matched.items[t]) {
+					while(matched.departed.has(this.children[position])) {
+						position++;
 					}
-					this.insertListItem(t,this.list[t]);
-					hasRefreshed = true;
+					var refreshed = this.children[position].refresh(changedTiddlers);
+					hasRefreshed = hasRefreshed || refreshed;
 				} else {
-					// There are intervening list items that must be removed
-					for(var n=index-1; n>=t; n--) {
-						this.removeListItem(n);
-						hasRefreshed = true;
-					}
-					// Refresh the item we're reusing, or recreate if necessary
-					if(mustRecreateLastItem && (isLast || wasLast)) {
-						this.removeListItem(t);
-						this.insertListItem(t,this.list[t]);
-						hasRefreshed = true;
-					} else {
-						var refreshed = this.children[t].refresh(changedTiddlers);
-						hasRefreshed = hasRefreshed || refreshed;
-					}
+					this.insertListItem(t,this.list[t],position);
+					hasRefreshed = true;
+				}
+				position++;
+			}
+			// Now remove the departed items
+			for(t=this.children.length-1; t>=0; t--) {
+				if(matched.departed.has(this.children[t])) {
+					this.removeListItem(t);
 				}
 			}
 		}
@@ -391,6 +356,135 @@ ListWidget.prototype.handleListChanges = function(changedTiddlers) {
 		}
 		return hasRefreshed;
 	}
+};
+
+/*
+Match the existing list items to the new list by title, remove the unmatched ones and reorder the rest
+Returns an object with:
+	items: array with the reused widget for each position in the new list, or undefined where a new item is needed
+	hasChanged: true if any item was removed or moved
+*/
+ListWidget.prototype.reorderListItems = function() {
+	var self = this,
+		hasJoin = !!(this.join && this.join.length),
+		lastIndex = this.list.length - 1,
+		items = new Array(this.list.length),
+		canReuse = function(widget,index) {
+			// With a join, an item that gains or loses the last position must be recreated
+			return !hasJoin || widget.parseTreeNode.isLast === (index === lastIndex);
+		};
+	// If unchanged or appended list, where nothing needs to be removed or moved, return early
+	if(this.children.length <= this.list.length && this.children.every(function(widget,index) {
+		return widget.parseTreeNode.itemTitle === self.list[index] && canReuse(widget,index);
+	})) {
+		$tw.utils.each(this.children,function(widget,index) {
+			items[index] = widget;
+		});
+		return {items: items, departed: new Set(), hasChanged: false};
+	}
+	var available = new Map(),
+		kept = [],
+		hasChanged = false,
+		widget,queue,t;
+	// Index the existing items by title. Titles can be repeated
+	for(t=0; t<this.children.length; t++) {
+		widget = this.children[t];
+		queue = available.get(widget.parseTreeNode.itemTitle);
+		if(queue) {
+			queue.push(widget);
+		} else {
+			available.set(widget.parseTreeNode.itemTitle,[widget]);
+		}
+	}
+	for(t=0; t<this.list.length; t++) {
+		queue = available.get(this.list[t]);
+		var match = queue ? queue.findIndex(function(candidate) {
+			return canReuse(candidate,t);
+		}) : -1;
+		if(match !== -1) {
+			widget = queue.splice(match,1)[0];
+			items[t] = widget;
+			kept.push(widget);
+		}
+	}
+	// Move as few items as possible: the longest run already in the right relative order stays put
+	var reused = new Set(kept),
+		departed = new Set(),
+		oldIndexes = new Map();
+	for(t=0; t<this.children.length; t++) {
+		oldIndexes.set(this.children[t],t);
+		if(!reused.has(this.children[t])) {
+			departed.add(this.children[t]);
+			hasChanged = true;
+		}
+	}
+	var positions = kept.map(function(item) {
+			return oldIndexes.get(item);
+		}),
+		stationary = findLongestIncreasingSubsequence(positions),
+		canMoveBefore = !!this.parentDomNode.moveBefore;
+	var stationaryItems = new Set(kept.filter(function(item,index) {
+			return stationary.has(index);
+		})),
+		leading = [],
+		following = new Map(),
+		group = leading;
+	this.children.forEach(function(item) {
+		if(stationaryItems.has(item)) {
+			group = [];
+			following.set(item,group);
+		} else if(departed.has(item)) {
+			group.push(item);
+		}
+	});
+	var children = leading.slice(0);
+	kept.forEach(function(item) {
+		children.push(item);
+		Array.prototype.push.apply(children,following.get(item) || []);
+	});
+	this.children = children;
+	if(stationary.size < kept.length) {
+		// Work backwards so that the DOM node to insert before is already in its final place
+		var nextSibling = this.findNextSiblingDomNode();
+		for(t=children.length-1; t>=0; t--) {
+			var domNodes = this.findItemDomNodes(children[t]);
+			if(!stationaryItems.has(children[t]) && !departed.has(children[t])) {
+				for(var n=0; n<domNodes.length; n++) {
+					if(canMoveBefore) {
+						this.parentDomNode.moveBefore(domNodes[n],nextSibling);
+					} else {
+						// Detach first because the fake DOM does not do it as part of insertBefore()
+						this.parentDomNode.removeChild(domNodes[n]);
+						this.parentDomNode.insertBefore(domNodes[n],nextSibling);
+					}
+				}
+			}
+			nextSibling = domNodes[0] || nextSibling;
+		}
+		hasChanged = true;
+	}
+	return {items: items, departed: departed, hasChanged: hasChanged};
+};
+
+/*
+Find the outermost DOM nodes of a list item that are direct children of the list's parent DOM node
+*/
+ListWidget.prototype.findItemDomNodes = function(widget) {
+	var parentDomNode = this.parentDomNode,
+		results = [];
+	var collect = function(widget) {
+		if(widget.domNodes.length > 0) {
+			$tw.utils.each(widget.domNodes,function(domNode) {
+				if(domNode.parentNode === parentDomNode) {
+					results.push(domNode);
+				}
+			});
+		} else {
+			$tw.utils.each(widget.children,collect);
+		}
+	};
+	collect(widget);
+	return results;
 };
 
 /*
@@ -409,11 +503,13 @@ ListWidget.prototype.findListItem = function(startIndex,title) {
 /*
 Insert a new list item at the specified index
 */
-ListWidget.prototype.insertListItem = function(index,title) {
+ListWidget.prototype.insertListItem = function(index,title,position) {
+	// position is the place in this.children, which differs from the list index while items are departing
+	position = position === undefined ? index : position;
 	// Create, insert and render the new child widgets
 	var widget = this.makeChildWidget(this.makeItemTemplate(title,index));
 	widget.parentDomNode = this.parentDomNode; // Hack to enable findNextSiblingDomNode() to work
-	this.children.splice(index,0,widget);
+	this.children.splice(position,0,widget);
 	var nextSibling = widget.findNextSiblingDomNode();
 	widget.render(this.parentDomNode,nextSibling);
 	// Animate the insertion if required
@@ -437,6 +533,34 @@ ListWidget.prototype.removeListItem = function(index) {
 	// Remove the child widget
 	this.children.splice(index,1);
 };
+
+/*
+Return the set of positions in an array of numbers that form its longest increasing subsequence
+*/
+function findLongestIncreasingSubsequence(values) {
+	var tails = [], // Position of the smallest tail of each subsequence length
+		previous = new Array(values.length),
+		results = new Set(),
+		t;
+	for(t=0; t<values.length; t++) {
+		var low = 0,
+			high = tails.length;
+		while(low < high) {
+			var middle = (low + high) >> 1;
+			if(values[tails[middle]] < values[t]) {
+				low = middle + 1;
+			} else {
+				high = middle;
+			}
+		}
+		previous[t] = low > 0 ? tails[low - 1] : -1;
+		tails[low] = t;
+	}
+	for(t=tails.length ? tails[tails.length - 1] : -1; t !== -1; t=previous[t]) {
+		results.add(t);
+	}
+	return results;
+}
 
 exports.list = ListWidget;
 

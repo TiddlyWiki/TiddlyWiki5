@@ -1,0 +1,20 @@
+title: ListWidget/ReorderMultiNodeItems
+description: List widget moves items with several, nested or no DOM nodes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="[list[Source]]"><$list filter="[<currentTiddler>!match[b]]" variable="x"><i><<x>></i><$list filter="1 2" variable="n"><<n>></$list></$list></$list><b>end</b>
++
+title: Source
+list: a b c d
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" list="d c b a"/>
++
+title: ExpectedResult
+
+<p><i>d</i>12<i>c</i>12<i>a</i>12<b>end</b></p>

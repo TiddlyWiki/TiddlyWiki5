@@ -1,0 +1,20 @@
+title: ListWidget/ReorderItems
+description: List widget reorders, inserts and removes items
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="[list[Source]]"><<currentTiddler>>;</$list>|end
++
+title: Source
+list: a b c d e
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" list="e c f a b"/>
++
+title: ExpectedResult
+
+<p>e;c;f;a;b;|end</p>
