@@ -695,22 +695,21 @@ a.tc-tiddlylink-external:hover {
 	width: 2em;
 }
 
-/* The dragged row is blanked but keeps its space, then collapses once a gap is open elsewhere. Touch devices may not report a drag target until the finger moves. The delay lets the browser capture the drag image, which is made opaque so that it stays readable */
+/* The dragged row stays in place, dimmed, until the drop. The delay lets the browser capture the drag image first, which is made opaque so that it stays readable */
 .tc-sortable-item .tc-dragging {
 	background-color: <<colour background>>;
-	animation: tc-sortable-hide 0s .01s forwards;
+	animation: tc-sortable-dim 0s .01s forwards;
 }
 
-@keyframes tc-sortable-hide {
+@keyframes tc-sortable-dim {
 	to {
-		visibility: hidden;
+		opacity: .35;
 	}
 }
 
-.tc-sortable-list:has(.tc-dragover) .tc-sortable-item .tc-dragging {
-	overflow: hidden;
-	width: 0;
-	height: 0;
+/* No gap over the dragged item itself, as dropping there does not move it */
+.tc-sortable-item.tc-dragover:has(.tc-dragging)::before {
+	display: none;
 }
 
 .tc-sortable-dropped > .tc-sortable-row {
