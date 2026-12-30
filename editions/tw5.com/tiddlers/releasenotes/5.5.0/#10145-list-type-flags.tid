@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/list-type-flags
+description: List types can be switched off individually
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10145
+
+The names `list/unordered`, `list/ordered`, `list/definition` and `list/quote` can be used with the `\rules` pragma and in the `$:/config/WikiParserRules/` settings to switch off bulleted lists, numbered lists, definition lists (`;` and `:`) or quotes (`>`) without affecting the others. The name `list` continues to mean all of them.
+
+The markers before the first one that is switched off still form a list, and the rest of the line is plain text. For example, with `list/ordered` switched off, `*# item` is a bulleted item that reads `# item`.

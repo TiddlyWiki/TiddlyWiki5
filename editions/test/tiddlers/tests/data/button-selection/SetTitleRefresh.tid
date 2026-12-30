@@ -17,4 +17,4 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><button aria-checked="false" class="">Alpha</button><button aria-checked="true" class=" sel">Beta</button></p>
+<p><button aria-checked="false" class="">Alpha</button><button aria-checked="true" class="sel">Beta</button></p>

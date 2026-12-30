@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10150-optimize-viewtemplate-refresh
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: performance
+description: Folded tiddlers and the tiddler info panel no longer refresh when hidden.
+release: 5.5.0
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10142 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10150
+
+Previously the tiddler info panel still refreshed while hidden, as did folded tiddlers, in order to allow animation. Now they animate without needing to refresh hidden content.

@@ -1,0 +1,14 @@
+change-category: plugin
+change-type: enhancement
+description: Save or cancel comment edits with keyboard shortcuts
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10238
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10238-comments-keyboard-shortcuts
+type: text/vnd.tiddlywiki
+
+When editing a comment un the Comments plugin, you can now use these keyboard shortcuts:
+
+* Press ''input-accept-variant'' (<kbd>{{$:/config/shortcuts/input-accept-variant}}</kbd>) to save your changes or
+* Press ''input-cancel'' (<kbd>{{$:/config/shortcuts/input-cancel}}</kbd>) to discard your changes.

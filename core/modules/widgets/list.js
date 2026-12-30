@@ -235,6 +235,9 @@ ListWidget.prototype.refresh = function(changedTiddlers) {
 	}
 	// Completely refresh if any of our attributes have changed
 	if(changedAttributes.filter || changedAttributes.variable || changedAttributes.counter || changedAttributes.template || changedAttributes.editTemplate || changedAttributes.join || changedAttributes.emptyMessage || changedAttributes.storyview || changedAttributes.history) {
+		if(changedAttributes.join) {
+			this.join = undefined;
+		}
 		this.refreshSelf();
 		result = true;
 	} else {

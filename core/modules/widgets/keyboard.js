@@ -30,9 +30,7 @@ KeyboardWidget.prototype.render = function(parent,nextSibling) {
 	this.computeAttributes();
 	this.execute();
 	var tag = this.parseTreeNode.isBlock ? "div" : "span";
-	if(this.tag && $tw.config.htmlUnsafeElements.indexOf(this.tag) === -1) {
-		tag = this.tag;
-	}
+	tag = $tw.utils.makeTagNameSafe(this.tag,tag);
 	// Create element
 	var domNode = this.document.createElement(tag);
 	// Assign classes
@@ -55,8 +53,9 @@ KeyboardWidget.prototype.handleChangeEvent = function(event) {
 
 	var keyInfo = $tw.keyboardManager.getMatchingKeyDescriptor(event,this.keyInfoArray);
 	if(keyInfo) {
-		var handled = this.invokeActions(this,event);
-		if(this.actions) {
+		var handled = this.invokeActions(this,event),
+			actions = this.getAttribute("actions","");
+		if(actions) {
 			var variables = {
 				"event-key": event.key,
 				"event-code": event.code,
@@ -65,10 +64,10 @@ KeyboardWidget.prototype.handleChangeEvent = function(event) {
 			if(keyInfo.keyDescriptor) {
 				variables["event-key-descriptor"] = keyInfo.keyDescriptor;
 			}
-			this.invokeActionString(this.actions,this,event,variables);
+			this.invokeActionString(actions,this,event,variables);
 		}
 		this.dispatchMessage(event);
-		if(handled || this.actions || this.message) {
+		if(handled || actions || this.message) {
 			event.preventDefault();
 			event.stopPropagation();
 		}
@@ -87,7 +86,6 @@ Compute the internal state of the widget
 KeyboardWidget.prototype.execute = function() {
 	var self = this;
 	// Get attributes
-	this.actions = this.getAttribute("actions","");
 	this.message = this.getAttribute("message","");
 	this.param = this.getAttribute("param","");
 	this.key = this.getAttribute("key","");

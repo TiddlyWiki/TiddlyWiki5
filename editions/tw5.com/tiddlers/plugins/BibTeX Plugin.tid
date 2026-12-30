@@ -1,0 +1,11 @@
+created: 20261220202214000
+modified: 20261220202214000
+tags: OfficialPlugins
+title: BibTeX Plugin
+type: text/vnd.tiddlywiki
+
+The BibTeX plugin imports the entries of a `.bib` file as tiddlers, one tiddler per entry. Drag and drop a `.bib` file into the wiki, or use the [[LoadCommand]] under Node.js.
+
+<<.from-version "5.5.0">> The plugin can add a "BibTeX" tab to the search results. The tab is hidden by default and is switched on under [[Control Panel|$:/ControlPanel]] > Settings > BibTeX. See [[Customising search results]].
+
+The plugin is available from the plugin library, see [[Installing a plugin from the plugin library]].

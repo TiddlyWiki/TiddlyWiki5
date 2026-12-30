@@ -1,0 +1,52 @@
+title: WikiParserRules/list-all-flags-off
+description: every list flag switched off by config
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: $:/config/WikiParserRules/Block/list/unordered
+
+disable
++
+title: $:/config/WikiParserRules/Block/list/ordered
+
+disable
++
+title: $:/config/WikiParserRules/Block/list/definition
+
+disable
++
+title: $:/config/WikiParserRules/Block/list/quote
+
+disable
++
+title: Output
+
+{{Unordered}}
+
+{{Ordered}}
+
+{{Definition}}
+
+{{Quote}}
++
+title: Unordered
+
+* a
++
+title: Ordered
+
+# a
++
+title: Definition
+
+; a
+: b
++
+title: Quote
+
+> a
++
+title: ExpectedResult
+
+<p>* a</p><p># a</p><p>; a
+: b</p><p>&gt; a</p>

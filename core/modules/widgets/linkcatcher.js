@@ -42,7 +42,6 @@ LinkCatcherWidget.prototype.execute = function() {
 	this.catchMessage = this.getAttribute("message");
 	this.catchSet = this.getAttribute("set");
 	this.catchSetTo = this.getAttribute("setTo");
-	this.catchActions = this.getAttribute("actions");
 	// Construct the child widgets
 	this.makeChildWidgets();
 	// When executing actions we avoid trapping navigate events, so that we don't trigger ourselves recursively
@@ -82,10 +81,11 @@ LinkCatcherWidget.prototype.handleNavigateEvent = function(event) {
 			var tiddler = this.wiki.getTiddler(this.catchSet);
 			this.wiki.addTiddler(new $tw.Tiddler(tiddler,{title: this.catchSet, text: this.catchSetTo}));
 		}
-		if(this.catchActions) {
+		var catchActions = this.getAttribute("actions");
+		if(catchActions) {
 			this.executingActions = true;
 			var modifierKey = $tw.keyboardManager.getEventModifierKeyDescriptor(event);
-			this.invokeActionString(this.catchActions,this,event,{navigateTo: event.navigateTo, modifier: modifierKey});
+			this.invokeActionString(catchActions,this,event,{navigateTo: event.navigateTo, modifier: modifierKey});
 			this.executingActions = false;
 		}
 	} else {

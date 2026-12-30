@@ -1,0 +1,19 @@
+change-category: widget
+change-type: bugfix
+created: 20261220190700000
+description: Fix refresh handling in the list, checkbox, genesis, audio and edit-binary widgets
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10169
+modified: 20261220190700000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10169-widget-refresh-fixes
+type: text/vnd.tiddlywiki
+
+Several widgets did not update correctly when their inputs changed:
+
+* The ListWidget kept using the previous join template when its `join` attribute changed, so the old separator stayed in place. The join template is now rebuilt when the attribute changes.
+* The CheckboxWidget in filter mode only refreshed when its own tiddler changed, although its checked state depends on the filter result. It now evaluates the filter on every refresh and updates the checkbox when the result changes. This costs one filter evaluation per refresh for checkboxes that use the `filter` attribute only.
+* The GenesisWidget rebuilt itself on every refresh when `$names` or `$values` were set without the other, or without a `$type`. It now evaluates them only when they apply, in the same way when rendering and refreshing.
+* The AudioWidget did not refresh when the content of the tiddler it plays changed. It now does, as the ImageWidget does.
+* The EditBinaryWidget did not refresh when its tiddler changed, and threw an error if the tiddler did not exist. It now refreshes when the tiddler or its `tiddler` attribute changes, and renders without a download link for a missing tiddler.
