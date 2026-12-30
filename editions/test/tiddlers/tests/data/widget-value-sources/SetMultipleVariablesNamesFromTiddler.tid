@@ -1,0 +1,29 @@
+title: Widgets/ValueSources/SetMultipleVariablesNamesFromTiddler
+description: The setmultiplevariables widget refreshes when $names comes from a changed tiddler
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$setmultiplevariables $names={{Source}} $values="[[x]] [[y]]"><<c>>|<<d>></$setmultiplevariables>
++
+title: Source
+
+a b
++
+title: Bundle
+type: application/json
+
+{"tiddlers":{"A":{"title":"A","text":"from A"},"B":{"title":"B","text":"from B"}}}
++
+title: Content
+
+Hello
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="c d"/>
++
+title: ExpectedResult
+
+<p>x|y</p>

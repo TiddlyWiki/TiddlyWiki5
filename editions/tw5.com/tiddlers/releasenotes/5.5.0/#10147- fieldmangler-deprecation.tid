@@ -1,0 +1,17 @@
+change-category: widget
+change-type: deprecation
+created: 20261217120000000
+description: Deprecated the FieldManglerWidget and the tm-add-tag, tm-remove-tag, tm-add-field and tm-remove-field messages
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10147-fieldmangler-deprecation
+type: text/vnd.tiddlywiki
+
+The [[FieldManglerWidget]] and the messages it handles ([[WidgetMessage: tm-add-tag]], [[WidgetMessage: tm-remove-tag]], [[WidgetMessage: tm-add-field]] and [[WidgetMessage: tm-remove-field]]) are deprecated. They continue to work, but a warning is logged to the browser console the first time each message is handled. They will be removed in a future release.
+
+Use the [[ActionListopsWidget]], [[ActionSetFieldWidget]] and [[ActionDeleteFieldWidget]] instead (for example in a button's ''actions'' attribute), or catch the messages with the [[MessageCatcherWidget]]. See [[FieldManglerWidget]] for a migration table.
+
+The core no longer uses the widget. The edit template (including the save shortcut and the type field), the drop actions of the `list-tagged-draggable` macro and the Manager sidebar now use the [[ActionListopsWidget]], [[ActionSetFieldWidget]] and [[ActionDeleteFieldWidget]] directly.
+
+Plugins and wikis that use `<$fieldmangler>` or send these messages should switch to the action widgets (for example in a button's ''actions'' attribute), or catch the messages with the [[MessageCatcherWidget]]. A migration table is available on the [[FieldManglerWidget]] documentation tiddler
+Note that `<$action-setfield>` overwrites an existing field value, whereas `tm-add-field` left it untouched

@@ -1,0 +1,31 @@
+caption: escape
+created: 20261218010000000
+modified: 20261218010000000
+op-input: a [[selection of titles|Title Selection]]
+op-output: the input with the specified type of escaping applied
+op-parameter: optionally, the keyword `rawunicode`, which applies to the types `javascript` and `json`
+op-parameter-name: R
+op-purpose: apply a type of escaping to a string
+op-suffix: the type of escaping to apply
+op-suffix-name: T
+tags: [[Filter Operators]] [[String Operators]]
+title: escape Operator
+type: text/vnd.tiddlywiki
+from-version: 5.5.0
+
+The type of escaping is given as the suffix, as in `escape:html[]`. The following types are available:
+
+|!Type |!Description |!Equivalent operator |
+|`html` |Replaces `&`, `<`, `>` and `"` with the corresponding HTML entities |<<.olink encodehtml>> |
+|`css` |Escapes characters with a special meaning in CSS, using the `CSS.escape()` method |<<.olink escapecss>> |
+|`regexp` |Escapes characters with a special meaning in regular expressions |<<.olink escaperegexp>> |
+|`json` |JSON string encoding |<<.olink jsonstringify>> |
+|`javascript` |~JavaScript string encoding |<<.olink stringify>> |
+|`uri` |Encodes a URI, leaving characters such as `/`, `?`, `&` and `#` unchanged |<<.olink encodeuri>> |
+|`uricomponent` |Encodes a URI component, including characters such as `/`, `?`, `&` and `#` |<<.olink encodeuricomponent>> |
+
+The parameter `rawunicode` (for example `escape:json[rawunicode]`) passes Unicode characters above 0x80 (such as ß, ä, ñ or 🎄) through unchanged for the types `javascript` and `json`. See the <<.olink stringify>> and <<.olink jsonstringify>> operators for the details of these two encodings.
+
+If the type is not recognised, the operator returns an error message. If the suffix is missing, the input is returned unchanged.
+
+<<.operator-examples "escape">>

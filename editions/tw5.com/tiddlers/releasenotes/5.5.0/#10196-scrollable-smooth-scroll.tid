@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#10196-scrollable-smooth-scroll
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: widget
+description: Fix scrollable widget scrolling when CSS smooth scrolling is applied
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10196
+github-contributors: saqimtiaz
+
+Fixes scrolling in the <<.wlink ScrollableWidget>> when `scroll-behavior: smooth` is applied to it with CSS. The widget set the horizontal and vertical positions one after the other, so the second could abort the first and the horizontal scroll could be lost. Both are now set together.
+
+''Possible visual difference:'' this only affects scrollables with CSS smooth scrolling. Scrollables without it look the same as before. With smooth scrolling, the browser now animates both directions, so you may see horizontal movement that did not happen before

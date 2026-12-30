@@ -261,6 +261,5 @@ ViewTemplateTags/Hint: このルールカスケードは、デフォルトのビ
 ViewTemplateTitle/Caption: 表示テンプレートのタイトル
 ViewTemplateTitle/Hint: このルールカスケードは、デフォルトのビューテンプレートが Tiddler のタイトルを表示するためのテンプレートを動的に選択するために使用されます。
 WikiInformation/Caption: Wikiの情報
-WikiInformation/Drag/Caption: このツールを別のウィキにコピーするには、このリンクをドラッグします
 WikiInformation/Hint: このページは、~TiddlyWikiの設定に関する概要情報をまとめたものです。フォーラムで助けを求める際など、ユーザーが~TiddlyWikiの設定に関する重要な情報を他のユーザーと簡単に共有できるように設計されています。プライベート情報や個人情報は含まれておらず、明示的にコピー＆ペーストしない限り、他の場所に共有されることはありません
 

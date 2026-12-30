@@ -1,0 +1,16 @@
+title: ListWidget/JoinAttributeChangeFromEmpty
+description: List widget refreshes when the join attribute changes from empty to a value
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$list filter="1 2 3" join={{Source}}><<currentTiddler>></$list>
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="-"/>
++
+title: ExpectedResult
+
+<p>1-2-3</p>
