@@ -26,4 +26,4 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><div class="tc-binary-warning"><p>warning</p><a download="" href="data:image/png;base64,BBBB" title="">icon</a></div></p>
+<div class="tc-binary-warning"><p>warning</p><a download="" href="data:image/png;base64,BBBB" title="">icon</a></div>

@@ -191,7 +191,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 A child $action-setfield inside $action-confirm
   no attribute on the wrapper or the child: STAMPED
   wrapper $timestamp=no: no timestamp
@@ -208,4 +208,4 @@ Other action widgets inside $action-confirm with $timestamp=no
   $action-deletefield: no timestamp
   $action-listops: no timestamp
   $action-createtiddler (new tiddler): no timestamp
-</pre></p>
+</pre>

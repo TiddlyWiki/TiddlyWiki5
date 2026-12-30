@@ -226,7 +226,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 $action-createtiddler: the created tiddler
   no attribute, no variable: STAMPED
   $timestamp=yes: STAMPED
@@ -259,4 +259,4 @@ $action-createtiddler $savedrafttitle: the tiddler that receives the draft title
   tv-timestamp= (empty): STAMPED
   tv-timestamp=no and $timestamp=yes: STAMPED
   tv-timestamp=yes and $timestamp=no: no timestamp
-</pre></p>
+</pre>

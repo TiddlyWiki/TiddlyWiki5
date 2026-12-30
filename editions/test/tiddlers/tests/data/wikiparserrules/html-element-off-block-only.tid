@@ -19,7 +19,7 @@ title: BlockMode
 
 text
 
-</aside>
+</aside> tail
 +
 title: InlineMode
 
@@ -28,4 +28,4 @@ title: InlineMode
 +
 title: ExpectedResult
 
-<p><aside><p>text</p></aside></p><aside>text</aside>
+<aside><p>text</p></aside><p> tail</p><aside>text</aside>

@@ -16,6 +16,15 @@ tags: $:/tags/Stylesheet
 	transition: box-shadow 0.3s ease,transform .3s ease;
 }
 
+/* Keep a card that starts or ends a tiddler clear of the tags above and the bottom of the frame */
+.tc-tiddler-body > .tc-community-card:first-child {
+	margin-top: 1em;
+}
+
+.tc-tiddler-body > .tc-community-card:last-child {
+	margin-bottom: 1em;
+}
+
 .tc-community-card:hover {
 	box-shadow: 0 1px 6px 0 <<colour community-card-dark-shadow>>, 0 0 0 1px <<colour community-card-shadow>>;
 	transform: translateY(-2px);

@@ -135,7 +135,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 With timestamps disabled globally, $timestamp=yes and tv-timestamp=yes are both ignored
 
 $action-setfield
@@ -159,4 +159,4 @@ $action-createtiddler
 $action-confirm containing $action-setfield
   existing tiddler: no timestamp
   new tiddler: no timestamp
-</pre></p>
+</pre>

@@ -31,5 +31,4 @@ title: Output
 +
 title: ExpectedResult
 
-<p><div class="tc-draggable" draggable="true">Draggable Text</div></p><p>Undefined widget 'draGGable'</p><p><STRoNG class="tc-draggable" draggable="true">Draggable Text</STRoNG></p><p><div class="tc-draggable" draggable="true">Draggable %%%</div>
-</p>
+<div class="tc-draggable" draggable="true">Draggable Text</div><p>Undefined widget 'draGGable'</p><p><STRoNG class="tc-draggable" draggable="true">Draggable Text</STRoNG></p><div class="tc-draggable" draggable="true">Draggable %%%</div>

@@ -22,4 +22,4 @@ title: Output
 +
 title: ExpectedResult
 
-<p><ol><li>A,B,a,b</li><li>A,B,a,b</li><li>A,a,b,B</li><li>b,B,A,a</li><li>b,a,B,A</li><li>A,B,a,b</li><li>A,a,b,B</li><li>1,9,10</li><li>1,10,9</li></ol></p>
+<ol><li>A,B,a,b</li><li>A,B,a,b</li><li>A,a,b,B</li><li>b,B,A,a</li><li>b,a,B,A</li><li>A,B,a,b</li><li>A,a,b,B</li><li>1,9,10</li><li>1,10,9</li></ol>

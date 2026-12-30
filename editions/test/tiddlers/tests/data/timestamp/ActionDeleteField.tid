@@ -243,7 +243,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 $action-deletefield $field
   existing tiddler
     no attribute, no variable: STAMPED
@@ -267,4 +267,4 @@ $action-deletefield with a field attribute
     tv-timestamp= (empty): STAMPED
     tv-timestamp=no and $timestamp=yes: STAMPED
     tv-timestamp=yes and $timestamp=no: no timestamp
-</pre></p>
+</pre>

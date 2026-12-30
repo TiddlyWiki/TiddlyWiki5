@@ -17,4 +17,4 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><div class="tc-reveal">x</div></p>
+<div class="tc-reveal">x</div>

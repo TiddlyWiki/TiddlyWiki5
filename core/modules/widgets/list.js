@@ -105,18 +105,23 @@ ListWidget.prototype.findExplicitTemplates = function() {
 	this.explicitEmptyTemplate = null;
 	this.explicitJoinTemplate = null;
 	this.hasTemplateInBody = false;
-	var searchChildren = function(childNodes) {
+	var searchChildren = function(childNodes,enclosingParagraph) {
 		var foundInlineTemplate = false;
+		// Keep the parsed paragraph around a template, so that the paragraph widget can decide about it
+		var keepParagraph = function(children) {
+			return enclosingParagraph ? [$tw.utils.extend({},enclosingParagraph,{children: children})] : children;
+		};
 		$tw.utils.each(childNodes,function(node) {
 			if(node.type === "list-template") {
 				// Self-closing <$list-template/> has children === undefined; treat as empty
-				self.explicitListTemplate = node.children || [];
+				self.explicitListTemplate = node.children ? keepParagraph(node.children) : [];
 			} else if(node.type === "list-empty") {
-				self.explicitEmptyTemplate = node.children;
+				self.explicitEmptyTemplate = keepParagraph(node.children);
 			} else if(node.type === "list-join") {
+				// A paragraph around the join would separate the items
 				self.explicitJoinTemplate = node.children;
 			} else if(node.type === "element" && node.tag === "p") {
-				searchChildren(node.children);
+				searchChildren(node.children,node);
 				foundInlineTemplate = true;
 			} else {
 				foundInlineTemplate = true;

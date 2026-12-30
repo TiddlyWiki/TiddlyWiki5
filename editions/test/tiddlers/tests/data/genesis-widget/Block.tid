@@ -8,17 +8,20 @@ title: Output
 \whitespace trim
 <$genesis $type="$reveal" type=nomatch>
 
-Block
+Block body: the blank line after the opening tag parses this body as blocks, so $reveal creates a DIV and this text gets a P.
+Without that blank line $reveal creates a SPAN and the P wraps the SPAN instead, as the "Inline" case below shows
 </$genesis>
 
 <$genesis $type="$reveal" type=nomatch $mode=block>
 
-Block forced block
+Block mode forced: $reveal creates a DIV. The blank line after the opening tag still parses this body as blocks, so this text gets a P.
+Without that blank line the P goes but the DIV stays, as the "Inline forced block" case below shows
 </$genesis>
 
 <$genesis $type="$reveal" type=nomatch $mode=inline>
 
-Block forced inline
+Inline mode forced: $reveal creates a SPAN. The blank line after the opening tag still parses this body as blocks, so this text gets a P inside that SPAN.
+A P inside a SPAN is invalid HTML; it happens because $mode only picks the element for $reveal and does not change how this body was parsed
 </$genesis>
 
 <$genesis $type=$reveal type=nomatch>Inline</$genesis>
@@ -27,4 +30,7 @@ Block forced inline
 +
 title: ExpectedResult
 
-<div class="tc-reveal"><p>Block</p></div><div class="tc-reveal"><p>Block forced block</p></div><span class="tc-reveal"><p>Block forced inline</p></span><p><span class="tc-reveal">Inline</span><div class="tc-reveal">Inline forced block</div><span class="tc-reveal">Inline forced inline</span></p>
+<div class="tc-reveal"><p>Block body: the blank line after the opening tag parses this body as blocks, so $reveal creates a DIV and this text gets a P.
+Without that blank line $reveal creates a SPAN and the P wraps the SPAN instead, as the "Inline" case below shows</p></div><div class="tc-reveal"><p>Block mode forced: $reveal creates a DIV. The blank line after the opening tag still parses this body as blocks, so this text gets a P.
+Without that blank line the P goes but the DIV stays, as the "Inline forced block" case below shows</p></div><span class="tc-reveal"><p>Inline mode forced: $reveal creates a SPAN. The blank line after the opening tag still parses this body as blocks, so this text gets a P inside that SPAN.
+A P inside a SPAN is invalid HTML; it happens because $mode only picks the element for $reveal and does not change how this body was parsed</p></span><p><span class="tc-reveal">Inline</span></p><div class="tc-reveal">Inline forced block</div><p><span class="tc-reveal">Inline forced inline</span></p>

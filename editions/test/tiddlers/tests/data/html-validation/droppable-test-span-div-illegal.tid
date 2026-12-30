@@ -25,5 +25,5 @@ drop DIV here - use default</$droppable>
 +
 title: ExpectedResult
 
-<p><DIV class="tc-droppable">drop DIV here &amp;&amp; is filtered out</DIV>
-<div class="tc-droppable"><p>drop DIV here - use default</p></div></p>
+<DIV class="tc-droppable">drop DIV here &amp;&amp; is filtered out</DIV>
+<div class="tc-droppable"><p>drop DIV here - use default</p></div>

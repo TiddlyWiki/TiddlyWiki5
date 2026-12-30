@@ -324,7 +324,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 $action-setmultiplefields $fields
   existing tiddler
     no attribute, no variable: STAMPED
@@ -368,4 +368,4 @@ $action-setmultiplefields $indexes
     tv-timestamp= (empty): STAMPED
     tv-timestamp=no and $timestamp=yes: STAMPED
     tv-timestamp=yes and $timestamp=no: no timestamp
-</pre></p>
+</pre>

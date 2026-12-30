@@ -200,7 +200,7 @@ title: Actions
 +
 title: ExpectedResult
 
-<p><pre>
+<pre>
 A child $action-setfield inside $action-createtiddler
   no attribute on the wrapper or the child: STAMPED
   wrapper $timestamp=no: no timestamp
@@ -226,4 +226,4 @@ The tiddler created by $action-createtiddler itself
   tv-timestamp=no outside, no attribute on the wrapper: no timestamp
   wrapper $timestamp=no, child $timestamp=yes: no timestamp
   wrapper $timestamp=yes, child $timestamp=no: STAMPED
-</pre></p>
+</pre>

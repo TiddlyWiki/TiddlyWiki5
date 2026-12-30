@@ -24,6 +24,12 @@ type: text/vnd.tiddlywiki
     line-height: 1.2;
 }
 
+/* Set the "Posted" line apart from the link above and the text below: 1em of the item, the subtitle being 0.9em */
+.tc-link-info-item > .tc-subtitle {
+	margin-top: calc(1em / 0.9);
+	margin-bottom: calc(1em / 0.9);
+}
+
 .tc-link-info-item h1 {
 	font-weight: 500;
 	font-size: 16px;	

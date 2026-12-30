@@ -632,6 +632,10 @@ Widget.prototype.makeChildWidget = function(parseTreeNode,options) {
 	}
 	// Get the widget class for this node type
 	var WidgetClass = this.widgetClasses[parseTreeNode.type];
+	// The paragraph widget decides at render time whether a parsed paragraph stays
+	if(parseTreeNode.rule === "parseblock" && parseTreeNode.type === "element" && parseTreeNode.tag === "p") {
+		WidgetClass = this.widgetClasses.paragraph || WidgetClass;
+	}
 	if(!WidgetClass) {
 		WidgetClass = this.widgetClasses.text;
 		parseTreeNode = {type: "text", text: "Undefined widget '" + parseTreeNode.type + "'"};
@@ -806,7 +810,8 @@ Widget.prototype.findNextSiblingDomNode = function(startIndex) {
 	while(++index < parent.children.length) {
 		var domNode = parent.children[index].findFirstDomNode();
 		if(domNode) {
-			return domNode;
+			// After a paragraph split the sibling's node can have another parent, and insertBefore() would throw
+			return domNode.parentNode === this.parentDomNode ? domNode : null;
 		}
 	}
 	// Go back and look for later siblings of our parent if it has the same parent dom node
