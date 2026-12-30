@@ -1,0 +1,38 @@
+title: Transclude/Macro/ParseCacheTypedBlock
+description: A procedure with a rendered typed block is parsed afresh for a new definition
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$list filter="[{State}]" variable="state">
+<$transclude $tiddler="Caller" $mode="block"/>
+</$list>
++
+title: Caller
+
+\procedure demo()
+$$$text/vnd.tiddlywiki>text/html
+{{Source}}
+$$$
+\end
+
+<<demo>>
++
+title: Source
+
+before
++
+title: State
+
+a
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="after"/>
+<$action-setfield $tiddler="State" text="b"/>
++
+title: ExpectedResult
+
+<p><pre>&lt;p&gt;after&lt;/p&gt;</pre></p>

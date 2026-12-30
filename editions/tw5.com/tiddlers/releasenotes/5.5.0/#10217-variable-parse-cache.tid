@@ -1,0 +1,16 @@
+title: $:/changenotes/5.5.0/#10217-variable-parse-cache
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: performance
+change-category: developer
+description: Share the parse trees of macros, procedures and custom widgets
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10217
+github-contributors: saqimtiaz
+
+The parse trees of macros, procedures and custom widgets are now cached by their text and shared between widgets, instead of being parsed again for each new widget. This includes macros whose text is changed by substitution. The cache is limited in size. Definitions too long for it are cached on the variable object, as before.
+
+Core wikitext is not affected. Plugin authors should note that these trees are now shared between definitions with identical text and kept for longer:
+
+* A parse rule that reads tiddlers or other changing state can produce stale output until the page is reloaded
+* A parse rule with side effects, such as numbering or registering items, runs less often
+* A widget must not modify its `parseTreeNode`, as the change would affect other users of the same tree

@@ -1,0 +1,26 @@
+title: Transclude/Macro/ParseCache
+description: Repeated calls render correctly when macro and procedure parse trees are shared
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\define param(value) <i>$value$</i>
+\define varref() <b>$(name)$</b>
+\procedure proc() ''<<name>>''
+\define body() //text//
+
+<<param one>><<param two>><<param one>>
+<$let name="x"><<varref>></$let>
+<$let name="y"><<varref>></$let>
+<$let name="x"><<varref>><<proc>></$let>
+<$let name="y"><<proc>></$let>
+<$transclude $variable="body" $mode="inline"/>
+<$transclude $variable="body" $mode="block"/>
+<$transclude $variable="body" $mode="inline"/>
+
++
+title: ExpectedResult
+
+<p><i>one</i><i>two</i><i>one</i><b>x</b><b>y</b><b>x</b><strong>x</strong><strong>y</strong><em>text</em><p><em>text</em></p><em>text</em></p>
