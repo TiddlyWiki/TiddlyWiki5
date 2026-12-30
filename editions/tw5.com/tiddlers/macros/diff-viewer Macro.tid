@@ -1,0 +1,38 @@
+caption: diff-viewer
+created: 20261219120000000
+modified: 20261219120000000
+tags: Macros [[Core Macros]]
+title: diff-viewer Macro
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.def diff-viewer>> [[macro|Macros]] displays the differences between two strings as highlighted insertions and deletions, in the style of the "track changes" function of a word processor.
+
+Long runs of unchanged lines are collapsed, leaving a few lines of context around each change. Clicking the summary line expands the hidden lines.
+
+The text is always displayed literally. It is never interpreted as wikitext, so it is safe to compare strings that themselves contain wikitext, HTML or macro calls.
+
+!! Parameters
+
+;from
+: The original text
+;to
+: The text to compare it with
+;context-lines
+: The number of lines of unchanged text to show on each side of a change (defaults to <<.value 2>>). A line that is only partly unchanged because it also contains a change counts as one of these lines
+;fold-threshold
+: A run of unchanged lines is only collapsed if more than this number of lines would be hidden (defaults to <<.value 2>>). Use a large value to disable collapsing
+
+!! Output
+
+The differences are calculated character by character using the <<.op makepatches>> operator with the `json` output format. The result is a `pre` element with the class `tc-diff-viewer` containing a `code` element. Within it:
+
+* insertions are `ins` elements with the class `tc-diff-insert`
+* deletions are `del` elements with the class `tc-diff-delete`
+* unchanged text is in `span` elements with the class `tc-diff-equal`
+* collapsed lines are in a `details` element with the class `tc-diff-fold`
+
+These classes can be styled with [[CSS|Cascading Style Sheets]]. The colours are taken from the `diff-*` entries of the current [[palette|ColourPalettes]].
+
+<<.tip "The <<.wlink DiffTextWidget>> can be used instead when it is not necessary to collapse unchanged text, or when a different diff mode (such as `words`) is needed.">>
+
+<<.macro-examples "diff-viewer">>

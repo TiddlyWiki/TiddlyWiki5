@@ -1,0 +1,15 @@
+change-category: usability
+change-type: enhancement
+created: 20261219120000000
+description: Add diff view for overridden shadow tiddlers to the Advanced tab, and a reusable diff-viewer macro
+github-contributors: DesignThinkerer saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10151
+modified: 20261219120000000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10151
+type: text/vnd.tiddlywiki
+
+The Tiddler Info panel's `Advanced` tab now shows, for an overridden shadow tiddler, exactly which fields differ from the original shadow source. Insertions and deletions are highlighted, and long runs of unchanged lines are collapsed.
+
+The diff is drawn by a new [[diff-viewer|diff-viewer Macro]] macro, which can also be used in wikitext to compare any two strings. It is built on the `json` output format of the [[makepatches Operator]] and always displays the text literally, so it is safe to use on strings containing wikitext or HTML.

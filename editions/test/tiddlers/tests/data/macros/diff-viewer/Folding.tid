@@ -1,0 +1,43 @@
+title: Macros/DiffViewer/Folding
+description: diff-viewer folds long runs of unchanged lines
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import [[$:/core/macros/diff]]
+<$let from="line 1
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8
+line 9
+line 10" to="line 1
+line 2
+line 3
+line 4
+line five
+line 6
+line 7
+line 8
+line 9
+line 10">
+<<diff-viewer from=<<from>> to=<<to>>>>
+</$let>
++
+title: ExpectedResult
+
+<p><pre class="tc-diff-viewer"><code><span class="tc-diff-equal"></span><details class="tc-diff-fold"><summary class="tc-btn-invisible tc-muted"><span class="tc-details-collapsed">... Expand 3 unchanged lines ...</span><span class="tc-details-opened">... Collapse 3 unchanged lines ...</span></summary><span class="tc-diff-equal">line 1
+line 2
+line 3
+</span></details><span class="tc-diff-equal">line 4
+line </span><del class="tc-diff-delete">5</del><ins class="tc-diff-insert">five</ins><span class="tc-diff-equal">
+line 6
+</span><details class="tc-diff-fold"><summary class="tc-btn-invisible tc-muted"><span class="tc-details-collapsed">... Expand 4 unchanged lines ...</span><span class="tc-details-opened">... Collapse 4 unchanged lines ...</span></summary><span class="tc-diff-equal">line 7
+line 8
+line 9
+line 10</span></details><span class="tc-diff-equal"></span></code></pre></p>

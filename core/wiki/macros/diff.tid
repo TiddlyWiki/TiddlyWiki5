@@ -35,3 +35,53 @@ tags: $:/tags/Macro
 	</tbody>
 </table>
 \end
+
+\procedure diff-viewer(from, to, context-lines:"2", fold-threshold:"2")
+\function text.pieces() [splitregexp[(?<=\n)]]
+
+<!-- Unchanged text: show some context next to each change and fold the rest -->
+\procedure equal-chunk(text, after-change, before-change)
+<$let
+	total={{{ [<text>text.pieces[]count[]] }}}
+	head-n={{{ [<after-change>match[yes]then<context-lines>else[0]] }}}
+	tail-n={{{ [<before-change>match[yes]then<context-lines>else[0]] }}}
+	unchanged-lines={{{ [<total>subtract<head-n>subtract<tail-n>] }}}
+>
+	<% if [<unchanged-lines>compare:number:gt<fold-threshold>] %>
+		<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]first<head-n>join[]] }}}/></span>
+		<details class="tc-diff-fold">
+			<summary class="tc-btn-invisible tc-muted">
+				<span class="tc-details-collapsed"><$text text={{{ [{$:/language/Diffs/UnchangedLines/Expand}substitute[]] }}}/></span>
+				<span class="tc-details-opened"><$text text={{{ [{$:/language/Diffs/UnchangedLines/Collapse}substitute[]] }}}/></span>
+			</summary>
+			<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]butfirst<head-n>butlast<tail-n>join[]] }}}/></span>
+		</details>
+		<span class="tc-diff-equal"><$text text={{{ [<text>text.pieces[]last<tail-n>join[]] }}}/></span>
+	<% else %>
+		<span class="tc-diff-equal"><$text text=<<text>>/></span>
+	<% endif %>
+</$let>
+\end equal-chunk
+
+<pre class="tc-diff-viewer"><code>
+	<$let patches={{{ [<from>makepatches::json<to>] }}} last-index={{{ [<patches>jsonindexes[]last[]] }}}>
+		<$list filter="[<patches>jsonindexes[]]" variable="i">
+			<$let type={{{ [<patches>jsonget<i>,[type]] }}} text={{{ [<patches>jsonget<i>,[text]] }}}>
+				<% if [<text>length[]compare:number:gt[0]] %>
+					<% if [<type>match[insert]] %>
+						<ins class="tc-diff-insert"><$text text=<<text>>/></ins>
+					<% elseif [<type>match[delete]] %>
+						<del class="tc-diff-delete"><$text text=<<text>>/></del>
+					<% else %>
+						<<equal-chunk
+							text=<<text>>
+							after-change={{{ [<i>!match[0]then[yes]else[no]] }}}
+							before-change={{{ [<i>!match<last-index>then[yes]else[no]] }}}
+						>>
+					<% endif %>
+				<% endif %>
+			</$let>
+		</$list>
+	</$let>
+</code></pre>
+\end diff-viewer

@@ -1,0 +1,67 @@
+created: 20261219120000000
+modified: 20261219120000000
+tags: [[diff-viewer Macro]] [[Macro Examples]]
+title: diff-viewer Macro (Examples)
+type: text/vnd.tiddlywiki
+
+<$macrocall $name=".example" n="1" eg="""<<diff-viewer
+	from="The quick brown fox"
+	to="The slow brown fox jumps"
+>>"""/>
+
+Text containing wikitext is displayed literally:
+
+<$macrocall $name=".example" n="2" eg="""<<diff-viewer
+	from="Some ''bold'' text with a [[link]]"
+	to="Some <b>bold</b> text with a [[link]]"
+>>"""/>
+
+Long runs of unchanged lines are collapsed:
+
+<$macrocall $name=".example" n="3" eg="""<$let
+	original="line 1
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8
+line 9
+line 10"
+	changed="line 1
+line 2
+line 3
+line 4
+line five
+line 6
+line 7
+line 8
+line 9
+line 10"
+>
+<<diff-viewer from=<<original>> to=<<changed>>>>
+</$let>"""/>
+
+Showing a single line of context, and never collapsing:
+
+<$macrocall $name=".example" n="4" eg="""<$let
+	original="line 1
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8"
+	changed="line 1
+line 2
+line 3
+line four
+line 5
+line 6
+line 7
+line 8"
+>
+<<diff-viewer from=<<original>> to=<<changed>> context-lines="1" fold-threshold="20">>
+</$let>"""/>

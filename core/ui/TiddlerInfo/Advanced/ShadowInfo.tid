@@ -1,36 +1,49 @@
-title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
+caption: {{$:/language/TiddlerInfo/Advanced/ShadowInfo/Heading}}
 tags: $:/tags/TiddlerInfo/Advanced
+title: $:/core/ui/TiddlerInfo/Advanced/ShadowInfo
 
-\define lingo-base() $:/language/TiddlerInfo/Advanced/ShadowInfo/
-<$set name="infoTiddler" value=<<currentTiddler>>>
+\function is.overridden() [<currentTiddler>is[shadow]is[tiddler]]
 
-''<<lingo Heading>>''
+\function field.override(title,field) [<title>get<field>else[]]
+\function field.shadow(title,field) [<title>shadowsource[]get[text]jsonget[tiddlers],<title>,<field>else[]]
+\function diff.fields(title) [<title>shadowsource[]subtiddlerfields<title>] [<title>fields[]] -created -creator -modified -modifier -title
 
-<$list filter="[all[current]!is[shadow]]">
+\procedure diff.row(title, field)
+<$let
+	shadow-value={{{ [field.shadow<title>,<field>] }}}
+	override-value={{{ [field.override<title>,<field>] }}}
+>
+	<% if [<shadow-value>!match<override-value>] %>
+		<tr>
+			<th><$text text=<<field>>/></th>
+			<td><<diff-viewer from=<<shadow-value>> to=<<override-value>> >></td>
+		</tr>
+	<% endif %>
+</$let>
+\end
 
-<<lingo NotShadow/Hint>>
+<$let lingo-base="$:/language/TiddlerInfo/Advanced/ShadowInfo/"
+	infoTiddler=<<currentTiddler>> 
+	pluginTiddler={{{ [<infoTiddler>shadowsource[]] }}}
+>
+	<% if [<pluginTiddler>!match[]] %>
 
-</$list>
+		<<lingo Shadow/Hint>>
 
-<$list filter="[all[current]is[shadow]]">
+		<<lingo Shadow/Source>>
 
-<<lingo Shadow/Hint>>
+		<% if [is.overridden[]] %>
+			<<lingo OverriddenShadow/Hint>>
 
-<$list filter="[all[current]shadowsource[]]">
-
-<$set name="pluginTiddler" value=<<currentTiddler>>>
-
-<<lingo Shadow/Source>>
-</$set>
-
-</$list>
-
-<$list filter="[all[current]is[shadow]is[tiddler]]">
-
-<<lingo OverriddenShadow/Hint>>
-
-</$list>
-
-
-</$list>
-</$set>
+			<table class="tc-diff-tiddlers">
+				<tbody>
+					<$list filter="[diff.fields<infoTiddler>]" variable="field">
+						<<diff.row title=<<infoTiddler>> field=<<field>> >>
+					</$list>
+				</tbody>
+			</table>
+		<% endif %>
+	<% else %>
+		<<lingo NotShadow/Hint>>
+	<% endif %>
+</$let>

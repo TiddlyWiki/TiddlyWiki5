@@ -16,6 +16,8 @@ ConfirmAction: Do you wish to proceed?
 Count: count
 DefaultNewTiddlerTitle: New Tiddler
 Diffs/CountMessage: <<diff-count>> differences
+Diffs/UnchangedLines/Expand: ... Expand $(unchanged-lines)$ unchanged lines ...
+Diffs/UnchangedLines/Collapse: ... Collapse $(unchanged-lines)$ unchanged lines ...
 DropMessage: Drop now (or use the 'Escape' key to cancel)
 Encryption/Cancel: Cancel
 Encryption/ConfirmClearPassword: Do you wish to clear the password? This will remove the encryption applied when saving this wiki
