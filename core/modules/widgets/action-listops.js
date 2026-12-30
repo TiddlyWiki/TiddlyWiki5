@@ -74,7 +74,8 @@ ActionListopsWidget.prototype.invokeAction = function(triggeringWidget,
 			oldtags = tiddler ? (tiddler.fields.tags || []).slice(0) : [],
 			tagfilter = $tw.utils.stringifyList(oldtags) + " " + this.filtertags,
 			newtags = this.wiki.filterTiddlers(tagfilter,this);
-		if($tw.utils.stringifyList(oldtags.sort()) !== $tw.utils.stringifyList(newtags.sort())) {
+		// Sort copies, because newtags is written back and must keep the order the author gave the tags
+		if($tw.utils.stringifyList(oldtags.slice(0).sort()) !== $tw.utils.stringifyList(newtags.slice(0).sort())) {
 			this.wiki.setText(this.target,"tags",undefined,$tw.utils.stringifyList(newtags),options);
 		}
 	}
