@@ -92,7 +92,17 @@ describe("wikitextParseTree factory and classification", function() {
 
 	it("should build a hard break", function() {
 		var hasHardbreak = $tw.modules.titles["$:/plugins/tiddlywiki/extended-wikitext/hardbreak/serialize-hardbreak.js"];
-		roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],hasHardbreak ? "a  \\\nb" : "a<br>b");
+		// The hardbreak rule is switched off by default, and the parser caches that setting
+		var WikiParser = $tw.Wiki.parsers["text/vnd.tiddlywiki"], config = "$:/config/WikiParserRules/Inline/hardbreak";
+		$tw.wiki.addTiddler({title: config, text: "enable"});
+		delete WikiParser.prototype.inlineRuleClasses;
+		try {
+			roundTrip([f.paragraph([f.text("a"), f.hardBreak(), f.text("b")])],hasHardbreak ? "a  \\\nb" : "a<br>b");
+		} finally{
+			$tw.wiki.deleteTiddler(config);
+			delete WikiParser.prototype.inlineRuleClasses;
+			$tw.wiki.parseText("text/vnd.tiddlywiki","");
+		}
 	});
 
 	it("should build an html break and a hard line break region", function() {
