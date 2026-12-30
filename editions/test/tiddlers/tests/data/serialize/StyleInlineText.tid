@@ -1,0 +1,6 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: Text directly after an inline style gets no space, text after a class keeps its space
+title: Serialize/StyleInlineText
+type: text/vnd.tiddlywiki
+
+a@@color:red;text@@b and @@color:red;.myClass text@@ and @@.myClass text@@

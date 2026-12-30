@@ -19,8 +19,8 @@ exports.serialize = function(tree,serialize) {
 		result += "." + tree.attributes.class.value.trim().split(" ").join(".");
 	}
 	var children = serialize(tree.children);
-	// Ensure at least one space after the style/class
-	if(children && children[0] !== " ") {
+	// Only a class needs a space after it
+	if(tree.attributes && tree.attributes.class && children && children[0] !== " ") {
 		result += " ";
 	}
 	result += children + "@@";

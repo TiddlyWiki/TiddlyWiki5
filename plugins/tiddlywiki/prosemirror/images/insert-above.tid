@@ -1,0 +1,5 @@
+title: $:/plugins/tiddlywiki/prosemirror/images/insert-above
+tags: $:/tags/Image
+
+\parameters (size:"22pt")
+<svg width=<<size>> height=<<size>> class="tc-image-button" viewBox="0 0 24 24"><path d="M11 2h2v5h5v2h-5v5h-2V9H6V7h5zM2 17h20v4H2z"/></svg>

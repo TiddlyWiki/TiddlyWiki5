@@ -1,0 +1,5 @@
+title: $:/plugins/tiddlywiki/prosemirror/images/suppress-wikilink
+tags: $:/tags/Image
+
+\parameters (size:"22pt")
+<svg width=<<size>> height=<<size>> class="tc-image-suppress-wikilink tc-image-button" viewBox="0 0 24 24"><path d="M1 13v-2.6c3-3.4 6 3.4 9 0V13c-3 3.4-6-3.4-9 0zm10-7h2.6l1.5 8 1.8-6h1.8l1.8 6 1.3-8H24l-2.3 12h-2.3l-1.7-5.6-1.8 5.6h-2.3z"/></svg>
