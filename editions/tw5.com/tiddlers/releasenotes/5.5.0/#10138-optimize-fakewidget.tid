@@ -1,0 +1,9 @@
+title: $:/changenotes/5.5.0/#1038-optimize-fakewidget
+tags: $:/tags/ChangeNote
+change-type: performance
+change-category: internal
+release: 5.5.0
+description: Optimize variable descriptor creation in makeFakeWidgetWithVariables
+text: Cache local variable property descriptors in makeFakeWidgetWithVariables rather than recreating them on every access to the variables property, reducing unnecessary object allocations and iteration.
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10138
+github-contributors: saqimtiaz

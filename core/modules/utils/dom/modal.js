@@ -80,6 +80,16 @@ Modal.prototype.display = function(title,options) {
 	modalFooter.appendChild(modalFooterHelp);
 	modalFooter.appendChild(modalFooterButtons);
 	modalWrapper.appendChild(modalFooter);
+	// Set the initial styles for the message
+	$tw.utils.setStyle(modalBackdrop,[
+		{opacity: "0"}
+	]);
+	$tw.utils.setStyle(modalWrapper,[
+		{transformOrigin: "0% 0%"},
+		{transform: "translateY(" + (-this.srcWindow.innerHeight) + "px)"}
+	]);
+	// Put the message into the document before rendering, so that widgets can take focus
+	this.srcDocument.body.appendChild(wrapper);
 	var navigatorTree = {
 		"type": "navigator",
 		"attributes": {
@@ -229,16 +239,6 @@ Modal.prototype.display = function(title,options) {
 	if(tiddler.fields && (tiddler.fields["mask-closable"] === "yes" || tiddler.fields["mask-closable"] === "true" || tiddler.fields["mask-closable"] === "" || "mask-closable" in tiddler.fields === false)) {
 		modalBackdrop.addEventListener("click",closeHandler,false);
 	}
-	// Set the initial styles for the message
-	$tw.utils.setStyle(modalBackdrop,[
-		{opacity: "0"}
-	]);
-	$tw.utils.setStyle(modalWrapper,[
-		{transformOrigin: "0% 0%"},
-		{transform: "translateY(" + (-this.srcWindow.innerHeight) + "px)"}
-	]);
-	// Put the message into the document
-	this.srcDocument.body.appendChild(wrapper);
 	// Set up animation for the styles
 	$tw.utils.setStyle(modalBackdrop,[
 		{transition: "opacity " + duration + "ms ease-out"}

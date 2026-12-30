@@ -1,0 +1,30 @@
+title: ImportVariables/OverwriteInFilterOrder
+description: A later imported tiddler overwrites definitions of any kind from an earlier one
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import Procedures SetWidgets Macros
+<<a>> <<b>> <<c>>
++
+title: Procedures
+
+\procedure a() procedure
+\procedure b() procedure
+\procedure c() procedure
++
+title: SetWidgets
+
+<$set name="b" value="set">
+<$set name="c" value="set">
+</$set>
+</$set>
++
+title: Macros
+
+\define c() macro
++
+title: ExpectedResult
+
+<p>procedure set macro</p>

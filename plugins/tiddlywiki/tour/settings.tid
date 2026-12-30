@@ -130,7 +130,7 @@ Select a tour:
 						{{$:/core/images/open-window}}
 					</$button>
 				</div>
-				<$reveal state=<<collapseState>> text="show" type="match" default="hide" animate="yes">
+				<$reveal state=<<collapseState>> text="show" type="match" default="hide">
 					<div class="tc-table-wrapper">
 						<table class="tc-tour-settings-tour-step-details">
 							<tbody>

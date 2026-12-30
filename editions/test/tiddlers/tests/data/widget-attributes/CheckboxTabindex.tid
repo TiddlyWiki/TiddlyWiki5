@@ -1,0 +1,12 @@
+title: Widgets/Attributes/CheckboxTabindex
+description: The checkbox widget applies the tabindex attribute on first render
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$checkbox tiddler="Target" field="f" checked="yes" unchecked="no" tabindex="5"/>
++
+title: ExpectedResult
+
+<p><label class="tc-checkbox "><input tabindex="5" type="checkbox"><span></span></label></p>

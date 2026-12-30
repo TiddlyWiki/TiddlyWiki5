@@ -31,9 +31,7 @@ DroppableWidget.prototype.render = function(parent,nextSibling) {
 	// Compute attributes and execute state
 	this.computeAttributes();
 	this.execute();
-	if(this.droppableTag && $tw.config.htmlUnsafeElements.indexOf(this.droppableTag) === -1) {
-		tag = this.droppableTag;
-	}
+	tag = $tw.utils.makeTagNameSafe(this.droppableTag,tag);
 	// Create element and assign classes
 	domNode = this.document.createElement(tag);
 	this.domNode = domNode;
@@ -174,9 +172,10 @@ DroppableWidget.prototype.execute = function() {
 };
 
 DroppableWidget.prototype.assignDomNodeClasses = function() {
-	var classes = this.getAttribute("class","").split(" ");
-	classes.push("tc-droppable");
-	this.domNode.className = classes.join(" ").trim();
+	this.appliedClass = this.applyDomNodeClasses(this.domNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-droppable"
+	});
 };
 
 /*

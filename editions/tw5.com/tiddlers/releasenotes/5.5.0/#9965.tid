@@ -6,7 +6,7 @@ change-type: enhancement
 change-category: usability
 description: Change of the class attribute of editors does no more completely refresh the widget
 release: 5.5.0
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9965
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9965 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10114
 github-contributors: BurningTreeC
 type: text/vnd.tiddlywiki
 

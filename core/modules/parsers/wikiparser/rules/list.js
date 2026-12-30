@@ -39,12 +39,16 @@ A CSS class can be applied to a list item as follows:
 * List item three
 ```
 
+List types can be switched off individually using the names "list/unordered", "list/ordered", "list/definition" and "list/quote"
+The markers before the first one that is switched off still form a list, and the rest of the line is plain text
+
 \*/
 
 "use strict";
 
 exports.name = "list";
 exports.types = {block: true};
+exports.flags = ["list/unordered","list/ordered","list/definition","list/quote"];
 
 exports.init = function(parser) {
 	this.parser = parser;
@@ -53,13 +57,26 @@ exports.init = function(parser) {
 };
 
 var listTypes = {
-	"*": {listTag: "ul", itemTag: "li"},
-	"#": {listTag: "ol", itemTag: "li"},
-	";": {listTag: "dl", itemTag: "dt"},
-	":": {listTag: "dl", itemTag: "dd"},
-	">": {listTag: "blockquote", itemTag: "div"}
+	"*": {listTag: "ul", itemTag: "li", flag: "list/unordered"},
+	"#": {listTag: "ol", itemTag: "li", flag: "list/ordered"},
+	";": {listTag: "dl", itemTag: "dt", flag: "list/definition"},
+	":": {listTag: "dl", itemTag: "dd", flag: "list/definition"},
+	">": {listTag: "blockquote", itemTag: "div", flag: "list/quote"}
 };
 exports.listTypes = listTypes;
+
+exports.findNextMatch = function(startPos) {
+	// Flags can change after init(), so rebuild the regexp when they do. It only matches the markers that are
+	// switched on, which leaves everything from the first other marker to be parsed as the content of the line
+	if(this.disabledFlags !== this.appliedFlags) {
+		this.appliedFlags = this.disabledFlags;
+		const markers = Object.keys(listTypes).filter((marker) => !this.disabledFlags.includes(listTypes[marker].flag));
+		this.matchRegExp = new RegExp(`([${$tw.utils.escapeRegExp(markers.join(""))}]+)`,"mg");
+	}
+	this.matchRegExp.lastIndex = startPos;
+	this.match = this.matchRegExp.exec(this.parser.source);
+	return this.match ? this.match.index : undefined;
+};
 
 /*
 Parse the most recent match
@@ -70,7 +87,7 @@ exports.parse = function() {
 	// Cycle through the items in the list
 	while(true) {
 		// Match the list marker
-		var reMatch = /([\*#;:>]+)/mg;
+		var reMatch = this.matchRegExp;
 		reMatch.lastIndex = this.parser.pos;
 		var start = this.parser.pos;
 		var match = reMatch.exec(this.parser.source);

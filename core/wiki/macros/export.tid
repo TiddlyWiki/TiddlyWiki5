@@ -27,7 +27,7 @@ tags: $:/tags/Macro
 		</$button>
 	</span>
 </$let>
-<$reveal state=<<qualify "$:/state/popup/export">> type="popup" position="below" animate="yes">
+<$reveal state=<<qualify "$:/state/popup/export">> type="popup" position="below">
 	<div class="tc-drop-down">
 		<$set name="count" value={{{ [subfilter<exportFilter>count[]] }}}>
 			<$list filter="[all[shadows+tiddlers]tag[$:/tags/Exporter]]">

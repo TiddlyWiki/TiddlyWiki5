@@ -1,0 +1,13 @@
+change-category: internal
+change-type: performance
+created: 20261217042005000
+description: Edits that keep tags and lists no longer rebuild the tag index
+github-contributors: pmario
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/7615 https://github.com/TiddlyWiki/TiddlyWiki5/issues/7455
+modified: 20261217042005000
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#7615
+type: text/vnd.tiddlywiki
+
+* Typing in the editor no longer rebuilds the tag index on every keystroke, which took about 20 ms at 40,000 tiddlers

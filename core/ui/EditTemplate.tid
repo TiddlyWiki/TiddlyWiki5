@@ -13,8 +13,14 @@ title: $:/core/ui/EditTemplate
 
 \define save-tiddler-actions()
 \whitespace trim
-<$action-sendmessage $message="tm-add-tag" $param={{{ [<newTagNameTiddler>get[text]] }}}/>
-<$action-sendmessage $message="tm-add-field" $name={{{ [<newFieldNameTiddler>get[text]] }}} $value={{{ [<newFieldNameTiddler>get[text]] :map[subfilter<get-field-value-tiddler-filter>get[text]] }}}/>
+<$action-listops $tiddler=<<currentTiddler>> $field="tags" $subfilter="[<newTagNameTiddler>get[text]trim[]!is[blank]]"/>
+<$list filter="[<newFieldNameTiddler>get[text]trim[]!is[blank]]" variable="newFieldName">
+<$let newFieldValue={{{ [<newFieldName>] :map[subfilter<get-field-value-tiddler-filter>get[text]] }}}>
+<%if [<newFieldValue>!is[blank]] ~[<currentTiddler>!has<newFieldName>] %>
+<$action-setfield $tiddler=<<currentTiddler>> $field=<<newFieldName>> $value=<<newFieldValue>>/>
+<%endif%>
+</$let>
+</$list>
 <<delete-edittemplate-state-tiddlers>>
 <$action-sendmessage $message="tm-save-tiddler"/>
 \end
@@ -32,7 +38,6 @@ title: $:/core/ui/EditTemplate
 	class={{{ [all[shadows+tiddlers]tag[$:/tags/ClassFilters/TiddlerTemplate]!is[draft]] :map:flat[subfilter{!!text}] tc-tiddler-frame tc-tiddler-edit-frame [<currentTiddler>is[tiddler]then[tc-tiddler-exists]] [<currentTiddler>is[missing]!is[shadow]then[tc-tiddler-missing]] [<currentTiddler>is[shadow]then[tc-tiddler-exists tc-tiddler-shadow]] [<currentTiddler>is[system]then[tc-tiddler-system]] [{!!class}] [<currentTiddler>tags[]encodeuricomponent[]addprefix[tc-tagged-]] +[join[ ]] }}}
 	role="region"
 	aria-label={{$:/language/EditTemplate/Caption}}>
-<$fieldmangler>
 <$vars
 	storyTiddler=<<currentTiddler>>
 	newTagNameTiddler=<<qualify "$:/temp/NewTagName">>
@@ -52,5 +57,4 @@ title: $:/core/ui/EditTemplate
 </$keyboard>
 </$keyboard>
 </$vars>
-</$fieldmangler>
 </div>

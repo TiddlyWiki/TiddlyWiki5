@@ -14,9 +14,20 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "${{ env.NODE_VERSION }}"
+      - name: Install Playwright
+        id: playwright
+        run: |
+          npm install --no-save playwright @playwright/test
+          version=$(node -p "require('playwright-core/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-chromium-firefox-${{ steps.playwright.outputs.version }}
       - run: "./bin/ci-test.sh"
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && hashFiles('playwright-report/**') != ''
         with:
           name: playwright-report
           path: playwright-report/

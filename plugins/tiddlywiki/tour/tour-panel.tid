@@ -65,7 +65,7 @@ tags: $:/tags/PageTemplate
 				<$button popup=<<qualify "$:/state/popup/tour-dropdown">> class="tc-btn-invisible tc-tour-panel-list-button" selectedClass="tc-selected">
 					<span class="tc-small-gap-right">''Tour'':</span> <<tour-display-current-tour>>
 				</$button>
-				<$reveal state=<<qualify "$:/state/popup/tour-dropdown">> type="popup" position="belowleft" animate="yes" tag="div">
+				<$reveal state=<<qualify "$:/state/popup/tour-dropdown">> type="popup" position="belowleft" tag="div">
 					<div class="tc-drop-down">
 						<p>
 							Choose a tour:

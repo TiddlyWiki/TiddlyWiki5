@@ -4,24 +4,50 @@ title: $:/plugins/tiddlywiki/pluginlibrary/library.template.html
 <!doctype html>
 <html>
 <head>
-<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
-<meta name="application-name" content="TiddlyWiki Plugin Library" />
-<meta name="application-version" content="v0.0.0" />
-<meta name="copyright" content="Copyright 2015 Jeremy Ruston" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="application-name" content="TiddlyWiki Plugin Library">
+<meta name="application-version" content="v0.0.0">
+<meta name="copyright" content="Copyright 2015 Jeremy Ruston">
+<meta name="description" content="A read-only TiddlyWiki plugin library. Open it from Control Panel → Plugins → Get More Plugins to browse and install plugins.">
 <link id="faviconLink" rel="shortcut icon" href="favicon.ico">
 <title>Plugin Library</title>
 <script>
 {{$:/plugins/tiddlywiki/pluginlibrary/asset-list-json}}
 {{$:/plugins/tiddlywiki/pluginlibrary/libraryserver.js}}
 </script>
+<style>
+  body{margin:0;padding:2rem 1.25rem;background:#fafbfc;color:#24292f;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  main{max-width:40rem;margin:0 auto}
+  header{border-bottom:2px solid #0969da;padding-bottom:.6rem;margin-bottom:1.4rem}
+  h1{font-size:1.6rem;line-height:1.2;margin:0;letter-spacing:-.02em}
+  .sub{color:#57606a;font-size:.9rem;margin:.2rem 0 0}
+  p{margin:0 0 1rem}
+  ol{margin:0 0 1.4rem;padding-left:1.3rem}
+  li{margin-bottom:.35rem}
+  .note{background:#f0f6ff;border-left:3px solid #0969da;border-radius:0 6px 6px 0;padding:.75rem 1rem;margin:0 0 1.4rem;color:#3a4450;font-size:.9rem}
+  .note p{margin:0}
+  a{color:#0969da;text-decoration:none}
+  a:hover{text-decoration:underline}
+  footer{margin-top:1.8rem;padding-top:.9rem;border-top:1px solid #d8dee4;color:#57606a;font-size:.85rem}
+  footer p{margin:0}
+</style>
 </head>
 <body>
-
-<h1>HelloThere</h1>
-
-<p>This is the TiddlyWiki plugin library. It is not intended to be opened directly in the browser.</p>
-
-<p>See <a href="https://tiddlywiki.com/" target="_blank">https://tiddlywiki.com/</a> for details of how to install plugins.</p>
-
+<main>
+  <header>
+    <h1>Plugin Library</h1>
+    <p class="sub">A read-only TiddlyWiki plugin library</p>
+  </header>
+  <p>This is the TiddlyWiki plugin library. It is not intended to be opened directly in the browser.</p>
+  <p>To browse and install plugins:</p>
+  <ol>
+    <li>Open your TiddlyWiki.</li>
+    <li>Go to <strong>Control Panel → Plugins → Get More Plugins</strong>.</li>
+    <li>Select this library to browse and install plugins.</li>
+  </ol>
+  <div class="note"><p>Libraries are public and require no account. Saving plugins into your own wiki uses TiddlyWiki's existing Save mechanism.</p></div>
+  <footer><p>For further details, see <a href="https://tiddlywiki.com/#Installing%20a%20plugin%20from%20the%20plugin%20library" target="_blank" rel="noopener noreferrer">Installing a plugin from the plugin library</a>.</p></footer>
+</main>
 </body>
 </html>

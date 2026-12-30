@@ -1,0 +1,24 @@
+title: ImportVariables/ProcedureWithoutWhitespacePragma
+description: Import a procedure defined in a tiddler without a whitespace pragma
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+\import Definitions
+<<test>>
++
+title: Definitions
+
+\procedure test()
+First line
+Second line
+Third line
+\end
++
+title: ExpectedResult
+
+<p>First line
+Second line
+Third line</p>

@@ -1,0 +1,15 @@
+title: $:/changenotes/5.5.0/#10207-field-indexer-order
+description: Fix the order of indexed field filter results
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: filters
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10207
+github-contributors: saqimtiaz
+
+Filters that use the field index, such as `[field:kind[a]]`, could return results in a different order from the same filter without the index:
+
+* An edited tiddler moved to the end of the results
+* Over `[all[shadows]]` and `[all[shadows+tiddlers]]`, shadow tiddlers were in the wrong order
+
+The index is also no longer updated for fields whose value is unchanged.

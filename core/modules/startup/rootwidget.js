@@ -109,16 +109,20 @@ exports.startup = function() {
 	var fullscreen = $tw.utils.getFullScreenApis();
 	if(fullscreen) {
 		$tw.rootWidget.addEventListener("tm-full-screen",function(event) {
-			var fullScreenDocument = event.event ? event.event.target.ownerDocument : document;
+			var fullScreenDocument = event.event ? event.event.target.ownerDocument : document,
+				params = event.paramObject || {},
+				selector = params.selector,
+				element = selector ? $tw.utils.querySelectorSafe(selector,fullScreenDocument) : null;
+			element = element || fullScreenDocument.documentElement;
 			if(event.param === "enter") {
-				fullScreenDocument.documentElement[fullscreen._requestFullscreen](Element.ALLOW_KEYBOARD_INPUT);
+				element[fullscreen._requestFullscreen](Element.ALLOW_KEYBOARD_INPUT);
 			} else if(event.param === "exit") {
 				fullScreenDocument[fullscreen._exitFullscreen]();
 			} else {
 				if(fullScreenDocument[fullscreen._fullscreenElement]) {
 					fullScreenDocument[fullscreen._exitFullscreen]();
 				} else {
-					fullScreenDocument.documentElement[fullscreen._requestFullscreen](Element.ALLOW_KEYBOARD_INPUT);
+					element[fullscreen._requestFullscreen](Element.ALLOW_KEYBOARD_INPUT);
 				}
 			}
 		});

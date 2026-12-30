@@ -1,0 +1,47 @@
+title: $:/changenotes/5.5.0/#10170/impacts/search-results-overrides
+changenote: $:/changenotes/5.5.0/#10170
+created: 20261223180920000
+modified: 20261223180920000
+tags: $:/tags/ImpactNote
+description: Customised copies of the search tiddlers ignore the visibility configs of the search results tabs
+impact-type: compatibility-break
+
+A wiki that overrides one of the search shadow tiddlers can still show, select or search with tabs that are set to `hide`, including the "BibTeX" tab that the [[BibTeX Plugin]] hides by default.
+
+To find customised copies, enter this filter in the "Filter" tab of [[$:/AdvancedSearch]]:
+
+```
+$:/core/ui/SearchResults
+$:/core/ui/AdvancedSearch/Standard
+$:/core/ui/SideBarSegments/search
+$:/core/ui/EditorToolbar/link-dropdown
+$:/plugins/tiddlywiki/markdown/EditorToolbar/link-dropdown
+$:/plugins/tiddlywiki/markdown-legacy/EditorToolbar/link-dropdown
+$:/plugins/tiddlywiki/menubar/items/search
++[is[tiddler]]
+```
+
+If you no longer need a customised copy, delete it to restore the original version. Otherwise update it. Skip the steps that find no match:
+
+# Replace every `all[shadows+tiddlers]tag[$:/tags/SearchResults]!has[draft.of]` with `tf.search-results-tabs[]`
+# Wrap each `change-input-tab` call that has `tag="$:/tags/SearchResults"` in the `$set` widget below
+# Insert the filter run below after every `currentTab]!is[missing]get[text]]`
+# Add the function below above the first `\procedure` or `\define`, or at the top of the text if there is none
+
+The wrapper for step 2:
+
+```
+<$set name="explicitTabList" filter="[tf.search-results-tabs[]]"> ... </$set>
+```
+
+The filter run for step 3, with a space before and after it:
+
+```
+:filter[lookup[$:/config/SearchResults/Visibility/]!match[hide]]
+```
+
+The function for step 4:
+
+```
+\function tf.search-results-tabs() [all[shadows+tiddlers]tag[$:/tags/SearchResults]!has[draft.of]] :filter[lookup[$:/config/SearchResults/Visibility/]!match[hide]]
+```
