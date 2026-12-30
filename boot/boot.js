@@ -835,20 +835,23 @@ $tw.modules.execute = function(moduleName,moduleRoot) {
 	if(moduleName.charAt(0) === ".") {
 		name = $tw.utils.resolvePath(moduleName,moduleRoot);
 	}
-	if(!$tw.modules.titles[name]) {
-		if($tw.modules.titles[name + ".js"]) {
+	if(!$tw.utils.hop($tw.modules.titles,name)) {
+		if($tw.utils.hop($tw.modules.titles,name + ".js")) {
 			name = name + ".js";
-		} else if($tw.modules.titles[name + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,name + "/index.js")) {
 			name = name + "/index.js";
-		} else if($tw.modules.titles[moduleName]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName)) {
 			name = moduleName;
-		} else if($tw.modules.titles[moduleName + ".js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + ".js")) {
 			name = moduleName + ".js";
-		} else if($tw.modules.titles[moduleName + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + "/index.js")) {
 			name = moduleName + "/index.js";
+		} else if($tw.utils.hop($tw.modules.aliases,moduleName)) {
+			// Resolve module alias to the real module title
+			name = $tw.modules.aliases[moduleName];
 		}
 	}
-	var moduleInfo = $tw.modules.titles[name],
+	var moduleInfo = $tw.utils.hop($tw.modules.titles,name) ? $tw.modules.titles[name] : undefined,
 		tiddler = $tw.wiki.getTiddler(name),
 		_exports = {},
 		sandbox = {
@@ -1161,8 +1164,16 @@ $tw.modules.define("$:/boot/tiddlerfields/list","tiddlerfield",{
 	parse: $tw.utils.parseStringArray,
 	stringify: $tw.utils.stringifyList
 });
+$tw.modules.define("$:/boot/tiddlerfields/module-aliases","tiddlerfield",{
+	name: "module-aliases",
+	parse: $tw.utils.parseStringArray,
+	stringify: $tw.utils.stringifyList
+});
 
 /////////////////////////// Barebones wiki store
+
+// Reuse the actual unpack order without changing eachShadow or module order.
+const unpackedPluginOrder = new WeakMap();
 
 /*
 Wiki constructor. State is stored in private members that only a small number of privileged accessor methods have direct access. Methods added via the prototype have to use these accessors and cannot access the state data directly.
@@ -1492,6 +1503,7 @@ $tw.Wiki = function(options) {
 			}
 		});
 		// Now go through the plugins in ascending order and assign the shadows
+		unpackedPluginOrder.set(this,pluginTiddlers.map((plugin) => plugin.fields.title));
 		shadowTiddlers = Object.create(null);
 		$tw.utils.each(pluginTiddlers,function(tiddler) {
 			// Extract the constituent tiddlers
@@ -1590,6 +1602,18 @@ $tw.Wiki.prototype.addTiddlers = function(tiddlers) {
 };
 
 /*
+Register the module aliases declared by a module tiddler
+*/
+const registerModuleAliases = function(tiddler) {
+	const aliases = tiddler.fields["module-aliases"];
+	if(aliases) {
+		for(const alias of aliases) {
+			$tw.modules.aliases[alias] = tiddler.fields.title;
+		}
+	}
+};
+
+/*
 Define all modules stored in ordinary tiddlers
 */
 $tw.Wiki.prototype.defineTiddlerModules = function() {
@@ -1609,7 +1633,10 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 				case "application/x-tiddler-dictionary":
 					$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],$tw.utils.parseFields(tiddler.fields.text));
 					break;
+				default:
+					return;
 			}
+			registerModuleAliases(tiddler);
 		}
 	});
 };
@@ -1618,10 +1645,14 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 Register all the module tiddlers that have a module type
 */
 $tw.Wiki.prototype.defineShadowModules = function() {
-	var self = this;
-	this.eachShadow(function(tiddler,title) {
-		// Don't define the module if it is overidden by an ordinary tiddler
-		if(!self.tiddlerExists(title) && tiddler.hasField("module-type")) {
+	const byPlugin = new Map();
+	// Only aliases follow plugin precedence. Within a plugin retain eachShadow's title order.
+	for(const source of unpackedPluginOrder.get(this) || []) {
+		byPlugin.set(source,[]);
+	}
+	this.eachShadow((tiddler,title) => {
+		// Don't define the module if it is overridden by an ordinary tiddler
+		if(!this.tiddlerExists(title) && tiddler.hasField("module-type")) {
 			if(tiddler.hasField("draft.of")) {
 				// Report a fundamental problem
 				console.warn(`TiddlyWiki: Plugins should not contain tiddlers with a 'draft.of' field: ${tiddler.fields.title}`);
@@ -1629,8 +1660,16 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
+			if(tiddler.hasField("module-aliases")) {
+				const source = this.getShadowSource(title);
+				if(!byPlugin.has(source)) {
+					byPlugin.set(source,[]);
+				}
+				byPlugin.get(source).push(tiddler);
+			}
 		}
 	});
+	byPlugin.forEach((modules) => modules.forEach(registerModuleAliases));
 };
 
 /*
