@@ -1,0 +1,4 @@
+title: $:/core/ui/ClassFilters/SidebarResizer
+tags: $:/tags/ClassFilters/PageTemplate
+
+[[$:/temp/sidebar-resizer]get[text]match[dragging]then[tc-sidebar-resizing]]

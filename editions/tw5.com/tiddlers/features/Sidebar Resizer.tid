@@ -1,0 +1,24 @@
+created: 20261224000000000
+modified: 20261224000000000
+tags: Features
+title: Sidebar Resizer
+type: text/vnd.tiddlywiki
+
+You can change the width of the [[story river|Story River]] and sidebar by dragging the divider between them.
+
+Dragging the divider updates the theme metrics, so your new widths are saved with your wiki. What is updated depends on the sidebar layout:
+
+|!Layout |!Metrics updated |
+|Fluid story, fixed sidebar |sidebar width |
+|Fixed story, fluid sidebar |story right, story width and tiddler width |
+
+Each metric keeps its unit: pixels stay pixels and percentages stay percentages. A tiddler width given as a percentage is not changed.
+
+To return to the default widths, delete the changed tiddlers, whose titles start with `$:/themes/tiddlywiki/vanilla/metrics/`. This also discards any widths you set by hand.
+
+The divider is not shown when:
+
+* The sidebar is hidden
+* The window is narrower than the sidebar breakpoint, so the sidebar is not beside the story river
+* One of the metrics the layout uses is not a plain `px` or `%` value, for example `em`, `rem` or `calc()`
+* The resizer is switched off in the control panel, under ''Settings'' &rarr; ''Sidebar Resizer''
