@@ -31,9 +31,6 @@ caption: {{$:/language/SideBar/Open/Caption}}
 				class={{{ [[tc-sidebar-tab-open-item tc-sortable-item]] [[$:/temp/sidebar-open/dropped]get[text]match<currentTiddler>then[tc-sortable-dropped]] +[join[ ]] }}}
 			>
 				<$draggable tiddler=<<currentTiddler>> class="tc-sortable-row" enable=<<dragEnable>>>
-					<%if [<dragEnable>match[yes]] %>
-						<span class="tc-sortable-handle">{{$:/core/images/drag-handle}}</span>
-					<%endif%>
 					<div class="tc-sortable-content">
 						<$button message="tm-close-tiddler" tooltip={{$:/language/Buttons/Close/Hint}} aria-label={{$:/language/Buttons/Close/Caption}} class="tc-btn-invisible tc-btn-mini tc-small-gap-right">{{$:/core/images/close-button}}</$button>
 						<$link draggable="no"/>

@@ -8,6 +8,6 @@ github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/YYYYY
 github-contributors: saqimtiaz
 
 * <<.mlink list-tagged-draggable>> and <<.mlink list-links-draggable>> are now procedures with the same parameters
-* The "Open" sidebar tab reorders in the same way
+* The "Open" sidebar tab reorders in the same way, without grips
 * Items have a grip and can be dragged by any part of their row
 * While dragging, the source row is hidden and a gap shows where it will land
