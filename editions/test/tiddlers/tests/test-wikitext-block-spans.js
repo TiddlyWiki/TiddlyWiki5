@@ -113,6 +113,21 @@ describe("WikiText block span tests", function() {
 		expectCleanSpanEnd("|a|b|\n|c|d|\n\nafter","table");
 	});
 
+	// Unclosed formatting takes the line end into the last cell or the caption, so the spans around it must not be trimmed.
+	// Reproduce in the F12 console, where every end must be 8, the length of the text:
+	//
+	//	var group = $tw.wiki.parseText("text/vnd.tiddlywiki","|a|''b|\n").tree[0].children[0], row = group.children[0];
+	//	[group.end, row.end, row.children[1].end]
+	it("should not end a table row, row group or caption before its content", function() {
+		$tw.utils.each(["|a|''b|\n","|a|''b|\r\n","|''caption|c\n"],function(source) {
+			var node = wiki.parseText("text/vnd.tiddlywiki",source).tree[0].children[0];
+			while(node) {
+				expect(node.end).toBe(source.length);
+				node = node.children && node.children[node.children.length - 1];
+			}
+		});
+	});
+
 	it("should end the list span at the last item", function() {
 		expectCleanSpanEnd("* one\n* two\n\nafter","list");
 	});

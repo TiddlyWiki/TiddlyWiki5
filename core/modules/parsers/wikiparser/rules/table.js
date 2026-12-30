@@ -133,9 +133,12 @@ var processRow = function(prevColumns) {
 
 /*
 The row regexps consume the terminating line end, which belongs to the gap
-between blocks, not to the node spans
+between blocks, not to the node spans. Unclosed formatting can take that line
+end into the last child, and a span must not end before its children
 */
-function trimLineEnd(source,pos,floor) {
+function trimLineEnd(source,pos,node) {
+	var lastChild = node.children[node.children.length - 1],
+		floor = (lastChild && lastChild.end) || node.start;
 	if(pos > floor && source.charAt(pos - 1) === "\n") {
 		pos -= 1;
 	}
@@ -193,11 +196,11 @@ exports.parse = function() {
 				// Unclosed formatting or HTML in a cell can extend beyond the row. Don't move back in that case,
 				// because the parse rules have already used up their matches and can't parse the same text again
 				this.parser.pos = Math.max(this.parser.pos,rowMatch.index + rowMatch[0].length);
-				theRow.end = trimLineEnd(this.parser.source,this.parser.pos,rowMatch.index);
+				theRow.end = trimLineEnd(this.parser.source,this.parser.pos,theRow);
 				// Increment the row count
 				rowCount++;
 			}
-			rowContainer.end = trimLineEnd(this.parser.source,this.parser.pos,rowContainer.start);
+			rowContainer.end = trimLineEnd(this.parser.source,this.parser.pos,rowContainer);
 		}
 		rowRegExp.lastIndex = this.parser.pos;
 		rowMatch = rowRegExp.exec(this.parser.source);
