@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#XXXX-background-actions-shared-filters
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: enhancement
+change-category: performance
+description: Background actions with the same track-filter share its evaluation
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10243
+github-contributors: saqimtiaz
+
+[[Background Actions]] with identical `track-filter` fields now have that filter evaluated once per change event, instead of once for each action tiddler. The actions still run in the same order as before.
+
+If the actions of one tiddler change the results of a shared filter, the other tiddlers sharing it see the change at the next change event.
