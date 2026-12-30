@@ -260,37 +260,32 @@ exports.serializeStitched = function(tree,serialize,options) {
 		}
 		return end;
 	}
-	var pos = tree.start,
-		result = "",
-		valid = true;
-	var appendBoundary = function(boundary) {
-		if(!isBoundary(boundary)) {
-			valid = false;
-			return;
+	// Check every gap before writing a child, or a failing last gap makes the caller write all children again
+	var children = options.children || tree.children || [],
+		pos = tree.start,
+		gaps = [];
+	for(var t=0; t<children.length; t++) {
+		var child = children[t],
+			start = child.start;
+		if(typeof start !== "number" || typeof child.end !== "number" || start < pos) {
+			return null;
 		}
-		result += boundary;
-	};
-	$tw.utils.each(options.children || tree.children || [],function(child) {
-		if(typeof child.start !== "number" || typeof child.end !== "number" || child.start < pos) {
-			valid = false;
+		// The span of a suppressed link starts after its ~, which the rule writes, eg: ~WikiLink
+		if(child.type === "text" && child.rule && !child.tag && start > pos && source.charAt(start - 1) === "~") {
+			start--;
 		}
-		if(valid) {
-			appendBoundary(source.substring(pos,child.start));
-		}
-		if(valid) {
-			// The parser anchors a blank line at a zero-width position.
-			// Its newline is already included in the stitched source gap.
-			if(child.rule !== "blankline") {
-				result += serialize(child);
-			}
-			pos = effectiveEnd(child);
-		}
-		return valid;
-	});
-	if(valid) {
-		appendBoundary(source.substring(pos,tree.end));
+		gaps.push(source.substring(pos,start));
+		pos = effectiveEnd(child);
 	}
-	return valid ? result : null;
+	// The text after a pragma ends beyond the span of the pragma
+	gaps.push(pos < tree.end ? source.substring(pos,tree.end) : "");
+	if(!gaps.every(isBoundary)) {
+		return null;
+	}
+	return children.map(function(child,index) {
+		// The gap already holds the newline of a blank line, which has a zero-width position
+		return gaps[index] + (child.rule === "blankline" ? "" : serialize(child));
+	}).join("") + gaps[children.length];
 };
 
 /*

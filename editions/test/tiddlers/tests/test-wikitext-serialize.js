@@ -273,3 +273,34 @@ describe("WikiAST serialization of editor-built trees", function () {
 		expect(astOnly("<$foo/>\n")).toBe("<$foo/>\n");
 	});
 });
+
+/*
+Each pragma holds the text after it as its children. When the walker wrote these
+children twice per level, 18 pragmas took 0.2 seconds and 70 never finished.
+
+Reproduce in the browser F12 console, it must return at once:
+
+	var input = "\\procedure p() x\n".repeat(30) + "\n''text''";
+	$tw.utils.serializeWikitextParseTree($tw.wiki.parseText("text/vnd.tiddlywiki",input).tree,{source: input}) === input; // true
+*/
+describe("WikiAST serialization of chained pragmas", function () {
+	it("should write the text after the pragmas only once", function () {
+		var input = "\\procedure p() x\n".repeat(10) + "\n''text''",
+			tree = $tw.wiki.parseText("text/vnd.tiddlywiki",input).tree;
+		// The serializers are set up by the first call
+		$tw.utils.serializeWikitextParseTree(tree);
+		var serializers = $tw.Wiki.parsers["text/vnd.tiddlywiki"].prototype.serializers,
+			bold = serializers.bold,
+			calls = 0;
+		serializers.bold = function() {
+			calls++;
+			return bold.apply(this,arguments);
+		};
+		try {
+			expect($tw.utils.serializeWikitextParseTree(tree,{source: input})).toBe(input);
+		} finally{
+			serializers.bold = bold;
+		}
+		expect(calls).toBe(1);
+	});
+});
