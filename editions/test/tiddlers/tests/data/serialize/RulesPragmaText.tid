@@ -1,0 +1,10 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: The text after a rules pragma is kept, also after a second pragma
+title: Serialize/RulesPragmaText
+type: text/vnd.tiddlywiki
+
+\rules except wikilink
+\rules except bold
+NotALink and //italic//
+
+* Another block

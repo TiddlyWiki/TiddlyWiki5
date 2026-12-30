@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#10240
+created: 20261230164448000
+modified: 20261230164448000
+tags: $:/tags/ChangeNote
+description: Wikitext serializer keeps the text after a rules pragma
+release: 5.5.0
+change-type: bugfix
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10240
+github-contributors: pmario
+type: text/vnd.tiddlywiki
+
+The wikitext-serialize plugin now writes the text that follows a `\rules` pragma. It used to write only the pragma, so the rest of the tiddler was lost.
