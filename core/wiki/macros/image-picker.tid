@@ -20,7 +20,7 @@ type: text/vnd.tiddlywiki
 \whitespace trim
 <div class="tc-image-chooser">
 <$vars state-system=<<qualify "$:/state/image-picker/system">>>
-<$checkbox tiddler=<<state-system>> field="text" checked="show" unchecked="hide" default="hide">
+<$checkbox tiddler=<<state-system>> field="text" checked="show" unchecked="hide" default="hide" style.width="auto">
 &#32;
 {{$:/language/SystemTiddlers/Include/Prompt}}
 </$checkbox>
