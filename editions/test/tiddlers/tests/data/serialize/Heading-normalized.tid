@@ -1,0 +1,20 @@
+tags: $:/tags/wikitext-serialize-normalize-spec
+description: A heading gets a space after its exclamation marks, also when the source is known
+title: Serialize/Heading-normalized
+type: text/vnd.tiddlywiki-multiple
+
+title: info
+
+Unlike a horizontal rule, a heading is normalized with the source too, so mode: ast-only is not set.
++
+title: Input
+
+!!Title
+
+!!!.myClass Title with a class
++
+title: ExpectedWikitext
+
+!! Title
+
+!!!.myClass Title with a class

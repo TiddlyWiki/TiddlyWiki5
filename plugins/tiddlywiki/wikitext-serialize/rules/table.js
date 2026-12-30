@@ -80,7 +80,7 @@ function serializeFromTree(tree,serialize) {
 					text += "!";
 				}
 				text += cell.children.map(function(child) {
-					return child.type === "text" ? child.text.replace(/\|/g,"&#124;") : serialize(child);
+					return child.type === "text" && !child.rule ? child.text.replace(/\|/g,"&#124;") : serialize(child);
 				}).join("");
 				if(align === "left" || align === "center") {
 					text += " ";
