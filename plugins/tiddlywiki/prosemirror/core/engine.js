@@ -34,8 +34,8 @@ function isEditableEndpoint(node) {
 // A click, End or an arrow key can move the DOM selection before the
 // browser delivers selectionchange. Read both ends before the next command
 // can replace stale text. Leave IME composition and table selections alone.
-function syncSelectionBeforeKeydown(view, event) {
-	if(event.target !== view.dom || view.composing || event.isComposing || event.keyCode === 229 || !view.hasFocus()) {
+function syncNativeSelection(view, event) {
+	if((event && (event.target !== view.dom || event.isComposing || event.keyCode === 229)) || view.composing || !view.hasFocus()) {
 		return false;
 	}
 	const { doc, selection } = view.state;
@@ -133,7 +133,7 @@ class ProseMirrorEngine {
 		const plugins = buildPlugins(this.schema, this.widget.wiki, this, this.type);
 
 		this.view = new EditorView(this._mount, {
-			handleDOMEvents: { keydown: syncSelectionBeforeKeydown },
+			handleDOMEvents: { keydown: syncNativeSelection },
 			state: EditorState.create({
 				doc: this.schema.nodeFromJSON(doc),
 				plugins
@@ -154,15 +154,35 @@ class ProseMirrorEngine {
 			event.twEditor = true;
 			event.stopPropagation();
 		};
+		// During the first 200ms after focus, ProseMirror can mistake Home
+		// for a browser focus reset. Read the native line start before its
+		// selectionchange observer restores the old caret (or on keyup if
+		// the browser hasn't delivered selectionchange yet).
+		this._cancelHome = () => {
+			this.document.removeEventListener("selectionchange", this._finishHome, true);
+			this.view.dom.removeEventListener("keyup", this._finishHome);
+		};
+		this._finishHome = () => {
+			this._cancelHome();
+			syncNativeSelection(this.view);
+		};
 		this._keydownHandler = (event) => {
 			event.twEditor = true;
 			if(!event.defaultPrevented && !event.isComposing && event.keyCode !== 229 &&
 				!this.view.composing && this.widget.handleKeydownEvent) {
 				this.widget.handleKeydownEvent(event);
 			}
+			if(event.key === "Home" && event.target === this.view.dom && !event.defaultPrevented &&
+				!event.isComposing && event.keyCode !== 229 && !this.view.composing) {
+				this.document.addEventListener("selectionchange", this._finishHome, true);
+				this.view.dom.addEventListener("keyup", this._finishHome);
+			}
 			event.stopPropagation();
 		};
-		this._blurHandler = () => this.scheduleApplyPendingExternalText();
+		this._blurHandler = () => {
+			this._cancelHome();
+			this.scheduleApplyPendingExternalText();
+		};
 		this._compositionEndHandler = () => this.scheduleApplyPendingExternalText();
 		this.view.dom.addEventListener("paste", this._pasteHandler);
 		this.view.dom.addEventListener("keydown", this._keydownHandler);
@@ -423,6 +443,7 @@ class ProseMirrorEngine {
 			this.domNode.removeEventListener("focus", this._wrapperFocusHandler);
 		}
 		if(this.view) {
+			this._cancelHome();
 			this.view.dom.removeEventListener("paste", this._pasteHandler);
 			this.view.dom.removeEventListener("keydown", this._keydownHandler);
 			this.view.dom.removeEventListener("blur", this._blurHandler, true);
