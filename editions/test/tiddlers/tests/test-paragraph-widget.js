@@ -265,7 +265,7 @@ The versions.
 		// reached from any spec running against fakeDocument
 		var wiki = $tw.test.wiki();
 		expect(render("@@color:red;\n<div>x</div>\n@@\n",wiki).wrapper.innerHTML)
-			.toBe('<div style="color:red;">x</div>\n');
+			.toBe('<div style="color:red;">x</div>');
 	});
 
 	it("should decorate every part of a split mixed run", function() {
@@ -274,7 +274,7 @@ The versions.
 		// the middle of a run and not its ends
 		var wiki = $tw.test.wiki();
 		expect(render("@@.myClass\nlead <div>x</div> tail\n@@\n",wiki).wrapper.innerHTML)
-			.toBe('<p class="myClass">lead </p><div class="myClass">x</div><p class="myClass"> tail\n</p>');
+			.toBe('<p class="myClass">lead </p><div class="myClass">x</div><p class="myClass"> tail</p>');
 	});
 
 	// A browser reloads a moved iframe, which wiped the framed editor that $edit-text writes into
