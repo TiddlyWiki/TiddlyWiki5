@@ -1,0 +1,9 @@
+title: $:/changenotes/5.5.0/#9914/impacts/block-span-positions
+changenote: $:/changenotes/5.5.0/#9914
+created: 20261220183212000
+modified: 20261220183212000
+tags: $:/tags/ImpactNote
+description: Start and end positions of some block nodes have changed
+impact-type: compatibility-break
+
+`transcludeblock`, `filteredtranscludeblock`, `horizrule`, `styleblock`, `typedblock` and `table` nodes now end at their last syntactic character, and `typedblock` starts at its opening `$$$`. Code that maps these positions back to the source sees different values. Rendered output is unchanged.
