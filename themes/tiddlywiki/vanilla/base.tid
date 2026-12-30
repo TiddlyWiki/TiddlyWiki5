@@ -3832,23 +3832,27 @@ span.tc-translink > a:first-child {
 		user-select: none;
 		-webkit-touch-callout: none;
 	}
-
+/*
 	.tc-sidebar-resizer::after {
-		content:"";
-		position: absolute;
+
 		top: calc(50% - 24px);
 		bottom: auto;
 		height: 48px;
 		left: calc(var(--tc-sidebar-resizer-half) - 1px);
-		width: 4px;
-		border-radius: 2px;
-		background: <<colour muted-foreground>>;
-	}
 
+		border-radius: 2px;
+
+	}
+*/
 	.tc-sidebar-resizer:hover::after, .tc-sidebar-resizer:active::after {
+		content:"";
+		position: absolute;
+		left: calc(var(--tc-sidebar-resizer-half) - 1px);
+		width: 1px;
 		top: 0;
 		bottom: 0;
 		height: unset;
+		background: <<colour muted-foreground>>;
 	}
 
 	@media (pointer: coarse) {
