@@ -53,9 +53,6 @@ exports.parse = function() {
 	var hasLineBreak = !tag.isSelfClosing && !!$tw.utils.parseTokenRegExp(this.parser.source,this.parser.pos,/([^\S\n\r]*\r?\n(?:[^\S\n\r]*\r?\n|$))/y);
 	// Set whether we're in block mode
 	tag.isBlock = this.is.block || hasLineBreak;
-	// isBlock fuses the parse position with the content mode; record them
-	// separately so a serializer can tell an inline <img> before a blank
-	// line from a block level element
 	tag.blockPosition = !!this.is.block;
 	if(hasLineBreak) {
 		tag.blockContent = true;
@@ -64,7 +61,7 @@ exports.parse = function() {
 	if(!tag.isSelfClosing && $tw.config.htmlVoidElements.indexOf(tag.tag) === -1) {
 		var reEndString = "</" + $tw.utils.escapeRegExp(tag.tag) + ">";
 		if(hasLineBreak) {
-			// Otherwise preserveBlankLines counts the line end after the open tag as a blank line
+			// The opening tag's line ending isn't a blank line in the body.
 			this.parser.skipLineEnd();
 			// Let the terminator claim the newline before the close tag, or it
 			// is swallowed into the preceding paragraph text node
