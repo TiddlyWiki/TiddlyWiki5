@@ -15,6 +15,7 @@ title: Actions
 <$action-deletetiddler $tiddler="Damson"/>
 <$action-setfield $tiddler="veg" list="Carrot Bean"/>
 <$action-setfield $tiddler="Elderberry" list-before="Apple"/>
+<$action-setfield $tiddler="Apple" tags="fruit veg"/>
 +
 title: Apple
 tags: fruit
@@ -41,4 +42,4 @@ title: veg
 +
 title: ExpectedResult
 
-<p>fruit:Elderberry,Apple,Banana; veg:Carrot,Bean</p>
+<p>fruit:Elderberry,Apple,Banana; veg:Carrot,Bean,Apple</p>

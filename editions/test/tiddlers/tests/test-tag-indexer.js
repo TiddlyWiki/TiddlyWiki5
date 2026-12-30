@@ -116,4 +116,15 @@ describe("TagIndexer invalidation", function() {
 		expect(wiki.filterTiddlers("[tag[myTag]]")).toEqual([]);
 	});
 
+	it("does not re-sort the tags that a retagged tiddler keeps", function() {
+		var env = setup();
+		env.wiki.getTiddlersWithTag("other");
+		var sortSpy = spyOn(env.wiki,"sortByList").and.callThrough();
+		env.wiki.addTiddler(new $tw.Tiddler(env.wiki.getTiddler("A"), {tags: ["myTag","other"]}));
+		expect(env.wiki.getTiddlersWithTag("myTag")).toEqual(["B","A"]);
+		expect(sortSpy).not.toHaveBeenCalled();
+		expect(env.wiki.getTiddlersWithTag("other")).toEqual(["A","C"]);
+		expect(sortSpy).toHaveBeenCalledTimes(1);
+	});
+
 });

@@ -90,6 +90,13 @@ TagSubIndexer.prototype.getGroup = function(state) {
 	}
 };
 
+// Tags supplied as an array, not a string, are not de-duplicated, so compare how often each occurs
+function countEntries(array,value) {
+	return array.filter(function(entry) {
+		return entry === value;
+	}).length;
+}
+
 /*
 Apply a single tiddler change to the index, leaving the tags that it cannot affect untouched
 */
@@ -106,9 +113,14 @@ TagSubIndexer.prototype.update = function(updateDescriptor) {
 		oldTags = (this.isIncluded(oldState) && oldFields.tags) || [],
 		newTags = (this.isIncluded(newState) && newFields.tags) || [];
 	// Membership and position in iteration order
-	if(!$tw.utils.isArrayEqual(oldTags,newTags) || this.getGroup(oldState) !== this.getGroup(newState)) {
-		this.removeTitle(title,oldTags);
-		this.insertTitle(title,newTags,this.getGroup(newState));
+	var isMoved = this.getGroup(oldState) !== this.getGroup(newState);
+	if(isMoved || !$tw.utils.isArrayEqual(oldTags,newTags)) {
+		// A tag that the tiddler keeps in the same position is left alone, so that it is not re-sorted
+		var isAffected = function(tag) {
+			return isMoved || countEntries(oldTags,tag) !== countEntries(newTags,tag);
+		};
+		this.removeTitle(title,oldTags.filter(isAffected));
+		this.insertTitle(title,newTags.filter(isAffected),this.getGroup(newState));
 	}
 	// list-before and list-after can move members of any tag that refers to this tiddler, directly or through a chain
 	if(oldFields["list-before"] !== newFields["list-before"] || oldFields["list-after"] !== newFields["list-after"]) {
