@@ -1,6 +1,8 @@
 title: $:/plugins/tiddlywiki/tiddlyweb/syncer-actions/copy-logs
 tags: $:/tags/SyncerDropdown
 
+\procedure lingo-base() $:/language/ServerStatus/
+
 <$button message="tm-copy-syncer-logs-to-clipboard" class="tc-btn-invisible">
-{{$:/core/images/copy-clipboard}} Copy syncer logs to clipboard
+{{$:/core/images/copy-clipboard}} <<lingo CopyLogs/Caption>>
 </$button>
