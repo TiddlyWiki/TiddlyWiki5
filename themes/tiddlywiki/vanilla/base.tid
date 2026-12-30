@@ -707,8 +707,9 @@ a.tc-tiddlylink-external:hover {
 	}
 }
 
-/* No gap over the dragged item itself, as dropping there does not move it */
-.tc-sortable-item.tc-dragover:has(.tc-dragging)::before {
+/* No gap just before or after the dragged item, as dropping there does not move it */
+.tc-sortable-item.tc-dragover:has(.tc-dragging)::before,
+.tc-sortable-item:has(.tc-dragging) + .tc-dragover::before {
 	display: none;
 }
 
