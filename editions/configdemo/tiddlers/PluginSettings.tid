@@ -1,0 +1,32 @@
+title: Plugin settings in use
+
+\define sample() @ARTICLE{example,title={{Hello}}}
+\define tab-width() ^([1-9]|1[0-6])$
+Change the values in [[Find a setting]] and return here. The previews use the plugins themselves.
+
+!! BibTeX import rules
+
+<%if [deserializers[]match[application/x-bibtex]] %>
+The following sample is parsed without saving any entries:
+
+<$codeblock code=<<sample>>/>
+
+`bibtex-title` → <code><$text text={{{ [<sample>deserialize[application/x-bibtex]jsonget[0],[bibtex-title]] }}}/></code>
+
+With standard rules off you should see `{Hello}`. With them on you should see `Hello`.
+<%else%>
+The BibTeX plugin is not installed.
+<%endif%>
+
+!! ~CodeMirror tab width
+
+<%if [[$:/plugins/tiddlywiki/codemirror/edit-codemirror.js]is[shadow]] %>
+The second line starts with a tab. Change the width to 6 and compare it to the ruler.
+
+<$list filter="[[$:/config/codemirror/tabSize]get[text]regexp<tab-width>]" variable="width" emptyMessage="For this preview choose a width from 1 to 16.">
+	<$edit-codemirror tiddler="$:/temp/configdemo/sample" default="""0123456789
+	Indented""" rows="2"/>
+</$list>
+<%else%>
+The ~CodeMirror plugin is not installed.
+<%endif%>

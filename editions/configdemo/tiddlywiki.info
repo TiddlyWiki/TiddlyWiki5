@@ -1,0 +1,16 @@
+{
+	"description": "Find and edit settings using descriptors and tagged input templates",
+	"plugins": [
+		"tiddlywiki/bibtex",
+		"tiddlywiki/codemirror"
+	],
+	"themes": [
+		"tiddlywiki/vanilla",
+		"tiddlywiki/snowwhite"
+	],
+	"build": {
+		"index": [
+			"--render","$:/core/save/all","index.html","text/plain"
+		]
+	}
+}

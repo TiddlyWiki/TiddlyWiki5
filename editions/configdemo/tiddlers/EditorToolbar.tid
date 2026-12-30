@@ -1,0 +1,9 @@
+title: Editor toolbar
+tags: ConfigDemoItem
+field-type: yes-no
+default-kind: literal
+default-value: yes
+value-title: $:/config/TextEditor/EnableToolbar
+setting-title: $:/core/ui/ControlPanel/Settings/EditorToolbar
+
+The editor enables the toolbar when the setting is missing. The checkbox reflects this fallback without creating a tiddler.

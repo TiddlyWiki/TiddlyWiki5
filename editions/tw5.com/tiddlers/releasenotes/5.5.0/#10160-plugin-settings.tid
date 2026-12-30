@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10160
+description: Demonstrate settings supplied by the BibTeX and CodeMirror plugins in the configdemo edition
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10160
+github-contributors: linonetwo
+
+The example edition finds descriptions in installed plugins and generates inputs for them alongside core settings. The plugins' usual configuration interfaces remain available.

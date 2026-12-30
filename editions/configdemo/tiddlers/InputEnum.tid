@@ -1,0 +1,16 @@
+title: $:/SchemaDemo/Input/Enum
+tags: SchemaDemoInput
+field-type: enum
+
+\function config.options() [<descriptor>get[enum-values]enlist-input[]!is[blank]]
+<%if [<target>!is[blank]] %>
+<%if [config.options[]] %>
+<label><$text text=<<descriptor>>/>: <$select tiddler=<<target>> field=<<field>>>
+	<$list filter="[config.options[]]" variable="option">
+		<option value=<<option>>><$text text=<<option>>/></option>
+	</$list>
+</$select></label>
+<%else%>
+''Missing enum-values.''
+<%endif%>
+<%endif%>

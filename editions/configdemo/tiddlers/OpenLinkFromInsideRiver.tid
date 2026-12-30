@@ -1,0 +1,8 @@
+title: Link position in the story river
+tags: ConfigDemoItem
+field-type: enum
+enum-values: above below top bottom
+value-title: $:/config/Navigation/openLinkFromInsideRiver
+setting-title: $:/core/ui/ControlPanel/Settings/LinkToBehaviour
+
+Where to open a new tiddler when following a link from another tiddler in the story river.
