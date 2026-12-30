@@ -82,7 +82,7 @@ var nodes = {
       }
     }],
     toDOM: function toDOM(node) {
-      return ["h" + node.attrs.level, 0];
+      return ["h" + +node.attrs.level, 0];
     }
   },
   code_block: {

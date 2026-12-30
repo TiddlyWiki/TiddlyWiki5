@@ -1,5 +1,6 @@
 {
-	"schemaVersion": 1,
+	"schemaVersion": 2,
+	"esbuildVersion": "0.28.2",
 	"artifacts": [
 		{
 			"package": "orderedmap",
@@ -10,87 +11,96 @@
 		},
 		{
 			"package": "prosemirror-commands",
-			"version": "1.7.0",
+			"version": "1.7.3",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-commands.cjs",
-			"sha256": "e15df96ba74f287e50d7082dbd43af19371a3df77beefd1f8ad4758fd05bda2d"
+			"sha256": "7babd8f831399227941b0c9b57b71d9e3583e8594b5a6a5de6b66aff3804c682"
 		},
 		{
 			"package": "prosemirror-dropcursor",
-			"version": "1.8.1",
+			"version": "1.8.4",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-dropcursor.cjs",
-			"sha256": "adfbda8c9f320642408b60ec44d482abbd7d9ee2e0c1e7c8ca7e2c9bea3e03c4"
+			"sha256": "50485e3976eb1d97b77cdf70d2798a08be8d3dac834e8ddee4c86d78ec61304a"
 		},
 		{
 			"package": "prosemirror-flat-list",
-			"version": "0.5.4",
-			"source": "dist/prosemirror-flat-list.cjs",
+			"version": "0.7.8",
+			"source": "dist/index.js",
+			"transform": "esm-to-cjs",
 			"destination": "files/prosemirror-flat-list.cjs",
-			"sha256": "7170868c5fcfab9da37c1fe8499ea4ef2b1cd3f35e733e25c23f3825f82559c5"
+			"sha256": "911c0dd0d0ff350e7a9fb362214e5515917b55e9c9eac2adcddfa54d29e7ce1f"
 		},
 		{
 			"package": "prosemirror-flat-list",
-			"version": "0.5.4",
+			"version": "0.7.8",
 			"source": "dist/style.css",
 			"destination": "files/prosemirror-flat-list.css",
-			"sha256": "e9f3c8408f0fd4c18a04079ce5f258e6301fe98b556c7465b814c9d20f02e080"
+			"sha256": "ef435b7d1df54255dee5a603f0d7c83102014b70b0368742da786e6b60ef5cac"
 		},
 		{
 			"package": "prosemirror-gapcursor",
-			"version": "1.3.2",
+			"version": "1.4.1",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-gapcursor.cjs",
-			"sha256": "ef18acd333fd2c96df03ee144f5513dd5b77ffc78ba576879cfd6f6bddbbd968"
+			"sha256": "ef27ecea16dc9ad248610be1e9af2dcecbd5e35e9a9f0a859729a6e66e270caf"
 		},
 		{
 			"package": "prosemirror-history",
-			"version": "1.4.1",
+			"version": "1.5.3",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-history.cjs",
-			"sha256": "d922990288ceba5a3606a6046a964acb62b6605d4355c5c700a6c37efd7bbd69"
+			"sha256": "902ba54f94e020fbbf81d41e480bced17f7970a8af929f4616acd828ce3d2805"
 		},
 		{
 			"package": "prosemirror-inputrules",
-			"version": "1.5.0",
+			"version": "1.7.0",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-inputrules.cjs",
-			"sha256": "e869b295b372b25abbc5db7e88446f587b0ab2760d8f34d26ee90841dc9e6a6a"
+			"sha256": "4a41944210650298a166846e281fcee9a66380bc29bc074bda107f174b2dfecb"
 		},
 		{
 			"package": "prosemirror-keymap",
-			"version": "1.2.2",
+			"version": "1.2.3",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-keymap.cjs",
-			"sha256": "bacc619a8b19d769c6901a6d2d0684436d3f181466235cfc5d6da69b62984cea"
+			"sha256": "3cb2d5b3b2ab5e718158b776b6a7fb5789685ed462a648c0c6e892df2a21a580"
 		},
 		{
 			"package": "prosemirror-model",
-			"version": "1.25.0",
+			"version": "1.26.0",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-model.cjs",
-			"sha256": "3ddf34a650d93463d845e648c742fc8c22b1c369cbc4575cd34460794ad494b5"
+			"sha256": "7811cf316022db234737b36ace75c0d6b397786f9ffd62f605f5b6889cb78e5d"
 		},
 		{
 			"package": "prosemirror-safari-ime-span",
-			"version": "1.0.2",
+			"version": "1.0.4",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-safari-ime-span.cjs",
-			"sha256": "36d61aaeffbff933a6b641192b2af0e4a2907e4356dc62b2bc8d64ff35b90151"
+			"sha256": "f54d83affc061d13c3313cbf31b4e01279a92d3de517cee66d61e8b8a2c0f292"
 		},
 		{
 			"package": "prosemirror-schema-basic",
-			"version": "1.2.4",
+			"version": "1.2.5",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-schema-basic.cjs",
-			"sha256": "e5cf2a083d3dff228b5f355e78c608dc7c191523bb3cc966793bc03695b02c02"
+			"sha256": "bfdc6e0fa2e4625f6a7cc5e372eef6d3f1e7ee25f0c7523f4219cd2e1b2c16f1"
+		},
+		{
+			"package": "prosemirror-splittable",
+			"version": "1.1.0",
+			"source": "dist/index.js",
+			"transform": "esm-to-cjs",
+			"destination": "files/prosemirror-splittable.cjs",
+			"sha256": "36704d236727bcf8a066887cde73a98eb897de14101caf5b05fba339acbeb125"
 		},
 		{
 			"package": "prosemirror-state",
-			"version": "1.4.3",
+			"version": "1.4.4",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-state.cjs",
-			"sha256": "0bcf83d69350801248032b113f2170b0b346d9a635d80740a64828d3d3ece167"
+			"sha256": "acfa68178e9acb2ab199711eb9abbc86fdeb16204450c62c8d0e6c5f6ad95beb"
 		},
 		{
 			"package": "prosemirror-tables",
@@ -108,24 +118,24 @@
 		},
 		{
 			"package": "prosemirror-transform",
-			"version": "1.10.3",
+			"version": "1.14.0",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-transform.cjs",
-			"sha256": "73d68bc1b826aebeffa1be5c5c6e02b4ad6c4e4883b349abfafc398a01425769"
+			"sha256": "291e82d4d1eb966b1429c48eb5b043142e5b548dbd9a24b88cc1418d3e26f4f5"
 		},
 		{
 			"package": "prosemirror-view",
-			"version": "1.38.1",
+			"version": "1.46.0",
 			"source": "dist/index.cjs",
 			"destination": "files/prosemirror-view.cjs",
-			"sha256": "8d9ce3476515456cd023175a0244baf76b03346d22a983db384e5592a6da7406"
+			"sha256": "5ff2dca744dc40dd76799d70abc2941fca50aefa698e61ff0a0d0df2ad12a6f1"
 		},
 		{
 			"package": "prosemirror-view",
-			"version": "1.38.1",
+			"version": "1.46.0",
 			"source": "style/prosemirror.css",
 			"destination": "files/prosemirror.css",
-			"sha256": "0fab11b82dc31c0a60eef41f7dc1d182073d3d4da4c756f4e58e7344f977f36a"
+			"sha256": "1234171efd99cd16d1a6754c0f6586d0d8b69573432aff2e671cb6a26c9eaa57"
 		},
 		{
 			"package": "rope-sequence",
@@ -144,6 +154,6 @@
 	],
 	"notice": {
 		"destination": "files/THIRD-PARTY-NOTICES",
-		"sha256": "964e2c8484d8612836b5f45fb68b8518873c523d9d5854fdb0e8d384d9838fce"
+		"sha256": "521e4b6b23f707bbbffaa98667ae3df54c24c7fba4d0b279850527904f3365a7"
 	}
 }

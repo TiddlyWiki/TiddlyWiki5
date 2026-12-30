@@ -9,6 +9,14 @@
 				"module-type": "library"
 			}
 		},{
+			"file": "prosemirror-splittable.cjs",
+			"fields": {
+				"type": "application/javascript",
+				"title": "$:/plugins/tiddlywiki/prosemirror/lib/prosemirror-splittable.js",
+				"module-aliases": "prosemirror-splittable",
+				"module-type": "library"
+			}
+		},{
 			"file": "prosemirror-state.cjs",
 			"fields": {
 				"type": "application/javascript",

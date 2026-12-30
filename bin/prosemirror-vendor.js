@@ -8,10 +8,12 @@ then verifies or refreshes the checked-in artifacts and license notices.
 	node bin/prosemirror-vendor.js --verify
 	node bin/prosemirror-vendor.js --check
 	node bin/prosemirror-vendor.js --write
+	node bin/prosemirror-vendor.js --update
 
 --verify checks only the checked-in hashes and does not use the network.
 --check also compares the files with fresh exact-version npm packages.
 --write refreshes the artifacts, checksums, and third-party notices.
+--update resolves npm's latest tags and pins the resulting versions before writing.
 */
 
 const childProcess = require("child_process");
@@ -24,8 +26,8 @@ const pluginDirectory = path.resolve(__dirname,"..","plugins","tiddlywiki","pros
 const manifestPath = path.join(pluginDirectory,"vendor-manifest.json");
 const mode = process.argv[2] || "--verify";
 
-if(!["--verify","--check","--write"].includes(mode)) {
-	throw new Error("Usage: vendor.js [--verify|--check|--write]");
+if(!["--verify","--check","--write","--update"].includes(mode)) {
+	throw new Error("Usage: prosemirror-vendor.js [--verify|--check|--write|--update]");
 }
 
 function sha256(buffer) {
@@ -80,18 +82,27 @@ function installPackages(manifest) {
 		}
 		versions[artifact.package] = artifact.version;
 	});
+	if(mode === "--update") {
+		Object.keys(versions).forEach(function(name) {
+			versions[name] = "latest";
+		});
+	}
 	const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(),"tw-prosemirror-vendor-"));
 	const temporaryPackage = {
 		private: true,
+		devDependencies: {esbuild: manifest.esbuildVersion},
 		dependencies: versions
 	};
 	fs.writeFileSync(path.join(temporaryDirectory,"package.json"),JSON.stringify(temporaryPackage,null,2) + "\n");
 	const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 	const result = childProcess.spawnSync(npmCommand,[
 		"install",
+		"--include=dev",
+		"--include=optional",
 		"--ignore-scripts",
 		"--no-audit",
 		"--no-fund",
+		"--prefer-online",
 		"--package-lock=false",
 		"--save-exact"
 	],{
@@ -107,16 +118,41 @@ function installPackages(manifest) {
 
 function collectPackageData(manifest,temporaryDirectory) {
 	const packages = Object.create(null);
+	const libraries = new Set(manifest.artifacts.filter(function(artifact) {
+		return artifact.destination.endsWith(".cjs");
+	}).map(function(artifact) {
+		return artifact.package;
+	}));
 	manifest.artifacts.forEach(function(artifact) {
 		const packageDirectory = path.join(temporaryDirectory,"node_modules",artifact.package);
 		const packageMetadata = JSON.parse(fs.readFileSync(path.join(packageDirectory,"package.json"),"utf8"));
-		if(packageMetadata.version !== artifact.version) {
+		if(mode === "--update") {
+			if(!packages[artifact.package] && packageMetadata.version !== artifact.version) {
+				console.log(artifact.package + ": " + artifact.version + " -> " + packageMetadata.version);
+			}
+			artifact.version = packageMetadata.version;
+		} else if(packageMetadata.version !== artifact.version) {
 			throw new Error(artifact.package + " resolved to " + packageMetadata.version + ", expected " + artifact.version);
 		}
 		if(packageMetadata.license !== "MIT") {
 			throw new Error(artifact.package + " has unexpected license " + packageMetadata.license);
 		}
+		Object.keys(packageMetadata.dependencies || {}).forEach(function(name) {
+			if(!libraries.has(name)) {
+				throw new Error(artifact.package + " needs " + name + "; add it to vendor-manifest.json and files/tiddlywiki.files");
+			}
+		});
 		artifact.buffer = fs.readFileSync(path.join(packageDirectory,artifact.source));
+		if(artifact.transform === "esm-to-cjs") {
+			// Transform only the module syntax. Keep package imports external so
+			// all plugins use the same ProseMirror classes via module-aliases.
+			const esbuild = require(path.join(temporaryDirectory,"node_modules","esbuild"));
+			artifact.buffer = Buffer.from(esbuild.transformSync(artifact.buffer,{
+				format: "cjs",target: "es2017",charset: "utf8"
+			}).code);
+		} else if(artifact.transform) {
+			throw new Error("Unknown vendor transform: " + artifact.transform);
+		}
 		artifact.actualSha256 = sha256(artifact.buffer);
 		if(!packages[artifact.package]) {
 			packages[artifact.package] = {
@@ -159,7 +195,7 @@ function compareInstalled(manifest,noticeBuffer) {
 		}
 		const checkedIn = fs.readFileSync(assertInsidePlugin(artifact.destination));
 		if(!checkedIn.equals(artifact.buffer)) {
-			errors.push(artifact.destination + " is not byte-for-byte identical to the npm package");
+			errors.push(artifact.destination + " is not reproducible from the npm package");
 		}
 	});
 	const checkedNotice = fs.readFileSync(assertInsidePlugin(manifest.notice.destination));
@@ -195,7 +231,7 @@ if(mode === "--verify") {
 	try {
 		const packages = collectPackageData(manifest,temporaryDirectory);
 		const noticeBuffer = createNotice(packages);
-		if(mode === "--write") {
+		if(mode === "--write" || mode === "--update") {
 			writeInstalled(manifest,noticeBuffer);
 			console.log("Updated " + manifest.artifacts.length + " vendored artifacts and third-party notices.");
 		} else {

@@ -1,26 +1,27 @@
 'use strict';
 
-function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
-function _get() { if (typeof Reflect !== "undefined" && Reflect.get) { _get = Reflect.get.bind(); } else { _get = function _get(target, property, receiver) { var base = _superPropBase(target, property); if (!base) return; var desc = Object.getOwnPropertyDescriptor(base, property); if (desc.get) { return desc.get.call(arguments.length < 3 ? target : receiver); } return desc.value; }; } return _get.apply(this, arguments); }
-function _superPropBase(object, property) { while (!Object.prototype.hasOwnProperty.call(object, property)) { object = _getPrototypeOf(object); if (object === null) break; } return object; }
-function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); Object.defineProperty(subClass, "prototype", { writable: false }); if (superClass) _setPrototypeOf(subClass, superClass); }
-function _createSuper(Derived) { var hasNativeReflectConstruct = _isNativeReflectConstruct(); return function _createSuperInternal() { var Super = _getPrototypeOf(Derived), result; if (hasNativeReflectConstruct) { var NewTarget = _getPrototypeOf(this).constructor; result = Reflect.construct(Super, arguments, NewTarget); } else { result = Super.apply(this, arguments); } return _possibleConstructorReturn(this, result); }; }
-function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } else if (call !== void 0) { throw new TypeError("Derived constructors may only return object or undefined"); } return _assertThisInitialized(self); }
-function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
-function _wrapNativeSuper(Class) { var _cache = typeof Map === "function" ? new Map() : undefined; _wrapNativeSuper = function _wrapNativeSuper(Class) { if (Class === null || !_isNativeFunction(Class)) return Class; if (typeof Class !== "function") { throw new TypeError("Super expression must either be null or a function"); } if (typeof _cache !== "undefined") { if (_cache.has(Class)) return _cache.get(Class); _cache.set(Class, Wrapper); } function Wrapper() { return _construct(Class, arguments, _getPrototypeOf(this).constructor); } Wrapper.prototype = Object.create(Class.prototype, { constructor: { value: Wrapper, enumerable: false, writable: true, configurable: true } }); return _setPrototypeOf(Wrapper, Class); }; return _wrapNativeSuper(Class); }
-function _construct(Parent, args, Class) { if (_isNativeReflectConstruct()) { _construct = Reflect.construct.bind(); } else { _construct = function _construct(Parent, args, Class) { var a = [null]; a.push.apply(a, args); var Constructor = Function.bind.apply(Parent, a); var instance = new Constructor(); if (Class) _setPrototypeOf(instance, Class.prototype); return instance; }; } return _construct.apply(null, arguments); }
-function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
-function _isNativeFunction(fn) { try { return Function.toString.call(fn).indexOf("[native code]") !== -1; } catch (e) { return typeof fn === "function"; } }
-function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
-function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n2 = 0, F = function F() {}; return { s: F, n: function n() { return _n2 >= r.length ? { done: !0 } : { done: !1, value: r[_n2++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _superPropGet(t, o, e, r) { var p = _get(_getPrototypeOf(1 & r ? t.prototype : t), o, e); return 2 & r && "function" == typeof p ? function (t) { return p.apply(e, t); } : p; }
+function _get() { return _get = "undefined" != typeof Reflect && Reflect.get ? Reflect.get.bind() : function (e, t, r) { var p = _superPropBase(e, t); if (p) { var n = Object.getOwnPropertyDescriptor(p, t); return n.get ? n.get.call(arguments.length < 3 ? e : r) : n.value; } }, _get.apply(null, arguments); }
+function _superPropBase(t, o) { for (; !{}.hasOwnProperty.call(t, o) && null !== (t = _getPrototypeOf(t));); return t; }
+function _callSuper(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
+function _possibleConstructorReturn(t, e) { if (e && ("object" == _typeof(e) || "function" == typeof e)) return e; if (void 0 !== e) throw new TypeError("Derived constructors may only return object or undefined"); return _assertThisInitialized(t); }
+function _assertThisInitialized(e) { if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); return e; }
+function _inherits(t, e) { if ("function" != typeof e && null !== e) throw new TypeError("Super expression must either be null or a function"); t.prototype = Object.create(e && e.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), e && _setPrototypeOf(t, e); }
+function _wrapNativeSuper(t) { var r = "function" == typeof Map ? new Map() : void 0; return _wrapNativeSuper = function _wrapNativeSuper(t) { if (null === t || !_isNativeFunction(t)) return t; if ("function" != typeof t) throw new TypeError("Super expression must either be null or a function"); if (void 0 !== r) { if (r.has(t)) return r.get(t); r.set(t, Wrapper); } function Wrapper() { return _construct(t, arguments, _getPrototypeOf(this).constructor); } return Wrapper.prototype = Object.create(t.prototype, { constructor: { value: Wrapper, enumerable: !1, writable: !0, configurable: !0 } }), _setPrototypeOf(Wrapper, t); }, _wrapNativeSuper(t); }
+function _construct(t, e, r) { if (_isNativeReflectConstruct()) return Reflect.construct.apply(null, arguments); var o = [null]; o.push.apply(o, e); var p = new (t.bind.apply(t, o))(); return r && _setPrototypeOf(p, r.prototype), p; }
+function _isNativeReflectConstruct() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct = function _isNativeReflectConstruct() { return !!t; })(); }
+function _isNativeFunction(t) { try { return -1 !== Function.toString.call(t).indexOf("[native code]"); } catch (n) { return "function" == typeof t; } }
+function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) { return t.__proto__ = e, t; }, _setPrototypeOf(t, e); }
+function _getPrototypeOf(t) { return _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function (t) { return t.__proto__ || Object.getPrototypeOf(t); }, _getPrototypeOf(t); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
-function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
-function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 var OrderedMap = require('orderedmap');
 function _findDiffStart(a, b, pos) {
   for (var i = 0;; i++) {
@@ -33,7 +34,11 @@ function _findDiffStart(a, b, pos) {
     }
     if (!childA.sameMarkup(childB)) return pos;
     if (childA.isText && childA.text != childB.text) {
-      for (var j = 0; childA.text[j] == childB.text[j]; j++) pos++;
+      var tA = childA.text,
+        tB = childB.text,
+        j = 0;
+      for (; tA[j] == tB[j]; j++) pos++;
+      if (j && j < tA.length && j < tB.length && surrogateHigh(tA.charCodeAt(j - 1)) && surrogateLow(tA.charCodeAt(j))) pos--;
       return pos;
     }
     if (childA.content.size || childB.content.size) {
@@ -62,12 +67,19 @@ function _findDiffEnd(a, b, posA, posB) {
       b: posB
     };
     if (childA.isText && childA.text != childB.text) {
-      var same = 0,
-        minSize = Math.min(childA.text.length, childB.text.length);
-      while (same < minSize && childA.text[childA.text.length - same - 1] == childB.text[childB.text.length - same - 1]) {
-        same++;
+      var tA = childA.text,
+        tB = childB.text,
+        _iA = tA.length,
+        _iB = tB.length;
+      while (_iA > 0 && _iB > 0 && tA[_iA - 1] == tB[_iB - 1]) {
+        _iA--;
+        _iB--;
         posA--;
         posB--;
+      }
+      if (_iA && _iB && _iA < tA.length && surrogateHigh(tA.charCodeAt(_iA - 1)) && surrogateLow(tA.charCodeAt(_iA))) {
+        posA++;
+        posB++;
       }
       return {
         a: posA,
@@ -82,6 +94,12 @@ function _findDiffEnd(a, b, posA, posB) {
     posB -= size;
   }
 }
+function surrogateLow(ch) {
+  return ch >= 0xDC00 && ch < 0xE000;
+}
+function surrogateHigh(ch) {
+  return ch >= 0xD800 && ch < 0xDC00;
+}
 var Fragment = function () {
   function Fragment(content, size) {
     _classCallCheck(this, Fragment);
@@ -89,7 +107,7 @@ var Fragment = function () {
     this.size = size || 0;
     if (size == null) for (var i = 0; i < content.length; i++) this.size += content[i].nodeSize;
   }
-  _createClass(Fragment, [{
+  return _createClass(Fragment, [{
     key: "nodesBetween",
     value: function nodesBetween(from, to, f) {
       var nodeStart = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 0;
@@ -246,7 +264,6 @@ var Fragment = function () {
   }, {
     key: "findIndex",
     value: function findIndex(pos) {
-      var round = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : -1;
       if (pos == 0) return retIndex(0, pos);
       if (pos == this.size) return retIndex(this.content.length, pos);
       if (pos > this.size || pos < 0) throw new RangeError("Position ".concat(pos, " outside of fragment (").concat(this, ")"));
@@ -254,7 +271,7 @@ var Fragment = function () {
         var cur = this.child(i),
           end = curPos + cur.nodeSize;
         if (end >= pos) {
-          if (end == pos || round > 0) return retIndex(i + 1, end);
+          if (end == pos) return retIndex(i + 1, end);
           return retIndex(i, curPos);
         }
         curPos = end;
@@ -282,7 +299,7 @@ var Fragment = function () {
     value: function fromJSON(schema, value) {
       if (!value) return Fragment.empty;
       if (!Array.isArray(value)) throw new RangeError("Invalid input for Fragment.fromJSON");
-      return new Fragment(value.map(schema.nodeFromJSON));
+      return Fragment.fromArray(value.map(schema.nodeFromJSON));
     }
   }, {
     key: "fromArray",
@@ -312,7 +329,6 @@ var Fragment = function () {
       throw new RangeError("Can not convert " + nodes + " to a Fragment" + (nodes.nodesBetween ? " (looks like multiple versions of prosemirror-model were loaded)" : ""));
     }
   }]);
-  return Fragment;
 }();
 Fragment.empty = new Fragment([], 0);
 var found = {
@@ -344,7 +360,7 @@ var Mark = function () {
     this.type = type;
     this.attrs = attrs;
   }
-  _createClass(Mark, [{
+  return _createClass(Mark, [{
     key: "addToSet",
     value: function addToSet(set) {
       var copy,
@@ -405,7 +421,6 @@ var Mark = function () {
       var type = schema.marks[json.type];
       if (!type) throw new RangeError("There is no mark type ".concat(json.type, " in this schema"));
       var mark = type.create(json.attrs);
-      type.checkAttrs(mark.attrs);
       return mark;
     }
   }, {
@@ -428,16 +443,14 @@ var Mark = function () {
       return copy;
     }
   }]);
-  return Mark;
 }();
 Mark.none = [];
 var ReplaceError = function (_Error) {
-  _inherits(ReplaceError, _Error);
-  var _super = _createSuper(ReplaceError);
   function ReplaceError() {
     _classCallCheck(this, ReplaceError);
-    return _super.apply(this, arguments);
+    return _callSuper(this, ReplaceError, arguments);
   }
+  _inherits(ReplaceError, _Error);
   return _createClass(ReplaceError);
 }(_wrapNativeSuper(Error));
 var Slice = function () {
@@ -447,7 +460,7 @@ var Slice = function () {
     this.openStart = openStart;
     this.openEnd = openEnd;
   }
-  _createClass(Slice, [{
+  return _createClass(Slice, [{
     key: "size",
     get: function get() {
       return this.content.size - this.openStart - this.openEnd;
@@ -455,7 +468,7 @@ var Slice = function () {
   }, {
     key: "insertAt",
     value: function insertAt(pos, fragment) {
-      var content = insertInto(this.content, pos + this.openStart, fragment);
+      var content = insertInto(this.content, pos + this.openStart, fragment, this.openStart + 1, this.openEnd + 1);
       return content && new Slice(content, this.openStart, this.openEnd);
     }
   }, {
@@ -504,7 +517,6 @@ var Slice = function () {
       return new Slice(fragment, openStart, openEnd);
     }
   }]);
-  return Slice;
 }();
 Slice.empty = new Slice(Fragment.empty, 0, 0);
 function removeRange(content, from, to) {
@@ -522,16 +534,16 @@ function removeRange(content, from, to) {
   if (index != indexTo) throw new RangeError("Removing non-flat range");
   return content.replaceChild(index, child.copy(removeRange(child.content, from - offset - 1, to - offset - 1)));
 }
-function insertInto(content, dist, insert, parent) {
+function insertInto(content, dist, insert, openStart, openEnd, parent) {
   var _content$findIndex3 = content.findIndex(dist),
     index = _content$findIndex3.index,
     offset = _content$findIndex3.offset,
     child = content.maybeChild(index);
   if (offset == dist || child.isText) {
-    if (parent && !parent.canReplace(index, index, insert)) return null;
+    if (parent && openStart <= 0 && openEnd <= 0 && !parent.canReplace(index, index, insert)) return null;
     return content.cut(0, dist).append(insert).append(content.cut(dist));
   }
-  var inner = insertInto(child.content, dist - offset - 1, insert);
+  var inner = insertInto(child.content, dist - offset - 1, insert, index == 0 ? openStart - 1 : 0, index == content.childCount - 1 ? openEnd - 1 : 0, child);
   return inner && content.replaceChild(index, child.copy(inner));
 }
 function _replace($from, $to, slice) {
@@ -587,7 +599,7 @@ function addRange($start, $end, depth, target) {
   if ($end && $end.depth == depth && $end.textOffset) addNode($end.nodeBefore, target);
 }
 function close(node, content) {
-  node.type.checkContent(content);
+  if (!node.type.validContent(content)) throw new ReplaceError("Invalid content for node " + node.type.name);
   return node.copy(content);
 }
 function replaceThreeWay($from, $start, $end, $to, depth) {
@@ -634,7 +646,7 @@ var ResolvedPos = function () {
     this.parentOffset = parentOffset;
     this.depth = path.length / 3 - 1;
   }
-  _createClass(ResolvedPos, [{
+  return _createClass(ResolvedPos, [{
     key: "resolveDepth",
     value: function resolveDepth(val) {
       if (val == null) return this.depth;
@@ -828,7 +840,6 @@ var ResolvedPos = function () {
       return result;
     }
   }]);
-  return ResolvedPos;
 }();
 var ResolveCache = _createClass(function ResolveCache() {
   _classCallCheck(this, ResolveCache);
@@ -844,7 +855,7 @@ var NodeRange = function () {
     this.$to = $to;
     this.depth = depth;
   }
-  _createClass(NodeRange, [{
+  return _createClass(NodeRange, [{
     key: "start",
     get: function get() {
       return this.$from.before(this.depth + 1);
@@ -870,7 +881,6 @@ var NodeRange = function () {
       return this.$to.indexAfter(this.depth);
     }
   }]);
-  return NodeRange;
 }();
 var emptyAttrs = Object.create(null);
 var Node = function () {
@@ -882,7 +892,7 @@ var Node = function () {
     this.marks = marks;
     this.content = content || Fragment.empty;
   }
-  _createClass(Node, [{
+  return _createClass(Node, [{
     key: "children",
     get: function get() {
       return this.content.content;
@@ -1143,11 +1153,11 @@ var Node = function () {
     key: "check",
     value: function check() {
       this.type.checkContent(this.content);
-      this.type.checkAttrs(this.attrs);
+      checkAttrs(this.type.attrs, this.attrs, "node", this.type.name);
       var copy = Mark.none;
       for (var i = 0; i < this.marks.length; i++) {
         var mark = this.marks[i];
-        mark.type.checkAttrs(mark.attrs);
+        checkAttrs(mark.type.attrs, mark.attrs, "mark", mark.type.name);
         copy = mark.addToSet(copy);
       }
       if (!Mark.sameSet(copy, this.marks)) throw new RangeError("Invalid collection of marks for node ".concat(this.type.name, ": ").concat(this.marks.map(function (m) {
@@ -1188,25 +1198,34 @@ var Node = function () {
       }
       var content = Fragment.fromJSON(schema, json.content);
       var node = schema.nodeType(json.type).create(json.attrs, content, marks);
-      node.type.checkAttrs(node.attrs);
       return node;
     }
   }]);
-  return Node;
 }();
 Node.prototype.text = undefined;
+var v8InternHack = function () {
+  var _Error2 = new Error("/"),
+    stack = _Error2.stack;
+  if (!stack || !/\n\s*at\s/.test(stack)) return function (s) {
+    return s;
+  };
+  var obj = Object.create(null);
+  return function (s) {
+    obj[s];
+    return s;
+  };
+}();
 var TextNode = function (_Node) {
-  _inherits(TextNode, _Node);
-  var _super2 = _createSuper(TextNode);
   function TextNode(type, attrs, content, marks) {
     var _this;
     _classCallCheck(this, TextNode);
-    _this = _super2.call(this, type, attrs, null, marks);
+    _this = _callSuper(this, TextNode, [type, attrs, null, marks]);
     if (!content) throw new RangeError("Empty text nodes are not allowed");
     _this.text = content;
     return _this;
   }
-  _createClass(TextNode, [{
+  _inherits(TextNode, _Node);
+  return _createClass(TextNode, [{
     key: "toString",
     value: function toString() {
       if (this.type.spec.toDebugString) return this.type.spec.toDebugString(this);
@@ -1220,7 +1239,7 @@ var TextNode = function (_Node) {
   }, {
     key: "textBetween",
     value: function textBetween(from, to) {
-      return this.text.slice(from, to);
+      return v8InternHack(this.text.slice(from, to));
     }
   }, {
     key: "nodeSize",
@@ -1244,7 +1263,7 @@ var TextNode = function (_Node) {
       var from = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
       var to = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : this.text.length;
       if (from == 0 && to == this.text.length) return this;
-      return this.withText(this.text.slice(from, to));
+      return this.withText(v8InternHack(this.text.slice(from, to)));
     }
   }, {
     key: "eq",
@@ -1254,16 +1273,21 @@ var TextNode = function (_Node) {
   }, {
     key: "toJSON",
     value: function toJSON() {
-      var base = _get(_getPrototypeOf(TextNode.prototype), "toJSON", this).call(this);
+      var base = _superPropGet(TextNode, "toJSON", this, 3)([]);
       base.text = this.text;
       return base;
     }
   }]);
-  return TextNode;
 }(Node);
 function wrapMarks(marks, str) {
   for (var i = marks.length - 1; i >= 0; i--) str = marks[i].type.name + "(" + str + ")";
   return str;
+}
+function checkAttrs(attrs, values, type, name) {
+  for (var attr in values) if (!(attr in attrs)) throw new RangeError("Unsupported attribute ".concat(attr, " for ").concat(type, " of type ").concat(name));
+  for (var _attr in attrs) {
+    if (attrs[_attr].validate) attrs[_attr].validate(values[_attr]);
+  }
 }
 var ContentMatch = function () {
   function ContentMatch(validEnd) {
@@ -1272,7 +1296,7 @@ var ContentMatch = function () {
     this.next = [];
     this.wrapCache = [];
   }
-  _createClass(ContentMatch, [{
+  return _createClass(ContentMatch, [{
     key: "matchType",
     value: function matchType(type) {
       for (var i = 0; i < this.next.length; i++) if (this.next[i].type == type) return this.next[i].next;
@@ -1411,7 +1435,6 @@ var ContentMatch = function () {
       return match;
     }
   }]);
-  return ContentMatch;
 }();
 ContentMatch.empty = new ContentMatch(true);
 var TokenStream = function () {
@@ -1425,7 +1448,7 @@ var TokenStream = function () {
     if (this.tokens[this.tokens.length - 1] == "") this.tokens.pop();
     if (this.tokens[0] == "") this.tokens.shift();
   }
-  _createClass(TokenStream, [{
+  return _createClass(TokenStream, [{
     key: "next",
     get: function get() {
       return this.tokens[this.pos];
@@ -1441,7 +1464,6 @@ var TokenStream = function () {
       throw new SyntaxError(str + " (in content expression '" + this.string + "')");
     }
   }]);
-  return TokenStream;
 }();
 function parseExpr(stream) {
   var exprs = [];
@@ -1677,21 +1699,16 @@ function defaultAttrs(attrs) {
 function _computeAttrs(attrs, value) {
   var built = Object.create(null);
   for (var name in attrs) {
+    var attr = attrs[name];
     var given = value && value[name];
     if (given === undefined) {
-      var attr = attrs[name];
       if (attr.hasDefault) given = attr["default"];else throw new RangeError("No value supplied for attribute " + name);
+    } else if (attr.validate) {
+      attr.validate(given);
     }
     built[name] = given;
   }
   return built;
-}
-function _checkAttrs(attrs, values, type, name) {
-  for (var _name in values) if (!(_name in attrs)) throw new RangeError("Unsupported attribute ".concat(_name, " for ").concat(type, " of type ").concat(_name));
-  for (var _name2 in attrs) {
-    var attr = attrs[_name2];
-    if (attr.validate) attr.validate(values[_name2]);
-  }
 }
 function initAttrs(typeName, attrs) {
   var result = Object.create(null);
@@ -1713,7 +1730,7 @@ var NodeType = function () {
     this.isBlock = !(spec.inline || name == "text");
     this.isText = name == "text";
   }
-  _createClass(NodeType, [{
+  return _createClass(NodeType, [{
     key: "isInline",
     get: function get() {
       return !this.isBlock;
@@ -1811,9 +1828,7 @@ var NodeType = function () {
     }
   }, {
     key: "checkAttrs",
-    value: function checkAttrs(attrs) {
-      _checkAttrs(this.attrs, attrs, "node", this.name);
-    }
+    value: function checkAttrs(attrs) {}
   }, {
     key: "allowsMarkType",
     value: function allowsMarkType(markType) {
@@ -1854,29 +1869,45 @@ var NodeType = function () {
       return result;
     }
   }]);
-  return NodeType;
 }();
 function validateType(typeName, attrName, type) {
   var types = type.split("|");
   return function (value) {
     var name = value === null ? "null" : _typeof(value);
-    if (types.indexOf(name) < 0) throw new RangeError("Expected value of type ".concat(types, " for attribute ").concat(attrName, " on type ").concat(typeName, ", got ").concat(name));
+    if (types.indexOf(name) < 0) throw new ValidationError("Expected value of type ".concat(types, " for attribute ").concat(attrName, " on type ").concat(typeName, ", got ").concat(name));
   };
 }
+var ValidationError = function (_Error3) {
+  function ValidationError(message, cause) {
+    var _this2;
+    _classCallCheck(this, ValidationError);
+    _this2 = _callSuper(this, ValidationError, [message]);
+    _this2.cause = cause;
+    return _this2;
+  }
+  _inherits(ValidationError, _Error3);
+  return _createClass(ValidationError);
+}(_wrapNativeSuper(Error));
 var Attribute = function () {
   function Attribute(typeName, attrName, options) {
     _classCallCheck(this, Attribute);
     this.hasDefault = Object.prototype.hasOwnProperty.call(options, "default");
     this["default"] = options["default"];
-    this.validate = typeof options.validate == "string" ? validateType(typeName, attrName, options.validate) : options.validate;
+    var validate = options.validate;
+    this.validate = typeof validate == "string" ? validateType(typeName, attrName, validate) : validate ? function (value) {
+      try {
+        validate(value);
+      } catch (e) {
+        throw e instanceof ValidationError ? e : e instanceof Error ? new ValidationError(e.message, e) : new ValidationError(String(e));
+      }
+    } : undefined;
   }
-  _createClass(Attribute, [{
+  return _createClass(Attribute, [{
     key: "isRequired",
     get: function get() {
       return !this.hasDefault;
     }
   }]);
-  return Attribute;
 }();
 var MarkType = function () {
   function MarkType(name, rank, schema, spec) {
@@ -1890,7 +1921,7 @@ var MarkType = function () {
     var defaults = defaultAttrs(this.attrs);
     this.instance = defaults ? new Mark(this, defaults) : null;
   }
-  _createClass(MarkType, [{
+  return _createClass(MarkType, [{
     key: "create",
     value: function create() {
       var attrs = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
@@ -1912,11 +1943,6 @@ var MarkType = function () {
       for (var i = 0; i < set.length; i++) if (set[i].type == this) return set[i];
     }
   }, {
-    key: "checkAttrs",
-    value: function checkAttrs(attrs) {
-      _checkAttrs(this.attrs, attrs, "mark", this.name);
-    }
-  }, {
     key: "excludes",
     value: function excludes(other) {
       return this.excluded.indexOf(other) > -1;
@@ -1932,10 +1958,10 @@ var MarkType = function () {
       return result;
     }
   }]);
-  return MarkType;
 }();
 var Schema = function () {
   function Schema(spec) {
+    var _this3 = this;
     _classCallCheck(this, Schema);
     this.linebreakReplacement = null;
     this.cached = Object.create(null);
@@ -1963,12 +1989,16 @@ var Schema = function () {
         excl = _type2.spec.excludes;
       _type2.excluded = excl == null ? [_type2] : excl == "" ? [] : gatherMarks(this, excl.split(" "));
     }
-    this.nodeFromJSON = this.nodeFromJSON.bind(this);
-    this.markFromJSON = this.markFromJSON.bind(this);
+    this.nodeFromJSON = function (json) {
+      return Node.fromJSON(_this3, json);
+    };
+    this.markFromJSON = function (json) {
+      return Mark.fromJSON(_this3, json);
+    };
     this.topNodeType = this.nodes[this.spec.topNode || "doc"];
     this.cached.wrappings = Object.create(null);
   }
-  _createClass(Schema, [{
+  return _createClass(Schema, [{
     key: "node",
     value: function node(type) {
       var attrs = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
@@ -1990,16 +2020,6 @@ var Schema = function () {
       return type.create(attrs);
     }
   }, {
-    key: "nodeFromJSON",
-    value: function nodeFromJSON(json) {
-      return Node.fromJSON(this, json);
-    }
-  }, {
-    key: "markFromJSON",
-    value: function markFromJSON(json) {
-      return Mark.fromJSON(this, json);
-    }
-  }, {
     key: "nodeType",
     value: function nodeType(name) {
       var found = this.nodes[name];
@@ -2007,7 +2027,6 @@ var Schema = function () {
       return found;
     }
   }]);
-  return Schema;
 }();
 function gatherMarks(schema, marks) {
   var found = [];
@@ -2035,7 +2054,7 @@ function isStyleRule(rule) {
 }
 var DOMParser = function () {
   function DOMParser(schema, rules) {
-    var _this2 = this;
+    var _this4 = this;
     _classCallCheck(this, DOMParser);
     this.schema = schema;
     this.rules = rules;
@@ -2044,11 +2063,11 @@ var DOMParser = function () {
     var matchedStyles = this.matchedStyles = [];
     rules.forEach(function (rule) {
       if (isTagRule(rule)) {
-        _this2.tags.push(rule);
+        _this4.tags.push(rule);
       } else if (isStyleRule(rule)) {
         var prop = /[^=]*/.exec(rule.style)[0];
         if (matchedStyles.indexOf(prop) < 0) matchedStyles.push(prop);
-        _this2.styles.push(rule);
+        _this4.styles.push(rule);
       }
     });
     this.normalizeLists = !this.tags.some(function (r) {
@@ -2057,7 +2076,7 @@ var DOMParser = function () {
       return node.contentMatch.matchType(node);
     });
   }
-  _createClass(DOMParser, [{
+  return _createClass(DOMParser, [{
     key: "parse",
     value: function parse(dom) {
       var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
@@ -2127,15 +2146,15 @@ var DOMParser = function () {
       for (var name in schema.marks) {
         _loop2(name);
       }
-      var _loop3 = function _loop3(_name3) {
-        var rules = schema.nodes[_name3].spec.parseDOM;
+      var _loop3 = function _loop3(_name) {
+        var rules = schema.nodes[_name].spec.parseDOM;
         if (rules) rules.forEach(function (rule) {
           insert(rule = copy(rule));
-          if (!(rule.node || rule.ignore || rule.mark)) rule.node = _name3;
+          if (!(rule.node || rule.ignore || rule.mark)) rule.node = _name;
         });
       };
-      for (var _name3 in schema.nodes) {
-        _loop3(_name3);
+      for (var _name in schema.nodes) {
+        _loop3(_name);
       }
       return result;
     }
@@ -2145,13 +2164,13 @@ var DOMParser = function () {
       return schema.cached.domParser || (schema.cached.domParser = new DOMParser(schema, DOMParser.schemaRules(schema)));
     }
   }]);
-  return DOMParser;
 }();
 var blockTags = {
   address: true,
   article: true,
   aside: true,
   blockquote: true,
+  body: true,
   canvas: true,
   dd: true,
   div: true,
@@ -2212,7 +2231,7 @@ var NodeContext = function () {
     this.activeMarks = Mark.none;
     this.match = match || (options & OPT_OPEN_LEFT ? null : type.contentMatch);
   }
-  _createClass(NodeContext, [{
+  return _createClass(NodeContext, [{
     key: "findWrapping",
     value: function findWrapping(node) {
       if (!this.match) {
@@ -2256,7 +2275,6 @@ var NodeContext = function () {
       return node.parentNode && !blockTags.hasOwnProperty(node.parentNode.nodeName.toLowerCase());
     }
   }]);
-  return NodeContext;
 }();
 var ParseContext = function () {
   function ParseContext(parser, options, isOpen) {
@@ -2274,7 +2292,7 @@ var ParseContext = function () {
     this.find = options.findPositions;
     this.needsBlock = false;
   }
-  _createClass(ParseContext, [{
+  return _createClass(ParseContext, [{
     key: "top",
     get: function get() {
       return this.nodes[this.open];
@@ -2290,6 +2308,7 @@ var ParseContext = function () {
       var value = dom.nodeValue;
       var top = this.top,
         preserveWS = top.options & OPT_PRESERVE_WS_FULL ? "full" : this.localPreserveWS || (top.options & OPT_PRESERVE_WS) > 0;
+      var schema = this.parser.schema;
       if (preserveWS === "full" || top.inlineContext(dom) || /[^ \t\r\n\u000c]/.test(value)) {
         if (!preserveWS) {
           value = value.replace(/[ \t\r\n\u000c]+/g, " ");
@@ -2298,12 +2317,19 @@ var ParseContext = function () {
             var domNodeBefore = dom.previousSibling;
             if (!nodeBefore || domNodeBefore && domNodeBefore.nodeName == 'BR' || nodeBefore.isText && /[ \t\r\n\u000c]$/.test(nodeBefore.text)) value = value.slice(1);
           }
-        } else if (preserveWS !== "full") {
-          value = value.replace(/\r?\n|\r/g, " ");
-        } else {
+        } else if (preserveWS === "full") {
           value = value.replace(/\r\n?/g, "\n");
+        } else if (schema.linebreakReplacement && /[\r\n]/.test(value) && this.top.findWrapping(schema.linebreakReplacement.create())) {
+          var lines = value.split(/\r?\n|\r/);
+          for (var i = 0; i < lines.length; i++) {
+            if (i) this.insertNode(schema.linebreakReplacement.create(), marks, true);
+            if (lines[i]) this.insertNode(schema.text(lines[i]), marks, !/\S/.test(lines[i]));
+          }
+          value = "";
+        } else {
+          value = value.replace(/\r?\n|\r/g, " ");
         }
-        if (value) this.insertNode(this.parser.schema.text(value), marks);
+        if (value) this.insertNode(schema.text(value), marks, !/\S/.test(value));
         this.findInText(dom);
       } else {
         this.findInside(dom);
@@ -2355,19 +2381,19 @@ var ParseContext = function () {
   }, {
     key: "ignoreFallback",
     value: function ignoreFallback(dom, marks) {
-      if (dom.nodeName == "BR" && (!this.top.type || !this.top.type.inlineContent)) this.findPlace(this.parser.schema.text("-"), marks);
+      if (dom.nodeName == "BR" && (!this.top.type || !this.top.type.inlineContent)) this.findPlace(this.parser.schema.text("-"), marks, true);
     }
   }, {
     key: "readStyles",
     value: function readStyles(dom, marks) {
-      var _this3 = this;
+      var _this5 = this;
       var styles = dom.style;
       if (styles && styles.length) for (var i = 0; i < this.parser.matchedStyles.length; i++) {
         var name = this.parser.matchedStyles[i],
           value = styles.getPropertyValue(name);
         if (value) {
           var _loop4 = function _loop4(_after) {
-              var rule = _this3.parser.matchStyle(name, value, _this3, _after);
+              var rule = _this5.parser.matchStyle(name, value, _this5, _after);
               if (!rule) {
                 after = _after;
                 return 0;
@@ -2377,7 +2403,7 @@ var ParseContext = function () {
               };
               if (rule.clearMark) marks = marks.filter(function (m) {
                 return !rule.clearMark(m);
-              });else marks = marks.concat(_this3.parser.schema.marks[rule.mark].create(rule.attrs));
+              });else marks = marks.concat(_this5.parser.schema.marks[rule.mark].create(rule.attrs));
               if (rule.consuming === false) _after = rule;else {
                 after = _after;
                 return 0;
@@ -2397,7 +2423,7 @@ var ParseContext = function () {
   }, {
     key: "addElementByRule",
     value: function addElementByRule(dom, rule, marks, continueAfter) {
-      var _this4 = this;
+      var _this6 = this;
       var sync, nodeType;
       if (rule.node) {
         nodeType = this.parser.schema.nodes[rule.node];
@@ -2407,7 +2433,7 @@ var ParseContext = function () {
             sync = true;
             marks = inner;
           }
-        } else if (!this.insertNode(nodeType.create(rule.attrs), marks)) {
+        } else if (!this.insertNode(nodeType.create(rule.attrs), marks, dom.nodeName == "BR")) {
           this.leafFallback(dom, marks);
         }
       } else {
@@ -2422,7 +2448,7 @@ var ParseContext = function () {
       } else if (rule.getContent) {
         this.findInside(dom);
         rule.getContent(dom, this.parser.schema).forEach(function (node) {
-          return _this4.insertNode(node, marks);
+          return _this6.insertNode(node, marks, false);
         });
       } else {
         var contentDOM = dom;
@@ -2445,17 +2471,20 @@ var ParseContext = function () {
     }
   }, {
     key: "findPlace",
-    value: function findPlace(node, marks) {
+    value: function findPlace(node, marks, cautious) {
       var route, sync;
-      for (var depth = this.open; depth >= 0; depth--) {
+      for (var depth = this.open, penalty = 0; depth >= 0; depth--) {
         var cx = this.nodes[depth];
         var _found2 = cx.findWrapping(node);
-        if (_found2 && (!route || route.length > _found2.length)) {
+        if (_found2 && (!route || route.length > _found2.length + penalty)) {
           route = _found2;
           sync = cx;
           if (!_found2.length) break;
         }
-        if (cx.solid) break;
+        if (cx.solid) {
+          if (cautious) break;
+          penalty += 2;
+        }
       }
       if (!route) return null;
       this.sync(sync);
@@ -2464,12 +2493,12 @@ var ParseContext = function () {
     }
   }, {
     key: "insertNode",
-    value: function insertNode(node, marks) {
+    value: function insertNode(node, marks, cautious) {
       if (node.isInline && this.needsBlock && !this.top.type) {
         var block = this.textblockFromContext();
         if (block) marks = this.enterInner(block, null, marks);
       }
-      var innerMarks = this.findPlace(node, marks);
+      var innerMarks = this.findPlace(node, marks, cautious);
       if (innerMarks) {
         this.closeExtra();
         var top = this.top;
@@ -2495,7 +2524,7 @@ var ParseContext = function () {
   }, {
     key: "enter",
     value: function enter(type, attrs, marks, preserveWS) {
-      var innerMarks = this.findPlace(type.create(attrs), marks);
+      var innerMarks = this.findPlace(type.create(attrs), marks, false);
       if (innerMarks) innerMarks = this.enterInner(type, attrs, marks, true, preserveWS);
       return innerMarks;
     }
@@ -2597,28 +2626,28 @@ var ParseContext = function () {
   }, {
     key: "matchesContext",
     value: function matchesContext(context) {
-      var _this5 = this;
+      var _this7 = this;
       if (context.indexOf("|") > -1) return context.split(/\s*\|\s*/).some(this.matchesContext, this);
       var parts = context.split("/");
       var option = this.options.context;
       var useRoot = !this.isOpen && (!option || option.parent.type == this.nodes[0].type);
       var minDepth = -(option ? option.depth + 1 : 0) + (useRoot ? 0 : 1);
-      var match = function match(i, depth) {
+      var _match = function match(i, depth) {
         for (; i >= 0; i--) {
           var part = parts[i];
           if (part == "") {
             if (i == parts.length - 1 || i == 0) continue;
-            for (; depth >= minDepth; depth--) if (match(i - 1, depth)) return true;
+            for (; depth >= minDepth; depth--) if (_match(i - 1, depth)) return true;
             return false;
           } else {
-            var next = depth > 0 || depth == 0 && useRoot ? _this5.nodes[depth].type : option && depth >= minDepth ? option.node(depth - minDepth).type : null;
+            var next = depth > 0 || depth == 0 && useRoot ? _this7.nodes[depth].type : option && depth >= minDepth ? option.node(depth - minDepth).type : null;
             if (!next || next.name != part && !next.isInGroup(part)) return false;
             depth--;
           }
         }
         return true;
       };
-      return match(parts.length - 1, this.open);
+      return _match(parts.length - 1, this.open);
     }
   }, {
     key: "textblockFromContext",
@@ -2634,7 +2663,6 @@ var ParseContext = function () {
       }
     }
   }]);
-  return ParseContext;
 }();
 function normalizeList(dom) {
   for (var child = dom.firstChild, prevItem = null; child; child = child.nextSibling) {
@@ -2663,17 +2691,17 @@ function markMayApply(markType, nodeType) {
       var parent = nodes[name];
       if (!parent.allowsMarkType(markType)) return 0;
       var seen = [],
-        scan = function scan(match) {
+        _scan = function scan(match) {
           seen.push(match);
           for (var i = 0; i < match.edgeCount; i++) {
             var _match$edge = match.edge(i),
               type = _match$edge.type,
               next = _match$edge.next;
             if (type == nodeType) return true;
-            if (seen.indexOf(next) < 0 && scan(next)) return true;
+            if (seen.indexOf(next) < 0 && _scan(next)) return true;
           }
         };
-      if (scan(parent.contentMatch)) return {
+      if (_scan(parent.contentMatch)) return {
         v: true
       };
     },
@@ -2690,10 +2718,10 @@ var DOMSerializer = function () {
     this.nodes = nodes;
     this.marks = marks;
   }
-  _createClass(DOMSerializer, [{
+  return _createClass(DOMSerializer, [{
     key: "serializeFragment",
     value: function serializeFragment(fragment) {
-      var _this6 = this;
+      var _this8 = this;
       var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
       var target = arguments.length > 2 ? arguments[2] : undefined;
       if (!target) target = doc(options).createDocumentFragment();
@@ -2705,7 +2733,7 @@ var DOMSerializer = function () {
             rendered = 0;
           while (keep < active.length && rendered < node.marks.length) {
             var next = node.marks[rendered];
-            if (!_this6.marks[next.type.name]) {
+            if (!_this8.marks[next.type.name]) {
               rendered++;
               continue;
             }
@@ -2716,7 +2744,7 @@ var DOMSerializer = function () {
           while (keep < active.length) top = active.pop()[1];
           while (rendered < node.marks.length) {
             var add = node.marks[rendered++];
-            var markDOM = _this6.serializeMark(add, node.isInline, options);
+            var markDOM = _this8.serializeMark(add, node.isInline, options);
             if (markDOM) {
               active.push([add, top]);
               top.appendChild(markDOM.dom);
@@ -2724,13 +2752,14 @@ var DOMSerializer = function () {
             }
           }
         }
-        top.appendChild(_this6.serializeNodeInner(node, options));
+        top.appendChild(_this8.serializeNodeInner(node, options));
       });
       return target;
     }
   }, {
     key: "serializeNodeInner",
     value: function serializeNodeInner(node, options) {
+      if (node.isText) return doc(options).createTextNode(node.text);
       var _renderSpec2 = _renderSpec(doc(options), this.nodes[node.type.name](node), null, node.attrs),
         dom = _renderSpec2.dom,
         contentDOM = _renderSpec2.contentDOM;
@@ -2766,6 +2795,9 @@ var DOMSerializer = function () {
     value: function renderSpec(doc, structure) {
       var xmlNS = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
       var blockArraysIn = arguments.length > 3 ? arguments[3] : undefined;
+      if (typeof structure == "string") return {
+        dom: doc.createTextNode(structure)
+      };
       return _renderSpec(doc, structure, xmlNS, blockArraysIn);
     }
   }, {
@@ -2788,7 +2820,6 @@ var DOMSerializer = function () {
       return gatherToDOM(schema.marks);
     }
   }]);
-  return DOMSerializer;
 }();
 function gatherToDOM(obj) {
   var result = {};
@@ -2827,13 +2858,10 @@ function suspiciousAttributesInner(attrs) {
   return result;
 }
 function _renderSpec(doc, structure, xmlNS, blockArraysIn) {
-  if (typeof structure == "string") return {
-    dom: doc.createTextNode(structure)
-  };
-  if (structure.nodeType != null) return {
+  if (structure.nodeType == 1) return {
     dom: structure
   };
-  if (structure.dom && structure.dom.nodeType != null) return structure;
+  if (structure.dom && structure.dom.nodeType == 1) return structure;
   var tagName = structure[0],
     suspicious;
   if (typeof tagName != "string") throw new RangeError("Invalid array passed to renderSpec");
@@ -2851,7 +2879,7 @@ function _renderSpec(doc, structure, xmlNS, blockArraysIn) {
     start = 2;
     for (var name in attrs) if (attrs[name] != null) {
       var _space = name.indexOf(" ");
-      if (_space > 0) dom.setAttributeNS(name.slice(0, _space), name.slice(_space + 1), attrs[name]);else dom.setAttribute(name, attrs[name]);
+      if (_space > 0) dom.setAttributeNS(name.slice(0, _space), name.slice(_space + 1), attrs[name]);else if (name == "style" && dom.style) dom.style.cssText = attrs[name];else dom.setAttribute(name, attrs[name]);
     }
   }
   for (var i = start; i < structure.length; i++) {
@@ -2862,6 +2890,8 @@ function _renderSpec(doc, structure, xmlNS, blockArraysIn) {
         dom: dom,
         contentDOM: dom
       };
+    } else if (typeof child == "string") {
+      dom.appendChild(doc.createTextNode(child));
     } else {
       var _renderSpec3 = _renderSpec(doc, child, xmlNS, blockArraysIn),
         inner = _renderSpec3.dom,
@@ -2891,3 +2921,4 @@ exports.ReplaceError = ReplaceError;
 exports.ResolvedPos = ResolvedPos;
 exports.Schema = Schema;
 exports.Slice = Slice;
+exports.ValidationError = ValidationError;

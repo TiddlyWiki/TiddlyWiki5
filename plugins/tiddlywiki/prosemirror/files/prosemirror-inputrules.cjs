@@ -1,13 +1,14 @@
 'use strict';
 
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
-function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
-function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 var prosemirrorState = require('prosemirror-state');
 var prosemirrorTransform = require('prosemirror-transform');
+var prosemirrorModel = require('prosemirror-model');
 var InputRule = _createClass(function InputRule(match, handler) {
   var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
   _classCallCheck(this, InputRule);
@@ -68,29 +69,50 @@ function inputRules(_ref) {
 function run(view, from, to, text, rules, plugin) {
   if (view.composing) return false;
   var state = view.state,
-    $from = state.doc.resolve(from);
+    $from = state.doc.resolve(from),
+    sel = view.state.selection;
   var textBefore = $from.parent.textBetween(Math.max(0, $from.parentOffset - MAX_MATCH), $from.parentOffset, null, "\uFFFC") + text;
+  var marks = from == sel.from && to == sel.to && view.state.storedMarks || (from == to ? $from.marks() : $from.marksAcross(state.doc.resolve(to)) || []);
+  var _loop = function _loop() {
+      var rule = rules[i];
+      if (!rule.inCodeMark && marks.some(function (m) {
+        return m.type.spec.code;
+      })) return 0;
+      if ($from.parent.type.spec.code) {
+        if (!rule.inCode) return 0;
+      } else if (rule.inCode === "only") {
+        return 0;
+      }
+      var match = rule.match.exec(textBefore);
+      if (!match || match[0].length < text.length) return 0;
+      var startPos = from - (match[0].length - text.length);
+      if (!rule.inCodeMark) {
+        var hasMark = false;
+        state.doc.nodesBetween(startPos, $from.pos, function (node) {
+          if (node.isInline && node.marks.some(function (m) {
+            return m.type.spec.code;
+          })) hasMark = true;
+        });
+        if (hasMark) return 0;
+      }
+      var tr = rule.handler(state, match, startPos, to, text);
+      if (!tr) return 0;
+      if (rule.undoable) tr.setMeta(plugin, {
+        transform: tr,
+        from: from,
+        to: to,
+        text: text
+      });
+      view.dispatch(tr);
+      return {
+        v: true
+      };
+    },
+    _ret;
   for (var i = 0; i < rules.length; i++) {
-    var rule = rules[i];
-    if (!rule.inCodeMark && $from.marks().some(function (m) {
-      return m.type.spec.code;
-    })) continue;
-    if ($from.parent.type.spec.code) {
-      if (!rule.inCode) continue;
-    } else if (rule.inCode === "only") {
-      continue;
-    }
-    var match = rule.match.exec(textBefore);
-    var tr = match && match[0].length >= text.length && rule.handler(state, match, from - (match[0].length - text.length), to);
-    if (!tr) continue;
-    if (rule.undoable) tr.setMeta(plugin, {
-      transform: tr,
-      from: from,
-      to: to,
-      text: text
-    });
-    view.dispatch(tr);
-    return true;
+    _ret = _loop();
+    if (_ret === 0) continue;
+    if (_ret) return _ret.v;
   }
   return false;
 }
@@ -136,9 +158,16 @@ var closeSingleQuote = new InputRule(/'$/, "’", {
   inCodeMark: false
 });
 var smartQuotes = [openDoubleQuote, closeDoubleQuote, openSingleQuote, closeSingleQuote];
-function wrappingInputRule(regexp, nodeType) {
-  var getAttrs = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
-  var joinPredicate = arguments.length > 3 ? arguments[3] : undefined;
+function wrappingInputRule(regexp, arg2, getAttrs, joinPredicate) {
+  var options, nodeType;
+  if (arg2 instanceof prosemirrorModel.NodeType) {
+    nodeType = arg2;
+  } else {
+    options = arg2;
+    nodeType = arg2.nodeType;
+    getAttrs = arg2.getAttrs;
+    joinPredicate = arg2.joinPredicate;
+  }
   return new InputRule(regexp, function (state, match, start, end) {
     var attrs = getAttrs instanceof Function ? getAttrs(match) : getAttrs;
     var tr = state.tr["delete"](start, end);
@@ -150,16 +179,23 @@ function wrappingInputRule(regexp, nodeType) {
     var before = tr.doc.resolve(start - 1).nodeBefore;
     if (before && before.type == nodeType && prosemirrorTransform.canJoin(tr.doc, start - 1) && (!joinPredicate || joinPredicate(match, before))) tr.join(start - 1);
     return tr;
-  });
+  }, options);
 }
-function textblockTypeInputRule(regexp, nodeType) {
-  var getAttrs = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+function textblockTypeInputRule(regexp, arg2, getAttrs) {
+  var options, nodeType;
+  if (arg2 instanceof prosemirrorModel.NodeType) {
+    nodeType = arg2;
+  } else {
+    options = arg2;
+    nodeType = arg2.nodeType;
+    getAttrs = arg2.getAttrs;
+  }
   return new InputRule(regexp, function (state, match, start, end) {
     var $start = state.doc.resolve(start);
     var attrs = getAttrs instanceof Function ? getAttrs(match) : getAttrs;
     if (!$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), nodeType)) return null;
     return state.tr["delete"](start, end).setBlockType(start, start, nodeType, attrs);
-  });
+  }, options);
 }
 exports.InputRule = InputRule;
 exports.closeDoubleQuote = closeDoubleQuote;

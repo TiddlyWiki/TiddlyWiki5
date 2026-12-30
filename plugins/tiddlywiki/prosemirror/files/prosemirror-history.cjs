@@ -1,11 +1,11 @@
 'use strict';
 
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
-function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
-function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 var RopeSequence = require('rope-sequence');
 var prosemirrorTransform = require('prosemirror-transform');
 var prosemirrorState = require('prosemirror-state');
@@ -16,7 +16,7 @@ var Branch = function () {
     this.items = items;
     this.eventCount = eventCount;
   }
-  _createClass(Branch, [{
+  return _createClass(Branch, [{
     key: "popEvent",
     value: function popEvent(state, preserveItems) {
       var _this = this;
@@ -124,8 +124,9 @@ var Branch = function () {
     key: "rebased",
     value: function rebased(rebasedTransform, rebasedCount) {
       if (!this.eventCount) return this;
+      rebasedCount = Math.min(this.items.length, rebasedCount);
       var rebasedItems = [],
-        start = Math.max(0, this.items.length - rebasedCount);
+        start = this.items.length - rebasedCount;
       var mapping = rebasedTransform.mapping;
       var newUntil = rebasedTransform.steps.length;
       var eventCount = this.eventCount;
@@ -195,7 +196,6 @@ var Branch = function () {
       return new Branch(RopeSequence.from(items.reverse()), events);
     }
   }]);
-  return Branch;
 }();
 Branch.empty = new Branch(RopeSequence.empty, 0);
 function cutOffEvents(items, n) {
@@ -216,7 +216,7 @@ var Item = function () {
     this.selection = selection;
     this.mirrorOffset = mirrorOffset;
   }
-  _createClass(Item, [{
+  return _createClass(Item, [{
     key: "merge",
     value: function merge(other) {
       if (this.step && other.step && !other.selection) {
@@ -225,36 +225,37 @@ var Item = function () {
       }
     }
   }]);
-  return Item;
 }();
-var HistoryState = _createClass(function HistoryState(done, undone, prevRanges, prevTime, prevComposition) {
+var HistoryState = _createClass(function HistoryState(done, undone, prevRanges, prevTime, prevComposition, selectionMoved) {
   _classCallCheck(this, HistoryState);
   this.done = done;
   this.undone = undone;
   this.prevRanges = prevRanges;
   this.prevTime = prevTime;
   this.prevComposition = prevComposition;
+  this.selectionMoved = selectionMoved;
 });
 var DEPTH_OVERFLOW = 20;
 function applyTransaction(history, state, tr, options) {
   var historyTr = tr.getMeta(historyKey),
     rebased;
   if (historyTr) return historyTr.historyState;
-  if (tr.getMeta(closeHistoryKey)) history = new HistoryState(history.done, history.undone, null, 0, -1);
+  if (tr.getMeta(closeHistoryKey)) history = new HistoryState(history.done, history.undone, null, 0, -1, history.selectionMoved);
   var appended = tr.getMeta("appendedTransaction");
   if (tr.steps.length == 0) {
-    return history;
+    return history.selectionMoved || !tr.selectionSet ? history : new HistoryState(history.done, history.undone, history.prevRanges, history.prevTime, history.prevComposition, true);
   } else if (appended && appended.getMeta(historyKey)) {
-    if (appended.getMeta(historyKey).redo) return new HistoryState(history.done.addTransform(tr, undefined, options, mustPreserveItems(state)), history.undone, rangesFor(tr.mapping.maps), history.prevTime, history.prevComposition);else return new HistoryState(history.done, history.undone.addTransform(tr, undefined, options, mustPreserveItems(state)), null, history.prevTime, history.prevComposition);
+    if (appended.getMeta(historyKey).redo) return new HistoryState(history.done.addTransform(tr, undefined, options, mustPreserveItems(state)), history.undone, rangesFor(tr.mapping.maps), history.prevTime, history.prevComposition, history.selectionMoved);else return new HistoryState(history.done, history.undone.addTransform(tr, undefined, options, mustPreserveItems(state)), null, history.prevTime, history.prevComposition, history.selectionMoved);
   } else if (tr.getMeta("addToHistory") !== false && !(appended && appended.getMeta("addToHistory") === false)) {
     var composition = tr.getMeta("composition");
     var newGroup = history.prevTime == 0 || !appended && history.prevComposition != composition && (history.prevTime < (tr.time || 0) - options.newGroupDelay || !isAdjacentTo(tr, history.prevRanges));
     var prevRanges = appended ? mapRanges(history.prevRanges, tr.mapping) : rangesFor(tr.mapping.maps);
-    return new HistoryState(history.done.addTransform(tr, newGroup ? state.selection.getBookmark() : undefined, options, mustPreserveItems(state)), Branch.empty, prevRanges, tr.time, composition == null ? history.prevComposition : composition);
+    var done = history.done.addTransform(tr, newGroup ? state.selection.getBookmark() : undefined, options, mustPreserveItems(state));
+    return new HistoryState(done, Branch.empty, prevRanges, tr.time, composition == null ? history.prevComposition : composition, false);
   } else if (rebased = tr.getMeta("rebased")) {
-    return new HistoryState(history.done.rebased(tr, rebased), history.undone.rebased(tr, rebased), mapRanges(history.prevRanges, tr.mapping), history.prevTime, history.prevComposition);
+    return new HistoryState(history.done.rebased(tr, rebased), history.undone.rebased(tr, rebased), mapRanges(history.prevRanges, tr.mapping), history.prevTime, history.prevComposition, history.selectionMoved);
   } else {
-    return new HistoryState(history.done.addMaps(tr.mapping.maps), history.undone.addMaps(tr.mapping.maps), mapRanges(history.prevRanges, tr.mapping), history.prevTime, history.prevComposition);
+    return new HistoryState(history.done.addMaps(tr.mapping.maps), history.undone.addMaps(tr.mapping.maps), mapRanges(history.prevRanges, tr.mapping), history.prevTime, history.prevComposition, history.selectionMoved);
   }
 }
 function isAdjacentTo(transform, prevRanges) {
@@ -283,14 +284,36 @@ function mapRanges(ranges, mapping) {
   }
   return result;
 }
+function selectionFromChanges(state, tr) {
+  var _loop = function _loop() {
+      var map = tr.mapping.maps[i],
+        pos = -1;
+      map.forEach(function (_start, end) {
+        return pos = end;
+      });
+      if (pos < 0) {
+        var step = tr.steps[i];
+        if (step instanceof prosemirrorTransform.AddMarkStep || step instanceof prosemirrorTransform.RemoveMarkStep) pos = step.to;
+      }
+      if (pos > -1) return {
+        v: prosemirrorState.Selection.near(state.doc.resolve(pos))
+      };
+    },
+    _ret;
+  for (var i = 0; i < tr.steps.length; i++) {
+    _ret = _loop();
+    if (_ret) return _ret.v;
+  }
+  return state.selection;
+}
 function histTransaction(history, state, redo) {
   var preserveItems = mustPreserveItems(state);
   var histOptions = historyKey.get(state).spec.config;
   var pop = (redo ? history.undone : history.done).popEvent(state, preserveItems);
   if (!pop) return null;
   var selection = pop.selection.resolve(pop.transform.doc);
-  var added = (redo ? history.done : history.undone).addTransform(pop.transform, state.selection.getBookmark(), histOptions, preserveItems);
-  var newHist = new HistoryState(redo ? added : pop.remaining, redo ? pop.remaining : added, null, 0, -1);
+  var added = (redo ? history.done : history.undone).addTransform(pop.transform, (history.selectionMoved ? selectionFromChanges(state, pop.transform) : state.selection).getBookmark(), histOptions, preserveItems);
+  var newHist = new HistoryState(redo ? added : pop.remaining, redo ? pop.remaining : added, null, 0, -1, true);
   return pop.transform.setSelection(selection).setMeta(historyKey, {
     redo: redo,
     historyState: newHist
@@ -325,7 +348,7 @@ function history() {
     key: historyKey,
     state: {
       init: function init() {
-        return new HistoryState(Branch.empty, Branch.empty, null, 0, -1);
+        return new HistoryState(Branch.empty, Branch.empty, null, 0, -1, false);
       },
       apply: function apply(tr, hist, state) {
         return applyTransaction(hist, state, tr, config);
@@ -337,7 +360,7 @@ function history() {
         beforeinput: function beforeinput(view, e) {
           var inputType = e.inputType;
           var command = inputType == "historyUndo" ? undo : inputType == "historyRedo" ? redo : null;
-          if (!command) return false;
+          if (!command || !view.editable) return false;
           e.preventDefault();
           return command(view.state, view.dispatch);
         }
@@ -368,8 +391,12 @@ function redoDepth(state) {
   var hist = historyKey.getState(state);
   return hist ? hist.undone.eventCount : 0;
 }
+function isHistoryTransaction(tr) {
+  return tr.getMeta(historyKey) != null;
+}
 exports.closeHistory = closeHistory;
 exports.history = history;
+exports.isHistoryTransaction = isHistoryTransaction;
 exports.redo = redo;
 exports.redoDepth = redoDepth;
 exports.redoNoScroll = redoNoScroll;

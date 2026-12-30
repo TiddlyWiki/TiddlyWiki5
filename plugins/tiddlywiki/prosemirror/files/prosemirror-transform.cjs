@@ -1,21 +1,24 @@
 'use strict';
 
-function _wrapNativeSuper(Class) { var _cache = typeof Map === "function" ? new Map() : undefined; _wrapNativeSuper = function _wrapNativeSuper(Class) { if (Class === null || !_isNativeFunction(Class)) return Class; if (typeof Class !== "function") { throw new TypeError("Super expression must either be null or a function"); } if (typeof _cache !== "undefined") { if (_cache.has(Class)) return _cache.get(Class); _cache.set(Class, Wrapper); } function Wrapper() { return _construct(Class, arguments, _getPrototypeOf(this).constructor); } Wrapper.prototype = Object.create(Class.prototype, { constructor: { value: Wrapper, enumerable: false, writable: true, configurable: true } }); return _setPrototypeOf(Wrapper, Class); }; return _wrapNativeSuper(Class); }
-function _construct(Parent, args, Class) { if (_isNativeReflectConstruct()) { _construct = Reflect.construct.bind(); } else { _construct = function _construct(Parent, args, Class) { var a = [null]; a.push.apply(a, args); var Constructor = Function.bind.apply(Parent, a); var instance = new Constructor(); if (Class) _setPrototypeOf(instance, Class.prototype); return instance; }; } return _construct.apply(null, arguments); }
-function _isNativeFunction(fn) { try { return Function.toString.call(fn).indexOf("[native code]") !== -1; } catch (e) { return typeof fn === "function"; } }
-function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); Object.defineProperty(subClass, "prototype", { writable: false }); if (superClass) _setPrototypeOf(subClass, superClass); }
-function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
-function _createSuper(Derived) { var hasNativeReflectConstruct = _isNativeReflectConstruct(); return function _createSuperInternal() { var Super = _getPrototypeOf(Derived), result; if (hasNativeReflectConstruct) { var NewTarget = _getPrototypeOf(this).constructor; result = Reflect.construct(Super, arguments, NewTarget); } else { result = Super.apply(this, arguments); } return _possibleConstructorReturn(this, result); }; }
-function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } else if (call !== void 0) { throw new TypeError("Derived constructors may only return object or undefined"); } return _assertThisInitialized(self); }
-function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
-function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
-function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+function _wrapNativeSuper(t) { var r = "function" == typeof Map ? new Map() : void 0; return _wrapNativeSuper = function _wrapNativeSuper(t) { if (null === t || !_isNativeFunction(t)) return t; if ("function" != typeof t) throw new TypeError("Super expression must either be null or a function"); if (void 0 !== r) { if (r.has(t)) return r.get(t); r.set(t, Wrapper); } function Wrapper() { return _construct(t, arguments, _getPrototypeOf(this).constructor); } return Wrapper.prototype = Object.create(t.prototype, { constructor: { value: Wrapper, enumerable: !1, writable: !0, configurable: !0 } }), _setPrototypeOf(Wrapper, t); }, _wrapNativeSuper(t); }
+function _construct(t, e, r) { if (_isNativeReflectConstruct()) return Reflect.construct.apply(null, arguments); var o = [null]; o.push.apply(o, e); var p = new (t.bind.apply(t, o))(); return r && _setPrototypeOf(p, r.prototype), p; }
+function _isNativeFunction(t) { try { return -1 !== Function.toString.call(t).indexOf("[native code]"); } catch (n) { return "function" == typeof t; } }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _callSuper(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
+function _possibleConstructorReturn(t, e) { if (e && ("object" == _typeof(e) || "function" == typeof e)) return e; if (void 0 !== e) throw new TypeError("Derived constructors may only return object or undefined"); return _assertThisInitialized(t); }
+function _assertThisInitialized(e) { if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); return e; }
+function _isNativeReflectConstruct() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct = function _isNativeReflectConstruct() { return !!t; })(); }
+function _getPrototypeOf(t) { return _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function (t) { return t.__proto__ || Object.getPrototypeOf(t); }, _getPrototypeOf(t); }
+function _inherits(t, e) { if ("function" != typeof e && null !== e) throw new TypeError("Super expression must either be null or a function"); t.prototype = Object.create(e && e.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), e && _setPrototypeOf(t, e); }
+function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) { return t.__proto__ = e, t; }, _setPrototypeOf(t, e); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
-function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
-function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
+function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
+function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 var prosemirrorModel = require('prosemirror-model');
 var lower16 = 0xffff;
 var factor16 = Math.pow(2, 16);
@@ -39,7 +42,7 @@ var MapResult = function () {
     this.delInfo = delInfo;
     this.recover = recover;
   }
-  _createClass(MapResult, [{
+  return _createClass(MapResult, [{
     key: "deleted",
     get: function get() {
       return (this.delInfo & DEL_SIDE) > 0;
@@ -60,7 +63,6 @@ var MapResult = function () {
       return (this.delInfo & DEL_ACROSS) > 0;
     }
   }]);
-  return MapResult;
 }();
 var StepMap = function () {
   function StepMap(ranges) {
@@ -70,7 +72,7 @@ var StepMap = function () {
     this.inverted = inverted;
     if (!ranges.length && StepMap.empty) return StepMap.empty;
   }
-  _createClass(StepMap, [{
+  return _createClass(StepMap, [{
     key: "recover",
     value: function recover(value) {
       var diff = 0,
@@ -107,8 +109,11 @@ var StepMap = function () {
           var result = start + diff + (side < 0 ? 0 : newSize);
           if (simple) return result;
           var recover = pos == (assoc < 0 ? start : end) ? null : makeRecover(i / 3, pos - start);
-          var del = pos == start ? DEL_AFTER : pos == end ? DEL_BEFORE : DEL_ACROSS;
-          if (assoc < 0 ? pos != start : pos != end) del |= DEL_SIDE;
+          var del = 0;
+          if (oldSize) {
+            del |= pos == start ? DEL_AFTER : pos == end ? DEL_BEFORE : DEL_ACROSS;
+            if (assoc < 0 ? pos != start : pos != end) del |= DEL_SIDE;
+          }
           return new MapResult(result, del, recover);
         }
         diff += newSize - oldSize;
@@ -153,6 +158,53 @@ var StepMap = function () {
       return new StepMap(this.ranges, !this.inverted);
     }
   }, {
+    key: "compose",
+    value: function compose(other) {
+      if (!this.ranges.length) return other;
+      if (!other.ranges.length) return this;
+      var cur0 = new RangeCursor(this),
+        cur1 = new RangeCursor(other);
+      var result = [];
+      for (;;) {
+        if (cur0.fromA == 1e9 && cur1.fromA == 1e9) return new StepMap(result);
+        var fromA = void 0,
+          toMid = void 0,
+          del = void 0,
+          ins = void 0;
+        if (cur0.fromB < cur1.fromA) {
+          fromA = cur0.fromA;
+          del = cur0.del;
+          ins = cur0.ins;
+          toMid = cur0.fromB + ins;
+          cur0.next();
+        } else {
+          del = cur1.del;
+          ins = cur1.ins;
+          fromA = cur1.fromA - cur0.off;
+          toMid = cur1.fromA + del;
+          cur1.next();
+        }
+        for (;;) {
+          if (cur0.fromB < cur1.fromA && cur0.fromB < toMid) {
+            var overlap = Math.min(cur0.fromB + cur0.ins, toMid) - cur0.fromB;
+            del += cur0.del - overlap;
+            ins += cur0.ins - overlap;
+            toMid = Math.max(toMid, cur0.fromB + cur0.ins);
+            cur0.next();
+          } else if (cur1.fromA < toMid) {
+            var _overlap = Math.min(cur1.fromA + cur1.del, toMid) - cur1.fromA;
+            del += cur1.del - _overlap;
+            ins += cur1.ins - _overlap;
+            toMid = Math.max(toMid, cur1.fromA + cur1.del);
+            cur1.next();
+          } else {
+            break;
+          }
+        }
+        result.push(fromA, del, ins);
+      }
+    }
+  }, {
     key: "toString",
     value: function toString() {
       return (this.inverted ? "-" : "") + JSON.stringify(this.ranges);
@@ -163,9 +215,43 @@ var StepMap = function () {
       return n == 0 ? StepMap.empty : new StepMap(n < 0 ? [0, -n, 0] : [0, 0, n]);
     }
   }]);
-  return StepMap;
 }();
 StepMap.empty = new StepMap([]);
+var RangeCursor = function () {
+  function RangeCursor(map) {
+    _classCallCheck(this, RangeCursor);
+    this.fromA = -1;
+    this.fromB = -1;
+    this.del = 0;
+    this.ins = 0;
+    this.off = 0;
+    this.i = 0;
+    this.ranges = map.ranges;
+    this.inverted = map.inverted;
+    this.next();
+  }
+  return _createClass(RangeCursor, [{
+    key: "next",
+    value: function next() {
+      this.off += this.ins - this.del;
+      if (this.i == this.ranges.length) {
+        this.fromA = this.fromB = 1e9;
+        this.ins = this.del = 0;
+      } else if (this.inverted) {
+        this.fromB = this.ranges[this.i++];
+        this.ins = this.ranges[this.i++];
+        this.del = this.ranges[this.i++];
+        this.fromA = this.fromB - this.off;
+      } else {
+        this.fromA = this.ranges[this.i++];
+        this.del = this.ranges[this.i++];
+        this.ins = this.ranges[this.i++];
+        this.fromB = this.fromA + this.off;
+      }
+      return this;
+    }
+  }]);
+}();
 var Mapping = function () {
   function Mapping(maps, mirror) {
     var from = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 0;
@@ -177,7 +263,7 @@ var Mapping = function () {
     this._maps = maps || [];
     this.ownData = !(maps || mirror);
   }
-  _createClass(Mapping, [{
+  return _createClass(Mapping, [{
     key: "maps",
     get: function get() {
       return this._maps;
@@ -203,9 +289,10 @@ var Mapping = function () {
   }, {
     key: "appendMapping",
     value: function appendMapping(mapping) {
-      for (var i = 0, startSize = this._maps.length; i < mapping._maps.length; i++) {
+      for (var i = mapping.from, startSize = this._maps.length; i < mapping.to; i++) {
         var mirr = mapping.getMirror(i);
-        this.appendMap(mapping._maps[i], mirr != null && mirr < i ? startSize + mirr : undefined);
+        if (mirr != null) mirr = mirr < i && mirr >= mapping.from ? startSize + (mirr - mapping.from) : undefined;
+        this.appendMap(mapping._maps[i], mirr);
       }
     }
   }, {
@@ -222,9 +309,10 @@ var Mapping = function () {
   }, {
     key: "appendMappingInverted",
     value: function appendMappingInverted(mapping) {
-      for (var i = mapping.maps.length - 1, totalSize = this._maps.length + mapping._maps.length; i >= 0; i--) {
+      for (var i = mapping.to - 1, totalSize = this._maps.length + (mapping.to - mapping.from); i >= mapping.from; i--) {
         var mirr = mapping.getMirror(i);
-        this.appendMap(mapping._maps[i].invert(), mirr != null && mirr > i ? totalSize - mirr - 1 : undefined);
+        if (mirr != null) mirr = mirr > i && mirr < mapping.to ? totalSize - (mirr - mapping.from) - 1 : undefined;
+        this.appendMap(mapping._maps[i].invert(), mirr);
       }
     }
   }, {
@@ -269,17 +357,21 @@ var Mapping = function () {
       return simple ? pos : new MapResult(pos, delInfo, null);
     }
   }]);
-  return Mapping;
 }();
 var stepsByID = Object.create(null);
 var Step = function () {
   function Step() {
     _classCallCheck(this, Step);
   }
-  _createClass(Step, [{
+  return _createClass(Step, [{
     key: "getMap",
     value: function getMap() {
       return StepMap.empty;
+    }
+  }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      return this.getMap();
     }
   }, {
     key: "merge",
@@ -303,7 +395,6 @@ var Step = function () {
       return stepClass;
     }
   }]);
-  return Step;
 }();
 var StepResult = function () {
   function StepResult(doc, failed) {
@@ -311,7 +402,7 @@ var StepResult = function () {
     this.doc = doc;
     this.failed = failed;
   }
-  _createClass(StepResult, null, [{
+  return _createClass(StepResult, null, [{
     key: "ok",
     value: function ok(doc) {
       return new StepResult(doc, null);
@@ -332,7 +423,6 @@ var StepResult = function () {
       }
     }
   }]);
-  return StepResult;
 }();
 function mapFragment(fragment, f, parent) {
   var mapped = [];
@@ -345,18 +435,17 @@ function mapFragment(fragment, f, parent) {
   return prosemirrorModel.Fragment.fromArray(mapped);
 }
 var AddMarkStep = function (_Step) {
-  _inherits(AddMarkStep, _Step);
-  var _super = _createSuper(AddMarkStep);
   function AddMarkStep(from, to, mark) {
     var _this;
     _classCallCheck(this, AddMarkStep);
-    _this = _super.call(this);
+    _this = _callSuper(this, AddMarkStep);
     _this.from = from;
     _this.to = to;
     _this.mark = mark;
     return _this;
   }
-  _createClass(AddMarkStep, [{
+  _inherits(AddMarkStep, _Step);
+  return _createClass(AddMarkStep, [{
     key: "apply",
     value: function apply(doc) {
       var _this2 = this;
@@ -370,17 +459,47 @@ var AddMarkStep = function (_Step) {
       return StepResult.fromReplace(doc, this.from, this.to, slice);
     }
   }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      var size = this.to - this.from;
+      return new StepMap([this.from, size, size]);
+    }
+  }, {
     key: "invert",
-    value: function invert() {
-      return new RemoveMarkStep(this.from, this.to, this.mark);
+    value: function invert(doc) {
+      var _this3 = this;
+      var steps = [];
+      doc.nodesBetween(this.from, this.to, function (node, pos) {
+        if (node.isInline && node.isAtom) {
+          var added = _this3.mark.addToSet(node.marks);
+          if (!prosemirrorModel.Mark.sameSet(added, node.marks)) {
+            var from = Math.max(_this3.from, pos),
+              to = Math.min(_this3.to, pos + node.nodeSize);
+            pushMarkStep(RemoveMarkStep, from, to, _this3.mark, steps);
+            var _iterator = _createForOfIteratorHelper(node.marks),
+              _step;
+            try {
+              for (_iterator.s(); !(_step = _iterator.n()).done;) {
+                var mark = _step.value;
+                if (!mark.isInSet(added)) pushMarkStep(AddMarkStep, from, to, mark, steps);
+              }
+            } catch (err) {
+              _iterator.e(err);
+            } finally {
+              _iterator.f();
+            }
+          }
+        }
+      });
+      return steps.length == 1 ? steps[0] : new MarkSetStep(steps);
     }
   }, {
     key: "map",
     value: function map(mapping) {
-      var from = mapping.mapResult(this.from, 1),
-        to = mapping.mapResult(this.to, -1);
-      if (from.deleted && to.deleted || from.pos >= to.pos) return null;
-      return new AddMarkStep(from.pos, to.pos, this.mark);
+      var from = mapping.map(this.from, 1),
+        to = mapping.map(this.to, -1);
+      if (from >= to) return null;
+      return new AddMarkStep(from, to, this.mark);
     }
   }, {
     key: "merge",
@@ -405,43 +524,52 @@ var AddMarkStep = function (_Step) {
       return new AddMarkStep(json.from, json.to, schema.markFromJSON(json.mark));
     }
   }]);
-  return AddMarkStep;
 }(Step);
 Step.jsonID("addMark", AddMarkStep);
 var RemoveMarkStep = function (_Step2) {
-  _inherits(RemoveMarkStep, _Step2);
-  var _super2 = _createSuper(RemoveMarkStep);
   function RemoveMarkStep(from, to, mark) {
-    var _this3;
+    var _this4;
     _classCallCheck(this, RemoveMarkStep);
-    _this3 = _super2.call(this);
-    _this3.from = from;
-    _this3.to = to;
-    _this3.mark = mark;
-    return _this3;
+    _this4 = _callSuper(this, RemoveMarkStep);
+    _this4.from = from;
+    _this4.to = to;
+    _this4.mark = mark;
+    return _this4;
   }
-  _createClass(RemoveMarkStep, [{
+  _inherits(RemoveMarkStep, _Step2);
+  return _createClass(RemoveMarkStep, [{
     key: "apply",
     value: function apply(doc) {
-      var _this4 = this;
+      var _this5 = this;
       var oldSlice = doc.slice(this.from, this.to);
       var slice = new prosemirrorModel.Slice(mapFragment(oldSlice.content, function (node) {
-        return node.mark(_this4.mark.removeFromSet(node.marks));
+        return node.mark(_this5.mark.removeFromSet(node.marks));
       }, doc), oldSlice.openStart, oldSlice.openEnd);
       return StepResult.fromReplace(doc, this.from, this.to, slice);
     }
   }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      var size = this.to - this.from;
+      return new StepMap([this.from, size, size]);
+    }
+  }, {
     key: "invert",
-    value: function invert() {
-      return new AddMarkStep(this.from, this.to, this.mark);
+    value: function invert(doc) {
+      var _this6 = this;
+      var steps = [];
+      doc.nodesBetween(this.from, this.to, function (node, pos) {
+        if (node.isInline && node.isAtom && _this6.mark.isInSet(node.marks)) pushMarkStep(AddMarkStep, Math.max(_this6.from, pos), Math.min(_this6.to, pos + node.nodeSize), _this6.mark, steps);
+      });
+      return steps.length == 1 ? steps[0] : new MarkSetStep(steps);
     }
   }, {
     key: "map",
     value: function map(mapping) {
-      var from = mapping.mapResult(this.from, 1),
-        to = mapping.mapResult(this.to, -1);
-      if (from.deleted && to.deleted || from.pos >= to.pos) return null;
-      return new RemoveMarkStep(from.pos, to.pos, this.mark);
+      var from = mapping.map(this.from, 1),
+        to = mapping.map(this.to, -1);
+      if (from >= to) return null;
+      return new RemoveMarkStep(from, to, this.mark);
     }
   }, {
     key: "merge",
@@ -466,27 +594,136 @@ var RemoveMarkStep = function (_Step2) {
       return new RemoveMarkStep(json.from, json.to, schema.markFromJSON(json.mark));
     }
   }]);
-  return RemoveMarkStep;
 }(Step);
 Step.jsonID("removeMark", RemoveMarkStep);
-var AddNodeMarkStep = function (_Step3) {
-  _inherits(AddNodeMarkStep, _Step3);
-  var _super3 = _createSuper(AddNodeMarkStep);
-  function AddNodeMarkStep(pos, mark) {
-    var _this5;
-    _classCallCheck(this, AddNodeMarkStep);
-    _this5 = _super3.call(this);
-    _this5.pos = pos;
-    _this5.mark = mark;
-    return _this5;
+function pushMarkStep(cls, from, to, mark, target) {
+  var last = target.length ? target[target.length - 1] : null;
+  if (last && last instanceof cls && last.to == from && last.mark.eq(mark)) {
+    target[target.length - 1] = new cls(last.from, to, mark);
+  } else {
+    target.push(new cls(from, to, mark));
   }
-  _createClass(AddNodeMarkStep, [{
+}
+var MarkSetStep = function (_Step3) {
+  function MarkSetStep(steps) {
+    var _this7;
+    _classCallCheck(this, MarkSetStep);
+    _this7 = _callSuper(this, MarkSetStep);
+    _this7.steps = steps;
+    return _this7;
+  }
+  _inherits(MarkSetStep, _Step3);
+  return _createClass(MarkSetStep, [{
+    key: "apply",
+    value: function apply(doc) {
+      var _iterator2 = _createForOfIteratorHelper(this.steps),
+        _step2;
+      try {
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var step = _step2.value;
+          var result = step.apply(doc);
+          if (!result.doc) return result;
+          doc = result.doc;
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+      return new StepResult(doc, null);
+    }
+  }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      return this.steps.reduce(function (m, s) {
+        return m.compose(s.touchedMap());
+      }, StepMap.empty);
+    }
+  }, {
+    key: "invert",
+    value: function invert(doc) {
+      var steps = [];
+      var _iterator3 = _createForOfIteratorHelper(this.steps),
+        _step3;
+      try {
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+          var step = _step3.value;
+          var inv = step.invert(doc);
+          if (inv instanceof MarkSetStep) inv.steps.forEach(function (s) {
+            return steps.push(s);
+          });else steps.push(inv);
+        }
+      } catch (err) {
+        _iterator3.e(err);
+      } finally {
+        _iterator3.f();
+      }
+      return new MarkSetStep(steps);
+    }
+  }, {
+    key: "map",
+    value: function map(mapping) {
+      var result = [];
+      var _iterator4 = _createForOfIteratorHelper(this.steps),
+        _step4;
+      try {
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+          var step = _step4.value;
+          var mapped = step.map(mapping);
+          if (mapped) result.push(mapped);
+        }
+      } catch (err) {
+        _iterator4.e(err);
+      } finally {
+        _iterator4.f();
+      }
+      return result.length ? new MarkSetStep(result) : null;
+    }
+  }, {
+    key: "toJSON",
+    value: function toJSON() {
+      return {
+        stepType: "markSet",
+        steps: this.steps.map(function (s) {
+          return s.toJSON();
+        })
+      };
+    }
+  }], [{
+    key: "fromJSON",
+    value: function fromJSON(schema, json) {
+      if (!Array.isArray(json.steps) || !json.steps.every(function (s) {
+        return s.stepType == "addMark" || s.stepType == "removeMark";
+      })) throw new RangeError("Invalid JSON for MarkSetStep");
+      return new MarkSetStep(json.steps.map(function (s) {
+        return Step.fromJSON(schema, s);
+      }));
+    }
+  }]);
+}(Step);
+Step.jsonID("markSet", MarkSetStep);
+var AddNodeMarkStep = function (_Step4) {
+  function AddNodeMarkStep(pos, mark) {
+    var _this8;
+    _classCallCheck(this, AddNodeMarkStep);
+    _this8 = _callSuper(this, AddNodeMarkStep);
+    _this8.pos = pos;
+    _this8.mark = mark;
+    return _this8;
+  }
+  _inherits(AddNodeMarkStep, _Step4);
+  return _createClass(AddNodeMarkStep, [{
     key: "apply",
     value: function apply(doc) {
       var node = doc.nodeAt(this.pos);
       if (!node) return StepResult.fail("No node at mark step's position");
       var updated = node.type.create(node.attrs, null, this.mark.addToSet(node.marks));
-      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(updated), 0, node.isLeaf ? 0 : 1));
+      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(updated), 0, updated.isLeaf ? 0 : 1));
+    }
+  }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      return new StepMap([this.pos, 1, 1]);
     }
   }, {
     key: "invert",
@@ -523,27 +760,30 @@ var AddNodeMarkStep = function (_Step3) {
       return new AddNodeMarkStep(json.pos, schema.markFromJSON(json.mark));
     }
   }]);
-  return AddNodeMarkStep;
 }(Step);
 Step.jsonID("addNodeMark", AddNodeMarkStep);
-var RemoveNodeMarkStep = function (_Step4) {
-  _inherits(RemoveNodeMarkStep, _Step4);
-  var _super4 = _createSuper(RemoveNodeMarkStep);
+var RemoveNodeMarkStep = function (_Step5) {
   function RemoveNodeMarkStep(pos, mark) {
-    var _this6;
+    var _this9;
     _classCallCheck(this, RemoveNodeMarkStep);
-    _this6 = _super4.call(this);
-    _this6.pos = pos;
-    _this6.mark = mark;
-    return _this6;
+    _this9 = _callSuper(this, RemoveNodeMarkStep);
+    _this9.pos = pos;
+    _this9.mark = mark;
+    return _this9;
   }
-  _createClass(RemoveNodeMarkStep, [{
+  _inherits(RemoveNodeMarkStep, _Step5);
+  return _createClass(RemoveNodeMarkStep, [{
     key: "apply",
     value: function apply(doc) {
       var node = doc.nodeAt(this.pos);
       if (!node) return StepResult.fail("No node at mark step's position");
       var updated = node.type.create(node.attrs, null, this.mark.removeFromSet(node.marks));
-      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(updated), 0, node.isLeaf ? 0 : 1));
+      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(updated), 0, updated.isLeaf ? 0 : 1));
+    }
+  }, {
+    key: "touchedMap",
+    value: function touchedMap() {
+      return new StepMap([this.pos, 1, 1]);
     }
   }, {
     key: "invert",
@@ -574,24 +814,22 @@ var RemoveNodeMarkStep = function (_Step4) {
       return new RemoveNodeMarkStep(json.pos, schema.markFromJSON(json.mark));
     }
   }]);
-  return RemoveNodeMarkStep;
 }(Step);
 Step.jsonID("removeNodeMark", RemoveNodeMarkStep);
-var ReplaceStep = function (_Step5) {
-  _inherits(ReplaceStep, _Step5);
-  var _super5 = _createSuper(ReplaceStep);
+var ReplaceStep = function (_Step6) {
   function ReplaceStep(from, to, slice) {
-    var _this7;
+    var _this0;
     var structure = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
     _classCallCheck(this, ReplaceStep);
-    _this7 = _super5.call(this);
-    _this7.from = from;
-    _this7.to = to;
-    _this7.slice = slice;
-    _this7.structure = structure;
-    return _this7;
+    _this0 = _callSuper(this, ReplaceStep);
+    _this0.from = from;
+    _this0.to = to;
+    _this0.slice = slice;
+    _this0.structure = structure;
+    return _this0;
   }
-  _createClass(ReplaceStep, [{
+  _inherits(ReplaceStep, _Step6);
+  return _createClass(ReplaceStep, [{
     key: "apply",
     value: function apply(doc) {
       if (this.structure && contentBetween(doc, this.from, this.to)) return StepResult.fail("Structure replace would overwrite content");
@@ -610,10 +848,10 @@ var ReplaceStep = function (_Step5) {
   }, {
     key: "map",
     value: function map(mapping) {
-      var from = mapping.mapResult(this.from, 1),
-        to = mapping.mapResult(this.to, -1);
+      var to = mapping.mapResult(this.to, -1);
+      var from = this.from == this.to && ReplaceStep.MAP_BIAS < 0 ? to : mapping.mapResult(this.from, 1);
       if (from.deletedAcross && to.deletedAcross) return null;
-      return new ReplaceStep(from.pos, Math.max(from.pos, to.pos), this.slice);
+      return new ReplaceStep(from.pos, Math.max(from.pos, to.pos), this.slice, this.structure);
     }
   }, {
     key: "merge",
@@ -648,27 +886,26 @@ var ReplaceStep = function (_Step5) {
       return new ReplaceStep(json.from, json.to, prosemirrorModel.Slice.fromJSON(schema, json.slice), !!json.structure);
     }
   }]);
-  return ReplaceStep;
 }(Step);
+ReplaceStep.MAP_BIAS = 1;
 Step.jsonID("replace", ReplaceStep);
-var ReplaceAroundStep = function (_Step6) {
-  _inherits(ReplaceAroundStep, _Step6);
-  var _super6 = _createSuper(ReplaceAroundStep);
+var ReplaceAroundStep = function (_Step7) {
   function ReplaceAroundStep(from, to, gapFrom, gapTo, slice, insert) {
-    var _this8;
+    var _this1;
     var structure = arguments.length > 6 && arguments[6] !== undefined ? arguments[6] : false;
     _classCallCheck(this, ReplaceAroundStep);
-    _this8 = _super6.call(this);
-    _this8.from = from;
-    _this8.to = to;
-    _this8.gapFrom = gapFrom;
-    _this8.gapTo = gapTo;
-    _this8.slice = slice;
-    _this8.insert = insert;
-    _this8.structure = structure;
-    return _this8;
+    _this1 = _callSuper(this, ReplaceAroundStep);
+    _this1.from = from;
+    _this1.to = to;
+    _this1.gapFrom = gapFrom;
+    _this1.gapTo = gapTo;
+    _this1.slice = slice;
+    _this1.insert = insert;
+    _this1.structure = structure;
+    return _this1;
   }
-  _createClass(ReplaceAroundStep, [{
+  _inherits(ReplaceAroundStep, _Step7);
+  return _createClass(ReplaceAroundStep, [{
     key: "apply",
     value: function apply(doc) {
       if (this.structure && (contentBetween(doc, this.from, this.gapFrom) || contentBetween(doc, this.gapTo, this.to))) return StepResult.fail("Structure gap-replace would overwrite content");
@@ -696,7 +933,7 @@ var ReplaceAroundStep = function (_Step6) {
         to = mapping.mapResult(this.to, -1);
       var gapFrom = this.from == this.gapFrom ? from.pos : mapping.map(this.gapFrom, -1);
       var gapTo = this.to == this.gapTo ? to.pos : mapping.map(this.gapTo, 1);
-      if (from.deletedAcross && to.deletedAcross || gapFrom < from.pos || gapTo > to.pos) return null;
+      if (from.deletedAcross && to.deletedAcross || gapFrom < from.pos || gapTo > to.pos || gapFrom > gapTo) return null;
       return new ReplaceAroundStep(from.pos, to.pos, gapFrom, gapTo, this.slice, this.insert, this.structure);
     }
   }, {
@@ -721,7 +958,6 @@ var ReplaceAroundStep = function (_Step6) {
       return new ReplaceAroundStep(json.from, json.to, json.gapFrom, json.gapTo, prosemirrorModel.Slice.fromJSON(schema, json.slice), json.insert, !!json.structure);
     }
   }]);
-  return ReplaceAroundStep;
 }(Step);
 Step.jsonID("replaceAround", ReplaceAroundStep);
 function contentBetween(doc, from, to) {
@@ -743,26 +979,15 @@ function contentBetween(doc, from, to) {
   return false;
 }
 function _addMark(tr, from, to, mark) {
-  var removed = [],
-    added = [];
-  var removing, adding;
+  var added = [];
   tr.doc.nodesBetween(from, to, function (node, pos, parent) {
     if (!node.isInline) return;
     var marks = node.marks;
     if (!mark.isInSet(marks) && parent.type.allowsMarkType(mark.type)) {
       var start = Math.max(pos, from),
         end = Math.min(pos + node.nodeSize, to);
-      var newSet = mark.addToSet(marks);
-      for (var i = 0; i < marks.length; i++) {
-        if (!marks[i].isInSet(newSet)) {
-          if (removing && removing.to == start && removing.mark.eq(marks[i])) removing.to = end;else removed.push(removing = new RemoveMarkStep(start, end, marks[i]));
-        }
-      }
-      if (adding && adding.to == start) adding.to = end;else added.push(adding = new AddMarkStep(start, end, mark));
+      pushMarkStep(AddMarkStep, start, end, mark, added);
     }
-  });
-  removed.forEach(function (s) {
-    return tr.step(s);
   });
   added.forEach(function (s) {
     return tr.step(s);
@@ -772,7 +997,7 @@ function _removeMark(tr, from, to, mark) {
   var matched = [],
     step = 0;
   tr.doc.nodesBetween(from, to, function (node, pos) {
-    if (!node.isInline) return;
+    if (!node.isInline || !node.isAtom) return;
     step++;
     var toRemove = null;
     if (mark instanceof prosemirrorModel.MarkType) {
@@ -853,12 +1078,14 @@ function canCut(node, start, end) {
 function liftTarget(range) {
   var parent = range.parent;
   var content = parent.content.cutByIndex(range.startIndex, range.endIndex);
-  for (var depth = range.depth;; --depth) {
+  for (var depth = range.depth, contentBefore = 0, contentAfter = 0;; --depth) {
     var node = range.$from.node(depth);
-    var index = range.$from.index(depth),
-      endIndex = range.$to.indexAfter(depth);
+    var index = range.$from.index(depth) + contentBefore,
+      endIndex = range.$to.indexAfter(depth) - contentAfter;
     if (depth < range.depth && node.canReplace(index, endIndex, content)) return depth;
     if (depth == 0 || node.type.spec.isolating || !canCut(node, index, endIndex)) break;
+    if (index) contentBefore = 1;
+    if (endIndex < node.childCount) contentAfter = 1;
   }
   return null;
 }
@@ -969,7 +1196,7 @@ function replaceNewlines(tr, node, pos, mapFrom) {
   node.forEach(function (child, offset) {
     if (child.isText) {
       var m,
-        newline = /\r?\n|\r/g;
+        newline = /[\r\n]/g;
       while (m = newline.exec(child.text)) {
         var start = tr.mapping.slice(mapFrom).map(pos + 1 + offset + m.index);
         tr.replaceWith(start, start + 1, node.type.schema.linebreakReplacement.create());
@@ -1125,16 +1352,22 @@ function dropPoint(doc, pos, slice) {
   for (var pass = 1; pass <= (slice.openStart == 0 && slice.size ? 2 : 1); pass++) {
     for (var d = $pos.depth; d >= 0; d--) {
       var bias = d == $pos.depth ? 0 : $pos.pos <= ($pos.start(d + 1) + $pos.end(d + 1)) / 2 ? -1 : 1;
-      var insertPos = $pos.index(d) + (bias > 0 ? 1 : 0);
-      var parent = $pos.node(d),
-        fits = false;
-      if (pass == 1) {
-        fits = parent.canReplace(insertPos, insertPos, content);
-      } else {
-        var wrapping = parent.contentMatchAt(insertPos).findWrapping(content.firstChild.type);
-        fits = wrapping && parent.canReplaceWith(insertPos, insertPos, wrapping[0]);
+      for (var attempt = 0; attempt < 2; attempt++) {
+        if (attempt) {
+          if (!bias) break;
+          bias = -bias;
+        }
+        var insertPos = $pos.index(d) + (bias > 0 ? 1 : 0);
+        var parent = $pos.node(d),
+          fits = false;
+        if (pass == 1) {
+          fits = parent.canReplace(insertPos, insertPos, content);
+        } else {
+          var wrapping = parent.contentMatchAt(insertPos).findWrapping(content.firstChild.type);
+          fits = wrapping && parent.canReplaceWith(insertPos, insertPos, wrapping[0]);
+        }
+        if (fits) return bias == 0 ? $pos.pos : bias < 0 ? $pos.before(d + 1) : $pos.after(d + 1);
       }
-      if (fits) return bias == 0 ? $pos.pos : bias < 0 ? $pos.before(d + 1) : $pos.after(d + 1);
     }
   }
   return null;
@@ -1168,7 +1401,7 @@ var Fitter = function () {
     }
     for (var _i2 = $from.depth; _i2 > 0; _i2--) this.placed = prosemirrorModel.Fragment.from($from.node(_i2).copy(this.placed));
   }
-  _createClass(Fitter, [{
+  return _createClass(Fitter, [{
     key: "depth",
     get: function get() {
       return this.frontier.length - 1;
@@ -1177,8 +1410,8 @@ var Fitter = function () {
     key: "fit",
     value: function fit() {
       while (this.unplaced.size) {
-        var fit = this.findFittable();
-        if (fit) this.placeNodes(fit);else this.openMore() || this.dropNode();
+        var _fit = this.findFittable();
+        if (_fit) this.placeNodes(_fit);else this.openMore() || this.dropNode();
       }
       var moveInline = this.mustMoveInline(),
         placedSize = this.placed.size - this.depth - this.$from.depth;
@@ -1239,7 +1472,7 @@ var Fitter = function () {
               parent: parent,
               wrap: _wrap
             };
-            if (parent && match.matchType(parent.type)) break;
+            if (parent && match.matchType(parent.type) || type.spec.isolating) break;
           }
         }
       }
@@ -1251,9 +1484,9 @@ var Fitter = function () {
         content = _this$unplaced.content,
         openStart = _this$unplaced.openStart,
         openEnd = _this$unplaced.openEnd;
-      var inner = contentAt(content, openStart);
-      if (!inner.childCount || inner.firstChild.isLeaf) return false;
-      this.unplaced = new prosemirrorModel.Slice(content, openStart + 1, Math.max(openEnd, inner.size + openStart >= content.size - openEnd ? openStart + 1 : 0));
+      if (maxOpen(content, -1) <= openStart) return false;
+      if (this.unplaced.size > 1 && maxOpen(content, 1) > openEnd) openEnd++;
+      this.unplaced = new prosemirrorModel.Slice(content, openStart + 1, openEnd);
       return true;
     }
   }, {
@@ -1309,15 +1542,14 @@ var Fitter = function () {
       this.placed = addToFragment(this.placed, frontierDepth, prosemirrorModel.Fragment.from(add));
       this.frontier[frontierDepth].match = match;
       if (toEnd && openEndCount < 0 && parent && parent.type == this.frontier[this.depth].type && this.frontier.length > 1) this.closeFrontierNode();
-      for (var _i4 = 0, cur = fragment; _i4 < openEndCount; _i4++) {
-        var node = cur.lastChild;
+      for (var _i4 = 0, cur = add[add.length - 1]; cur && _i4 < openEndCount; _i4++) {
         this.frontier.push({
-          type: node.type,
-          match: node.contentMatchAt(node.childCount)
+          type: cur.type,
+          match: cur.contentMatchAt(cur.childCount)
         });
-        cur = node.content;
+        cur = cur.lastChild;
       }
-      this.unplaced = !toEnd ? new prosemirrorModel.Slice(dropFromFragment(slice.content, sliceDepth, taken), slice.openStart, slice.openEnd) : sliceDepth == 0 ? prosemirrorModel.Slice.empty : new prosemirrorModel.Slice(dropFromFragment(slice.content, sliceDepth - 1, 1), sliceDepth - 1, openEndCount < 0 ? slice.openEnd : sliceDepth - 1);
+      this.unplaced = !toEnd ? new prosemirrorModel.Slice(dropFromFragment(slice.content, sliceDepth, taken), sliceDepth, slice.openEnd) : sliceDepth == 0 ? prosemirrorModel.Slice.empty : new prosemirrorModel.Slice(dropFromFragment(slice.content, sliceDepth - 1, 1), sliceDepth - 1, openEndCount < 0 ? slice.openEnd : sliceDepth - 1);
     }
   }, {
     key: "mustMoveInline",
@@ -1391,7 +1623,6 @@ var Fitter = function () {
       if (add.childCount) this.placed = addToFragment(this.placed, this.frontier.length, add);
     }
   }]);
-  return Fitter;
 }();
 function dropFromFragment(fragment, depth, count) {
   if (depth == 0) return fragment.cutByIndex(count, fragment.childCount);
@@ -1429,12 +1660,19 @@ function invalidMarks(type, fragment, start) {
 function definesContent(type) {
   return type.spec.defining || type.spec.definingForContent;
 }
+function maxOpen(frag, side) {
+  for (var count = 0;; count++) {
+    var ch = side < 0 ? frag.firstChild : frag.lastChild;
+    if (!ch || ch.isAtom) return count;
+    frag = ch.content;
+  }
+}
 function _replaceRange(tr, from, to, slice) {
   if (!slice.size) return tr.deleteRange(from, to);
   var $from = tr.doc.resolve(from),
     $to = tr.doc.resolve(to);
   if (fitsTrivially($from, $to, slice)) return tr.step(new ReplaceStep(from, to, slice));
-  var targetDepths = coveredDepths($from, tr.doc.resolve(to));
+  var targetDepths = coveredDepths($from, $to);
   if (targetDepths[targetDepths.length - 1] == 0) targetDepths.pop();
   var preferredTarget = -($from.depth + 1);
   targetDepths.unshift(preferredTarget);
@@ -1505,6 +1743,18 @@ function _replaceRangeWith(tr, from, to, node) {
 function _deleteRange(tr, from, to) {
   var $from = tr.doc.resolve(from),
     $to = tr.doc.resolve(to);
+  if ($from.parent.isTextblock && $to.parent.isTextblock && $from.start() != $to.start() && $from.parentOffset == 0 && $to.parentOffset == 0) {
+    var shared = $from.sharedDepth(to),
+      isolated = false;
+    for (var d = $from.depth; d > shared; d--) if ($from.node(d).type.spec.isolating) isolated = true;
+    for (var _d4 = $to.depth; _d4 > shared; _d4--) if ($to.node(_d4).type.spec.isolating) isolated = true;
+    if (!isolated) {
+      for (var _d5 = $from.depth; _d5 > 0 && from == $from.start(_d5); _d5--) from = $from.before(_d5);
+      for (var _d6 = $to.depth; _d6 > 0 && to == $to.start(_d6); _d6--) to = $to.before(_d6);
+      $from = tr.doc.resolve(from);
+      $to = tr.doc.resolve(to);
+    }
+  }
   var covered = coveredDepths($from, $to);
   for (var i = 0; i < covered.length; i++) {
     var depth = covered[i],
@@ -1512,8 +1762,8 @@ function _deleteRange(tr, from, to) {
     if (last && depth == 0 || $from.node(depth).type.contentMatch.validEnd) return tr["delete"]($from.start(depth), $to.end(depth));
     if (depth > 0 && (last || $from.node(depth - 1).canReplace($from.index(depth - 1), $to.indexAfter(depth - 1)))) return tr["delete"]($from.before(depth), $to.after(depth));
   }
-  for (var d = 1; d <= $from.depth && d <= $to.depth; d++) {
-    if (from - $from.start(d) == $from.depth - d && to > $from.end(d) && $to.end(d) - to != $to.depth - d && $from.start(d - 1) == $to.start(d - 1) && $from.node(d - 1).canReplace($from.index(d - 1), $to.index(d - 1))) return tr["delete"]($from.before(d), to);
+  for (var _d7 = 1; _d7 <= $from.depth && _d7 <= $to.depth; _d7++) {
+    if (from - $from.start(_d7) == $from.depth - _d7 && to > $from.end(_d7) && $to.end(_d7) - to != $to.depth - _d7 && $from.start(_d7 - 1) == $to.start(_d7 - 1) && $from.node(_d7 - 1).canReplace($from.index(_d7 - 1), $to.index(_d7 - 1))) return tr["delete"]($from.before(_d7), to);
   }
   tr["delete"](from, to);
 }
@@ -1527,19 +1777,18 @@ function coveredDepths($from, $to) {
   }
   return result;
 }
-var AttrStep = function (_Step7) {
-  _inherits(AttrStep, _Step7);
-  var _super7 = _createSuper(AttrStep);
+var AttrStep = function (_Step8) {
   function AttrStep(pos, attr, value) {
-    var _this9;
+    var _this10;
     _classCallCheck(this, AttrStep);
-    _this9 = _super7.call(this);
-    _this9.pos = pos;
-    _this9.attr = attr;
-    _this9.value = value;
-    return _this9;
+    _this10 = _callSuper(this, AttrStep);
+    _this10.pos = pos;
+    _this10.attr = attr;
+    _this10.value = value;
+    return _this10;
   }
-  _createClass(AttrStep, [{
+  _inherits(AttrStep, _Step8);
+  return _createClass(AttrStep, [{
     key: "apply",
     value: function apply(doc) {
       var node = doc.nodeAt(this.pos);
@@ -1547,13 +1796,18 @@ var AttrStep = function (_Step7) {
       var attrs = Object.create(null);
       for (var name in node.attrs) attrs[name] = node.attrs[name];
       attrs[this.attr] = this.value;
-      var updated = node.type.create(attrs, null, node.marks);
-      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(updated), 0, node.isLeaf ? 0 : 1));
+      try {
+        node = node.type.create(attrs, null, node.marks);
+      } catch (e) {
+        if (!(e instanceof prosemirrorModel.ValidationError)) throw e;
+        return StepResult.fail(e.message);
+      }
+      return StepResult.fromReplace(doc, this.pos, this.pos + 1, new prosemirrorModel.Slice(prosemirrorModel.Fragment.from(node), 0, node.isLeaf ? 0 : 1));
     }
   }, {
-    key: "getMap",
-    value: function getMap() {
-      return StepMap.empty;
+    key: "touchedMap",
+    value: function touchedMap() {
+      return new StepMap([this.pos, 1, 1]);
     }
   }, {
     key: "invert",
@@ -1583,33 +1837,31 @@ var AttrStep = function (_Step7) {
       return new AttrStep(json.pos, json.attr, json.value);
     }
   }]);
-  return AttrStep;
 }(Step);
 Step.jsonID("attr", AttrStep);
-var DocAttrStep = function (_Step8) {
-  _inherits(DocAttrStep, _Step8);
-  var _super8 = _createSuper(DocAttrStep);
+var DocAttrStep = function (_Step9) {
   function DocAttrStep(attr, value) {
-    var _this10;
+    var _this11;
     _classCallCheck(this, DocAttrStep);
-    _this10 = _super8.call(this);
-    _this10.attr = attr;
-    _this10.value = value;
-    return _this10;
+    _this11 = _callSuper(this, DocAttrStep);
+    _this11.attr = attr;
+    _this11.value = value;
+    return _this11;
   }
-  _createClass(DocAttrStep, [{
+  _inherits(DocAttrStep, _Step9);
+  return _createClass(DocAttrStep, [{
     key: "apply",
     value: function apply(doc) {
       var attrs = Object.create(null);
       for (var name in doc.attrs) attrs[name] = doc.attrs[name];
       attrs[this.attr] = this.value;
-      var updated = doc.type.create(attrs, doc.content, doc.marks);
-      return StepResult.ok(updated);
-    }
-  }, {
-    key: "getMap",
-    value: function getMap() {
-      return StepMap.empty;
+      try {
+        doc = doc.type.create(attrs, doc.content, doc.marks);
+      } catch (e) {
+        if (!(e instanceof prosemirrorModel.ValidationError)) throw e;
+        return StepResult.fail(e.message);
+      }
+      return StepResult.ok(doc);
     }
   }, {
     key: "invert",
@@ -1637,16 +1889,14 @@ var DocAttrStep = function (_Step8) {
       return new DocAttrStep(json.attr, json.value);
     }
   }]);
-  return DocAttrStep;
 }(Step);
 Step.jsonID("docAttr", DocAttrStep);
 exports.TransformError = function (_Error) {
-  _inherits(TransformError, _Error);
-  var _super9 = _createSuper(TransformError);
   function TransformError() {
     _classCallCheck(this, TransformError);
-    return _super9.apply(this, arguments);
+    return _callSuper(this, TransformError, arguments);
   }
+  _inherits(TransformError, _Error);
   return _createClass(TransformError);
 }(_wrapNativeSuper(Error));
 exports.TransformError = function TransformError(message) {
@@ -1665,15 +1915,15 @@ var Transform = function () {
     this.docs = [];
     this.mapping = new Mapping();
   }
-  _createClass(Transform, [{
+  return _createClass(Transform, [{
     key: "before",
     get: function get() {
       return this.docs.length ? this.docs[0] : this.doc;
     }
   }, {
     key: "step",
-    value: function step(_step) {
-      var result = this.maybeStep(_step);
+    value: function step(_step5) {
+      var result = this.maybeStep(_step5);
       if (result.failed) throw new exports.TransformError(result.failed);
       return this;
     }
@@ -1688,6 +1938,27 @@ var Transform = function () {
     key: "docChanged",
     get: function get() {
       return this.steps.length > 0;
+    }
+  }, {
+    key: "changedRange",
+    value: function changedRange() {
+      var from = 1e9,
+        to = -1e9;
+      for (var i = 0; i < this.mapping.maps.length; i++) {
+        var map = this.mapping.maps[i];
+        if (i) {
+          from = map.map(from, 1);
+          to = map.map(to, -1);
+        }
+        map.forEach(function (_f, _t, fromB, toB) {
+          from = Math.min(from, fromB);
+          to = Math.max(to, toB);
+        });
+      }
+      return from == 1e9 ? null : {
+        from: from,
+        to: to
+      };
     }
   }, {
     key: "addStep",
@@ -1796,13 +2067,20 @@ var Transform = function () {
   }, {
     key: "removeNodeMark",
     value: function removeNodeMark(pos, mark) {
-      if (!(mark instanceof prosemirrorModel.Mark)) {
-        var node = this.doc.nodeAt(pos);
-        if (!node) throw new RangeError("No node at position " + pos);
-        mark = mark.isInSet(node.marks);
-        if (!mark) return this;
+      var node = this.doc.nodeAt(pos);
+      if (!node) throw new RangeError("No node at position " + pos);
+      if (mark instanceof prosemirrorModel.Mark) {
+        if (mark.isInSet(node.marks)) this.step(new RemoveNodeMarkStep(pos, mark));
+      } else {
+        var set = node.marks,
+          found,
+          steps = [];
+        while (found = mark.isInSet(set)) {
+          steps.push(new RemoveNodeMarkStep(pos, found));
+          set = found.removeFromSet(set);
+        }
+        for (var i = steps.length - 1; i >= 0; i--) this.step(steps[i]);
       }
-      this.step(new RemoveNodeMarkStep(pos, mark));
       return this;
     }
   }, {
@@ -1832,7 +2110,6 @@ var Transform = function () {
       return this;
     }
   }]);
-  return Transform;
 }();
 exports.AddMarkStep = AddMarkStep;
 exports.AddNodeMarkStep = AddNodeMarkStep;

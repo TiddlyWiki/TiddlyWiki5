@@ -32,6 +32,15 @@ node bin/prosemirror-vendor.js --check
 
 to install the exact versions in an isolated temporary directory and compare them byte for byte. Maintainers can use `--write` after intentionally changing the manifest versions.
 
+To upgrade all runtime packages to their npm `latest` releases and record the resolved versions, run:
+
+```
+node bin/prosemirror-vendor.js --update
+node bin/prosemirror-vendor.js --check
+```
+
+The script copies CommonJS and CSS files directly. For entries marked `esm-to-cjs`, it uses the manifest's pinned version of esbuild in the temporary directory. Imports remain external so that the editor and its dependencies share the same module instances. Register new runtime packages in both `vendor-manifest.json` and `files/tiddlywiki.files` with their npm package names as `module-aliases`.
+
 Do not replace exact versions with `latest` URLs or manually edit vendored artifacts.
 
 !! Layout

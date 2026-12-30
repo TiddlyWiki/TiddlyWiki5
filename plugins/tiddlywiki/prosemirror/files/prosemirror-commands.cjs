@@ -90,7 +90,7 @@ function textblockAt(node, side) {
   var only = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
   for (var scan = node; scan; scan = side == "start" ? scan.firstChild : scan.lastChild) {
     if (scan.isTextblock) return true;
-    if (only && scan.childCount != 1) return false;
+    if (scan.type.spec.isolating || only && scan.childCount != 1) return false;
   }
   return false;
 }
@@ -275,15 +275,17 @@ var liftEmptyBlock = function liftEmptyBlock(state, dispatch) {
 };
 function splitBlockAs(splitNode) {
   return function (state, dispatch) {
-    var _state$selection6 = state.selection,
-      $from = _state$selection6.$from,
-      $to = _state$selection6.$to;
     if (state.selection instanceof prosemirrorState.NodeSelection && state.selection.node.isBlock) {
-      if (!$from.parentOffset || !prosemirrorTransform.canSplit(state.doc, $from.pos)) return false;
-      if (dispatch) dispatch(state.tr.split($from.pos).scrollIntoView());
+      var _$from = state.selection.$from;
+      if (!_$from.parentOffset || !prosemirrorTransform.canSplit(state.doc, _$from.pos)) return false;
+      if (dispatch) dispatch(state.tr.split(_$from.pos).scrollIntoView());
       return true;
     }
-    if (!$from.depth) return false;
+    if (!state.selection.$from.depth) return false;
+    var tr = state.tr;
+    if (!state.selection.empty && (state.selection instanceof prosemirrorState.TextSelection || state.selection instanceof prosemirrorState.AllSelection)) tr.deleteSelection();
+    var $from = tr.selection.$from,
+      mapFrom = tr.steps.length;
     var types = [];
     var splitDepth,
       deflt,
@@ -295,7 +297,7 @@ function splitBlockAs(splitNode) {
         atEnd = $from.end(d) == $from.pos + ($from.depth - d);
         atStart = $from.start(d) == $from.pos - ($from.depth - d);
         deflt = defaultBlockAt($from.node(d - 1).contentMatchAt($from.indexAfter(d - 1)));
-        var splitType = splitNode && splitNode($to.parent, atEnd, $from);
+        var splitType = splitNode && splitNode($from.parent, atEnd, $from);
         types.unshift(splitType || (atEnd && deflt ? {
           type: deflt
         } : null));
@@ -306,9 +308,7 @@ function splitBlockAs(splitNode) {
         types.unshift(null);
       }
     }
-    var tr = state.tr;
-    if (state.selection instanceof prosemirrorState.TextSelection || state.selection instanceof prosemirrorState.AllSelection) tr.deleteSelection();
-    var splitPos = tr.mapping.map($from.pos);
+    var splitPos = $from.pos;
     var can = prosemirrorTransform.canSplit(tr.doc, splitPos, types.length, types);
     if (!can) {
       types[0] = deflt ? {
@@ -316,11 +316,13 @@ function splitBlockAs(splitNode) {
       } : null;
       can = prosemirrorTransform.canSplit(tr.doc, splitPos, types.length, types);
     }
+    if (!can) return false;
     tr.split(splitPos, types.length, types);
     if (!atEnd && atStart && $from.node(splitDepth).type != deflt) {
-      var first = tr.mapping.map($from.before(splitDepth)),
+      var mapping = tr.mapping.slice(mapFrom);
+      var first = mapping.map($from.before(splitDepth)),
         $first = tr.doc.resolve(first);
-      if (deflt && $from.node(splitDepth - 1).canReplaceWith($first.index(), $first.index() + 1, deflt)) tr.setNodeMarkup(tr.mapping.map($from.before(splitDepth)), deflt);
+      if (deflt && $from.node(splitDepth - 1).canReplaceWith($first.index(), $first.index() + 1, deflt)) tr.setNodeMarkup(mapping.map($from.before(splitDepth)), deflt);
     }
     if (dispatch) dispatch(tr.scrollIntoView());
     return true;
@@ -335,9 +337,9 @@ var splitBlockKeepMarks = function splitBlockKeepMarks(state, dispatch) {
   });
 };
 var selectParentNode = function selectParentNode(state, dispatch) {
-  var _state$selection7 = state.selection,
-    $from = _state$selection7.$from,
-    to = _state$selection7.to,
+  var _state$selection6 = state.selection,
+    $from = _state$selection6.$from,
+    to = _state$selection6.to,
     pos;
   var same = $from.sharedDepth(to);
   if (same == 0) return false;
@@ -432,9 +434,9 @@ var selectTextblockEnd = selectTextblockSide(1);
 function wrapIn(nodeType) {
   var attrs = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
   return function (state, dispatch) {
-    var _state$selection8 = state.selection,
-      $from = _state$selection8.$from,
-      $to = _state$selection8.$to;
+    var _state$selection7 = state.selection,
+      $from = _state$selection7.$from,
+      $to = _state$selection7.$to;
     var range = $from.blockRange($to),
       wrapping = range && prosemirrorTransform.findWrapping(range, nodeType, attrs);
     if (!wrapping) return false;
@@ -524,10 +526,10 @@ function toggleMark(markType) {
   var enterAtoms = (options && options.enterInlineAtoms) !== false;
   var dropSpace = !(options && options.includeWhitespace);
   return function (state, dispatch) {
-    var _state$selection9 = state.selection,
-      empty = _state$selection9.empty,
-      $cursor = _state$selection9.$cursor,
-      ranges = _state$selection9.ranges;
+    var _state$selection8 = state.selection,
+      empty = _state$selection8.empty,
+      $cursor = _state$selection8.$cursor,
+      ranges = _state$selection8.ranges;
     if (empty && !$cursor || !markApplies(state.doc, ranges, markType, enterAtoms)) return false;
     if (dispatch) {
       if ($cursor) {
