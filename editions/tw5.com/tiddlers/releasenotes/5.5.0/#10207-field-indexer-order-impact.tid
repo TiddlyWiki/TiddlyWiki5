@@ -1,0 +1,9 @@
+title: $:/changenotes/5.5.0/#10207-field-indexer-order/compatibility-break/10207
+tags: $:/tags/ImpactNote
+changenote: $:/changenotes/5.5.0/#10207-field-indexer-order
+impact-type: compatibility-break
+description: Indexed field filters over shadow tiddlers can return results in a different order
+created: 20261226000000000
+modified: 20261226000000000
+
+Field filters applied to `[all[shadows]]` or `[all[shadows+tiddlers]]` now return the same order as an unindexed scan. Add a sort operator if your wikitext needs a particular order.
