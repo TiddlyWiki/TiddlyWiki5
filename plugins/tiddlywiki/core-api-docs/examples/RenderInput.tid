@@ -1,0 +1,8 @@
+title: $:/SchemaDemo/RenderInput
+
+<$let inputType={{{ [<descriptor>get[field-type]] }}}>
+<$list filter="[all[shadows+tiddlers]tag[SchemaDemoInput]!is[draft]has[field-type]field:field-type<inputType>] :filter[<length>match[1]] :filter[get[text]trim[]!is[blank]]"
+	variable="input" emptyMessage="Read only: expected exactly one input template matching field-type.">
+	<$transclude $tiddler=<<input>>/>
+</$list>
+</$let>

@@ -1,0 +1,24 @@
+title: $:/plugins/tiddlywiki/core-api-docs/readme
+
+This plugin provides the human-readable reference documentation for core filter operators and widgets.
+
+Canonical content lives under the plugin namespace:
+
+* `$:/plugins/tiddlywiki/core-api-docs/filters/...`
+* `$:/plugins/tiddlywiki/core-api-docs/widgets/...`
+
+The tw5.com edition keeps the original document titles (e.g. ''contains Operator'', ''ActionNavigateWidget'') and transcludes these plugin tiddlers. This preserves wiki search/navigation behaviour while keeping the documentation source centralized in the plugin.
+
+Structured metadata fields (such as `op-purpose`, `op-input`, widget attributes, etc.) live in the `core-api-attributes` plugin under the `$:/docs/` namespace, and are validated by `core-api-schema`.
+
+Display templates/macros remain in the tw5.com edition. tw5.com pages consume `$:/docs/...` metadata so that site rendering and editor tooling share the same source of truth while prose content stays centralized in this plugin.
+
+!! Build an action from an installed plugin
+
+Choose `$action-navigate` or install the Markdown plugin to also try `$action-convert-markdown`. The preview never invokes the action.
+
+{{$:/plugins/tiddlywiki/core-api-docs/examples/ActionPicker}}
+
+The picker looks for unmodified `$:/schemas/WidgetDocs` shadows from the same plugin as the implementation, or from `core-api-attributes` for the core. Publish each attribute under `<description title>/attributes/` with `schema: $:/schemas/WidgetAttributeDocs`. No central list of plugin names is needed.
+
+The example only emits self-closing actions with optional literal title and yes/no attributes. The compiler checks the selected module title, shadow source and loaded widget. Use trusted descriptions: these checks do not prove that an attribute is supported.

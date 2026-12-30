@@ -1,0 +1,5 @@
+title: $:/schemas/WidgetDocs/module-title
+field-type: tiddler-title
+required: no
+
+The title of the module that exports the widget. A module may export more than one widget.

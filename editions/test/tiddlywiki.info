@@ -8,7 +8,10 @@
 		"tiddlywiki/geospatial",
 		"tiddlywiki/bibtex",
 		"tiddlywiki/markdown",
-		"tiddlywiki/freelinks"
+		"tiddlywiki/freelinks",
+		"tiddlywiki/core-api-schema",
+		"tiddlywiki/core-api-attributes",
+		"tiddlywiki/core-api-docs"
 	],
 	"themes": [
 		"tiddlywiki/vanilla",

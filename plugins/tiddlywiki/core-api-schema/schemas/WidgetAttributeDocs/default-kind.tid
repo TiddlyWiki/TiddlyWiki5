@@ -1,0 +1,7 @@
+title: $:/schemas/WidgetAttributeDocs/default-kind
+field-type: enum
+enum-values: literal contextual
+required: no
+type: text/vnd.tiddlywiki
+
+When the attribute is omitted, `literal` indicates a fixed `default-value` and `contextual` identifies a `default-source` that depends on the context of the action.

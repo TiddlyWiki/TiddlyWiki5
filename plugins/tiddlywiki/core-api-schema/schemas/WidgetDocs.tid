@@ -1,0 +1,8 @@
+title: $:/schemas/WidgetDocs
+tags: $:/tags/Schema
+fields: widget-purpose widget-tag-name module-title owner-plugin from-version any-attributes-not-starting-with-$
+type: text/vnd.tiddlywiki
+
+Schema for widget documentation tiddlers. Core descriptions live under `$:/docs/widgets/`. A plugin can publish descriptions in its own namespace, alongside the implementing module.
+
+Each tiddler matching this schema describes one widget's high-level metadata, enabling visual editors to enumerate available widgets.

@@ -1,0 +1,5 @@
+title: $:/schemas/WidgetDocs/owner-plugin
+field-type: tiddler-title
+required: no
+
+The plugin supplying the widget implementation, not necessarily the one supplying this description. A module's title prefix does not identify its owner.

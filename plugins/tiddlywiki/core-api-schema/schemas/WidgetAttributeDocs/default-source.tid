@@ -1,0 +1,6 @@
+title: $:/schemas/WidgetAttributeDocs/default-source
+field-type: string
+required: no
+type: text/vnd.tiddlywiki
+
+An identifier describing where a contextual default comes from, not an expression to evaluate. The navigation example uses `currentTiddler` for the current tiddler variable and `triggering-event` for the event that invoked the action.

@@ -1,0 +1,7 @@
+title: $:/SchemaDemo/Input/Title
+tags: SchemaDemoInput
+field-type: tiddler-title
+
+<%if [<target>!is[blank]] %>
+<label>Title: <$edit-text tiddler=<<target>> field=<<field>> tag="input"/></label>
+<%endif%>

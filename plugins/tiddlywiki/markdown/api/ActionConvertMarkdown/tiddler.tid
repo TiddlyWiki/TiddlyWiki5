@@ -1,0 +1,9 @@
+title: $:/plugins/tiddlywiki/markdown/api/ActionConvertMarkdown/attributes/$tiddler
+schema: $:/schemas/WidgetAttributeDocs
+attribute-name: $tiddler
+field-type: tiddler-title
+required: no
+default-kind: contextual
+default-source: currentTiddler
+
+The title of the Markdown tiddler to convert.
