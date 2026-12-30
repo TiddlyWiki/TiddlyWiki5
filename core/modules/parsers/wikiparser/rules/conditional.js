@@ -81,6 +81,8 @@ exports.parseIfClause = function(filterCondition) {
 	var reEndString = "\\<\\%\\s*(endif)\\s*\\%\\>|\\<\\%\\s*(else)\\s*\\%\\>|\\<\\%\\s*(elseif)\\s+([\\s\\S]+?)\\%\\>",
 		ex;
 	if(hasLineBreak) {
+		// Otherwise preserveBlankLines counts the line end after the marker as a blank line
+		this.parser.skipLineEnd();
 		// A serializer cannot see the blank line that switches this body to
 		// block mode, so record it
 		listWidget.children[0].blockContent = true;
@@ -104,6 +106,7 @@ exports.parseIfClause = function(filterCondition) {
 			var reEndString = "\\<\\%\\s*(endif)\\s*\\%\\>",
 				ex;
 			if(hasLineBreak) {
+				this.parser.skipLineEnd();
 				listWidget.children[1].blockContent = true;
 				ex = this.parser.parseBlocksTerminatedExtended("(?:\\r?\\n)?(?:" + reEndString + ")");
 			} else {

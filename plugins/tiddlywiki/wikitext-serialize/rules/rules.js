@@ -8,19 +8,20 @@ module-type: wikiruleserializer
 
 exports.name = "rules";
 
-exports.serialize = function (tree,serialize) {
-	var result = [];
-	if(tree.attributes.action && tree.attributes.rules) {
-		// tree.attributes.action.value: "except"
-		// tree.attributes.rules.value: "ruleone ruletwo rulethree"
-		result.push("\\rules " + tree.attributes.action.value + " " + tree.attributes.rules.value);
-		tree.children.forEach(function (child) {
-			if(child.type === "void" && child.attributes.action && child.attributes.rules) {
-				// child.attributes.action.value: "only"
-				// child.attributes.rules.value: "ruleone ruletwo rulethree"
-				result.push("\\rules " + child.attributes.action.value + " " + child.attributes.rules.value);
-			}
-		});
+exports.serialize = function(tree,serialize,options) {
+	if(!tree.attributes.action || !tree.attributes.rules) {
+		return "";
 	}
-	return result.join("\n");
+	var pragma = $tw.utils.serializeFromSource(tree,options),
+		firstChild = tree.children && tree.children[0];
+	// The parsed span includes the line ending but not any following blank lines.
+	if(pragma === null) {
+		pragma = "\\rules " + tree.attributes.action.value + " " + tree.attributes.rules.value;
+		if(firstChild) {
+			pragma += "\n";
+		}
+	} else if(firstChild) {
+		pragma += $tw.utils.recoverSourceGap(tree.end,firstChild.start,options) || "";
+	}
+	return pragma + $tw.utils.serializeChildren(tree,serialize,options);
 };

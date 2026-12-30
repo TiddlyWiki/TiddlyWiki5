@@ -8,14 +8,19 @@ module-type: wikiruleserializer
 
 exports.name = "image";
 
-exports.serialize = function(tree,serialize) {
-	const attributes = tree.attributes,
-		options = ["width","height","alt"].filter((name) => attributes[name]).map((name) => $tw.utils.serializeAttribute(attributes[name]));
-	let tooltip = attributes.tooltip ? attributes.tooltip.value : "";
-	if(tooltip && (tooltip.includes("|") || tooltip.includes("]") || tooltip !== tooltip.trim())) {
-		options.push($tw.utils.serializeAttribute(attributes.tooltip));
-		tooltip = "";
+exports.serialize = function(tree,serialize,options) {
+	var result = "[img";
+	const tooltip = tree.attributes.tooltip && tree.attributes.tooltip.value,
+		inlineTooltip = tooltip && !/[|\]]/.test(tooltip) && tooltip === tooltip.trim();
+	// Image nodes carry plain attributes in insertion order, so any attribute
+	// such as class survives, not just width and height
+	$tw.utils.each(tree.attributes,function(attribute,name) {
+		if(name !== "source" && (name !== "tooltip" || !inlineTooltip)) {
+			result += " " + $tw.utils.serializeAttribute(attribute,options);
+		}
+	});
+	if(result !== "[img") {
+		result += " ";
 	}
-	return "[img" + (options.length ? " " + options.join(" ") + " " : "") +
-		"[" + (tooltip ? tooltip + "|" : "") + attributes.source.value + "]]";
+	return result + "[" + (inlineTooltip ? tooltip + "|" : "") + tree.attributes.source.value + "]]";
 };
