@@ -1,0 +1,44 @@
+title: $:/plugins/tiddlywiki/tour/actions/progress
+
+\import [[$:/plugins/tiddlywiki/tour/variables]]
+\whitespace trim
+
+\function valid-operation()
+[enlist[reset complete]match<operation>]
+[enlist[add step remove toggle]match<operation>then<stepTitle>tag<tourTag>]
+\end
+
+\function updated-steps()
+[enlist<previous>toggle<stepTitle>] :filter[<operation>match[toggle]]
+[<operation>match[complete]then<steps>enlist-input[]]
+[enlist[add step remove]match<operation>then<previous>enlist-input[]]
+[enlist[add step]match<operation>then<stepTitle>]
+-[<operation>match[remove]then<stepTitle>]
+\end
+
+<$let tourTitle={{{ [<tour>!is[blank]else{$:/config/CurrentTour}] }}}
+	stepTitle={{{ [<step>!is[blank]else{$:/state/tour/step}] }}}
+	tourTag={{{ [<tourTitle>get[tour-tag]] }}}
+	record={{{ [tour.record<tourTitle>] }}}
+	counter={{{ [<tourTitle>get[actualCompletion]] }}}
+>
+<%if [function[valid-operation]] :filter[<tourTag>!is[blank]] %>
+<$set name="steps" filter="[tour.steps<tourTitle>]">
+<$set name="previous" filter="[list<record>]">
+<$set name="result" filter="[enlist<steps>] :intersection[function[updated-steps]]">
+	<$action-setfield $tiddler=<<record>> list=<<result>>/>
+	<$let completion={{{ [enlist<result>count[]] }}} totalSteps={{{ [enlist<steps>count[]] }}}>
+		<%if [<counter>!is[blank]] %>
+			<$action-setfield $tiddler=<<counter>> text=<<completion>>/>
+		<%endif%>
+		<%if [<operation>match[step]] [<operation>match[complete]] %>
+			<$list filter="[<operation>match[step]then[$:/tags/Tour/StepCompleted]else[$:/tags/Tour/Completed]tagging[]!is[draft]]">
+				<$transclude $mode="block"/>
+			</$list>
+		<%endif%>
+	</$let>
+</$set>
+</$set>
+</$set>
+<%endif%>
+</$let>

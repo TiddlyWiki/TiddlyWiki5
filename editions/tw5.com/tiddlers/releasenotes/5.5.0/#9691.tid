@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#9691
+description: Add a tutorial center and save progress through tours
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: feature
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9691
+github-contributors: linonetwo
+
+The tutorial center lists available tours and lets you resume a tour at its first unfinished step. The list of completed steps is kept so that you can find new steps added to a tour you have already finished.

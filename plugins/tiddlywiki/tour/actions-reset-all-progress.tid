@@ -1,0 +1,8 @@
+title: $:/plugins/tiddlywiki/tour/actions/reset-all-progress
+tags: $:/tags/Actions
+
+<$list filter="[all[shadows+tiddlers]tag[$:/tags/Tour]!is[draft]]" variable="tour">
+	<$let operation="reset">
+		{{$:/plugins/tiddlywiki/tour/actions/progress}}
+	</$let>
+</$list>

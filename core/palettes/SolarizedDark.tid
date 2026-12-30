@@ -126,5 +126,6 @@ toolbar-info-button: #839496
 toolbar-new-button: #839496
 toolbar-options-button: #839496
 toolbar-save-button: inherit
+tour-overlay-foreground: #93a1a1
 untagged-background: #586e75
 very-muted-foreground: #586e75
