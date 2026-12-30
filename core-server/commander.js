@@ -107,7 +107,8 @@ Commander.prototype.executeNextCommand = function() {
 					} else if(err) {
 						this.callback(err);
 					} else {
-						this.executeNextCommand();
+						// Waiting change events, eg: of <$testcase> wikis, keep their widgets in memory until they run
+						$tw.utils.nextTick(() => this.executeNextCommand());
 					}
 				} else {
 					// Asynchronous command (await thenables)

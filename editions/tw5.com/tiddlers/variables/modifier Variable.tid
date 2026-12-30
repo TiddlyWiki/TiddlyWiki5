@@ -5,9 +5,11 @@ title: modifier Variable
 type: text/vnd.tiddlywiki
 
 Within the ''action'' string of the DroppableWidget, the ''startactions'' and ''endactions'' of the DraggableWidget, the ''action'' string of the ButtonWidget and the ''action'' string of the LinkCatcherWidget and the EventCatcherWidget, the <<.def modifier>> [[variable|Variables]] contains the modifier key(s) held during the drag, click or other event.
-Possible key combinations are listed in the table below.
 
-The variable contains a string that identifies the keys:
+The `modifier` variable returns lowercase names joined by hyphens.
+Unlike a [[keyboard shortcut descriptor|Keyboard Shortcut Descriptor]], this value has a fixed format and only returns hyphens (i.e. `ctrl-shift`, not `Ctrl+Shift`).
+
+Possible key combinations:
 
 |Modifier Key |Variable Content |h
 |meta |meta |

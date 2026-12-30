@@ -36,12 +36,18 @@ FieldIndexer.prototype.addIndexMethods = function() {
 			return self.wiki.tiddlerExists(title);
 		});
 	};
+	// The index lists real tiddlers first and then the other shadows, so shadow tiddlers have to be re-sorted by title
+	var lookupShadows = function(lookup) {
+		return lookup.filter(function(title) {
+			return self.wiki.isShadowTiddler(title);
+		}).sort(function(a,b) {
+			return a.localeCompare(b);
+		});
+	};
 	// get shadow tiddlers, including shadow tiddlers that is overwritten
 	this.wiki.eachShadow.byField = function(name,value) {
 		var lookup = self.lookup(name,value);
-		return lookup && lookup.filter(function(title) {
-			return self.wiki.isShadowTiddler(title);
-		});
+		return lookup && lookupShadows(lookup);
 	};
 	this.wiki.eachTiddlerPlusShadows.byField = function(name,value) {
 		var lookup = self.lookup(name,value);
@@ -49,7 +55,9 @@ FieldIndexer.prototype.addIndexMethods = function() {
 	};
 	this.wiki.eachShadowPlusTiddlers.byField = function(name,value) {
 		var lookup = self.lookup(name,value);
-		return lookup ? lookup.slice(0) : null;
+		return lookup && lookupShadows(lookup).concat(lookup.filter(function(title) {
+			return !self.wiki.isShadowTiddler(title);
+		}));
 	};
 };
 
@@ -93,33 +101,51 @@ FieldIndexer.prototype.update = function(updateDescriptor) {
 	if(this.index === null) {
 		return;
 	}
-	// Remove the old tiddler from the index
-	if(updateDescriptor.old.tiddler) {
-		$tw.utils.each(this.index,function(indexEntry,name) {
-			if(name in updateDescriptor.old.tiddler.fields) {
-				var value = updateDescriptor.old.tiddler.getFieldString(name),
-					tiddlerList = indexEntry[value];
-				if(tiddlerList) {
-					var index = tiddlerList.indexOf(updateDescriptor.old.tiddler.fields.title);
-					if(index !== -1) {
-						tiddlerList.splice(index,1);
-					}
-				}
+	var oldState = updateDescriptor.old,
+		newState = updateDescriptor["new"],
+		oldTiddler = oldState.tiddler,
+		newTiddler = newState.tiddler,
+		title = (newTiddler || oldTiddler).fields.title;
+	$tw.utils.each(this.index,function(indexEntry,name) {
+		var oldValue = oldTiddler && name in oldTiddler.fields ? oldTiddler.getFieldString(name) : null,
+			newValue = newTiddler && name in newTiddler.fields ? newTiddler.getFieldString(name) : null;
+		// Nothing moves if the value and the position of the title are unchanged
+		if(oldValue === newValue && oldState.exists === newState.exists) {
+			return;
+		}
+		// Remove the old tiddler from the index
+		var tiddlerList = oldValue !== null && indexEntry[oldValue];
+		if(tiddlerList) {
+			var index = tiddlerList.indexOf(title);
+			if(index !== -1) {
+				tiddlerList.splice(index,1);
 			}
-		});
+		}
+		// Add the new tiddler to the index
+		if(newValue !== null && newValue.length < self.maxIndexedValueLength) {
+			indexEntry[newValue] = indexEntry[newValue] || [];
+			self.insertTitle(indexEntry[newValue],title,newState.exists);
+		}
+	});
+};
+
+/*
+Insert a title where a rebuild of the index would put it: real tiddlers first, then shadow tiddlers that are not overridden, each sorted by title
+*/
+FieldIndexer.prototype.insertTitle = function(titles,title,exists) {
+	var low = 0,
+		high = titles.length;
+	while(low < high) {
+		var mid = (low + high) >> 1,
+			memberExists = this.wiki.tiddlerExists(titles[mid]),
+			isBefore = memberExists === exists ? titles[mid].localeCompare(title) <= 0 : memberExists;
+		if(isBefore) {
+			low = mid + 1;
+		} else {
+			high = mid;
+		}
 	}
-	// Add the new tiddler to the index
-	if(updateDescriptor["new"].tiddler) {
-		$tw.utils.each(this.index,function(indexEntry,name) {
-			if(name in updateDescriptor["new"].tiddler.fields) {
-				var value = updateDescriptor["new"].tiddler.getFieldString(name);
-				if(value.length < self.maxIndexedValueLength) {
-					indexEntry[value] = indexEntry[value] || [];
-					indexEntry[value].push(updateDescriptor["new"].tiddler.fields.title);
-				}
-			}
-		});
-	}
+	titles.splice(low,0,title);
 };
 
 // Lookup the given field returning a list of tiddler titles

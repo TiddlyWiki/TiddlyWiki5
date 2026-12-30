@@ -240,6 +240,37 @@ exports.pad = function(source,operator,options) {
 	return results;
 };
 
+/*
+Extract part of each input title
+Positions are 1-based and out of range values are clamped
+*/
+exports.substring = function(source,operator) {
+	let results = [],
+		suffix = operator.suffix || "",
+		operands = operator.operands || [],
+		first = parseInt(operands[0],10),
+		second = parseInt(operands[1],10),
+		fnCalc;
+	if(suffix === "start" || suffix === "end") {
+		// The operand is the number of characters to keep
+		let count = isNaN(first) ? 0 : Math.max(first,0);
+		if(suffix === "start") {
+			fnCalc = function(str) {return str.slice(0,count);};
+		} else {
+			fnCalc = function(str) {return str.slice(Math.max(str.length - count,0));};
+		}
+	} else {
+		// The operands are the start position and the optional length
+		let startIndex = (isNaN(first) || first < 1) ? 0 : first - 1,
+			endIndex = isNaN(second) ? undefined : startIndex + Math.max(second,0);
+		fnCalc = function(str) {return str.slice(startIndex,endIndex);};
+	}
+	source(function(tiddler,title) {
+		results.push(fnCalc("" + title));
+	});
+	return results;
+};
+
 exports.charcode = function(source,operator,options) {
 	var chars = [];
 	$tw.utils.each(operator.operands,function(operand) {

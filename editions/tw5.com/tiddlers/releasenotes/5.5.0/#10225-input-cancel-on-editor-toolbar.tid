@@ -1,0 +1,18 @@
+change-category: usability
+change-type: enhancement
+description: Close editor toolbar dropdowns with Esc without cancelling the edit
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10225
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10225-input-cancel-on-editor-toolbar
+type: text/vnd.tiddlywiki
+
+While editing a tiddler, you can now press the ''input-cancel'' shortcut (<kbd>{{$:/config/shortcuts/input-cancel}}</kbd>) to close any dropdown without cancelling the edit.
+
+Some dropdowns like wikilinks already supported this shortcut. This improvement applies to:
+
+* //Excise//
+* //Insert picture//
+* Both radio buttons and the fixed height input in //Editor height//
+* //Set image size// (in EditBitmapWidget)
