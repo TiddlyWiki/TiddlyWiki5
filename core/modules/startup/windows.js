@@ -62,6 +62,11 @@ exports.startup = function() {
 			$tw.wiki.removeEventListener("change",refreshHandler);
 			$tw.eventBus.emit("window:closed",{windowID});
 		},false);
+		srcWindow.addEventListener("pagehide",function(event) {
+			// The DOM nodes disappear along with the window
+			widgetNode.destroy({removeDOMNodes: false});
+			styleWidgetNode.destroy({removeDOMNodes: false});
+		},false);
 		// Set up the styles
 		var styleWidgetNode = $tw.wiki.makeTranscludeWidget("$:/core/ui/PageStylesheet",{
 				document: $tw.fakeDocument,
