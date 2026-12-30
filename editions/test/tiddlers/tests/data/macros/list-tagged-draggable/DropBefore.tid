@@ -1,0 +1,35 @@
+title: Macros/list-tagged-draggable/DropBefore
+description: Dropping on an item places the dragged item before it and removes list-before and list-after
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[Subject]tagging[]join[,]] }}}/>|<$text text={{{ [[Subject]get[list]] }}}/>|<$text text={{{ [[Beta]has[list-after]then[has list-after]else[no list-after]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let tag="Subject" actionTiddler="Gamma" currentTiddler="Alpha">
+<$transclude $variable="list-tagged-draggable-drop-actions" $mode="block" tag=<<tag>>/>
+</$let>
++
+title: Subject
+list: Alpha Beta Gamma
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
+list-after: Alpha
++
+title: Gamma
+tags: Subject
++
+title: Outside
++
+title: ExpectedResult
+
+<p>Gamma,Alpha,Beta|Gamma Alpha Beta|no list-after</p>

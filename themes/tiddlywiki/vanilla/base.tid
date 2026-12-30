@@ -590,7 +590,7 @@ a.tc-tiddlylink-external:hover {
 	cursor: move;
 }
 
-.tc-sidebar-tab-open .tc-droppable-placeholder, .tc-tagged-draggable-list .tc-droppable-placeholder,
+.tc-sidebar-tab-open .tc-droppable-placeholder,
 .tc-links-draggable-list .tc-droppable-placeholder {
 	line-height: 2em;
 	height: 2em;
@@ -626,6 +626,181 @@ a.tc-tiddlylink-external:hover {
 /* The end zone has no item to sit against, so it needs its own width */
 .tc-horizontal-list > .tc-droppable:last-child {
 	min-width: 1em;
+}
+
+/*
+** Sortable lists
+*/
+
+.tc-sortable-list {
+	list-style: none;
+	margin: 0;
+	padding-left: 0;
+}
+
+.tc-sortable-row {
+	display: flex;
+	align-items: center;
+	border-radius: 4px;
+}
+
+.tc-sortable-item:hover > .tc-sortable-row {
+	background-color: <<colour code-background>>;
+}
+
+.tc-sortable-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.tc-sortable-handle {
+	flex: none;
+	padding: 0 .4em;
+	opacity: 0;
+	fill: <<colour muted-foreground>>;
+}
+
+.tc-sortable-item:hover .tc-sortable-handle,
+.tc-horizontal-list .tc-sortable-handle {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.tc-sortable-handle {
+		opacity: 1;
+	}
+}
+
+/* The gap where the item will land. It must open at once: the old one closes at once, so a growing one would let the next item slide under the pointer */
+.tc-sortable-item.tc-dragover::before,
+.tc-sortable-end.tc-dragover::before {
+	content: "";
+	display: block;
+	height: 1.6em;
+}
+
+/* The space after the last item, for dropping at the end */
+.tc-sortable-end {
+	display: block;
+}
+
+.tc-sortable-end::after {
+	content: "";
+	display: block;
+	height: 1em;
+}
+
+.tc-horizontal-list > .tc-sortable-item.tc-dragover::before,
+.tc-horizontal-list > .tc-sortable-end.tc-dragover::before {
+	flex: none;
+	height: 1.4em;
+	width: 4em;
+}
+
+.tc-horizontal-list > .tc-sortable-end::after {
+	height: 1.4em;
+	width: 2em;
+}
+
+/* The dragged row stays in place, dimmed, until the drop. The delay lets the browser capture the drag image first, which is made opaque so that it stays readable */
+.tc-sortable-item .tc-dragging {
+	background-color: <<colour background>>;
+	animation: tc-sortable-dim 0s .01s forwards;
+}
+
+@keyframes tc-sortable-dim {
+	to {
+		opacity: .35;
+	}
+}
+
+/* No gap just before or after the dragged item, as dropping there does not move it */
+.tc-sortable-item.tc-dragover:has(.tc-dragging)::before,
+.tc-sortable-item:has(.tc-dragging) + .tc-dragover::before {
+	display: none;
+}
+
+.tc-sortable-dropped > .tc-sortable-row {
+	animation: tc-sortable-flash 1s ease-out;
+}
+
+@keyframes tc-sortable-flash {
+	from { background-color: <<colour message-background>>; }
+}
+
+/* Sortable trees: the strip above a row places before it, the row itself makes a child, the strip after a list appends */
+.tc-sortable-list .tc-sortable-list {
+	padding-left: 1.8em;
+}
+
+.tc-sortable-before,
+.tc-sortable-tree-end {
+	display: block;
+	height: .4em;
+	border-radius: 4px;
+}
+
+.tc-sortable-before.tc-dragover,
+.tc-sortable-tree-end.tc-dragover {
+	height: 1.6em;
+}
+
+.tc-sortable-target {
+	display: block;
+	border-radius: 4px;
+}
+
+.tc-sortable-target.tc-dragover {
+	background-color: <<colour code-background>>;
+	box-shadow: inset 0 0 0 2px <<colour primary>>;
+}
+
+.tc-sortable-target:hover > .tc-sortable-row {
+	background-color: <<colour code-background>>;
+}
+
+.tc-sortable-target:hover .tc-sortable-handle {
+	opacity: 1;
+}
+
+.tc-sortable-source {
+	opacity: .5;
+}
+
+.tc-sortable-target.tc-sortable-dropped > .tc-sortable-row {
+	animation: tc-sortable-flash 1s ease-out;
+}
+
+/* A very short animation rather than none, so that animationend still clears the dropped state */
+@media (prefers-reduced-motion: reduce) {
+	.tc-sortable-dropped > .tc-sortable-row,
+	.tc-sortable-target.tc-sortable-dropped > .tc-sortable-row {
+		animation-duration: 1ms;
+	}
+}
+
+/* Ordered lists keep their numbers, except on the space at the end */
+ol.tc-sortable-list {
+	list-style: revert;
+	padding-left: 2em;
+}
+
+.tc-sortable-list > .tc-sortable-end {
+	list-style: none;
+}
+
+/* In the Open tab the end space holds the close all button */
+.tc-sidebar-tab-open .tc-sortable-end::after {
+	content: none;
+}
+
+.tc-sortable-empty {
+	display: block;
+	min-height: 2em;
+}
+
+.tc-sortable-empty.tc-dragover {
+	outline: 2px dashed <<colour primary>>;
 }
 
 .tc-sidebar-tab-open-item {

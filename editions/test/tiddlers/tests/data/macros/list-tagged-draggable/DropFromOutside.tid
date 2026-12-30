@@ -1,0 +1,35 @@
+title: Macros/list-tagged-draggable/DropFromOutside
+description: An item dragged in from outside is tagged and placed where it was dropped
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[Subject]tagging[]join[,]] }}}/>|<$text text={{{ [[Subject]get[list]] }}}/>|<$text text={{{ [[Beta]has[list-after]then[has list-after]else[no list-after]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let tag="Subject" actionTiddler="Outside" currentTiddler="Alpha" >
+<$transclude $variable="list-tagged-draggable-drop-actions" $mode="block" tag=<<tag>>/>
+</$let>
++
+title: Subject
+list: Alpha Beta Gamma
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
+list-after: Alpha
++
+title: Gamma
+tags: Subject
++
+title: Outside
++
+title: ExpectedResult
+
+<p>Outside,Alpha,Beta,Gamma|Outside Alpha Beta Gamma|no list-after</p>

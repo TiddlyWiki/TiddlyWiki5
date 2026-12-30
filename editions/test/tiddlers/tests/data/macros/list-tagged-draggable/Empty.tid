@@ -1,0 +1,29 @@
+title: Macros/list-tagged-draggable/Empty
+description: With no tagged items the emptyMessage sits in a drop zone
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import [[$:/core/macros/list]]
+
+<<list-tagged-draggable tag:"Nothing" emptyMessage:"Nothing here">>
++
+title: Subject
+list: Alpha Beta Gamma
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
+list-after: Alpha
++
+title: Gamma
+tags: Subject
++
+title: Outside
++
+title: ExpectedResult
+
+<p><div class="tc-tagged-draggable-list tc-sortable-list tc-eventcatcher"><div class="tc-sortable-empty tc-droppable">Nothing here</div></div></p>

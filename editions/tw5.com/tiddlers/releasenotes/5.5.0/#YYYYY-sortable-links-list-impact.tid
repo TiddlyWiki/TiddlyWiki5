@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#YYYYY-sortable-tagged-list/compatibility-break/YYYYY-links
+tags: $:/tags/ImpactNote
+changenote: $:/changenotes/5.5.0/#YYYYY-sortable-tagged-list
+impact-type: compatibility-break
+description: list-links-draggable and the Open sidebar tab have new markup
+created: 20261229230000000
+modified: 20261229230000000
+
+* Custom CSS or scripts that rely on the old markup need updating. The `tc-droppable-placeholder` elements are gone, the list element itself has the `tc-links-draggable-list` class instead of a wrapping `span`, and each item is itself the droppable element
+* Unordered lists no longer show bullets
+* `list-links-draggable` item templates can no longer use `<<__tiddler__>>`, `<<_tiddler>>` or the other macro parameter variables. Use `<<targetTiddler>>` and `<<targetField>>`
+* `$(variable)$` placeholders inside parameter values are no longer substituted

@@ -5,33 +5,48 @@ caption: {{$:/language/SideBar/Open/Caption}}
 \whitespace trim
 \define lingo-base() $:/language/CloseAll/
 
-\define drop-actions()
-<$action-listops $tiddler=<<tv-story-list>> $subfilter="+[insertbefore<actionTiddler>,<currentTiddler>]"/>
-\end
-
-\define placeholder()
-<div class="tc-droppable-placeholder"/>
-\end
-
-\define droppable-item(button)
+\procedure sidebar-open-drop-actions()
 \whitespace trim
-<$droppable actions=<<drop-actions>> enable=<<tv-enable-drag-and-drop>> tag="div">
-<<placeholder>>
-<div>
-$button$
-</div>
-</$droppable>
+<!-- Dropping an item just before or just after itself does not move it. An empty currentTiddler is the end of the list -->
+<%if [<actionTiddler>match<currentTiddler>] [list<tv-story-list>after<actionTiddler>match<currentTiddler>] [list<tv-story-list>last[]match<actionTiddler>addsuffix<currentTiddler>match<actionTiddler>] %>
+<%else%>
+	<$action-listops $tiddler=<<tv-story-list>> $subfilter="+[insertbefore<actionTiddler>,<currentTiddler>]"/>
+	<!-- Briefly highlight the dropped item -->
+	<$action-setfield $tiddler="$:/temp/sidebar-open/dropped" text=<<actionTiddler>>/>
+<%endif%>
 \end
 
-<div class="tc-sidebar-tab-open">
-<$list filter="[list<tv-story-list>]" history=<<tv-history-list>> storyview="pop">
-<div class="tc-sidebar-tab-open-item">
-<$macrocall $name="droppable-item" button="<$button message='tm-close-tiddler' tooltip={{$:/language/Buttons/Close/Hint}} aria-label={{$:/language/Buttons/Close/Caption}} class='tc-btn-invisible tc-btn-mini tc-small-gap-right'>{{$:/core/images/close-button}}</$button><$link/>"/>
-</div>
-</$list>
-<$tiddler tiddler="">
-<div>
-<$macrocall $name="droppable-item" button="<$button message='tm-close-all-tiddlers' class='tc-btn-invisible tc-btn-mini'><<lingo Button>></$button>"/>
-</div>
-</$tiddler>
-</div>
+<$let dragEnable={{{ [<tv-enable-drag-and-drop>!is[blank]else[yes]] }}}>
+	<$eventcatcher
+		$animationend="<$action-deletetiddler $tiddler='$:/temp/sidebar-open/dropped'/>"
+		selector=".tc-sortable-dropped"
+		tag="div"
+		class="tc-sidebar-tab-open tc-sortable-list"
+	>
+		<$list filter="[list<tv-story-list>]" history=<<tv-history-list>> storyview="pop">
+			<$droppable
+				actions=<<sidebar-open-drop-actions>>
+				enable=<<tv-enable-drag-and-drop>>
+				tag="div"
+				class={{{ [[tc-sidebar-tab-open-item tc-sortable-item]] [[$:/temp/sidebar-open/dropped]get[text]match<currentTiddler>then[tc-sortable-dropped]] +[join[ ]] }}}
+			>
+				<$draggable tiddler=<<currentTiddler>> class="tc-sortable-row" enable=<<dragEnable>>>
+					<div class="tc-sortable-content">
+						<$button message="tm-close-tiddler" tooltip={{$:/language/Buttons/Close/Hint}} aria-label={{$:/language/Buttons/Close/Caption}} class="tc-btn-invisible tc-btn-mini tc-small-gap-right">{{$:/core/images/close-button}}</$button>
+						<$link draggable="no"/>
+					</div>
+				</$draggable>
+			</$droppable>
+		</$list>
+		<$tiddler tiddler="">
+			<$droppable
+				actions=<<sidebar-open-drop-actions>>
+				enable=<<tv-enable-drag-and-drop>>
+				tag="div"
+				class="tc-sortable-end"
+			>
+				<$button message="tm-close-all-tiddlers" class="tc-btn-invisible tc-btn-mini"><<lingo Button>></$button>
+			</$droppable>
+		</$tiddler>
+	</$eventcatcher>
+</$let>

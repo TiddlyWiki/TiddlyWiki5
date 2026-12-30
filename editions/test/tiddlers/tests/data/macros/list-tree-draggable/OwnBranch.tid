@@ -1,0 +1,43 @@
+title: Macros/list-tree-draggable/OwnBranch
+description: An item cannot be dropped into its own branch
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+Root:<$text text={{{ [[Root]tagging[]join[,]] }}}/>;Fruit:<$text text={{{ [[Fruit]tagging[]join[,]] }}}/>;Veg:<$text text={{{ [[Veg]tagging[]join[,]] }}}/>;Apple:<$text text={{{ [[Apple]tags[]sort[]join[,]] }}}/>;Outside:<$text text={{{ [[Outside]tags[]sort[]join[,]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let actionTiddler="Fruit" newParent="Apple" newPath="Root Fruit Apple" beforeTitle="" draggingState="$:/temp/dragging" droppedState="$:/temp/dropped">
+<$transclude $variable="list-tree-draggable-drop-actions" $mode="block"/>
+</$let>
++
+title: Root
+list: Fruit Veg
++
+title: Fruit
+tags: Root
+list: Apple Pear
++
+title: Veg
+tags: Root
++
+title: Apple
+tags: Fruit Other
++
+title: Pear
+tags: Fruit
++
+title: Outside
+tags: Other
++
+title: $:/temp/dragging
+text: Fruit
+parent: Root
++
+title: ExpectedResult
+
+<p>Root:Fruit,Veg;Fruit:Apple,Pear;Veg:;Apple:Fruit,Other;Outside:Other</p>

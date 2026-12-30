@@ -1,11 +1,15 @@
 caption: list-links-draggable
 created: 20170328204925306
-modified: 20260206131823536
+modified: 20261229230000000
 tags: Macros [[Core Macros]]
 title: list-links-draggable Macro
 type: text/vnd.tiddlywiki
 
 The <<.def list-links-draggable>> [[macro|Macros]] renders the ListField of a tiddler as a list of links that can be reordered via [[drag and drop|Drag and Drop]].
+
+<<.from-version "5.5.0">> Items can be dragged by any part of their row, which has a grip to show this. While dragging, the row is hidden and a gap opens where the item will land.
+
+An item template does not need its own `$draggable` widget, and links within it should use `draggable="no"`. Otherwise dragging them hides only that element rather than the whole row.
 
 !! Parameters
 
@@ -27,7 +31,7 @@ The <<.def list-links-draggable>> [[macro|Macros]] renders the ListField of a ti
 
 ; class
 : Optional space separated classes to add to the wrapper element
-: <<.from-version "5.5.0">> Add `tc-horizontal-list` to lay the list out as a row instead of a column. The markup is unchanged, so dragging behaves the same
+: <<.from-version "5.5.0">> Add `tc-horizontal-list` to lay the list out as a row instead of a column. Dragging behaves the same
 
 ; itemTemplate
 : Optional title of a tiddler to use as the template for rendering list items

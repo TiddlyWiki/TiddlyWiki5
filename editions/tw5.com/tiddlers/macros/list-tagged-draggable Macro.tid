@@ -1,11 +1,15 @@
 caption: list-tagged-draggable
 created: 20170329092723939
-modified: 20260206131803841
+modified: 20261226030000000
 tags: Macros [[Core Macros]]
 title: list-tagged-draggable Macro
 type: text/vnd.tiddlywiki
 
 The <<.def list-tagged-draggable>> [[macro|Macros]] renders the tiddlers with a particular tag as a list of links that can be reordered via [[drag and drop|Drag and Drop]].
+
+<<.from-version "5.5.0">> Items can be dragged by any part of their row, which has a grip to show this. While dragging, the row is hidden and a gap opens where the item will land: before the item under the pointer, or at the end of the list. Tiddlers dragged in from elsewhere are given the tag.
+
+An item template does not need its own `$draggable` widget, and links within it should use `draggable="no"`. Otherwise dragging them hides only that element rather than the whole row.
 
 !! Parameters
 
@@ -34,7 +38,10 @@ The <<.def list-tagged-draggable>> [[macro|Macros]] renders the tiddlers with a 
 
 ; class <<.from-version "5.5.0">>
 : Optional space separated classes to add to the wrapper element
-: Add `tc-horizontal-list` to lay the list out as a row instead of a column. The markup is unchanged, so dragging behaves the same
+: Add `tc-horizontal-list` to lay the list out as a row instead of a column
+
+; elementTag
+: Optional element used for each item, defaults to `div`. With `li` the wrapper element is a `ul`
 
 Note that the [[ordering|Order of Tagged Tiddlers]] is accomplished by assigning a new list to the `list` field of the tag tiddler. Any `list-before` or `list-after` fields on any of the other tiddlers carrying the tag are also removed to ensure the `list` field is respected
 

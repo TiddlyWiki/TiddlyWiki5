@@ -1,0 +1,36 @@
+title: Macros/list-tree-draggable/Nested
+description: Items with children get a nested list beside their drop target
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import [[$:/core/macros/list]]
+<$let tv-enable-drag-and-drop="no">
+
+<<list-tree-draggable tag:"Root">>
+
+</$let>
++
+title: Root
+list: Fruit Veg
++
+title: Fruit
+tags: Root
+list: Apple Pear
++
+title: Veg
+tags: Root
++
+title: Apple
+tags: Fruit Other
++
+title: Pear
+tags: Fruit
++
+title: Outside
+tags: Other
++
+title: ExpectedResult
+
+<p><div class="tc-sortable-tree tc-eventcatcher"><ul class="tc-sortable-list"><li class="tc-sortable-node"><div class="tc-sortable-before tc-droppable"></div><div class="tc-sortable-target tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Fruit">Fruit</a></div></div></div><ul class="tc-sortable-list"><li class="tc-sortable-node"><div class="tc-sortable-before tc-droppable"></div><div class="tc-sortable-target tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Apple">Apple</a></div></div></div></li><li class="tc-sortable-node"><div class="tc-sortable-before tc-droppable"></div><div class="tc-sortable-target tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Pear">Pear</a></div></div></div></li><li class="tc-sortable-node"><div class="tc-sortable-tree-end tc-droppable"></div></li></ul></li><li class="tc-sortable-node"><div class="tc-sortable-before tc-droppable"></div><div class="tc-sortable-target tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Veg">Veg</a></div></div></div></li><li class="tc-sortable-node"><div class="tc-sortable-tree-end tc-droppable"></div></li></ul></div></p>

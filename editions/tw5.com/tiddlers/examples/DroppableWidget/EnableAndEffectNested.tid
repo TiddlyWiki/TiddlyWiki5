@@ -1,0 +1,61 @@
+title: DroppableWidget/Example/EnableAndEffectNested
+description: Combine enable, effect and stopPropagation on nested widgets
+created: 20261229030000000
+modified: 20261229030000000
+tags: [[$:/tags/wiki-test-spec]]
+type: text/vnd.tiddlywiki-multiple
+
+title: Narrative
+
+Change the settings, then drag the item onto the inner box. Things to try:
+
+# Set the inner `enable` to `no`: the outer box receives the item
+# Set the inner `effect` to `none`: neither box receives it
+# Also set the inner `stopPropagation` to `never`: the outer box receives it
+# Set the outer `effect` to `none`: the inner box still accepts items, unless it passes them on
+
+Drag and drop needs a desktop browser.
++
+title: Output
+
+\procedure reset-log()
+<$action-deletetiddler $tiddler="$:/temp/test/log"/>
+\end
+
+\procedure log(name)
+<$action-listops $tiddler="$:/temp/test/log" $subfilter="[<name>]"/>
+\end
+
+\procedure chip(id)
+<$draggable tiddler="Item" startactions=<<reset-log>>><span id=<<id>> class="test-chip">Drag me</span></$draggable>
+\end
+
+\procedure choose(key,values,default,label)
+<<label>>: <$select tiddler=`$:/temp/test/$(key)$` default=<<default>> class=`test-$(key)$`><$list filter="[enlist<values>]"><option><<currentTiddler>></option></$list></$select>
+\end
+
+\function setting(key,default) [<key>addprefix[$:/temp/test/]get[text]!is[blank]else<default>]
+
+<style>
+.test-box { border: 2px solid #888; padding: 1em; margin: 0.5em 0; }
+.test-chip { display: inline-block; border: 1px solid; border-radius: 1em; padding: 0.3em 1em; cursor: grab; }
+.test-box.tc-dragover { background: #cfe8ff; }
+.test-disabled { opacity: 0.5; }
+</style>
+
+<<chip chip>>
+
+Outer <<choose outer-effect "copy move link none" copy "effect">>
+
+Inner <<choose enable "yes no" yes "enable">>
+<<choose effect "copy move link none" copy "effect">>
+<<choose stop "always onaction never" always "stopPropagation">>
+
+<$droppable tag="div" class="test-box test-outer" effect=<<setting outer-effect copy>> actions="""<<log outer>>""">
+Outer
+<$droppable tag="div" class="test-box test-inner" disabledClass="test-disabled" enable=<<setting enable yes>> effect=<<setting effect copy>> stopPropagation=<<setting stop always>> actions="""<<log inner>>""">
+Inner
+</$droppable>
+</$droppable>
+
+Received by: <span id="log">{{$:/temp/test/log!!list}}</span>

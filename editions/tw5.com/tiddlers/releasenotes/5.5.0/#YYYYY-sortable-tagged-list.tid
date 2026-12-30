@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#YYYYY-sortable-tagged-list
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: enhancement
+change-category: usability
+description: Redesigned drag and drop reordering for draggable lists and the Open sidebar tab
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/YYYYY
+github-contributors: saqimtiaz
+
+* <<.mlink list-tagged-draggable>> and <<.mlink list-links-draggable>> are now procedures with the same parameters
+* The "Open" sidebar tab reorders in the same way, without grips
+* Items have a grip and can be dragged by any part of their row
+* While dragging, the source row is hidden and a gap shows where it will land

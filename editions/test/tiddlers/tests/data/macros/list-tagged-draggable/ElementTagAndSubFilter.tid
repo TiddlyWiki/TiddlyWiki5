@@ -1,0 +1,32 @@
+title: Macros/list-tagged-draggable/ElementTagAndSubFilter
+description: elementTag li gives a ul wrapper, subFilter narrows the items and disabled drag and drop hides the handle
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\import [[$:/core/macros/list]]
+<$let tv-enable-drag-and-drop="no">
+
+<<list-tagged-draggable tag:"Subject" subFilter:"!prefix[G]" elementTag:"li">>
+
+</$let>
++
+title: Subject
+list: Alpha Beta Gamma
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
+list-after: Alpha
++
+title: Gamma
+tags: Subject
++
+title: Outside
++
+title: ExpectedResult
+
+<p><ul class="tc-tagged-draggable-list tc-sortable-list tc-eventcatcher"><li class="tc-menu-list-item tc-sortable-item tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Alpha">Alpha</a></div></div></li><li class="tc-menu-list-item tc-sortable-item tc-droppable"><div class="tc-sortable-row"><div class="tc-sortable-content"><a class="tc-tiddlylink tc-tiddlylink-resolves" draggable="false" href="#Beta">Beta</a></div></div></li><li class="tc-sortable-end tc-droppable"></li></ul></p>

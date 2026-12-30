@@ -1,0 +1,23 @@
+title: Macros/list-links-draggable/DropFromOutside
+description: A title dragged in from elsewhere is inserted where dropped
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$text text={{{ [[Items]get[list]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let targetTiddler="Items" targetField="list" field-reference="Items!!list" actionTiddler="Outside" currentTiddler="Beta">
+<$transclude $variable="list-links-draggable-drop-actions" $mode="block"/>
+</$let>
++
+title: Items
+list: Alpha Beta Gamma
++
+title: ExpectedResult
+
+<p>Alpha Outside Beta Gamma</p>

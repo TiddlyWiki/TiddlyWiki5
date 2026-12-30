@@ -1,0 +1,39 @@
+title: Macros/list-tree-draggable/FromOutside
+description: An item from outside is added without losing its tags
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+Root:<$text text={{{ [[Root]tagging[]join[,]] }}}/>;Fruit:<$text text={{{ [[Fruit]tagging[]join[,]] }}}/>;Veg:<$text text={{{ [[Veg]tagging[]join[,]] }}}/>;Apple:<$text text={{{ [[Apple]tags[]sort[]join[,]] }}}/>;Outside:<$text text={{{ [[Outside]tags[]sort[]join[,]] }}}/>
++
+title: Actions
+
+\import [[$:/core/macros/list]]
+<$let actionTiddler="Outside" newParent="Fruit" newPath="Root Fruit" beforeTitle="Pear" draggingState="$:/temp/dragging" droppedState="$:/temp/dropped">
+<$transclude $variable="list-tree-draggable-drop-actions" $mode="block"/>
+</$let>
++
+title: Root
+list: Fruit Veg
++
+title: Fruit
+tags: Root
+list: Apple Pear
++
+title: Veg
+tags: Root
++
+title: Apple
+tags: Fruit Other
++
+title: Pear
+tags: Fruit
++
+title: Outside
+tags: Other
++
+title: ExpectedResult
+
+<p>Root:Fruit,Veg;Fruit:Apple,Outside,Pear;Veg:;Apple:Fruit,Other;Outside:Fruit,Other</p>
