@@ -40,7 +40,9 @@ exports.serializeWikitextParseTree = function serializeWikitextParseTree(tree,op
 			initSerializers(Parser);
 			var serializeOneRule = Parser.prototype.serializers[tree.rule];
 			if(serializeOneRule) {
-				output.push(serializeOneRule(tree,serializeWikitextParseTree));
+				output.push(serializeOneRule(tree,function(children,childOptions) {
+					return serializeWikitextParseTree(children,childOptions || options);
+				},options));
 			} else if(tree.rule === "parseblock") {
 				output.push(serializeWikitextParseTree(tree.children,options),"\n\n");
 			} else {
@@ -66,6 +68,15 @@ exports.serializeAttribute = function(node,options) {
 		assign = positional ? "" : (node.assignmentOperator || "="),
 		attributeString = positional ? "" : node.name;
 	if(node.type === "string") {
+		if(assign === "=" && typeof node.value === "string" && node.value.includes('"')) {
+			if(!node.value.includes("'")) {
+				return attributeString + "='" + node.value + "'";
+			}
+			if(!node.value.includes("]]") && !node.value.endsWith("]")) {
+				return attributeString + "=[[" + node.value + "]]";
+			}
+			return attributeString + '="""' + node.value.replace(/"/g,"&quot;") + '"""';
+		}
 		if(node.value === "true") {
 			return attributeString;
 		}

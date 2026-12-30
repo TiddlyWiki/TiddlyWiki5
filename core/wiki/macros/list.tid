@@ -88,9 +88,7 @@ tags: $:/tags/Macro
 	<!--<$action-listops $tiddler=<<actionTiddler>> $tags=<<__tag__>>/>-->
 	<!-- Using the following 5 lines as replacement makes dragging titles from outside into the dropdown apply the tag -->
 	<$list filter="[<actionTiddler>!contains:tags<__tag__>]">
-		<$fieldmangler tiddler=<<actionTiddler>>>
-			<$action-sendmessage $message="tm-add-tag" $param=<<__tag__>>/>
-		</$fieldmangler>
+		<$action-listops $tiddler=<<actionTiddler>> $field="tags" $subfilter="[<__tag__>trim[]]"/>
 	</$list>
 </$set>
 \end

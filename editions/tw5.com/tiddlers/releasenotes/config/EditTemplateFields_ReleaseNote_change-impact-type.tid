@@ -1,0 +1,10 @@
+title: $:/config/EditTemplateFields/ReleaseNote/change-impact-type
+
+\procedure prefix() $:/tw5.com/releases/info/impact-types/
+<$select tiddler=<<currentTiddler>> field=<<currentField>> class="tc-edit-texteditor tc-edit-fieldeditor" cancelPopups="yes">
+	<$list filter="[prefix<prefix>suffix[/description]sort[]]" variable="_descriptionTitle">
+		<$let _value={{{ [<_descriptionTitle>removeprefix<prefix>removesuffix[/description]] }}}>
+			<option value=<<_value>>><$text text={{{ [<_value>] [<_descriptionTitle>get[text]] +[join[ -- ]] }}}/></option>
+		</$let>
+	</$list>
+</$select>

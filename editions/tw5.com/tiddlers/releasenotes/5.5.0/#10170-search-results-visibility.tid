@@ -1,0 +1,12 @@
+title: $:/changenotes/5.5.0/#10170
+created: 20261220205102000
+modified: 20261220205102000
+description: Search results tabs can be hidden with a visibility config
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10170
+github-contributors: pmario
+
+A tiddler titled `$:/config/SearchResults/Visibility/` followed by the title of a search results tab, set to `hide`, hides that tab without removing its tag, like the visibility configs of the toolbars and sidebar segments. See [[Customising search results]].

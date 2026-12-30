@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10159-modal-parameters
+description: tm-modal parameters can customise the modal instead of fields in the tiddler
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: enhancement
+change-category: hackability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10159
+github-contributors: saqimtiaz
+type: text/vnd.tiddlywiki
+
+* The [[WidgetMessage: tm-modal]] accepts the parameters `modal-subtitle`, `modal-footer`, `modal-class`, `modal-help` and `modal-mask-closable`. Each overrides the field of the same name, without the `modal-` prefix, in the tiddler being displayed, so a single tiddler can be reused as a modal with different subtitles, footers and behaviour. The `modal-subtitle` and `modal-footer` parameters are interpreted as wikitext (fixes [[Issue #9314|https://github.com/TiddlyWiki/TiddlyWiki5/issues/9314]])

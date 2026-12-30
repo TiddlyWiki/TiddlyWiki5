@@ -1,0 +1,21 @@
+change-category: theme
+change-type: enhancement
+description: Unify WikiText and Markdown horizontal rule styling
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10184
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/9883 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10184
+github-contributors: superuser-does
+
+The Vanilla theme now uses the existing Markdown style of a thin grey line for all horizontal rule (`<hr>`) elements.
+
+```css
+hr {
+	margin-top: 20px;
+	margin-bottom: 20px;
+	border: 0;
+	border-top: 1px solid var(--tpc-muted-foreground);
+}
+```
+
+Horizontal rules were previously unstyled in Vanilla. This replaces the previous Markdown-only rule.

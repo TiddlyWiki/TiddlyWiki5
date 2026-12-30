@@ -41,8 +41,8 @@ listen 命令使用[[命名的命令參數|NamedCommandParameters]]：
                              詳細資訊；(預設為 "none")
   gzip                       設為 "yes" 以啟用某些 http 端點的 gzip 壓縮
                              (預設為 "no")
-  use-browser-cache          設定為 "yes" ，允許瀏覽器快取回應，
-                             以節省頻寬（預設值為 "no"）
+  use-browser-cache          設定為 "no"，停用瀏覽器快取
+                             (預設為 "yes")
 ```
 
 有關向整個本地網路開啟實例的資訊，以及可能的安全問題，請參閱 TiddlyWiki.com 的 WebServer 條目。

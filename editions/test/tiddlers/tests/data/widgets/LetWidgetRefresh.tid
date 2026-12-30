@@ -1,0 +1,23 @@
+title: Widgets/LetWidgetRefresh
+description: A let widget that is rebuilt by a refresh still defines its variables
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+\whitespace trim
+<$let first={{N}} second={{{ [<first>addsuffix[-2]] }}}>
+<<first>>,<<second>>
+</$let>
++
+title: N
+
+one
++
+title: Actions
+
+<$action-setfield $tiddler="N" text="two"/>
++
+title: ExpectedResult
+
+<p>two,two-2</p>

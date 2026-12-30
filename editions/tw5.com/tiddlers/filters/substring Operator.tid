@@ -1,0 +1,43 @@
+caption: substring
+created: 20261219000000000
+modified: 20261219000000000
+op-input: a [[selection of titles|Title Selection]]
+op-output: the selected part of each input title
+op-parameter: see below
+op-purpose: extracts part of each input title
+op-suffix: optional, either <<.value start>> or <<.value end>>. See below
+tags: [[Filter Operators]] [[String Operators]]
+title: substring Operator
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The <<.op substring>> operator extracts part of each input title. Character positions are counted from 1, so the first character of a title is character 1.
+
+```
+[substring[<start>],[<length>]]
+[substring:start[<count>]]
+[substring:end[<count>]]
+```
+
+Without a suffix the operator takes the position to start at, and optionally how many characters to take:
+
+* ''start'': the position of the first character to keep. The first character is position 1
+* ''length'': (optional). The number of characters to keep. If omitted, everything from ''start'' to the end of the title is kept
+
+With the <<.value start>> or <<.value end>> suffix the operator takes a single parameter, the number of characters to keep:
+
+* <<.value start>>: keeps the first ''count'' characters
+* <<.value end>>: keeps the last ''count'' characters
+
+Values that are out of range are clamped rather than causing an error:
+
+* A ''start'' that is less than 1 is treated as 1. A ''start'' that is past the end of the title gives an empty string
+* A ''length'' or ''count'' that is larger than the number of characters available keeps as many as there are. One that is less than 1 gives an empty string
+* A ''start'' that is not a number is treated as 1. A ''length'' that is missing or not a number keeps everything up to the end of the title. A ''count'' that is not a number gives an empty string
+
+An input title that results in an empty string is not dropped; the empty string is returned as a result.
+
+Characters are counted in the same way as by the <<.olink length>> operator.
+
+The 11th to 20th characters are selected with the start and length form, `[substring[11],[10]]`. The steps can be combined: `[substring:end[40]substring:start[5]]` returns the first five of the last forty characters.
+
+<<.operator-examples "substring">>

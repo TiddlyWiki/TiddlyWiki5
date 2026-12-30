@@ -43,10 +43,9 @@ Parse the most recent match
 exports.parse = function() {
 	// Retrieve the most recent match so that recursive calls don't overwrite it
 	var tag = this.nextTag;
-	if(!tag.isSelfClosing) {
-		tag.openTagStart = tag.start;
-		tag.openTagEnd = tag.end;
-	}
+	// For a self-closing tag the open tag is the whole element
+	tag.openTagStart = tag.start;
+	tag.openTagEnd = tag.end;
 	this.nextTag = null;
 	// Advance the parser position to past the tag
 	this.parser.pos = tag.end;
@@ -54,13 +53,19 @@ exports.parse = function() {
 	var hasLineBreak = !tag.isSelfClosing && !!$tw.utils.parseTokenRegExp(this.parser.source,this.parser.pos,/([^\S\n\r]*\r?\n(?:[^\S\n\r]*\r?\n|$))/y);
 	// Set whether we're in block mode
 	tag.isBlock = this.is.block || hasLineBreak;
+	tag.blockPosition = !!this.is.block;
+	if(hasLineBreak) {
+		tag.blockContent = true;
+	}
 	// Parse the body if we need to
 	if(!tag.isSelfClosing && $tw.config.htmlVoidElements.indexOf(tag.tag) === -1) {
 		var reEndString = "</" + $tw.utils.escapeRegExp(tag.tag) + ">";
 		if(hasLineBreak) {
 			// Otherwise preserveBlankLines counts the line end after the open tag as a blank line
 			this.parser.skipLineEnd();
-			tag.children = this.parser.parseBlocks(reEndString);
+			// Let the terminator claim the newline before the close tag, or it
+			// is swallowed into the preceding paragraph text node
+			tag.children = this.parser.parseBlocks("(?:\\r?\\n)?" + reEndString);
 		} else {
 			var reEnd = new RegExp("(" + reEndString + ")","mg");
 			tag.children = this.parser.parseInlineRun(reEnd,{eatTerminator: true});
