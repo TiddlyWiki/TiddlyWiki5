@@ -1,7 +1,7 @@
 title: $:/plugins/tiddlywiki/bibtex/ui/search-results
 tags: $:/tags/SearchResults
 caption: BibTeX
-first-search-filter: [has:field[bibtex-entry-type]search:-created,modified,creator,modifier<userInput>sort[title]limit[250]]
+first-search-filter: [has:field[bibtex-entry-type]search:-created,modified,creator,modifier,@schema<userInput>sort[title]limit[250]]
 
 \whitespace trim
 //<small>{{$:/language/Search/Matches/All}}</small>//

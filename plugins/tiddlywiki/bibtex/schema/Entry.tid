@@ -1,0 +1,4 @@
+title: $:/schemas/tiddlywiki/bibtex/Entry
+fields: bibtex-entry-type
+
+Field editor hints for imported BibTeX entries. Other fields and entry types are allowed.

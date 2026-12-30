@@ -1,0 +1,60 @@
+title: TestCases/FieldEditorCascade/BySchema
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+description: Choose an editor for an existing field from a field definition
+
+title: Narrative
+
+Edit ''Task'' and choose a `status`. Save it, then edit ''Note'' and compare its `status` field. Changes stay inside this example.
+
+<label>Choices (`enum-values`): <$edit-text tiddler="$:/schemas/example/Task/status" field="enum-values" tag="input" size="32"/></label>
+
+Try removing `done` while it is selected. The editor keeps the stored value available. Clear the choices to restore the normal text editor.
++
+title: Output
+
+<$list filter="[list[$:/StoryList]]" template="$:/core/ui/StoryTiddlerTemplate"/>
++
+title: $:/StoryList
+list: Task Note
++
+title: Task
+@schema: $:/schemas/example/Task
+status: in progress
+
+Status: {{!!status}}
++
+title: Note
+status: waiting for a reply
+
+Status: {{!!status}}
++
+title: $:/schemas/example/Task
+fields: status
++
+title: $:/schemas/example/Task/status
+field-type: enum
+enum-values: open [[in progress]] done
++
+title: Choose an editor
+tags: $:/tags/FieldEditorFilter
+list-before: $:/config/FieldEditorFilters/default
+
+[<currentField>!is[blank]match<currentTiddler>then<..currentTiddler>get[@schema]contains:fields<currentTiddler>]
+  :and[addsuffix[/]addsuffix<currentTiddler>field:field-type[enum]get[enum-values]enlist-input[]!is[blank]then[Choice editor]]
++
+title: Choice editor
+
+\whitespace trim
+<$let descriptor={{{ [<currentTiddler>get[@schema]addsuffix[/]addsuffix<currentField>] }}}
+	target=<<currentTiddler>> field=<<currentField>>
+	value={{{ [<target>get<field>] }}}>
+	<$select tiddler=<<target>> field=<<field>> tooltip=<<field>> class="tc-edit-texteditor tc-edit-fieldeditor" tabindex={{$:/config/EditTabIndex}}>
+		<%if [<descriptor>!contains:enum-values<value>] %>
+			<option value=<<value>>><$text text=<<value>>/></option>
+		<%endif%>
+		<$list filter="[<descriptor>get[enum-values]enlist-input[]!is[blank]]" variable="choice">
+			<option value=<<choice>>><$text text=<<choice>>/></option>
+		</$list>
+	</$select>
+</$let>

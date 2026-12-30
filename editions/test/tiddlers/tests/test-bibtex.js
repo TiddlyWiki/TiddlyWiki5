@@ -30,6 +30,54 @@ describe("BibTeX deserializer", function() {
 		return load(fs.readFileSync(path.resolve($tw.boot.corePath,"../plugins/tiddlywiki/bibtex/samples/first-jabref-bibtex-db.bib"),"utf8"));
 	}
 
+	describe("entry field editor", function() {
+		var schema = "$:/schemas/tiddlywiki/bibtex/Entry",
+			field = "bibtex-entry-type";
+
+		function render(fields) {
+			var wiki = $tw.wiki, title = "$:/temp/test-bibtex-fields";
+			try {
+				wiki.addTiddler(new $tw.Tiddler(fields,{title: title}));
+				return wiki.renderTiddler("text/html","$:/core/ui/EditTemplate/fields",{variables: {currentTiddler: title,storyTiddler: title}});
+			} finally{
+				wiki.deleteTiddler(title);
+			}
+		}
+
+		it("binds imported entries, not error reports, to the plugin's own definition", function() {
+			var result = load("@article{a, title = {T}}\n@book{bad x}");
+			expect(result[0]["@schema"]).toBe(schema);
+			expect(result[1].title).toBe(ERROR_TITLE);
+			expect(result[1]["@schema"]).toBeUndefined();
+			[schema,schema + "/" + field].forEach(function(title) {
+				expect($tw.wiki.getShadowSource(title)).toBe("$:/plugins/tiddlywiki/bibtex");
+			});
+		});
+
+		it("offers choices only for explicitly bound entries and retains custom types", function() {
+			var entry = load("@software{test, title = {T}}")[0],
+				html = render(entry);
+			expect(html).toContain('value="software"');
+			expect(html).toContain('value="article"');
+			delete entry["@schema"];
+			expect(render(entry)).not.toContain('value="article"');
+			entry["@schema"] = "$:/schemas/example/Other";
+			expect(render(entry)).not.toContain('value="article"');
+		});
+
+		it("reads suggestions from the field definition and falls back when empty", function() {
+			var title = schema + "/" + field, entry = load("@book{test}")[0];
+			try {
+				$tw.wiki.setText(title,"enum-values",null,"dataset");
+				expect(render(entry)).toContain('value="dataset"');
+				$tw.wiki.setText(title,"enum-values",null,"");
+				expect(render(entry)).not.toContain("<select");
+			} finally{
+				$tw.wiki.deleteTiddler(title);
+			}
+		});
+	});
+
 	describe("released behaviour, which must not change", function() {
 
 		function title(source) {
@@ -220,6 +268,7 @@ describe("BibTeX deserializer", function() {
 		});
 
 		it("cleans the entry type and citation key", function() {
+			expect(load("@BOOK{a, title = {T}}")[0]["@schema"]).toBe("$:/schemas/tiddlywiki/bibtex/Entry");
 			expect(load("@BOOK{a, title = {T}}")[0]["bibtex-entry-type"]).toBe("book");
 			expect(load("@book\n{a\n, title = {T}}")[0]["bibtex-entry-type"]).toBe("book");
 			expect(load("@book{a\n, title = {T}}")[0].title).toBe("a");

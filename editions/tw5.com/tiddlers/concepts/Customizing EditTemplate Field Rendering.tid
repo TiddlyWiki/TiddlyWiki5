@@ -36,6 +36,14 @@ Not only the EditTextWidget can be used. A tiddler containing the following Wiki
 
 The classes `tc-edit-texteditor` and `tc-edit-fieldeditor` should be used to style the `input` and `select` elements to match the theme of the TiddlyWiki installation.
 
+! Choosing an editor from the tiddler being edited
+
+Two tiddlers can use the same field name differently. For example, a task might have a short list of permitted statuses while a note uses free text. In a [[Field Editor Cascade]] filter, `currentTiddler` is the field name and `..currentTiddler` is the tiddler being edited.
+
+In this example, `@schema` is an ordinary field pointing to a tiddler that lists the fields to customise. Each field definition is a separate tiddler. These names are conventions local to the example, not special fields recognised by the core.
+
+<<testcase "TestCases/FieldEditorCascade/BySchema">>
+
 ! Persistence of values when creating fields
 
 When using multiple field editors for creating fields within the [[EditTemplate|$:/core/ui/EditTemplate/fields]], every field editor tiddler returned by the [[Field Editor Cascade|Field Editor Cascade]] gets its own storage tiddler. This is done to prevent problems with incompatible values when the user is switching between fields governed by different field editors.

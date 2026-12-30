@@ -1,0 +1,15 @@
+title: $:/plugins/tiddlywiki/bibtex/choice-editor
+
+\whitespace trim
+<$let descriptor={{{ [<currentTiddler>get[@schema]addsuffix[/]addsuffix<currentField>] }}}
+	value={{{ [<currentTiddler>get<currentField>] }}}>
+	<$select tiddler=<<currentTiddler>> field=<<currentField>> tooltip=<<currentField>> class="tc-edit-texteditor tc-edit-fieldeditor" tabindex={{$:/config/EditTabIndex}}>
+		<%if [<descriptor>!contains:enum-values<value>] %>
+			<option value=<<value>>><$text text=<<value>>/></option>
+		<%endif%>
+		<$list filter="[<descriptor>get[enum-values]enlist-input[]!is[blank]]" variable="choice">
+			<option value=<<choice>>><$text text=<<choice>>/></option>
+		</$list>
+	</$select>
+	<$transclude $tiddler="$:/core/ui/EditTemplate/fieldEditor/default"/>
+</$let>
