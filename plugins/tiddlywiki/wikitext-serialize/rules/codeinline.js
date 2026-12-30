@@ -10,9 +10,12 @@ exports.name = "codeinline";
 
 exports.serialize = function(tree,serialize) {
 	const text = serialize(tree.children);
-	if(text.includes("``") || text.endsWith("`")) {
-		return "<code>" + text.replace(/[^\w ]/gu,(c) => "&#" + c.codePointAt(0) + ";") + "</code>";
+	// No backtick delimiter can carry these; a line end may even start a code block
+	if(text.includes("``") || text.endsWith("`") || /[\r\n]/.test(text)) {
+		// The entity rule needs two digits, eg: &#09;
+		return "<code>" + text.replace(/[^a-zA-Z0-9 ]/gu,(c) => "&#" + String(c.codePointAt(0)).padStart(2,"0") + ";") + "</code>";
 	}
-	const delimiter = text.includes("`") ? "``" : "`";
+	// Backticks inside and empty text need double delimiters, eg: ``a`b``
+	const delimiter = (text === "" || text.includes("`")) ? "``" : "`";
 	return delimiter + text + delimiter;
 };

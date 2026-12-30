@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#9899
+created: 20261226121319000
+modified: 20261226121319000
+tags: $:/tags/ChangeNote
+description: Wikitext serializer keeps inline code that contains backticks
+release: 5.5.0
+change-type: bugfix
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9899 https://github.com/TiddlyWiki/TiddlyWiki5/issues/9898
+github-contributors: pmario
+type: text/vnd.tiddlywiki
+
+The wikitext-serialize plugin now writes inline code with single backticks inside, or without any text, between double backticks. Code that backticks cannot delimit, for example because it ends with a backtick or contains a line break, is written as a `<code>` element.
