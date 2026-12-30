@@ -1,0 +1,13 @@
+change-category: usability
+change-type: deprecation
+description: Remove link for dragging the Wiki Information report generator to another wiki
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10235
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10235-wiki-information-drag-link
+type: text/vnd.tiddlywiki
+
+The link introduced to drag your wiki into other wiki was removed. It was originally introduced for the purpose of conducting the [[Community Survey 2025]], which was between releases at the time.
+
+You can still generate a wiki information report from the Control Panel.

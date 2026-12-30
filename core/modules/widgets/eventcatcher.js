@@ -49,7 +49,6 @@ Compute the internal state of the widget
 */
 EventWidget.prototype.execute = function() {
 	var self = this;
-	// Get attributes that require a refresh on change
 	this.types = [];
 	$tw.utils.each(this.attributes,function(value,key) {
 		if(key.charAt(0) === "$" && key !== "$timestamp") {
@@ -58,6 +57,11 @@ EventWidget.prototype.execute = function() {
 	});
 	this.pointerCaptureMode = this.getAttribute("pointerCapture","no");
 	this.elementTag = this.getAttribute("tag");
+	this._eventListeners = null;
+	this._lostCaptureListener = null;
+	this._captureActiveListeners = Object.create(null);
+	this._capturePointerId = undefined;
+	this._captureTarget = undefined;
 	// Make child widgets
 	this.makeChildWidgets();
 };
@@ -74,7 +78,7 @@ EventWidget.prototype.cacheEventListeners = function() {
 	this._dynamicOnlyEvents = ["pointerup","pointercancel","pointermove"];
 
 	const clearPointerCapture = (event) => {
-		if(Number.isInteger(this._capturePointerId)) {
+		if(Number.isInteger(this._capturePointerId) && event.pointerId === this._capturePointerId) {
 			this.stopPointerCapture(this._capturePointerId);
 		}
 	};
@@ -88,49 +92,49 @@ EventWidget.prototype.cacheEventListeners = function() {
 			}
 		});
 	};
-
-	// Dynamic pointer capture listeners
 	if(this.pointerCaptureMode === "dynamic") {
-		["pointerup","pointercancel"].forEach((type) => {
-			this._eventListeners[type] = (event) => {
-				const selectedNode = this.checkEvent(event, type);
-				if(selectedNode) {
-					clearPointerCapture(event);
-				}
-				// Remove dynamic-only listeners
-				this.cleanupDynamicListeners();
-				return this.handleEvent(event, type, selectedNode);
-			};
+		["pointerdown","pointerup","pointercancel"].forEach((type) => {
+			if(!this.types.includes(type)) {
+				this.types.push(type);
+			}
 		});
-		if(!this.types.includes("pointerdown")) {
-			this.types.push("pointerdown");
-		}
 	}
 
-	// Create any listeners not already defined above
+	// Create the listeners
 	this.types.forEach((type) => {
-		if(!this._eventListeners[type]) {
-			this._eventListeners[type] = (event) => {
-				const selectedNode = this.checkEvent(event, type);
-				if(!selectedNode) {
-					return false;
+		this._eventListeners[type] = (event) => {
+			const selectedNode = this.checkEvent(event, type);
+			if(type === "pointerup" || type === "pointercancel") {
+				clearPointerCapture(event);
+				// Keep the dynamic listeners while another pointer is still captured
+				if(!Number.isInteger(this._capturePointerId)) {
+					this.cleanupDynamicListeners();
 				}
-				// Handle pointer capture for pointerdown
-				if(type === "pointerdown") {
-					if(this.pointerCaptureMode !== "no") {
-						this.startPointerCapture(event.pointerId, event.target);
-					}
-
-					if(this.pointerCaptureMode === "dynamic") {
-						attachDynamicOnlyListeners();
-					}
-				} else if(type === "pointerup" || type === "pointercancel") {
-					clearPointerCapture(event);
+			}
+			if(!selectedNode) {
+				return false;
+			}
+			// Handle pointer capture for pointerdown
+			if(type === "pointerdown") {
+				if(this.pointerCaptureMode !== "no") {
+					this.startPointerCapture(event.pointerId, event.target);
 				}
-				return this.handleEvent(event, type, selectedNode);
-			};
-		}
+				if(this.pointerCaptureMode === "dynamic") {
+					attachDynamicOnlyListeners();
+				}
+			}
+			return this.handleEvent(event, type, selectedNode);
+		};
 	});
+	if(this.pointerCaptureMode !== "no") {
+		this._lostCaptureListener = (event) => {
+			if(event.target === this.domNode && (!Number.isInteger(this._capturePointerId) || event.pointerId === this._capturePointerId)) {
+				this._capturePointerId = undefined;
+				this._captureTarget = undefined;
+				this.cleanupDynamicListeners();
+			}
+		};
+	}
 };
 
 /*
@@ -141,13 +145,12 @@ EventWidget.prototype.checkEvent = function(event, type) {
 	let node = event.target;
 
 	// Use capture target if valid
-	if(this._captureTarget && event.pointerId !== undefined) {
-		if(document.contains(this._captureTarget)) {
+	if(this._captureTarget && event.pointerId === this._capturePointerId) {
+		if(domNode.contains(this._captureTarget)) {
 			node = this._captureTarget;
 		} else {
 			// Clear stale reference
 			this.stopPointerCapture(this._capturePointerId);
-			node = event.target;
 		}
 	}
 
@@ -161,15 +164,26 @@ EventWidget.prototype.checkEvent = function(event, type) {
 	const selector = this.getAttribute("selector"),
 		matchSelector = this.getAttribute("matchSelector");
 
-	if(matchSelector && !node.matches(matchSelector)) {
-		return null;
-	}
-	if(selector) {
-		const match = node.closest(selector);
-		if(!match || match === domNode || !domNode.contains(match)) {
+	try {
+		if(matchSelector && !node.matches(matchSelector)) {
 			return null;
 		}
-		return match;
+		if(selector) {
+			const match = node.closest(selector);
+			if(!match || match === domNode || !domNode.contains(match)) {
+				return null;
+			}
+			return match;
+		}
+	} catch(e) {
+		if(e && e.name === "SyntaxError") {
+			if(!this._warnedInvalidSelector) {
+				this._warnedInvalidSelector = true;
+				console.log("eventcatcher widget: invalid selector: " + e.message);
+			}
+			return null;
+		}
+		throw e;
 	}
 	return node;
 };
@@ -197,7 +211,7 @@ EventWidget.prototype.handleEvent = function(event, type, selectedNode) {
 
 		if("button" in event) {
 			const mouseButtonMap = {0:"left",1:"middle",2:"right"};
-			variables["event-mousebutton"] = mouseButtonMap[event.button];
+			variables["event-mousebutton"] = mouseButtonMap[event.button] || "";
 		}
 		this.invokeActionString(actions, this, event, variables);
 	}
@@ -211,12 +225,18 @@ EventWidget.prototype.handleEvent = function(event, type, selectedNode) {
 };
 
 EventWidget.prototype.startPointerCapture = function(pointerId, captureTarget) {
-	// Start capture only if none active; pointerId can be 0 
+	// Start capture only if none active; pointerId can be 0
 	if(!Number.isInteger(this._capturePointerId) && this.domNode && this.domNode.setPointerCapture) {
-		this.domNode.setPointerCapture(pointerId);
+		try {
+			this.domNode.setPointerCapture(pointerId);
+		} catch(e) {
+			return false;
+		}
 		this._capturePointerId = pointerId;
 		this._captureTarget = captureTarget;
+		return true;
 	}
+	return false;
 };
 
 EventWidget.prototype.stopPointerCapture = function(pointerId) {
@@ -239,6 +259,9 @@ EventWidget.prototype.attachListeners = function() {
 		}
 		domNode.addEventListener(type, this._eventListeners[type], false);
 	});
+	if(this._lostCaptureListener) {
+		domNode.addEventListener("lostpointercapture", this._lostCaptureListener, false);
+	}
 };
 
 /*
@@ -263,19 +286,26 @@ EventWidget.prototype.removeAllListeners = function() {
 	Object.keys(this._eventListeners || {}).forEach((type) => {
 		domNode.removeEventListener(type, this._eventListeners[type], false);
 	});
+	if(this._lostCaptureListener) {
+		domNode.removeEventListener("lostpointercapture", this._lostCaptureListener, false);
+	}
 	this.cleanupDynamicListeners();
-	this._captureTarget = null;
+	this._capturePointerId = undefined;
+	this._captureTarget = undefined;
+};
+
+EventWidget.prototype.isEnabled = function() {
+	return this.getAttribute("enable","yes") !== "no";
 };
 
 /*
 Enable or disable listeners
 */
 EventWidget.prototype.toggleListeners = function() {
-	let disabled = this.getAttribute("disabled","no") === "yes";
-	if(disabled) {
-		this.removeAllListeners();
-	} else {
+	if(this.isEnabled()) {
 		this.attachListeners();
+	} else {
+		this.removeAllListeners();
 	}
 };
 
@@ -293,20 +323,18 @@ EventWidget.prototype.assignDomNodeClasses = function() {
 Refresh widget
 */
 EventWidget.prototype.refresh = function(changedTiddlers) {
-	const changedAttributes = this.computeAttributes(),
-		changedKeys = Object.keys(changedAttributes),
-		canUpdateAttributes = changedKeys.every((key) => key === "class" || key === "disabled");
-	if(canUpdateAttributes) {
-		if(changedAttributes["class"]) {
-			this.assignDomNodeClasses();
-		}
-		if(changedAttributes["disabled"]) {
-			this.toggleListeners();
-		}
-		return this.refreshChildren(changedTiddlers);
+	const changedAttributes = this.computeAttributes();
+	if(changedAttributes.tag || changedAttributes.pointerCapture) {
+		this.refreshSelf();
+		return true;
 	}
-	this.refreshSelf();
-	return true;
+	if(changedAttributes["class"]) {
+		this.assignDomNodeClasses();
+	}
+	if(changedAttributes.enable) {
+		this.toggleListeners();
+	}
+	return this.refreshChildren(changedTiddlers);
 };
 
 exports.eventcatcher = EventWidget;

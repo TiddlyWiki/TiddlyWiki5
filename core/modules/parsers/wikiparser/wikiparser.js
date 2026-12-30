@@ -464,9 +464,11 @@ WikiParser.prototype.parseBlocksTerminatedExtended = function(terminatorRegExpSt
 		} else {
 			this.skipWhitespace();
 		}
-		//  Check if we've got the end marker
-		terminatorRegExp.lastIndex = this.pos;
-		match = terminatorRegExp.exec(this.source);
+		// Only search for the end marker again if we have moved past the previous match
+		if(match && match.index < this.pos) {
+			terminatorRegExp.lastIndex = this.pos;
+			match = terminatorRegExp.exec(this.source);
+		}
 	}
 	if(match && match.index === this.pos) {
 		this.pos = match.index + match[0].length;
@@ -573,9 +575,11 @@ WikiParser.prototype.parseInlineRunTerminatedExtended = function(terminatorRegEx
 			tree.push.apply(tree,subTree);
 			// Look for the next inline rule
 			inlineRuleMatch = this.findNextMatch(this.inlineRules,this.pos);
-			// Look for the next terminator match
-			terminatorRegExp.lastIndex = this.pos;
-			terminatorMatch = terminatorRegExp.exec(this.source);
+			// Only search for the terminator again if we have moved past the previous match
+			if(terminatorMatch && terminatorMatch.index < this.pos) {
+				terminatorRegExp.lastIndex = this.pos;
+				terminatorMatch = terminatorRegExp.exec(this.source);
+			}
 		}
 	}
 	// Process the remaining text
@@ -604,7 +608,7 @@ WikiParser.prototype.pushTextWidget = function(array,text,start,end) {
 Parse zero or more class specifiers `.classname`
 */
 WikiParser.prototype.parseClasses = function() {
-	var classRegExp = /\.([^\s\.]+)/mg,
+	var classRegExp = /\.([^\s\.]+)/y,
 		classNames = [];
 	classRegExp.lastIndex = this.pos;
 	var match = classRegExp.exec(this.source);

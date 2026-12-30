@@ -253,5 +253,4 @@ ViewTemplateTags/Hint: La plantilla de vista predeterminada utiliza esta regla e
 ViewTemplateTitle/Caption: Ver el Título de la Plantilla
 ViewTemplateTitle/Hint: La plantilla de vista predeterminada utiliza esta cascada de reglas para elegir dinámicamente la plantilla para mostrar el título de un tiddler.
 WikiInformation/Caption: Información del Wiki
-WikiInformation/Drag/Caption: Arrastra este enlace para copiar esta herramienta a otro wiki
 WikiInformation/Hint: Esta página resume información general sobre la configuración de este ~TiddlyWiki. Está diseñada para permitir a los usuarios compartir rápidamente aspectos relevantes de la configuración de su ~TiddlyWiki con otros, por ejemplo, al solicitar ayuda en alguno de los foros. No se incluye información privada o personal, y nada se comparte sin ser copiado y pegado explícitamente en otro lugar.

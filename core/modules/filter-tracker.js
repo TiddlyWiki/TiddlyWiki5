@@ -45,8 +45,11 @@ class FilterTracker {
 			fnLeave,
 			fnChange,
 			fnProcess,
-			previousResults: [],
-			resultValues: {}
+			// Raw output of the filter at the last evaluation, used to detect that nothing has changed
+			previousRawResults: [],
+			// Deduplicated results, in the order that repeated pushTop() calls would give
+			previousResults: new Set(),
+			resultValues: new Map()
 		};
 		this.trackers.set(id, tracker);
 		// Process the tracker
@@ -67,35 +70,45 @@ class FilterTracker {
 	processTracker(id) {
 		const tracker = this.trackers.get(id);
 		if(!tracker) return;
-		const results = [];
-		// Evaluate the filter and remove duplicate results
-		$tw.utils.each(this.wiki.filterTiddlers(tracker.filterString), (title) => {
-			$tw.utils.pushTop(results, title);
-		});
+		const rawResults = this.wiki.filterTiddlers(tracker.filterString);
+		if($tw.utils.isArrayEqual(rawResults,tracker.previousRawResults)) {
+			return;
+		}
+		// Remove duplicate results. Deleting before adding moves a repeated title to the end, like pushTop()
+		const results = new Set();
+		for(const title of rawResults) {
+			results.delete(title);
+			results.add(title);
+		}
 		// Process the newly entered results
 		results.forEach((title) => {
-			if(!tracker.previousResults.includes(title) && !tracker.resultValues[title] && tracker.fnEnter) {
-				tracker.resultValues[title] = tracker.fnEnter(title) || true;
+			if(!tracker.previousResults.has(title) && !tracker.resultValues.get(title) && tracker.fnEnter) {
+				tracker.resultValues.set(title,tracker.fnEnter(title) || true);
 			}
 		});
 		// Process the results that have just left
 		tracker.previousResults.forEach((title) => {
-			if(!results.includes(title) && tracker.resultValues[title] && tracker.fnLeave) {
-				tracker.fnLeave(title, tracker.resultValues[title]);
-				delete tracker.resultValues[title];
+			if(!results.has(title) && tracker.resultValues.get(title) && tracker.fnLeave) {
+				tracker.fnLeave(title, tracker.resultValues.get(title));
+				tracker.resultValues.delete(title);
 			}
 		});
 		// Update the previous results
+		tracker.previousRawResults = rawResults;
 		tracker.previousResults = results;
 	}
 
 	processChanges(changes) {
+		const changedTitles = Object.keys(changes);
 		for(const tracker of this.trackers.values()) {
-			Object.keys(changes).forEach((title) => {
-				if(title && tracker.previousResults.includes(title) && tracker.fnChange) {
-					tracker.resultValues[title] = tracker.fnChange(title, tracker.resultValues[title]) || tracker.resultValues[title];
+			if(tracker.fnChange) {
+				for(const title of changedTitles) {
+					if(title && tracker.previousResults.has(title)) {
+						const value = tracker.resultValues.get(title);
+						tracker.resultValues.set(title,tracker.fnChange(title, value) || value);
+					}
 				}
-			});
+			}
 			if(tracker.fnProcess) {
 				tracker.fnProcess(changes);
 			}

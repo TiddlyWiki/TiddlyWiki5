@@ -134,7 +134,7 @@ function KeyboardManager(options) {
 		self.keyNames[keyCode] = name.substr(0,1).toUpperCase() + name.substr(1);
 	});
 	// Save the platform-specific name of the "meta" key
-	this.metaKeyName = $tw.platform.isMac ? "cmd-" : "win-";
+	this.metaKeyName = $tw.platform.isMac ? "Cmd+" : "Win+";
 	this.shortcutKeysList = [], // Stores the shortcut-key descriptors
 	this.shortcutActionList = [], // Stores the corresponding action strings
 	this.shortcutParsedList = []; // Stores the parsed key descriptors
@@ -257,9 +257,9 @@ KeyboardManager.prototype.getPrintableShortcuts = function(keyInfoArray) {
 		result = [];
 	$tw.utils.each(keyInfoArray,function(keyInfo) {
 		if(keyInfo) {
-			result.push((keyInfo.ctrlKey ? "ctrl-" : "") + 
-				   (keyInfo.shiftKey ? "shift-" : "") + 
-				   (keyInfo.altKey ? "alt-" : "") + 
+			result.push((keyInfo.ctrlKey ? "Ctrl+" : "") +
+				   (keyInfo.shiftKey ? "Shift+" : "") +
+				   (keyInfo.altKey ? "Alt+" : "") +
 				   (keyInfo.metaKey ? self.metaKeyName : "") + 
 				   (self.keyNames[keyInfo.keyCode]));
 		}
