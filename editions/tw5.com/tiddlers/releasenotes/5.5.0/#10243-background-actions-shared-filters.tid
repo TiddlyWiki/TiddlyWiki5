@@ -4,7 +4,7 @@ release: 5.5.0
 change-type: enhancement
 change-category: performance
 description: Background actions with the same track-filter share its evaluation
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/XXXX
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10243
 github-contributors: saqimtiaz
 
 [[Background Actions]] with identical `track-filter` fields now have that filter evaluated once per change event, instead of once for each action tiddler. The actions still run in the same order as before.

@@ -59,7 +59,8 @@ class BackgroundActionDispatcher {
 	}
 
 	/*
-	Each filter is evaluated at most once per change event, and only when the first of its subscribers is reached. Subscribers are visited in the order they were added
+	Each filter is evaluated at most once per change event, and only when the first of its subscribers is reached
+	Subscribers are visited in the order they were added
 	*/
 	process(changes) {
 		const results = new Map();
