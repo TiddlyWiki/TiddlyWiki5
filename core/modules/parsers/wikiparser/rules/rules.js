@@ -8,6 +8,7 @@ Wiki pragma rule for rules specifications
 ```
 \rules except ruleone ruletwo rulethree
 \rules only ruleone ruletwo rulethree
+\rules include ruleone ruletwo rulethree
 ```
 
 \*/

@@ -1,0 +1,19 @@
+created: 20261219000000000
+modified: 20261219000000000
+tags: [[Operator Examples]] [[substring Operator]]
+title: substring Operator (Examples)
+type: text/vnd.tiddlywiki
+
+<<.operator-example 1 """[[abcdefghij]substring[4],[3]]""" "Start at character 4 and take 3 characters">>
+
+<<.operator-example 2 """[[abcdefghij]substring[8]]""" "Start at character 8 and take the rest">>
+
+<<.operator-example 3 """[[abcdefghij]substring:start[4]]""" "The first 4 characters">>
+
+<<.operator-example 4 """[[abcdefghij]substring:end[4]]""" "The last 4 characters">>
+
+<<.operator-example 5 """[[abcdefghij]substring:end[4]substring:start[2]]""" "The first 2 of the last 4 characters">>
+
+<<.operator-example 6 """[[abcdefghij]substring[8],[100]]""" "A length that is too large is clamped">>
+
+<<.operator-example 7 """[[Brontosaurus]] [[Diplodocus]] +[substring:start[5]]""" "Each input title is processed in turn">>

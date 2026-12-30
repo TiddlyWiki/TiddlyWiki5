@@ -215,7 +215,7 @@ mailto:example@example.com
 !! Level 2 Heading
 
 [img[Image description|http://example.com/image.png]]
-[img[Image with title|http://example.com/image.png]]
+[img alt="Image with title" [Image title|http://example.com/image.png]]
 
 !! Level 2 Heading
 
@@ -225,9 +225,7 @@ mailto:example@example.com
 
 !! Footnote
 
-This is a footnote[^1]
-
-[^1]: Footnote content
+This is a footnote^^<a href=<<qualify "##fn1">> id=<<qualify "#fnref1">>>[1]</a>^^
 
 !! Level 3 Heading
 
@@ -238,7 +236,7 @@ This is a footnote[^1]
 
 $$E=mc^2$$
 
-*This is a text* (not displayed as italic)
+&#42;This is a text&#42; (not displayed as italic)
 
 ! Heading Example
 
@@ -261,4 +259,6 @@ This is a normal paragraph, containing ''bold'', //italic// and ~~strikethrough~
 <<<
 This is a quote
 <<<
+
+# <a href=<<qualify "##fnref1">> id=<<qualify "#fn1">>>↥︎</a> Footnote content
 

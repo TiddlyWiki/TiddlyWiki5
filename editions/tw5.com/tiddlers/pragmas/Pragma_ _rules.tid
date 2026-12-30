@@ -7,7 +7,7 @@ type: text/vnd.tiddlywiki
 The ''\rules'' [[pragma|Pragmas]] adjusts the set of parser rules used to parse the remaining text.
 
 ```
-\rules only|except <rule-list>
+\rules only|except|include <rule-list>
 ```
 
 The list of available parser rules can be consulted in $:/ControlPanel -> Info -> Advanced -> Parsing.
@@ -41,4 +41,23 @@ And to allow plain HTML elements but not widgets:
 \rules only html/element
 ```
 
+The ''list'' rule has four:
+
+* ''list/unordered'' for bulleted lists (`*`)
+* ''list/ordered'' for numbered lists (`#`)
+* ''list/definition'' for definition lists (`;` and `:`)
+* ''list/quote'' for quotes (`>`)
+
+The markers before the first one that is switched off still form a list, and the rest of the line is plain text. For example, with ''list/ordered'' switched off, `*# item` is a bulleted item that reads `# item`, and `# item` is a plain paragraph:
+
+```
+\rules except list/ordered
+```
+
 The same names can be used to switch rules off globally by setting `$:/config/WikiParserRules/Inline/<name>` and `$:/config/WikiParserRules/Block/<name>` to `disable`.
+
+<<.from-version "5.5.0">> ''include'' switches rules and their parts back on for one tiddler, also those switched off globally. Naming a rule switches on all of its parts. For example, to use CamelCase links in one tiddler while they are switched off for the whole wiki:
+
+```
+\rules include wikilink
+```

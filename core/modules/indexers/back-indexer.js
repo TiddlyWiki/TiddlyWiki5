@@ -24,9 +24,44 @@ BackIndexer.prototype.rebuild = function() {
 };
 
 BackIndexer.prototype.update = function(updateDescriptor) {
-	$tw.utils.each(this.subIndexers,function(subIndexer) {
-		subIndexer.update(updateDescriptor);
+	var oldState = updateDescriptor.old,
+		newState = updateDescriptor.new;
+	// Links and transclusions depend only on the title, type and text, so other edits keep the index valid without re-parsing
+	if(oldState.exists && newState.exists && oldState.tiddler.fields.text === newState.tiddler.fields.text && oldState.tiddler.fields.type === newState.tiddler.fields.type) {
+		return;
+	}
+	// Lazy indexes that have not been built yet need no update
+	var builtIndexers = Object.values(this.subIndexers).filter(function(subIndexer) {
+		return subIndexer.index !== null;
 	});
+	if(builtIndexers.length === 0) {
+		return;
+	}
+	// Parse each side once and share the trees between the sub-indexers
+	var oldTree = this.getSourceTree(oldState),
+		newTree = this.getSourceTree(newState);
+	$tw.utils.each(builtIndexers,function(subIndexer) {
+		subIndexer.update(updateDescriptor,oldTree,newTree);
+	});
+};
+
+// The parse tree of one side of an update, or null if that side is not indexed as a source
+BackIndexer.prototype.getSourceTree = function(state) {
+	// System tiddlers are never indexed as sources, matching the _init() scan
+	if(!state.exists || this.wiki.isSystemTiddler(state.tiddler.fields.title)) {
+		return null;
+	}
+	return this.parse(state.tiddler);
+};
+
+BackIndexer.prototype.parse = function(tiddler) {
+	// Check the type of this version of the tiddler: isBinaryTiddler() takes a title, and would look up the version in the store
+	var contentTypeInfo = $tw.config.contentTypeInfo[tiddler.fields.type || "text/vnd.tiddlywiki"];
+	if(contentTypeInfo && contentTypeInfo.encoding === "base64") {
+		return null;
+	}
+	var parser = this.wiki.parseText(tiddler.fields.type, tiddler.fields.text, {});
+	return parser ? parser.tree : null;
 };
 function BackSubIndexer(indexer,extractor) {
 	this.wiki = indexer.wiki;
@@ -70,31 +105,17 @@ BackSubIndexer.prototype.rebuild = function() {
 * Get things that is being referenced in the text, e.g. tiddler names in the link syntax.
 */
 BackSubIndexer.prototype._getTarget = function(tiddler) {
-	if(this.wiki.isBinaryTiddler(tiddler.fields.text)) {
-		return [];
-	}
-	var parser = this.wiki.parseText(tiddler.fields.type, tiddler.fields.text, {});
-	if(parser) {
-		return this.wiki[this.extractor](parser.tree, tiddler.fields.title);
-	}
-	return [];
+	return this._extract(this.indexer.parse(tiddler),tiddler);
 };
 
-BackSubIndexer.prototype.update = function(updateDescriptor) {
-	// lazy init/update until first lookup
-	if(!this.index) {
-		return;
-	}
-	var newTargets = [],
-		oldTargets = [],
-		self = this;
-	// System tiddlers are never indexed as sources, matching the _init() scan
-	if(updateDescriptor.old.exists && !this.wiki.isSystemTiddler(updateDescriptor.old.tiddler.fields.title)) {
-		oldTargets = this._getTarget(updateDescriptor.old.tiddler);
-	}
-	if(updateDescriptor.new.exists && !this.wiki.isSystemTiddler(updateDescriptor.new.tiddler.fields.title)) {
-		newTargets = this._getTarget(updateDescriptor.new.tiddler);
-	}
+BackSubIndexer.prototype._extract = function(tree,tiddler) {
+	return tree ? this.wiki[this.extractor](tree, tiddler.fields.title) : [];
+};
+
+BackSubIndexer.prototype.update = function(updateDescriptor,oldTree,newTree) {
+	var self = this,
+		oldTargets = oldTree ? this._extract(oldTree,updateDescriptor.old.tiddler) : [],
+		newTargets = newTree ? this._extract(newTree,updateDescriptor.new.tiddler) : [];
 
 	$tw.utils.each(oldTargets,function(target) {
 		if(self.index[target]) {

@@ -1,0 +1,24 @@
+title: EditBinary/MissingTiddler
+description: The edit-binary widget does not throw for a missing tiddler and refreshes when it is created
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$edit-binary tiddler="Bin"/>
++
+title: $:/core/ui/BinaryWarning
+
+warning
++
+title: $:/core/images/export-button
+
+icon
++
+title: Actions
+
+<$action-setfield $tiddler="Bin" type="image/png" text="BBBB"/>
++
+title: ExpectedResult
+
+<p><div class="tc-binary-warning"><p>warning</p><a download="" href="data:image/png;base64,BBBB" title="">icon</a></div></p>

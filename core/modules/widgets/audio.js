@@ -63,10 +63,11 @@ AudioWidget.prototype.execute = function() {
 	this.audioSource = this.getAttribute("src");
 	this.audioType = this.getAttribute("type");
 	this.audioControls = this.getAttribute("controls", "controls");
-	
-	// Try to get from tiddler attribute
+
+	this.audioSourceTiddler = null;
 	if(!this.audioSource && this.getAttribute("tiddler")) {
 		var tiddlerTitle = this.getAttribute("tiddler");
+		this.audioSourceTiddler = tiddlerTitle;
 		var tiddler = this.wiki.getTiddler(tiddlerTitle);
 		if(tiddler) {
 			if(tiddler.fields._canonical_uri) {
@@ -88,10 +89,13 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 */
 AudioWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
-	if(changedAttributes.src || changedAttributes.type || changedAttributes.controls || changedAttributes.tiddler) {
+	if(changedAttributes.src || changedAttributes.type || changedAttributes.controls || changedAttributes.tiddler || (this.audioSourceTiddler && changedTiddlers[this.audioSourceTiddler])) {
 		this.refreshSelf();
 		return true;
 	} else {
+		if(changedAttributes.style) {
+			this.domNodes[0].setAttribute("style",this.getAttribute("style","width: 100%; object-fit: contain"));
+		}
 		return false;
 	}
 };

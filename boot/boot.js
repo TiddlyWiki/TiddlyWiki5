@@ -835,20 +835,23 @@ $tw.modules.execute = function(moduleName,moduleRoot) {
 	if(moduleName.charAt(0) === ".") {
 		name = $tw.utils.resolvePath(moduleName,moduleRoot);
 	}
-	if(!$tw.modules.titles[name]) {
-		if($tw.modules.titles[name + ".js"]) {
+	if(!$tw.utils.hop($tw.modules.titles,name)) {
+		if($tw.utils.hop($tw.modules.titles,name + ".js")) {
 			name = name + ".js";
-		} else if($tw.modules.titles[name + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,name + "/index.js")) {
 			name = name + "/index.js";
-		} else if($tw.modules.titles[moduleName]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName)) {
 			name = moduleName;
-		} else if($tw.modules.titles[moduleName + ".js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + ".js")) {
 			name = moduleName + ".js";
-		} else if($tw.modules.titles[moduleName + "/index.js"]) {
+		} else if($tw.utils.hop($tw.modules.titles,moduleName + "/index.js")) {
 			name = moduleName + "/index.js";
+		} else if($tw.utils.hop($tw.modules.aliases,moduleName)) {
+			// Resolve module alias to the real module title
+			name = $tw.modules.aliases[moduleName];
 		}
 	}
-	var moduleInfo = $tw.modules.titles[name],
+	var moduleInfo = $tw.utils.hop($tw.modules.titles,name) ? $tw.modules.titles[name] : undefined,
 		tiddler = $tw.wiki.getTiddler(name),
 		_exports = {},
 		sandbox = {
@@ -1161,8 +1164,16 @@ $tw.modules.define("$:/boot/tiddlerfields/list","tiddlerfield",{
 	parse: $tw.utils.parseStringArray,
 	stringify: $tw.utils.stringifyList
 });
+$tw.modules.define("$:/boot/tiddlerfields/module-aliases","tiddlerfield",{
+	name: "module-aliases",
+	parse: $tw.utils.parseStringArray,
+	stringify: $tw.utils.stringifyList
+});
 
 /////////////////////////// Barebones wiki store
+
+// Reuse the actual unpack order without changing eachShadow or module order.
+const unpackedPluginOrder = new WeakMap();
 
 /*
 Wiki constructor. State is stored in private members that only a small number of privileged accessor methods have direct access. Methods added via the prototype have to use these accessors and cannot access the state data directly.
@@ -1492,6 +1503,7 @@ $tw.Wiki = function(options) {
 			}
 		});
 		// Now go through the plugins in ascending order and assign the shadows
+		unpackedPluginOrder.set(this,pluginTiddlers.map((plugin) => plugin.fields.title));
 		shadowTiddlers = Object.create(null);
 		$tw.utils.each(pluginTiddlers,function(tiddler) {
 			// Extract the constituent tiddlers
@@ -1590,6 +1602,18 @@ $tw.Wiki.prototype.addTiddlers = function(tiddlers) {
 };
 
 /*
+Register the module aliases declared by a module tiddler
+*/
+const registerModuleAliases = function(tiddler) {
+	const aliases = tiddler.fields["module-aliases"];
+	if(aliases) {
+		for(const alias of aliases) {
+			$tw.modules.aliases[alias] = tiddler.fields.title;
+		}
+	}
+};
+
+/*
 Define all modules stored in ordinary tiddlers
 */
 $tw.Wiki.prototype.defineTiddlerModules = function() {
@@ -1609,7 +1633,10 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 				case "application/x-tiddler-dictionary":
 					$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],$tw.utils.parseFields(tiddler.fields.text));
 					break;
+				default:
+					return;
 			}
+			registerModuleAliases(tiddler);
 		}
 	});
 };
@@ -1618,10 +1645,14 @@ $tw.Wiki.prototype.defineTiddlerModules = function() {
 Register all the module tiddlers that have a module type
 */
 $tw.Wiki.prototype.defineShadowModules = function() {
-	var self = this;
-	this.eachShadow(function(tiddler,title) {
-		// Don't define the module if it is overidden by an ordinary tiddler
-		if(!self.tiddlerExists(title) && tiddler.hasField("module-type")) {
+	const byPlugin = new Map();
+	// Only aliases follow plugin precedence. Within a plugin retain eachShadow's title order.
+	for(const source of unpackedPluginOrder.get(this) || []) {
+		byPlugin.set(source,[]);
+	}
+	this.eachShadow((tiddler,title) => {
+		// Don't define the module if it is overridden by an ordinary tiddler
+		if(!this.tiddlerExists(title) && tiddler.hasField("module-type")) {
 			if(tiddler.hasField("draft.of")) {
 				// Report a fundamental problem
 				console.warn(`TiddlyWiki: Plugins should not contain tiddlers with a 'draft.of' field: ${tiddler.fields.title}`);
@@ -1629,8 +1660,16 @@ $tw.Wiki.prototype.defineShadowModules = function() {
 			}
 			// Define the module
 			$tw.modules.define(tiddler.fields.title,tiddler.fields["module-type"],tiddler.fields.text);
+			if(tiddler.hasField("module-aliases")) {
+				const source = this.getShadowSource(title);
+				if(!byPlugin.has(source)) {
+					byPlugin.set(source,[]);
+				}
+				byPlugin.get(source).push(tiddler);
+			}
 		}
 	});
+	byPlugin.forEach((modules) => modules.forEach(registerModuleAliases));
 };
 
 /*
@@ -2042,11 +2081,14 @@ $tw.loadTiddlersFromPath = function(filepath,excludeRegExp) {
 /*
 Load all the tiddlers defined by a `tiddlywiki.files` specification file
 filepath: pathname of the directory containing the specification file
+options:
+	filesInfo: optional in-memory equivalent of a tiddlywiki.files file
 */
-$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp) {
+$tw.loadTiddlersFromSpecification = function(filepath,excludeRegExp,options) {
+	options = options || {};
 	var tiddlers = [];
-	// Read the specification
-	var filesInfo = $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
+	// Read the specification unless it was supplied by the caller
+	const filesInfo = options.filesInfo || $tw.utils.parseJSONSafe(fs.readFileSync(filepath + path.sep + "tiddlywiki.files","utf8"), function(e) {
 		console.log("Warning: tiddlywiki.files in " + filepath + " invalid: " + e.message);
 		return {};
 	});
@@ -2318,27 +2360,33 @@ path: path of wiki directory
 options:
 	parentPaths: array of parent paths that we mustn't recurse into
 	readOnly: true if the tiddler file paths should not be retained
+	wikiInfo: optional in-memory equivalent of tiddlywiki.info
+	filesInfo: optional in-memory equivalent of tiddlywiki.files, resolved relative
+		to the configured tiddler location
 */
 $tw.loadWikiTiddlers = function(wikiPath,options) {
 	options = options || {};
 	var parentPaths = options.parentPaths || [],
 		wikiInfoPath = path.resolve(wikiPath,$tw.config.wikiInfo),
-		wikiInfo,
+		wikiInfo = options.wikiInfo && $tw.utils.extend({},options.wikiInfo),
 		pluginFields;
-	// Bail if we don't have a wiki info file
-	if(fs.existsSync(wikiInfoPath)) {
-		wikiInfo = $tw.utils.parseJSONSafe(fs.readFileSync(wikiInfoPath,"utf8"),function() {return null;});
-		if(!wikiInfo) {
-			console.log("warning: invalid JSON in tiddlywiki.info file at " + wikiInfoPath);
-			wikiInfo = {};
+	// Use options.wikiInfo when provided; otherwise load tiddlywiki.info from disk
+	if(!wikiInfo) {
+		if(fs.existsSync(wikiInfoPath)) {
+			wikiInfo = $tw.utils.parseJSONSafe(fs.readFileSync(wikiInfoPath,"utf8"),function() {return null;});
+			if(!wikiInfo) {
+				console.log("warning: invalid JSON in tiddlywiki.info file at " + wikiInfoPath);
+				wikiInfo = {};
+			}
+		} else {
+			return null;
 		}
-	} else {
-		return null;
 	}
 	// Save the path to the tiddlers folder for the filesystemadaptor
 	var config = wikiInfo.config || {};
+	const tiddlersLocation = config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir;
 	if($tw.boot.wikiPath == wikiPath) {
-		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,config["default-tiddler-location"] || $tw.config.wikiTiddlersSubDir);
+		$tw.boot.wikiTiddlersPath = path.resolve($tw.boot.wikiPath,tiddlersLocation);
 	}
 	// Load any parent wikis
 	if(wikiInfo.includeWikis) {
@@ -2365,9 +2413,13 @@ $tw.loadWikiTiddlers = function(wikiPath,options) {
 	$tw.loadPlugins(wikiInfo.plugins,$tw.config.pluginsPath,$tw.config.pluginsEnvVar);
 	$tw.loadPlugins(wikiInfo.themes,$tw.config.themesPath,$tw.config.themesEnvVar);
 	$tw.loadPlugins(wikiInfo.languages,$tw.config.languagesPath,$tw.config.languagesEnvVar);
-	// Load the wiki files, registering them as writable
-	var resolvedWikiPath = path.resolve(wikiPath,$tw.config.wikiTiddlersSubDir);
-	$tw.utils.each($tw.loadTiddlersFromPath(resolvedWikiPath),function(tiddlerFile) {
+	// Disk wikis can save into an included wiki while loading local overrides from tiddlers/.
+	const loadLocation = options.wikiInfo || options.filesInfo ? tiddlersLocation : $tw.config.wikiTiddlersSubDir,
+		resolvedWikiPath = path.resolve(wikiPath,loadLocation),
+		tiddlerFiles = options.filesInfo ?
+			$tw.loadTiddlersFromSpecification(resolvedWikiPath,$tw.boot.excludeRegExp,{filesInfo: options.filesInfo}) :
+			$tw.loadTiddlersFromPath(resolvedWikiPath);
+	$tw.utils.each(tiddlerFiles,function(tiddlerFile) {
 		if(!options.readOnly && tiddlerFile.filepath) {
 			$tw.utils.each(tiddlerFile.tiddlers,function(tiddler) {
 				$tw.boot.files[tiddler.title] = {
@@ -2601,6 +2653,9 @@ $tw.boot.initStartup = function(options) {
 	// Install the tiddler deserializer modules
 	$tw.Wiki.tiddlerDeserializerModules = Object.create(null);
 	$tw.modules.applyMethods("tiddlerdeserializer",$tw.Wiki.tiddlerDeserializerModules);
+	// Install the tiddler serializer modules
+	$tw.Wiki.tiddlerSerializerModules = Object.create(null);
+	$tw.modules.applyMethods("tiddlerserializer",$tw.Wiki.tiddlerSerializerModules);
 	// Call unload handlers in the browser
 	if($tw.browser) {
 		window.onbeforeunload = function(event) {
@@ -2831,7 +2886,12 @@ $tw.hooks.invokeHook = function(hookName /*, value,... */) {
 	var args = Array.prototype.slice.call(arguments,1);
 	if($tw.utils.hop($tw.hooks.names,hookName)) {
 		for(var i = 0; i < $tw.hooks.names[hookName].length; i++) {
+			var previousValue = args[0];
 			args[0] = $tw.hooks.names[hookName][i].apply(null,args);
+			// Warn if a hook function forgets return when it is of pipe mode
+			if(args[0] === undefined && previousValue !== undefined) {
+				console.warn("Hook '" + hookName + "' handler at index " + i + " returned undefined. Expected the handler to return the value for the next hook in the chain. Handler function:", $tw.hooks.names[hookName][i]);
+			}
 		}
 	}
 	return args[0];

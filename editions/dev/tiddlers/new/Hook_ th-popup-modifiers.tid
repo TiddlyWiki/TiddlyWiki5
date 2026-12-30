@@ -1,0 +1,19 @@
+tags: HookMechanism
+title: Hook: th-popup-modifiers
+type: text/vnd.tiddlywiki
+
+Since 5.5.0 the reveal widget invokes this hook before starting automatic popup positioning. It passes the list of modifier objects selected by `popupModifiers` and the reveal widget. Return the list for the next hook. See PopupPositionerModules for the modifier API.
+
+For example, in a browser startup module, add a right-hand fallback to all automatic popups:
+
+```js
+$tw.hooks.addHook("th-popup-modifiers",function(modifiers,widget) {
+	return modifiers.concat({
+		before(state) {
+			state.candidates.push("right");
+		}
+	});
+});
+```
+
+Direct JavaScript calls to `$tw.utils.positionPopup()` and `$tw.utils.watchPopup()` use the supplied modifier objects without invoking this hook.

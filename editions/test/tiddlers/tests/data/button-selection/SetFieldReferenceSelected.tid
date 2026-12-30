@@ -1,0 +1,20 @@
+title: Button/SetFieldReferenceSelected
+description: Refresh selectedClass when a set field reference changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$button set="$:/temp/button-state!!selection" setTo="selected" selectedClass="selected">Test</$button>
++
+title: $:/temp/button-state
+
+selection: unselected
++
+title: Actions
+
+<$action-setfield $tiddler="$:/temp/button-state" $field="selection" $value="selected"/>
++
+title: ExpectedResult
+
+<p><button aria-checked="true" class="selected">Test</button></p>

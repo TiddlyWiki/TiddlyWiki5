@@ -69,6 +69,9 @@ describe("Wiki-based tests", function() {
 			} finally{
 				if(hasParserRuleConfig) {
 					resetParserRuleCache();
+					// Restore the test edition's rules before another spec can
+					// populate the shared prototype from a bare wiki.
+					$tw.wiki.parseText("text/vnd.tiddlywiki","");
 				}
 			}
 		});

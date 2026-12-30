@@ -1,0 +1,20 @@
+title: Widgets/Attributes/SelectMultipleChange
+description: Refreshing SelectMultipleChange
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$select tiddler="Target" multiple={{Source}}><option value="a">a</option></$select>
++
+title: Source
+
+
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="yes"/>
++
+title: ExpectedResult
+
+<p><select multiple="multiple"><option value="a">a</option></select></p>

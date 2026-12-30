@@ -1,0 +1,29 @@
+title: Widgets/ValueSources/ViewModeChange
+description: The view widget refreshes when the mode attribute changes
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Output
+
+<$view tiddler="Content" format="htmlwikified" mode={{Source}}/>
++
+title: Source
+
+block
++
+title: Bundle
+type: application/json
+
+{"tiddlers":{"A":{"title":"A","text":"from A"},"B":{"title":"B","text":"from B"}}}
++
+title: Content
+
+Hello
++
+title: Actions
+
+<$action-setfield $tiddler="Source" text="inline"/>
++
+title: ExpectedResult
+
+<p>Hello</p>

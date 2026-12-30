@@ -5,8 +5,7 @@ description: {{$:/language/Buttons/Save/Hint}}
 
 \whitespace trim
 \procedure save-tiddler-button()
-<$fieldmangler>
-	<$button
+<$button
 		tooltip={{$:/language/Buttons/Save/Hint}}
 		aria-label={{$:/language/Buttons/Save/Hint}}
 		class=<<tv-config-toolbar-class>>
@@ -18,7 +17,6 @@ description: {{$:/language/Buttons/Save/Hint}}
 		<%if [<tv-config-toolbar-text>match[yes]] %>
 			<span class="tc-btn-text"><$text text={{$:/language/Buttons/Save/Caption}}/></span>
 		<%endif%>
-	</$button>
-</$fieldmangler>
+</$button>
 \end
 <<save-tiddler-button>>

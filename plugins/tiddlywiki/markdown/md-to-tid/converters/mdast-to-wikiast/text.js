@@ -8,11 +8,11 @@ Handler for markdown text tokens
 
 "use strict";
 
-exports.type = "text";
-
-exports.handler = function(token, context) {
-	return {
-		type: "text",
-		text: token.content
-	};
+exports.special = {
+	type: "text_special",
+	handler(token) {
+		// Preserve entities and keep escaped punctuation out of WikiText syntax.
+		return {type: "text", text: token.markup.startsWith("\\") ?
+			"&#" + token.content.charCodeAt(0) + ";" : token.markup};
+	}
 };

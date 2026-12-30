@@ -42,6 +42,15 @@ describe("WikiText tests", function() {
 	it("should support attributes specified as macro invocations", function() {
 		expect(wiki.renderTiddler("text/html","TiddlerFour")).toBe("<p><a class=\"tc-tiddlylink tc-tiddlylink-missing\" href=\"#This%20is%20my%20%27%27amazingly%27%27%20groovy%20macro%21\">This is a link</a></p>");
 	});
+	it("should treat a pretty link to a URL with surrounding spaces as an external link", function() {
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link| https://example.com]]")).toBe("<p><a class=\"tc-tiddlylink-external\" href=\"https://example.com\" rel=\"noopener noreferrer\" target=\"_blank\">my link</a></p>");
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link|https://example.com ]]")).toBe("<p><a class=\"tc-tiddlylink-external\" href=\"https://example.com\" rel=\"noopener noreferrer\" target=\"_blank\">my link</a></p>");
+		// Spaces around a tiddler title are still part of the title
+		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","[[my link| TiddlerOne]]")).toBe("<p><a class=\"tc-tiddlylink tc-tiddlylink-missing\" href=\"#%20TiddlerOne\">my link</a></p>");
+		// The href attribute keeps its source position, without the spaces
+		var link = wiki.parseText("text/vnd.tiddlywiki","[[my link| https://example.com ]]").tree[0].children[0];
+		expect(link.attributes.href).toEqual({type: "string", value: "https://example.com", start: 11, end: 30});
+	});
 	it("handles style wikitext notation", function() {
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","@@.myclass\n!header\n@@")).toBe("<h1 class=\"myclass\">header</h1>");
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki","@@.myclass\n<div>\n\nContent</div>\n@@")).toBe("<div class=\"myclass\"><p>Content</p></div>");
@@ -65,6 +74,20 @@ describe("WikiText tests", function() {
 			"some @@background:red;.myClass style and class@@ text")).toBe('<p>some <span class=" myClass " style="background:red;">style and class</span> text</p>');
 		expect(wiki.renderText("text/html","text/vnd-tiddlywiki",
 			"some @@background:red;color:white;.myClass 2 style and 1 class@@ text")).toBe('<p>some <span class=" myClass " style="background:red;color:white;">2 style and 1 class</span> text</p>');
+	});
+	it("handles table cells with unclosed formatting or HTML", function() {
+		function render(text) {
+			return wiki.renderText("text/html","text/vnd.tiddlywiki",text);
+		}
+		// The formatting extends to the end of the text, which isn't parsed a second time after the table
+		expect(render("\\procedure hello() Hello\n|''a|b|\n<div>\n\n<<hello>>\n\n</div>")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n<div><p>Hello</p></div></strong></td></tr></tbody></table>');
+		expect(render("|<span>a|b|\n\n//italic//")).toBe('<table><tbody><tr class="evenRow"><td><span>a|b|\n\n<em>italic</em></span></td></tr></tbody></table>');
+		// The space in "x y" doesn't align the cell, because it isn't followed by a closing bar
+		expect(render("|''a|b|\n\nx y")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n\nx y</strong></td></tr></tbody></table>');
+		// The formatting is closed in the next row, so both lines are one row, and the table continues after it
+		expect(render("|''a|b|\n|c''|d|\n|e|f|\n\ntext")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr><tr class="oddRow"><td>e</td><td>f</td></tr></tbody></table><p>text</p>');
+		expect(render("|''a|b|\n|c''|d|")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr></tbody></table>');
+		expect(render("|''a|c\n|b''|c\n|d|e|")).toBe('<table><caption><strong>a|c\n|b</strong></caption><tbody><tr class="evenRow"><td>d</td><td>e</td></tr></tbody></table>');
 	});
 });
 
