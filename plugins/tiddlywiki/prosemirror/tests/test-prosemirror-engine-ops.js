@@ -10,6 +10,21 @@ These run in node without a real EditorView, testing the helper methods.
 
 "use strict";
 
+describe("ProseMirror library packaging", () => {
+	it("resolves package imports to the same modules as the plugin titles", () => {
+		const plugin = "$:/plugins/tiddlywiki/prosemirror";
+		const prefix = plugin + "/lib/";
+		const titles = Object.keys($tw.wiki.getPluginInfo(plugin).tiddlers)
+			.filter((title) => title.startsWith(prefix) && title.endsWith(".js"));
+		expect(titles).toContain(prefix + "prosemirror-model.js");
+		for(const title of titles) {
+			const name = title.slice(prefix.length, -3);
+			expect($tw.modules.aliases[name]).toBe(title);
+			expect(require(name)).toBe(require(title));
+		}
+	});
+});
+
 describe("ProseMirror engine operation mapping", () => {
 
 	let buildSchema, ProseMirrorEngine;
