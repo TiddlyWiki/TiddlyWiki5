@@ -105,10 +105,9 @@ ListWidget.prototype.findExplicitTemplates = function() {
 	this.explicitEmptyTemplate = null;
 	this.explicitJoinTemplate = null;
 	this.hasTemplateInBody = false;
-	// A marker inside a paragraph means the parser already decided this run is a block, so
-	// keep that paragraph rather than taking the marker's children and losing the decision
 	var searchChildren = function(childNodes,enclosingParagraph) {
 		var foundInlineTemplate = false;
+		// Keep the parsed paragraph around a template, so that the paragraph widget can decide about it
 		var keepParagraph = function(children) {
 			return enclosingParagraph ? [$tw.utils.extend({},enclosingParagraph,{children: children})] : children;
 		};
@@ -119,8 +118,7 @@ ListWidget.prototype.findExplicitTemplates = function() {
 			} else if(node.type === "list-empty") {
 				self.explicitEmptyTemplate = keepParagraph(node.children);
 			} else if(node.type === "list-join") {
-				// A join sits between two items, so a paragraph of its own would break the
-				// run it is joining
+				// A paragraph around the join would separate the items
 				self.explicitJoinTemplate = node.children;
 			} else if(node.type === "element" && node.tag === "p") {
 				searchChildren(node.children,node);

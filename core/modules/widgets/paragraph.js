@@ -5,15 +5,7 @@ module-type: widget
 
 Paragraph widget
 
-The parser cannot tell whether a run of widgets will produce block content, because a
-transclusion or a macro call resolves nothing until it renders. So instead of deciding at
-parse time it emits this widget, which renders its children into a paragraph and unwraps
-them again if what came out turned out to be block. A browser closes an open <p> before a
-<div>, so keeping the paragraph there would build a DOM that differs from the markup.
-
-The paragraph is created first and removed afterwards, rather than the children being
-rendered somewhere else and moved in, so that the common case costs no extra element and
-leaves the DOM in the order it was already built.
+Renders a parsed paragraph and removes the <p> again if its content is block level or empty, which only shows after rendering, eg: a transclusion
 
 \*/
 
@@ -25,9 +17,6 @@ var ParagraphWidget = function(parseTreeNode,options) {
 	this.initialise(parseTreeNode,options);
 };
 
-/*
-Inherit from the base widget class
-*/
 ParagraphWidget.prototype = new Widget();
 
 ParagraphWidget.prototype.render = function(parent,nextSibling) {
@@ -46,17 +35,11 @@ ParagraphWidget.prototype.render = function(parent,nextSibling) {
 	}
 };
 
-/*
-A styleblock decorates whatever parseBlock returned, so @@.myClass around a <div> arrives
-here as a class on the paragraph and has to travel to whatever replaces it. Merged rather
-than assigned, because a node lifted out of the paragraph keeps its own class and style
-*/
+// @@.myClass around a <div> puts its class on the paragraph, so it has to move to the nodes that replace it
 ParagraphWidget.prototype.decorate = function(domNode) {
 	var className = this.getAttribute("class"),
 		style = this.getAttribute("style");
 	if(className) {
-		// Idempotent, because a lifted node is decorated again whenever its own widget
-		// re-assigns its attributes and drops ours
 		var present = ($tw.utils.trim(domNode.getAttribute("class") || "")).split(/\s+/),
 			adding = [];
 		$tw.utils.each(className.split(/\s+/),function(name) {
@@ -69,7 +52,7 @@ ParagraphWidget.prototype.decorate = function(domNode) {
 		}
 	}
 	if(style) {
-		// A later declaration wins in CSS, so the node's own style is appended after ours
+		// The node's own style comes last, so that it wins
 		var existingStyle = domNode.getAttribute("style") || "";
 		if(!existingStyle.includes(style)) {
 			domNode.setAttribute("style",existingStyle ? style + ";" + existingStyle : style);
@@ -77,28 +60,20 @@ ParagraphWidget.prototype.decorate = function(domNode) {
 	}
 };
 
-/*
-A run can mix inline content with a block element, as a typed transclusion does when it
-renders text either side of a <pre>. Dropping the paragraph outright would leave that text
-bare, so the run is split the way a browser splits it instead
-*/
+// Splits a mixed run the way a browser does, eg: text on both sides of a <pre>
 ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 	var self = this,
 		currentParagraph = null,
 		nodes = Array.prototype.slice.call(domNode.childNodes),
-		// Moving an iframe reloads it and loses what its widget wrote into it, eg: a framed editor
+		// Moving an iframe reloads it and loses what was written into it, eg: a framed editor
 		kept = iframeStretch(nodes),
 		before = domNode,
-		// Moving a node out of the document blurs it, so an input that took focus while rendering, eg: the search box, has to get it back
+		// Moving a focused input blurs it, eg: the search box
 		focused = this.document.activeElement,
 		hadFocus = !!focused && focused !== domNode && domNode.contains(focused);
-	// A stretch holding nothing but whitespace is not worth a paragraph of its own. This
-	// runs for every stretch, not only the last one, or the gaps between block elements
-	// would each acquire an empty paragraph
+	// Whitespace between two blocks must not become an empty paragraph
 	var flush = function() {
 		if(currentParagraph && !hasContent(currentParagraph.childNodes)) {
-			// Lift the content out before discarding the wrapper, or the stretch is
-			// deleted along with it
 			while(currentParagraph.firstChild) {
 				var lifted = currentParagraph.firstChild;
 				currentParagraph.removeChild(lifted);
@@ -140,10 +115,7 @@ ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 	if(!kept.length) {
 		parent.removeChild(domNode);
 	}
-	// Every descendant that rendered straight into the paragraph cached it as its parent
-	// node, and pass throughs such as $vars put that node arbitrarily deep. Leaving those
-	// stale makes a later refreshSelf render into the discarded paragraph, which is how
-	// the sidebar search dropdown stopped opening: no error, just invisible output
+	// Otherwise a later refresh renders into the removed paragraph, without an error
 	reparent(this,domNode,parent,null);
 	this.wrappedInParagraph = false;
 	if(hadFocus && focused.isConnected && this.document.activeElement !== focused) {
@@ -151,17 +123,12 @@ ParagraphWidget.prototype.unwrap = function(parent,domNode) {
 	}
 };
 
-/*
-Repoint every widget in the subtree that rendered into oldNode at wherever its own nodes
-actually ended up. A widget that drew nothing, such as a false conditional, goes where the
-node after it ended up, because whatever it renders later is inserted before that node
-*/
 function reparent(widget,oldNode,fallback,after) {
 	var children = widget.children || [];
 	$tw.utils.each(children,function(child,index) {
 		var next = firstDomNode(children.slice(index + 1)) || after;
 		if(child.parentDomNode === oldNode) {
-			// A pass through such as $let owns no node, so its descendants' nodes show where it rendered
+			// $let owns no node, so ask its descendants, and a false conditional drew nothing, so use the node after it
 			var placed = (child.domNodes && child.domNodes[0]) || collectDomNodes(child)[0] || next;
 			child.parentDomNode = (placed && placed.parentNode) || fallback;
 		}
@@ -169,9 +136,6 @@ function reparent(widget,oldNode,fallback,after) {
 	});
 }
 
-/*
-The first DOM node these widgets hold, in tree order, or null
-*/
 function firstDomNode(widgets) {
 	for(var t=0; t<widgets.length; t++) {
 		var nodes = (widgets[t].domNodes && widgets[t].domNodes.length) ? widgets[t].domNodes : collectDomNodes(widgets[t]);
@@ -182,10 +146,6 @@ function firstDomNode(widgets) {
 	return null;
 }
 
-/*
-The DOM nodes the children currently hold, in tree order. A widget that owns none of its
-own, such as $vars, contributes whatever its own children hold
-*/
 function collectDomNodes(widget) {
 	var nodes = [];
 	$tw.utils.each(widget.children,function(child) {
@@ -198,12 +158,7 @@ function collectDomNodes(widget) {
 	return nodes;
 }
 
-/*
-Whether a paragraph earns its place. Metadata such as <style> draws nothing wherever it
-sits, so it does not count. Everything else does, even when it looks empty, because an
-attribute alone can give an element a box: <span style="width:1em;background:LightPink">
-holds no text and is a visible colour swatch
-*/
+// An empty element counts, because an attribute can make it visible, eg: <span style="width:1em;background:LightPink">
 function hasContent(nodes) {
 	for(var t=0; t<nodes.length; t++) {
 		var node = nodes[t];
@@ -217,9 +172,7 @@ function hasContent(nodes) {
 	return false;
 }
 
-/*
-The first stretch of inline nodes that holds an iframe at any depth, or an empty array
-*/
+// Only one stretch can stay in the original paragraph, so an iframe in a later one is still moved
 function iframeStretch(nodes) {
 	var stretch = [];
 	for(var t=0; t<nodes.length; t++) {
@@ -235,9 +188,6 @@ function iframeStretch(nodes) {
 	return holdsIframe(stretch) ? stretch : [];
 }
 
-/*
-Whether any of these nodes is or contains an iframe
-*/
 function holdsIframe(nodes) {
 	for(var t=0; t<nodes.length; t++) {
 		if((nodes[t].tagName || "").toLowerCase() === "iframe" || (nodes[t].childNodes && holdsIframe(nodes[t].childNodes))) {
@@ -247,10 +197,6 @@ function holdsIframe(nodes) {
 	return false;
 }
 
-/*
-Whether this node must sit outside a paragraph, either because its own start tag closes
-one or because it holds an element that would
-*/
 function isBlockNode(node) {
 	var tag = (node.tagName || "").toLowerCase();
 	if(tag && $tw.config.htmlParagraphClosingElements.includes(tag)) {
@@ -259,10 +205,7 @@ function isBlockNode(node) {
 	return !!(node.childNodes && node.childNodes.length && containsBlockElement(node.childNodes));
 }
 
-/*
-The children remove their own nodes, since a child that rendered again holds nodes this
-widget's list never saw; then the paragraphs this widget made go
-*/
+// this.domNodes misses the nodes of a child that rendered again, so the children remove their own first
 ParagraphWidget.prototype.removeChildDomNodes = function() {
 	$tw.utils.each(this.children,function(child) {
 		child.removeChildDomNodes();
@@ -279,23 +222,15 @@ ParagraphWidget.prototype.execute = function() {
 	this.makeChildWidgets();
 };
 
-/*
-A child can change from inline to block between refreshes, for example a $list whose
-filter starts matching a tiddler that opens with a heading, so the decision has to be
-retaken. Re-rendering is the only way to move the nodes into or out of the paragraph
-*/
 ParagraphWidget.prototype.refresh = function(changedTiddlers) {
 	if(this.refreshChildren(changedTiddlers)) {
-		// Ask the children what they hold now: the cached list goes stale as soon as one
-		// of them re-renders
+		// this.domNodes goes stale when a child renders again, so ask the children
 		var nodes = this.wrappedInParagraph ? this.domNodes[0].childNodes : collectDomNodes(this),
 			shouldWrap = !containsBlockElement(nodes) && hasContent(nodes);
 		if(shouldWrap !== this.wrappedInParagraph || (!this.wrappedInParagraph && !splitHolds(this,nodes))) {
 			this.refreshSelf();
 		} else if(!this.wrappedInParagraph) {
-			// A node lifted out of the paragraph belongs to the child that rendered it, and
-			// that child replaces its own class and style wholesale when its attributes
-			// change, taking the styleblock's with them. So put ours back
+			// A child that sets its attributes again drops the class and style of the styleblock
 			var self = this;
 			$tw.utils.each(nodes,function(node) {
 				if(node.nodeType === 1 && node.parentNode === self.parentDomNode) {
@@ -308,11 +243,7 @@ ParagraphWidget.prototype.refresh = function(changedTiddlers) {
 	return false;
 };
 
-/*
-Whether a split run still stands as unwrap left it. A child that rendered again put its new
-nodes where its old ones were, which leaves inline content outside the split's paragraphs or
-one of them empty, so the split has to be made again
-*/
+// A child that rendered again can leave inline content outside the split's paragraphs, or one of them empty
 function splitHolds(widget,nodes) {
 	var paragraphs = widget.domNodes.filter(function(node) {
 		return !nodes.includes(node) && node.parentNode === widget.parentDomNode && (node.tagName || "").toLowerCase() === "p";
@@ -332,11 +263,7 @@ function splitHolds(widget,nodes) {
 	return true;
 }
 
-/*
-Whether any of these nodes, at any depth, is an element whose start tag would close an
-open paragraph. Depth matters because a browser closes the paragraph before a <div> even
-when it is written inside inline markup, as in <p><strong><div>
-*/
+// At any depth, because a browser closes the paragraph before the <div> in <p><strong><div> too
 function containsBlockElement(nodes) {
 	for(var t=0; t<nodes.length; t++) {
 		var node = nodes[t],

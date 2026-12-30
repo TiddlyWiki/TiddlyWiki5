@@ -601,8 +601,7 @@ describe("Widget module", function() {
 			// Render the widget node to the DOM
 			var wrapper = renderWidgetNode(widgetNode);
 			// Test the rendering
-			// An empty list renders nothing at all, so there is no content for a paragraph
-			// to hold and none is created
+			// An empty list renders nothing, so it gets no paragraph
 			var expected = function(list) {
 				return list ? "<p>" + list.split(" ").join(", ") + "</p>" : "";
 			};
