@@ -1,0 +1,10 @@
+title: $:/changenotes/5.5.0/#10230
+description: Popup windows keep refreshing after clicking a mailto: link
+tags: $:/tags/ChangeNote
+release: 5.5.0
+change-type: bugfix
+change-category: usability
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10230
+github-contributors: BurningTreeC
+
+Windows opened with `tm-open-window` no longer stop refreshing after clicking an HTML link that is handled by another application, such as a `mailto:` or `tel:` link.

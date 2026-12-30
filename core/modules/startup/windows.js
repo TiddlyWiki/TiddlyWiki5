@@ -57,10 +57,14 @@ exports.startup = function() {
 		srcDocument.close();
 		srcDocument.title = windowTitle;
 		$tw.eventBus.emit("window:opened",{windowID, window: srcWindow});
-		srcWindow.addEventListener("beforeunload",function(event) {
-			delete $tw.windows[windowID];
+		// Not "beforeunload", because browsers can also trigger it for links that leave the window open, such as mailto: links
+		srcWindow.addEventListener("pagehide",function(event) {
 			$tw.wiki.removeEventListener("change",refreshHandler);
-			$tw.eventBus.emit("window:closed",{windowID});
+			// The ID may already belong to a new window, if the window was reopened right after closing it
+			if($tw.windows[windowID] === srcWindow) {
+				delete $tw.windows[windowID];
+				$tw.eventBus.emit("window:closed",{windowID});
+			}
 		},false);
 		// Set up the styles
 		var styleWidgetNode = $tw.wiki.makeTranscludeWidget("$:/core/ui/PageStylesheet",{
