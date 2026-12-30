@@ -95,7 +95,7 @@ Here, the previous "form" is styled further to give the [[TextWidget]]s full wid
 
 <<wikitext-example-without-html src:"""|tc-max-width tc-first-col-nowrap tc-edit-max-width|k
 |Tags of a tiddler |<$edit-text tiddler="$:/temp/test-table-input" tag="input" field="test"/> |
-|A longer label stays on one line |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
+|A longer label stays on one line and never wraps |<$edit-text tiddler="$:/temp/test-table-input" field="text"/>  |
 """>>
 
 !! Table with No Borders
