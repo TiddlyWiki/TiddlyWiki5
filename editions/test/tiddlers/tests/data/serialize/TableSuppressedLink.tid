@@ -1,0 +1,6 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: The ~ that suppresses a link is kept in a table cell
+title: Serialize/TableSuppressedLink
+type: text/vnd.tiddlywiki
+
+|~WikiLink|~https://tiddlywiki.com|

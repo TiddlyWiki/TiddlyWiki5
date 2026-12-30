@@ -1,0 +1,6 @@
+tags: $:/tags/wikitext-serialize-test-spec
+description: A text widget in a table cell is written by the html rule
+title: Serialize/TableTextWidget
+type: text/vnd.tiddlywiki
+
+|<$text text="x"/>|b|
