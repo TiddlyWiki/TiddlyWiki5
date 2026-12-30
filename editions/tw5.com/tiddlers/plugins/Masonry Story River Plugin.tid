@@ -1,0 +1,9 @@
+created: 20261229120000000
+modified: 20261229120000000
+tags: OfficialPlugins
+title: Masonry Story River Plugin
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The Masonry Story River Plugin arranges the tiddlers of the story river in columns, as a masonry grid, rather than one below another.
+
+The columns are used as soon as the plugin is installed. They can be switched off, and their number changed, in the [[control panel|$:/ControlPanel]] under "Settings"/"Masonry Story River". They are only used on screens wide enough to show the sidebar.

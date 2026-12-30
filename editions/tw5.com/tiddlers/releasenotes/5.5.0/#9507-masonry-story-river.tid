@@ -1,0 +1,13 @@
+title: $:/changenotes/5.5.0/#9507-masonry-story-river
+created: 20261229120000000
+modified: 20261229120000000
+tags: $:/tags/ChangeNote
+change-type: feature
+change-category: plugin
+description: Masonry Story River plugin
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/9507
+github-contributors: BurningTreeC
+type: text/vnd.tiddlywiki
+
+The new [[Masonry Story River Plugin]] arranges the tiddlers of the story river in columns

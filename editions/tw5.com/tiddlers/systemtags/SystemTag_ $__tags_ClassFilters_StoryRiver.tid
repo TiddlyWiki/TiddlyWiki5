@@ -1,0 +1,9 @@
+caption: $:/tags/ClassFilters/StoryRiver
+created: 20261229120000000
+description: marks filters evaluated to dynamically add classes to the story river.
+modified: 20261229120000000
+tags: SystemTags
+title: SystemTag: $:/tags/ClassFilters/StoryRiver
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">> The [[system tag|SystemTags]] `$:/tags/ClassFilters/StoryRiver` marks filters evaluated to dynamically add their output as CSS classes to the story river.

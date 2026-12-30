@@ -1,0 +1,37 @@
+title: LiveReorder/DropIntoEmptyList
+description: A drop into an empty list keeps the item
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+The item leaves the list it came from, so it is lost if the empty list does not take it.
++
+title: From
+list: Alpha
++
+title: To
+list: 
++
+title: $:/state/drag/preview/From
+start: Alpha
+list: 
+mode: drop
++
+title: $:/state/drag/preview/To
+start: 
+list: Alpha
+mode: drop
++
+title: Actions
+
+\import [[$:/core/wiki/macros/dragndrop]]
+<$let dragState="$:/state/drag" list="To" commit="drop"><<live-reorder-drop-actions>></$let>
++
+title: Output
+
+<$text text={{{ [[From]is[missing]then[missing]] :else[[From]get[list]] :else[[empty]] }}}/> <$text text={{{ [[To]is[missing]then[missing]] :else[[To]get[list]] :else[[empty]] }}}/>
++
+title: ExpectedResult
+
+<p>empty Alpha</p>
