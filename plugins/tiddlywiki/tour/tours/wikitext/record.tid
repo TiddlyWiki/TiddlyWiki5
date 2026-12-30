@@ -1,7 +1,7 @@
-title: Record a step
+title: $:/plugins/tiddlywiki/tour/wikitext/record
 tags: $:/tags/Tour/WikiText
 caption: Record a step
-step-success-filter: [[$:/state/tour/demo/completed]contains:list[Record a step]]
+step-success-filter: [[$:/state/tour/demo/completed]contains:list[$:/plugins/tiddlywiki/tour/wikitext/record]]
 
 Tour: ''<$text text={{$:/config/CurrentTour}}/>''<br>
 Step: ''<$text text={{$:/state/tour/step}}/>''

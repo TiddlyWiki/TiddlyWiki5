@@ -1,4 +1,4 @@
-title: Find the wiki title
+title: $:/plugins/tiddlywiki/tour/control-panel/basics
 tags: $:/tags/Tour/ControlPanel
 caption: Find the wiki title
 step-success-filter: [[$:/StoryList]contains[$:/ControlPanel]]

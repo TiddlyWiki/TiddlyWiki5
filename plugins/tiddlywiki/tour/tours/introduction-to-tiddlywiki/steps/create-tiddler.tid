@@ -1,11 +1,21 @@
 title: $:/plugins/tiddlywiki/tour/introduction-to-tiddlywiki/steps/create-tiddler
 caption: Creating Tiddlers
 tags: $:/tags/Tour/IntroductionToTiddlyWiki
-hint-selector: .tc-story-river div[data-tiddler-title="Draft of 'New Tiddler'"] input[value]:not([value="Congratulations"])
-hint-selector-fallback-1: .tc-story-river div[data-tiddler-title='Draft of \'New Tiddler\''] .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fsave
-hint-selector-fallback-2: .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fnew-tiddler
-step-success-filter: [list[$:/StoryList]match[Congratulations]]
+step-success-filter: [[Congratulations]is[tiddler]]
 
 <<tour-task "Create a tiddler titled 'Congratulations'">>
 
-Use the {{$:/core/images/new-button|0.65em}} button to create the new tiddler, then type correct "title". Finally, click the {{$:/core/images/done-button|0.65em}} button.
+<$let draft={{{ [list[$:/StoryList]is[draft]] :filter[get[draft.of]is[missing]] :sort[get[draft.title]match[Congratulations]then[0]else[1]] +[first[]] }}}>
+<%if [[Congratulations]is[tiddler]] %>
+You saved ''Congratulations''.
+<%elseif [<draft>is[blank]] %>
+Click {{$:/core/images/new-button|0.65em}} to create a new tiddler.
+<<tour-hint ".tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fnew-tiddler">>
+<%elseif [<draft>get[draft.title]match[Congratulations]] %>
+Click {{$:/core/images/done-button|0.65em}} to save ''Congratulations''.
+<$transclude $variable="tour-hint" selector=`.tc-story-river [data-tiddler-title=${[<draft>escapecss[]]}$] .tc-btn-\%24\%3A\%2Fcore\%2Fui\%2FButtons\%2Fsave`/>
+<%else%>
+In the title box of ''<$text text=<<draft>>/>'', replace the title with `Congratulations` (capital C).
+<$transclude $variable="tour-hint" selector=`.tc-story-river [data-tiddler-title=${[<draft>escapecss[]]}$] .tc-titlebar.tc-edit-texteditor`/>
+<%endif%>
+</$let>

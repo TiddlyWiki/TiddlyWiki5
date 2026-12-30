@@ -37,6 +37,28 @@ if($tw.node) {
 			root.invokeActionString("\\import [[$:/plugins/tiddlywiki/tour/variables]]\n<<" + procedure + ">>",root,null);
 		}
 
+		it("points to a new draft's title, then to Save on the matching draft",function() {
+			const step = plugin + "/introduction-to-tiddlywiki/steps/create-tiddler",
+				hint = () => wiki.renderText("text/plain","text/vnd.tiddlywiki","\\procedure tour-hint(selector) <$text text=<<selector>>/>\n{{" + step + "}}");
+			wiki.addTiddlers([
+				{title:"Existing"},
+				{title:"Editing","draft.of":"Existing","draft.title":"Existing"},
+				{title:"$:/StoryList",list:["Editing","FirstDraft","SecondDraft"]}
+			]);
+			expect(hint()).toContain("new-tiddler");
+			wiki.addTiddlers([
+				{title:"FirstDraft","draft.of":"New 1","draft.title":"congratulations"},
+				{title:"SecondDraft","draft.of":"New 2","draft.title":"New 2"}
+			]);
+			expect(hint()).toContain("[data-tiddler-title=FirstDraft] .tc-titlebar");
+			wiki.setText("SecondDraft","draft.title",null,"Congratulations");
+			expect(hint()).toContain("[data-tiddler-title=SecondDraft] .tc-btn-");
+			const success = wiki.getTiddler(step).fields["step-success-filter"];
+			expect(wiki.filterTiddlers(success)).toEqual([]);
+			wiki.addTiddler({title:"Congratulations"});
+			expect(wiki.filterTiddlers(success)).toEqual(["Congratulations"]);
+		});
+
 		it("resumes on start, not on Back or when a step is explicitly requested",function() {
 			navigate("tour-start Tour");
 			expect(wiki.getTiddlerText(currentStep)).toBe("First");

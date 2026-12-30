@@ -1,4 +1,4 @@
-title: Find a keyboard shortcut
+title: $:/plugins/tiddlywiki/tour/control-panel/shortcuts
 tags: $:/tags/Tour/ControlPanel
 caption: Find a keyboard shortcut
 hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/KeyboardShortcuts"]

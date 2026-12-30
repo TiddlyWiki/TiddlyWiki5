@@ -1,4 +1,4 @@
-title: Customise the page toolbar
+title: $:/plugins/tiddlywiki/tour/control-panel/toolbar
 tags: $:/tags/Tour/ControlPanel
 caption: Page toolbar
 hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Toolbars/PageControls"]

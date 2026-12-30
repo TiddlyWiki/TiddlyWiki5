@@ -6,8 +6,8 @@ Try a short tour:
 
 <$let tv-config-toolbar-text="yes" tv-config-toolbar-class="">
 
-* {{$:/plugins/tiddlywiki/tour/start-tour-button|Tour with WikiText}} Control a tour with ~WikiText
-* {{$:/plugins/tiddlywiki/tour/start-tour-button|Control Panel tour}} Explore the Control Panel
+* {{$:/plugins/tiddlywiki/tour/start-tour-button|$:/plugins/tiddlywiki/tour/wikitext}} Control a tour with ~WikiText
+* {{$:/plugins/tiddlywiki/tour/start-tour-button|$:/plugins/tiddlywiki/tour/control-panel}} Explore the Control Panel
 
 </$let>
 

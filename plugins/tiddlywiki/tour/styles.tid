@@ -75,7 +75,7 @@ tags: $:/tags/Stylesheet
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	overflow: hidden;
+	overflow: visible;
 	float: none;
 }
 
@@ -125,6 +125,9 @@ tags: $:/tags/Stylesheet
 	font-size: 1em;
 	color: <<colour tour-chooser-dropdown-foreground>>;
 	min-width: auto;
+	width: min(280px, calc(100vw - 2em));
+	max-height: 35vh;
+	overflow: auto;
 }
 
 .tc-tour-panel-chooser-item {

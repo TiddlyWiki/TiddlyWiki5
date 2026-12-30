@@ -1,4 +1,4 @@
-title: Explore colour palettes
+title: $:/plugins/tiddlywiki/tour/control-panel/palette
 tags: $:/tags/Tour/ControlPanel
 caption: Explore colour palettes
 hint-selector: [data-tiddler-title="$:/ControlPanel"] button[data-tab-title="$:/core/ui/ControlPanel/Palette"]

@@ -26,6 +26,8 @@ Tour step tiddlers have the following fields:
 |step-success-filter|(optional) filter expression that must return a result for the step to be considered completed |
 |step-success-filtervar|(optional) filter expression evaluated to set the first result as the variable `step-success-filter-var` which can be used in the `step-success-filter` |
 
+For hints that change during a task, omit `hint-selector` and call `<<tour-hint ".my-selector">>` in the step text. See the [[Creating Tiddlers step|$:/plugins/tiddlywiki/tour/introduction-to-tiddlywiki/steps/create-tiddler]] for an example.
+
 !! Starting a tour
 
 The ''Start Tour'' page control starts the tour selected in `$:/config/CurrentTour`. The ''Tutorial Center'' page control lists all available tours.
