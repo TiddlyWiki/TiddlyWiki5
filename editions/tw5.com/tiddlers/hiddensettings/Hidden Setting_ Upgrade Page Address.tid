@@ -1,0 +1,23 @@
+created: 20261217000000000
+modified: 20261217000000000
+tags: [[Hidden Settings]]
+title: Hidden Setting: Upgrade Page Address
+type: text/vnd.tiddlywiki
+
+<<.from-version "5.5.0">>
+
+The //Upgrade// tab of the Control Panel loads the upgrade page from https://tiddlywiki.com/upgrade.html. To use an upgrade page at another address, create the tiddler $:/config/Upgrade/URL with that address:
+
+```
+https://example.com/upgrade.html
+```
+
+The address must start with `http://` or `https://`. An empty tiddler gives the default address. The setting is read each time an upgrade is started, so there is no need to reload the wiki.
+
+The page at that address must be a ~TiddlyWiki upgrade page from version 5.5.0 or later.
+
+<<.warning "The upgrade page receives the whole content of your wiki, and its password if you enter it there. What it sends back is saved as your wiki, including any code in it. Only use an address that you trust completely">>
+
+This setting is separate from the origins that may save your wiki, described in [[Hidden Setting: Trusted Messaging Origins]].
+
+See also [[Upgrading]].

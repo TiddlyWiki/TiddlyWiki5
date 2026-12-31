@@ -1,0 +1,19 @@
+title: $:/language/Upgrade/
+
+Caption: Upgrade this wiki
+Continue/Caption: Continue
+Origin: The upgrade page is loaded from
+Save/Caption: Save upgraded wiki
+Status/Confirm: Before upgrading, make sure that you have a backup of your wiki and that you have saved your work. Any unsaved changes might be lost.
+Status/Connecting: Connecting to the upgrade page
+Status/InvalidURL: The address of the upgrade page must start with `http://` or `https://`
+Status/NotAWiki: The upgrade page did not return a complete ~TiddlyWiki file. Your wiki has not been upgraded.
+Status/NotEncrypted: The upgrade page returned a file that is not encrypted. Your wiki has not been upgraded.
+Status/Older: The upgrade page returned an older version of ~TiddlyWiki. Your wiki has not been upgraded.
+Status/Saved: Your upgraded wiki has been saved.
+Status/Saved/Download: If your browser downloaded it instead of saving over this file, replace this file with the downloaded one.
+Status/Saved/Refresh: Then refresh the page to load the upgraded wiki.
+Status/Timeout: The upgrade page did not respond.
+Status/Unsupported: Only single file wikis can be upgraded in this way.
+Status/Upgrading: Follow the steps below to upgrade your wiki, then click "Continue to save".
+Status/Valid: Your upgraded wiki has passed the checks and is ready to be saved.

@@ -1,0 +1,9 @@
+title: $:/changenotes/5.5.0/#XXXX/impacts/framed-upgrade-page
+changenote: $:/changenotes/5.5.0/#XXXX
+created: 20261215214500000
+modified: 20261215214500000
+tags: $:/tags/ImpactNote
+description: A framed upgrade page no longer shows a file picker
+impact-type: compatibility-break
+
+When the upgrade page is shown in an iframe, it now waits for the page that frames it to send a wiki, and no longer offers to pick a file. Dropping a file onto it still works. To pick a file, open the upgrade page on its own.

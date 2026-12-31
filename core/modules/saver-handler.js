@@ -152,8 +152,7 @@ Save the wiki contents. Options are:
 */
 SaverHandler.prototype.saveWiki = function(options) {
 	options = options || {};
-	var self = this,
-		wiki = options.wiki || this.wiki,
+	var wiki = options.wiki || this.wiki,
 		method = options.method || "save";
 	// Ignore autosave if disabled
 	if(method === "autosave" && ($tw.config.disableAutoSave || wiki.getTiddlerText(this.titleAutoSave,"yes") !== "yes")) {
@@ -163,7 +162,26 @@ SaverHandler.prototype.saveWiki = function(options) {
 		template = (options.template || 
 		           wiki.getTiddlerText("$:/config/SaveWikiButton/Template","$:/core/save/all")).trim(),
 		downloadType = options.downloadType || "text/plain",
-		text = wiki.renderTiddler(downloadType,template,options),
+		text = wiki.renderTiddler(downloadType,template,options);
+	return this.saveText(text,{
+		method: method,
+		variables: options.variables,
+		callback: options.callback
+	});
+};
+
+/*
+Save content that has already been rendered, returning true if a saver handles it
+Options are:
+	method: "save", "autosave" or "download"
+	variables: optional filename and type to pass to the saver
+	callback: optional function invoked after a successful save
+*/
+SaverHandler.prototype.saveText = function(text,options) {
+	options = options || {};
+	var self = this,
+		method = options.method || "save",
+		variables = options.variables || {},
 		callback = function(err) {
 			if(err) {
 				alert($tw.language.getString("Error/WhileSaving") + ":\n\n" + err);

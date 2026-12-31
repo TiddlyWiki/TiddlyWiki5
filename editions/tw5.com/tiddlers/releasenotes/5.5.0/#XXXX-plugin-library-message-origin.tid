@@ -1,0 +1,12 @@
+change-category: internal
+change-type: security
+created: 20261214133000000
+description: Only accept plugin library messages from the library iframe
+github-contributors: saqimtiaz
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/YYYY
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#XXXX-plugin-library-message-origin
+type: text/vnd.tiddlywiki
+
+* Fixes a security issue where another web page could add tiddlers to a wiki by sending it a plugin library message. Messages are now accepted only from a library iframe opened by the wiki, with a matching origin

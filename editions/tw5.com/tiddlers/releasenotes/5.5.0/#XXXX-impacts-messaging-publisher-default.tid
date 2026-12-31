@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#XXXX/impacts/messaging-publisher-default
+changenote: $:/changenotes/5.5.0/#XXXX
+created: 20261228102000000
+modified: 20261228102000000
+tags: $:/tags/ImpactNote
+description: BrowserMessagingPublisher accepts only the same origin by default
+impact-type: compatibility-break
+
+A plugin that creates its own `$tw.utils.BrowserMessagingPublisher` used to accept a subscription from any window. It now accepts only windows with the same origin as the wiki. A wiki loaded from a local file has no origin that can match, so by default it accepts no subscriptions.
+
+To accept the same windows as the core publishers, including those listed in $:/config/Messaging/TrustedOrigins, pass `isTrusted: $tw.utils.isTrustedSubscriber` to the constructor.

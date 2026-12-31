@@ -13,7 +13,7 @@ Handles saving changes via window.postMessage() to the window.parent
 Select the appropriate saver module and set it up
 */
 var PostMessageSaver = function(wiki) {
-	this.publisher = new $tw.utils.BrowserMessagingPublisher({type: "SAVE"});
+	this.publisher = new $tw.utils.BrowserMessagingPublisher({type: "SAVE", isTrusted: $tw.utils.isTrustedSubscriber});
 };
 
 PostMessageSaver.prototype.save = function(text,method,callback,options) {

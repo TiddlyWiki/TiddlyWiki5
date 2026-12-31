@@ -1,0 +1,12 @@
+title: $:/core/ui/ControlPanel/Upgrade
+tags: $:/tags/ControlPanel
+caption: {{$:/language/ControlPanel/Upgrade/Caption}}
+
+\whitespace trim
+\define lingo-base() $:/language/ControlPanel/Upgrade/
+
+<<lingo Hint>>
+
+<p>
+<$button message="tm-upgrade-wiki" class="tc-btn-big-green">{{$:/language/Upgrade/Caption}}&nbsp;{{$:/core/images/up-arrow}}</$button>
+</p>
