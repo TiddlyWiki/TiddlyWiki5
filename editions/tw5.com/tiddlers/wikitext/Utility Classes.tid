@@ -8,6 +8,7 @@ type: text/vnd.tiddlywiki
 
 !! General Utility Classes
 
+|tc-first-col-narrow|k
 |`tc-center` |Centres a block-element to the middle of the container |
 |`tc-max-width `|Expands a block-element to use the maximum width of the container |
 |`tc-max-width-80`|Sets the width of a block-element to use 80% of the maximum container width. This setting is useful with the `tc-center` class |
@@ -16,6 +17,10 @@ type: text/vnd.tiddlywiki
 |`tc-clearfix`|<<.from-version "5.3.6">> This class can be used to prevent elements, that have a `class="tc-float-right"` from overflowing their container elements. tc-clearfix is already assigned to all major ViewTemplate and EditTemplate elements. So it only needs to be used where the default does not work out of the box.|
 !! Table Utility Classes
 
+|tc-first-col-narrow|k
 |`tc-table-no-border` |Removes the borders of a table |
 |`tc-first-col-min-width` |The first column of a table will take up minimal possible width. It adapts to the content |
+|`tc-first-col-narrow` |<<.from-version "5.5.0">> The first column of a table is 14em wide. Longer text wraps, so the second column stays dominant |
+|`tc-first-col-golden` |<<.from-version "5.5.0">> The first column of a table takes 38.2% of its width, the golden ratio. Longer text wraps, so the second column stays dominant |
+|`tc-first-col-nowrap` |<<.from-version "5.5.0">> The first column of a table is exactly as wide as its text, which never wraps to the next line |
 |`tc-table-wrapper` |<<.from-version "5.3.6">> A class to be applied to a `div` element outside the table to prevent table from overflowing |

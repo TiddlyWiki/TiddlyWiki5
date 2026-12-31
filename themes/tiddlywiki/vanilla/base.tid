@@ -399,6 +399,32 @@ Table utility classes
 	width: 1%;
 }
 
+/* Fits the first column to its text on one line, however long */
+.tc-first-col-nowrap > * > tr > td:first-child,
+.tc-first-col-nowrap > * > tr > th:first-child {
+	width: 1%;
+	white-space: nowrap;
+}
+
+/* The code element sets its own white-space, so a label like `tc-center` would still wrap at the hyphen */
+.tc-first-col-nowrap > * > tr > td:first-child code,
+.tc-first-col-nowrap > * > tr > th:first-child code {
+	white-space: nowrap;
+}
+
+/* Keeps a label like "Tags of a tiddler" on one line, where tc-first-col-min-width wraps it one word per line */
+.tc-first-col-narrow > * > tr > td:first-child,
+.tc-first-col-narrow > * > tr > th:first-child {
+	width: 1%;
+	min-width: 14em;
+}
+
+/* Golden ratio split, so the second column stays dominant while longer labels wrap */
+.tc-first-col-golden > * > tr > td:first-child,
+.tc-first-col-golden > * > tr > th:first-child {
+	width: 38.2%;
+}
+
 /*
 ** Utility classes work well with tables but also for other containers
 */
