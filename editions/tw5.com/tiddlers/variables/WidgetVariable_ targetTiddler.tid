@@ -1,0 +1,11 @@
+caption: targetTiddler
+created: 20261222163835582
+modified: 20261222163835582
+tags: Variables [[Core Variables]]
+title: targetTiddler Variable
+type: text/vnd.tiddlywiki
+
+In the context of an editor toolbar button, the <<.def targetTiddler>> [[variable|Variables]] contains the edited tiddler title. As such, it should be used instead of [[currentTiddler Variable]] when targeting edited tiddler properties.
+
+It is frequently the case that wikitext code contains `$list` widgets that change the value of `currentTiddler`. However, the initial `currentTiddler` value is typically needed later to perform final actions on the initial tiddler. For example, this is often the case when [[defining custom dynamic editor toolbar buttons|How to create dynamic editor toolbar buttons]]. Since it is such a common usage pattern, the TWCore’s [[$:/core/ui/EditTemplate/body/editor]] does this for you, so that you can consistently use `targetTiddler` without worrying about it. For example, see the source code of button tiddlers tagged with `$:/tags/EditorToolbar`.
+
