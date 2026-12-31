@@ -28,3 +28,8 @@ The PluginMechanism tiddler contains more details about how plugins are implemen
 You can open the plugin details in the <<controlPanel-plugin-link>> on the <<.controlpanel-tab Plugins>> sub-tab.
 
 There is a plugin called $:/core that contains the main core code of TiddlyWiki. It is always present, and it is the source of default ShadowTiddlers.
+
+! System tags in third party Plugins
+
+To avoid collisions, the following naming convention for system tags defined in third party plugins is suggested: `$:/tags/<pluginname or prefix>/tagName`.
+

@@ -36,3 +36,7 @@ These are the system tags defined by the ~TiddlyWiki core:
 |<<tag "$:/tags/ViewToolbarButton/QRcode">> |see: [[tiddlywiki prerelease|https://tiddlywiki.com/prerelease/]] |
 |<<tag "$:/tags/test-spec">> |tiddlywiki test suite |
 
+!! System tags defined by third party plugins
+
+|<<tag "$:/tags/<pluginname or prefix>/tagName">> |see [[Plugins]] |
+
