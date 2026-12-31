@@ -1,13 +1,13 @@
 caption: container
 created: 20261229120000000
-modified: 20261229120000000
+modified: 20261231090000000
 tags: Widgets
 title: ContainerWidget
 type: text/vnd.tiddlywiki
 
 ! Introduction
 
-<<.from-version "5.5.0">> The container widget wraps its content in an HTML element. The dimensions of the element can be bound to a tiddler, so that other parts of the user interface can respond to them.
+<<.from-version "5.5.0">> The container widget wraps its content in an HTML element. The dimensions of the element can be bound to a tiddler, so that other parts of the user interface can respond to them. They can also be made available to the content of the element as CSS custom properties.
 
 ! Content and Attributes
 
@@ -17,6 +17,7 @@ The content of the `<$container>` widget is displayed within the element.
 |tag |The HTML tag of the element. Defaults to `div` in block mode and `span` in inline mode |
 |class |Optional CSS class(es) to be assigned to the element |
 |bind |Optional title of the tiddler to which the dimensions of the element should be bound |
+|properties |Optional prefix for the names of the [[CSS custom properties|Style Attributes]] to which the dimensions of the element should be written. It must start with two dashes, for example `--my-box` |
 |style.* |Optional [[CSS properties|HTML in WikiText]] to be assigned to the element |
 |data-* |Optional [[data attributes|https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes]] to be assigned to the element |
 |aria-* |Optional [[ARIA attributes|https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA]] to be assigned to the element |
@@ -27,10 +28,23 @@ The `width` and `height` fields of the bound tiddler are set to the size of the 
 
 * The binding works in one direction: changing the fields does not resize the element
 * Each container needs its own bound tiddler. Titles starting with `$:/state/` are recommended because they are not saved with the wiki. Use the [[qualify Macro]] if the container can be displayed more than once
-* Browsers do not report the size of inline elements such as `span`. Use a block element, or set `style.display="inline-block"`
 * Avoid making the size of the element depend on its own bound tiddler, because each update can trigger another one
 
-! Example
+! Using dimensions in CSS
+
+With `properties="--my-box"` the widget sets the CSS custom properties `--my-box-width` and `--my-box-height` on the element. The size is the same as for a bound tiddler, but includes the unit `px`, so that it can be used directly in CSS.
+
+* Only the element and its content can use the custom properties. Bind the dimensions to a tiddler if they are needed elsewhere
+* Changes of the size do not modify any tiddlers and do not refresh the wiki, unless the `bind` attribute is used as well
+* Use a different prefix for each of several nested containers, so that the content can refer to all of them
+* The custom properties are not available until shortly after the element is first displayed. Use a fallback value if that matters, for example `var(--my-box-height, 0px)`
+* Content that uses the custom properties can change the size of the element, which updates them again. Make sure that the size settles
+
+! Inline elements
+
+Browsers do not report the size of inline elements such as `span`. To use the `bind` or `properties` attributes, choose a block element or set `style.display="inline-block"`.
+
+! Examples
 
 Drag the bottom right corner to resize the box:
 
@@ -39,3 +53,9 @@ Resize me
 </$container>
 
 Width: {{$:/state/container-demo!!width}}, height: {{$:/state/container-demo!!height}}""">>
+
+The line in this box always stays at half of its height:
+
+<<wikitext-example-without-html """<$container tag="div" properties="--container-demo" style.resize="both" style.overflow="auto" style.border="1px solid" style.width="200px" style.height="80px">
+<div style="height: calc(var(--container-demo-height, 0px) / 2); border-bottom: 1px solid;">Resize me</div>
+</$container>""">>

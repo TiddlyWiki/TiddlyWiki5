@@ -37,7 +37,7 @@ describe("Container widget", function() {
 		});
 
 		it("should pass through attributes, except for event handlers", function() {
-			expect(html("<$container class='a b' data-x='1' aria-label='l' style.color='red' onclick='bad' bind='" + BIND + "'>x</$container>")).toBe("<p><span aria-label=\"l\" class=\"a b\" data-x=\"1\" style=\"color:red;\">x</span></p>");
+			expect(html("<$container class='a b' data-x='1' aria-label='l' style.color='red' onclick='bad' bind='" + BIND + "' properties='--box'>x</$container>")).toBe("<p><span aria-label=\"l\" class=\"a b\" data-x=\"1\" style=\"color:red;\">x</span></p>");
 		});
 
 		it("should not write to the bound tiddler", function() {
@@ -67,7 +67,7 @@ describe("Container widget", function() {
 
 	describe("in the browser", function() {
 
-		var wiki, host, rendered, history;
+		var wiki, host, rendered, history, changeListener;
 
 		// Wait for the condition to be met, or for long enough to be confident that it won't be
 		function waitFor(condition) {
@@ -102,14 +102,32 @@ describe("Container widget", function() {
 			});
 		}
 
+		// Get the element of the container, not the wrapper around it
+		function getElement() {
+			return rendered.wrapper.querySelector("div");
+		}
+
+		function property(name) {
+			return getElement().style.getPropertyValue(name);
+		}
+
+		function waitForProperty(name,expected) {
+			return waitFor(function() {
+				return property(name) === expected;
+			}).then(function() {
+				expect(property(name)).toBe(expected);
+			});
+		}
+
 		function start(text) {
 			rendered = render(wiki,text,document,host);
-			wiki.addEventListener("change",function(changes) {
+			changeListener = function(changes) {
 				if($tw.utils.hop(changes,BIND)) {
 					history.push(size());
 				}
 				rendered.widgetNode.refresh(changes);
-			});
+			};
+			wiki.addEventListener("change",changeListener);
 		}
 
 		function container(attributes) {
@@ -129,6 +147,8 @@ describe("Container widget", function() {
 
 		afterEach(function() {
 			if(rendered) {
+				// The bound tiddler is cleared later on, which must not affect the history of the next test
+				wiki.removeEventListener("change",changeListener);
 				rendered.widgetNode.destroy();
 				host.parentNode.removeChild(host);
 			}
@@ -188,12 +208,12 @@ describe("Container widget", function() {
 			wiki.addTiddler({title: "Bind", text: BIND});
 			start(container("style.height='20px'").replace("bind='" + BIND + "'","bind={{Bind}}"));
 			await waitForSize("100x20");
-			var element = host.querySelector("div");
+			var element = getElement();
 			wiki.addTiddler({title: "Bind", text: BIND + "/other"});
 			await waitForSize("100x20",BIND + "/other");
 			await settle();
 			expect(wiki.tiddlerExists(BIND)).toBe(false);
-			expect(host.querySelector("div")).toBe(element);
+			expect(getElement()).toBe(element);
 		});
 
 		it("should restore the dimensions if they are deleted", async function() {
@@ -211,6 +231,62 @@ describe("Container widget", function() {
 			expect(history.length).toBe(writes);
 			wiki.addTiddler({title: "Show", text: "no"});
 			await waitForSize("100x20");
+		});
+
+		it("should set custom properties without changing the wiki", async function() {
+			start("<$container tag='div' properties='--box' style.width='100px' style.height='20px'><b style='display:block;height:var(--box-height)'/></$container>");
+			spyOn(wiki,"addTiddler").and.callThrough();
+			await waitForProperty("--box-height","20px");
+			getElement().style.height = "40.5px";
+			await waitForProperty("--box-height","40.5px");
+			expect(property("--box-width")).toBe("100px");
+			expect(getComputedStyle(host.querySelector("b")).height).toBe("40.5px");
+			expect(wiki.addTiddler).not.toHaveBeenCalled();
+		});
+
+		it("should set custom properties as well as the bound tiddler", async function() {
+			start(container("style.height={{Height}} properties='--box'"));
+			await waitForSize("100x20");
+			await waitForProperty("--box-height","20px");
+			wiki.addTiddler({title: "Height", text: "40px"});
+			await waitForSize("100x40");
+			await waitForProperty("--box-height","40px");
+		});
+
+		it("should follow a change of the custom properties", async function() {
+			wiki.addTiddler({title: "Prefix", text: "--one"});
+			start(container("style.height='20px' properties={{Prefix}}"));
+			await waitForProperty("--one-height","20px");
+			var element = getElement();
+			wiki.addTiddler({title: "Prefix", text: "--two"});
+			await waitForProperty("--two-height","20px");
+			expect(property("--one-width") + property("--one-height")).toBe("");
+			// Standard properties can't be set
+			wiki.addTiddler({title: "Prefix", text: "max"});
+			await settle();
+			expect(property("--two-width") + property("--two-height")).toBe("");
+			expect(property("max-width") + property("max-height")).toBe("");
+			expect(getElement()).toBe(element);
+			expect(history).toEqual(["100x20"]);
+		});
+
+		it("should not cause errors if the custom properties resize the element", async function() {
+			var errors = [],
+				listener = function(event) {
+					errors.push(event.message);
+				};
+			window.addEventListener("error",listener);
+			try {
+				start("<$container tag='div' properties='--box'><b style='display:block;height:calc(var(--box-height,0px) / 2 + 20px)'/></$container>");
+				await waitFor(function() {
+					return parseFloat(property("--box-height")) > 39;
+				});
+				await settle();
+			} finally {
+				window.removeEventListener("error",listener);
+			}
+			expect(parseFloat(property("--box-height"))).toBeCloseTo(40,0);
+			expect(errors).toEqual([]);
 		});
 	});
 

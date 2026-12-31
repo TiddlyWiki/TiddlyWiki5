@@ -3,7 +3,7 @@ title: $:/core/modules/widgets/container.js
 type: application/javascript
 module-type: widget
 
-Container widget. Wraps its content in a DOM element, optionally binding the dimensions of the element to a tiddler
+Container widget. Wraps its content in a DOM element, optionally making the dimensions of the element available as the fields of a tiddler and as CSS custom properties
 
 \*/
 
@@ -97,22 +97,40 @@ ContainerWidget.prototype.assignDomNodeAttributes = function(domNode,changedAttr
 };
 
 /*
-Start copying the dimensions of the DOM node to the bound tiddler
+Start copying the dimensions of the DOM node to the bound tiddler and the custom properties, whichever are in use
 */
 ContainerWidget.prototype.startTracking = function() {
 	var self = this,
 		// The observer must come from the window that displays the DOM node. There is no window on the fakedom
 		srcWindow = this.document.defaultView;
 	this.containerBind = this.getAttribute("bind");
-	if(!this.containerBind || !srcWindow || !srcWindow.ResizeObserver) {
+	this.containerProperties = this.getAttribute("properties","");
+	// Without the leading dashes the names could be those of standard properties, such as max-width
+	if(this.containerProperties.indexOf("--") !== 0) {
+		this.containerProperties = null;
+	}
+	if(!(this.containerBind || this.containerProperties) || !srcWindow || !srcWindow.ResizeObserver) {
 		return;
 	}
-	this.observer = new srcWindow.ResizeObserver(function(entries) {
+	var observer = new srcWindow.ResizeObserver(function(entries) {
 		self.dimensions = self.measure(entries[entries.length - 1]);
-		self.saveDimensions();
+		if(self.containerBind) {
+			self.saveDimensions();
+		}
+		if(self.containerProperties) {
+			// Wait for the next frame, because resizing the DOM node from within the observer causes a "ResizeObserver loop" error
+			srcWindow.requestAnimationFrame(function() {
+				if(self.observer === observer) {
+					self.setProperties();
+				}
+			});
+		}
 	});
-	this.observer.observe(this.domNodes[0],{box: "border-box"});
-	getOwners(this.wiki).set(this.containerBind,this.observer);
+	this.observer = observer;
+	observer.observe(this.domNodes[0],{box: "border-box"});
+	if(this.containerBind) {
+		getOwners(this.wiki).set(this.containerBind,observer);
+	}
 };
 
 /*
@@ -176,6 +194,24 @@ ContainerWidget.prototype.restoreDimensions = function() {
 };
 
 /*
+Write the most recent dimensions to the custom properties of the DOM node
+*/
+ContainerWidget.prototype.setProperties = function() {
+	var style = this.domNodes[0].style;
+	style.setProperty(this.containerProperties + "-width",this.dimensions.width + "px");
+	style.setProperty(this.containerProperties + "-height",this.dimensions.height + "px");
+};
+
+/*
+Remove the custom properties from the DOM node
+*/
+ContainerWidget.prototype.removeProperties = function() {
+	var style = this.domNodes[0].style;
+	style.removeProperty(this.containerProperties + "-width");
+	style.removeProperty(this.containerProperties + "-height");
+};
+
+/*
 Selectively refreshes the widget if needed. Returns true if the widget or any of its children needed re-rendering
 */
 ContainerWidget.prototype.refresh = function(changedTiddlers) {
@@ -184,7 +220,10 @@ ContainerWidget.prototype.refresh = function(changedTiddlers) {
 		return this.refreshSelf();
 	}
 	this.assignDomNodeAttributes(this.domNodes[0],changedAttributes);
-	if(changedAttributes.bind) {
+	if(changedAttributes.bind || changedAttributes.properties) {
+		if(changedAttributes.properties && this.containerProperties && this.observer) {
+			this.removeProperties();
+		}
 		this.stopTracking();
 		this.startTracking();
 	} else if(changedTiddlers[this.containerBind]) {
