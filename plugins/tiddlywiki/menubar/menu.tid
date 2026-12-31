@@ -44,7 +44,7 @@ tags: $:/tags/PageTemplate
 
 <$list filter="[<tv-config-static>!match[yes]]" variable="ignore">
 <$list filter="[all[shadows+tiddlers]tag[$:/tags/MenuBar]!has[draft.of]] -[all[tiddlers+shadows]tag[$:/tags/TopLeftBar]limit[1]then[]else[$:/plugins/tiddlywiki/menubar/items/topleftbar]] -[all[tiddlers+shadows]tag[$:/tags/TopRightBar]limit[1]then[]else[$:/plugins/tiddlywiki/menubar/items/toprightbar]] +[limit[1]]" variable="listItem">
-<nav class="tc-menubar tc-adjust-top-of-scroll">
+<$container tag="nav" class="tc-menubar tc-adjust-top-of-scroll" bind={{{ [<tv-window-id>!is[blank]addprefix[user/]else[system/main]addprefix[$:/state/menubar/dimensions/]] }}}>
 <div class="tc-menubar-narrow">
 <<menubar-inner narrow>>
 </div>
@@ -65,6 +65,6 @@ tags: $:/tags/PageTemplate
 </$set>
 </$list>
 </$list>
-</nav>
+</$container>
 </$list>
 </$list>

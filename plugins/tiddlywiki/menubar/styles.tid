@@ -40,7 +40,19 @@ tags: [[$:/tags/Stylesheet]]
 </$reveal>
 \end
 
-\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline conditional
+
+.tc-page-container {
+	--tv-menubar-height: {{{ [<tv-window-id>!is[blank]addprefix[user/]else[system/main]addprefix[$:/state/menubar/dimensions/]get[height]else[0]addsuffix[px]] }}};
+}
+
+<%if [{$:/themes/tiddlywiki/vanilla/options/stickytitles}match[yes]] %>
+
+	.tc-tiddler-title {
+		inset-block-start: var(--tv-menubar-height, 0px);
+	}
+
+<% endif %>
 
 nav.tc-menubar {
 	position: fixed;
