@@ -335,7 +335,7 @@ test.describe("the framed upgrade page",() => {
 		await waitForPendingImport(frame);
 		const received = await readImport(frame);
 		expect(importedTitles(received)).toContain("User tiddler");
-		await expect(frame.getByText("The following tiddlers will be included in the upgrade")).toBeVisible();
+		await expect(frame.getByText("The following tiddlers from your wiki will be included in the upgrade")).toBeVisible();
 		const dropped = await dropWiki(await context.newPage(),upgradeUrls[MAIN_PAIR.upgrade],wikis.plain);
 		expect(received).toEqual(dropped);
 		// The page said it was ready once only
