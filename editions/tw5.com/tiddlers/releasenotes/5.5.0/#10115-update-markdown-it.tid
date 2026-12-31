@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10115
+description: Update markdown-it to 14.5.0
+release: 5.5.0
+tags: $:/tags/ChangeNote
+change-type: security
+change-category: plugin
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10115
+github-contributors: vikashagarwal
+type: text/vnd.tiddlywiki
+
+Update the markdown-it library used by the [[Markdown Plugin]] from 14.1.0 to 14.5.0. Long Markdown texts with many quotes or e-mail addresses render much faster when "typographer" or "linkify" is on.
