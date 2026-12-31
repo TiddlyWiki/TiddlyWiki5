@@ -214,18 +214,18 @@ async function upgrade(frame,password) {
 	}
 	await waitForPendingImport(frame);
 	await frame.getByRole("button",{name: "Upgrade", exact: true}).click();
-	await expect(frame.getByText("Upgrade completed")).toBeVisible();
+	await expect(frame.getByText(/Upgrade completed|Your wiki has been upgraded/)).toBeVisible();
 }
 
 function sendButton(frame) {
-	return frame.getByRole("button",{name: "Send to host wiki"});
+	return frame.getByRole("button",{name: "Continue to save"});
 }
 
 function downloadButton(frame) {
 	return frame.getByRole("button",{name: "Save upgraded"});
 }
 
-// Click Send to host wiki and return the wiki that the host receives
+// Click Continue to save and return the wiki that the host receives
 async function sendBack(page,frame) {
 	await sendButton(frame).click();
 	await expect.poll(() => page.evaluate(() => window.results.length)).toBe(1);
@@ -385,7 +385,7 @@ test.describe("the framed upgrade page",() => {
 
 	test("a framed upgrade page shows a waiting message in place of the file picker", async ({ page }) => {
 		const frame = await frameUpgrade(page,MAIN_PAIR);
-		await expect(frame.getByText("Waiting for the TiddlyWiki file to upgrade")).toBeVisible();
+		await expect(frame.getByText("Waiting for your wiki")).toBeVisible();
 		await expect(frame.locator("input[type=file]")).toHaveCount(0);
 		await expect(frame.getByText("Drag a TiddlyWiki file here to upgrade it")).toHaveCount(0);
 		// The offer to download the upgrader makes no sense in a frame
@@ -422,7 +422,7 @@ test.describe("the framed upgrade page",() => {
 		await upgrade(frame);
 		await expect(downloadButton(frame)).toHaveCount(0);
 		const body = await sendBack(page,frame);
-		await expect(frame.getByText("has been sent to the host wiki")).toBeVisible();
+		await expect(frame.getByText("has been passed back, ready to be saved")).toBeVisible();
 		// Closing the window is for the user of an upgrade page that is not framed
 		await expect(frame.getByText("Close this browser window")).toHaveCount(0);
 		await expect(sendButton(frame)).toBeDisabled();
@@ -455,6 +455,7 @@ test.describe("the framed upgrade page",() => {
 		const frame = await frameUpgrade(page,MAIN_PAIR);
 		await sendWiki(page,wikis.encrypted);
 		await expect(frame.locator("input[name=password]")).toBeVisible();
+		await expect(frame.getByText("Enter the password of your wiki")).toBeVisible();
 		await frame.locator("form").getByRole("button",{name: "Cancel"}).click();
 		await expectAborted(page,frame,"Upgrade cancelled");
 		expect(await readImport(frame)).toBeNull();
@@ -472,7 +473,7 @@ test.describe("the framed upgrade page",() => {
 	test("a file that is not a wiki is reported and not imported", async ({ page }) => {
 		const frame = await frameUpgrade(page,MAIN_PAIR);
 		await sendWiki(page,"<!doctype html><html><body><p>Not a wiki</p></body></html>");
-		await expectAborted(page,frame,"is not a TiddlyWiki file");
+		await expectAborted(page,frame,"Your wiki could not be read");
 		expect(await readImport(frame)).toBeNull();
 	});
 
@@ -480,7 +481,7 @@ test.describe("the framed upgrade page",() => {
 		test("an UPGRADE-OPEN with the body " + JSON.stringify(body) + " is reported", async ({ page }) => {
 			const frame = await frameUpgrade(page,MAIN_PAIR);
 			await sendWiki(page,body);
-			await expectAborted(page,frame,"is not a TiddlyWiki file");
+			await expectAborted(page,frame,"Your wiki could not be read");
 		});
 	});
 });

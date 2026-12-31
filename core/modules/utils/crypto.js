@@ -49,6 +49,7 @@ Attempt to extract the tiddlers from an encrypted store area using the current p
 encryptedStoreArea: text of the TiddlyWiki encrypted store area
 callback: function(tiddlers) called with the array of decrypted tiddlers
 options.cancelCallback: optional function() called if the user cancels the password prompt
+options.promptText: optional text of the password prompt
 
 The following configuration settings are supported:
 
@@ -62,7 +63,7 @@ exports.decryptStoreAreaInteractive = function(encryptedStoreArea,callback,optio
 	} else {
 		// Prompt for a new password and keep trying
 		$tw.passwordPrompt.createPrompt({
-			serviceName: "Enter a password to decrypt the imported TiddlyWiki",
+			serviceName: (options && options.promptText) || "Enter a password to decrypt the imported TiddlyWiki",
 			noUserName: true,
 			canCancel: true,
 			submitText: "Decrypt",

@@ -170,7 +170,7 @@ async function upgradeAndSend(page,password) {
 		await frame.press("input[name=password]","Enter");
 	}
 	await frame.getByRole("button",{name: "Upgrade", exact: true}).click();
-	await frame.getByRole("button",{name: "Send to host wiki"}).click();
+	await frame.getByRole("button",{name: "Continue to save"}).click();
 }
 
 function addTiddler(page,title) {
@@ -413,7 +413,7 @@ test("an upgrade started from the Upgrade tab can be completed", async ({ page }
 	{step: "while upgrading", page: "/fake.html", reach: async (page) => {
 		await confirmUpgrade(page);
 		await fakeFrame(page);
-		await expect(page.locator(".tc-modal-body")).toContainText("Upgrade your wiki in the frame");
+		await expect(page.locator(".tc-modal-body")).toContainText("Follow the steps below to upgrade your wiki");
 	}},
 	{step: "before saving the result", page: "/fake.html", reach: async (page) => {
 		await confirmUpgrade(page);

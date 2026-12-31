@@ -8,17 +8,25 @@ tags: $:/tags/AboveStory
 
 <div class="tc-upgrade-wizard">
 
+<%if [<tv-upgrade-framed>match[yes]] %>
+
+!! Upgrade to ~TiddlyWiki version <<version>>
+
+<%else%>
+
 ! Upgrade Wizard
 
 !! ~TiddlyWiki version <<version>>
 
+<%endif%>
+
 <%if [{$:/temp/upgrade/send-status}match[cancelled]] %>
 
-Upgrade cancelled
+Upgrade cancelled. Your wiki has not been changed
 
 <%elseif [{$:/temp/upgrade/send-status}match[not-a-wiki]] %>
 
-The file sent by the host wiki is not a ~TiddlyWiki file
+Your wiki could not be read, so it cannot be upgraded. It has not been changed
 
 <%else%>
 
@@ -28,7 +36,7 @@ The file sent by the host wiki is not a ~TiddlyWiki file
 
 {{$:/core/images/download-button}}
 
-Waiting for the ~TiddlyWiki file to upgrade from the page that opened this one
+Waiting for your wiki
 
 </$list>
 
@@ -46,7 +54,12 @@ or click to pick a file <$browse/>
 
 <$reveal state="$:/Import!!status" type="match" text="pending">
 
-The following tiddlers will be included in the upgrade <$button message="tm-perform-import" param="$:/Import">Upgrade</$button>
+<%if [<tv-upgrade-framed>match[yes]] %>
+The following tiddlers from your wiki will be included in the upgrade
+<%else%>
+The following tiddlers will be included in the upgrade
+<%endif%>
+<$button message="tm-perform-import" param="$:/Import">Upgrade</$button>
 
 {{$:/Import||$:/core/ui/ImportListing}}
 
@@ -54,15 +67,31 @@ The following tiddlers will be included in the upgrade <$button message="tm-perf
 
 <$reveal state="$:/Import!!status" type="match" text="complete">
 
-<%if [{$:/temp/upgrade/send-status}match[ready]] [{$:/temp/upgrade/send-status}match[sent]] %>
+<%if [{$:/temp/upgrade/send-status}match[ready]] %>
 
-Upgrade completed
+Your wiki has been upgraded, but not yet saved
+
+<%elseif [{$:/temp/upgrade/send-status}match[sent]] %>
+
+Your upgraded wiki has been passed back, ready to be saved
 
 <%else%>
 
 Upgrade completed. Click the button below to save your upgraded ~TiddlyWiki file
 
 <%endif%>
+
+<%if [{$:/temp/upgrade/send-status}match[ready]] [{$:/temp/upgrade/send-status}match[sent]] %>
+
+Keep your backup until you have checked the upgraded wiki.
+
+<$reveal type="match" state="$:/isEncrypted" text="yes">
+
+''Your wiki will stay encrypted with your existing password.''
+
+</$reveal>
+
+<%else%>
 
 Make sure that you keep a safe copy of your previous ~TiddlyWiki file.
 
@@ -71,10 +100,6 @@ Make sure that you keep a safe copy of your previous ~TiddlyWiki file.
 ''The file will be encrypted with your existing password.''
 
 </$reveal>
-
-<%if [{$:/temp/upgrade/send-status}match[sent]] %>
-
-The upgraded ~TiddlyWiki file has been sent to the host wiki
 
 <%endif%>
 

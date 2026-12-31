@@ -1687,7 +1687,7 @@ exports.readFile = function(file,options) {
 		isBinary: isBinary,
 		callback: callback
 	}) !== true) {
-		this.readFileContent(file,type,isBinary,options.deserializer,callback,{cancelCallback: options.cancelCallback});
+		this.readFileContent(file,type,isBinary,options.deserializer,callback,{cancelCallback: options.cancelCallback, promptText: options.promptText});
 	}
 };
 

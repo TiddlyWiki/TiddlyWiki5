@@ -24,7 +24,7 @@ When upgrading, please remember the [[The First Rule of Using TiddlyWiki]]:
 # Open the Control Panel, choose the ''Upgrade'' tab and click ''Upgrade this wiki''
 # Check the address that the upgrade page is loaded from, and click ''Continue''
 # If your wiki is encrypted, enter the password when the upgrade page asks for it
-# Review the list of tiddlers that will be upgraded, click ''Upgrade'' and then ''Send to host wiki''
+# Review the list of tiddlers that will be upgraded, click ''Upgrade'' and then ''Continue to save''
 # Click ''Save upgraded wiki''
 # Refresh the page to load the upgraded wiki
 

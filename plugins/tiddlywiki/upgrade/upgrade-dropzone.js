@@ -113,7 +113,8 @@ UpgradeDropZoneWidget.prototype.handleUpgradeOpen = function(data,event) {
 		cancelCallback: function() {
 			self.endUpgrade("cancelled");
 		},
-		deserializer: this.dropzoneDeserializer
+		deserializer: this.dropzoneDeserializer,
+		promptText: "Enter the password of your wiki"
 	});
 };
 
