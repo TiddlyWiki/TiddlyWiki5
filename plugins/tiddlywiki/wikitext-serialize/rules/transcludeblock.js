@@ -21,7 +21,7 @@ exports.serialize = function(tree,serialize) {
 		}
 		// Handle template
 		var tiddlerTitle = tree.attributes.tiddler ? tree.attributes.tiddler.value : undefined;
-		if(transcludeNode.attributes.$tiddler && transcludeNode.attributes.$tiddler.value !== tiddlerTitle) {
+		if(transcludeNode.attributes.$tiddler && (tree.targetField || tree.targetIndex || transcludeNode.attributes.$tiddler.value !== tiddlerTitle)) {
 			result += "||" + transcludeNode.attributes.$tiddler.value;
 		}
 		// Check for parameters
@@ -40,6 +40,13 @@ exports.serialize = function(tree,serialize) {
 		// Check for tiddler attribute
 		if(tree.attributes.tiddler.value) { 
 			result += tree.attributes.tiddler.value;
+		}
+		// Only set when there is a template
+		if(tree.targetField) {
+			result += "!!" + tree.targetField;
+		}
+		if(tree.targetIndex) {
+			result += "##" + tree.targetIndex;
 		}
 		$tw.utils.each(tree.children, function(child) {
 			if(child.type === "transclude") {
