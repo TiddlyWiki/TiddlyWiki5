@@ -17,5 +17,3 @@ Status/Timeout: The upgrade page did not respond.
 Status/Unsupported: Only single file wikis can be upgraded in this way.
 Status/Upgrading: Follow the steps below to upgrade your wiki, then click "Continue to save".
 Status/Valid: Your upgraded wiki has passed the checks and is ready to be saved.
-Version/Current: This wiki:
-Version/UpgradePage: Upgrade page:
