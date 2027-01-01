@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "lib": ["ES2020", "DOM"],
+    "module": "Node16"
+  },
+  "include": ["./**/*.ts"]
+}

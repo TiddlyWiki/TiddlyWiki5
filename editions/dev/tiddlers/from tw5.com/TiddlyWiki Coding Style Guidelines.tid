@@ -41,3 +41,7 @@ function demoFunction(param,more) {
 !! Strings
 
 Double quotes are preferred over single quotes for string literals.
+
+!! Documenting types
+
+See [[Adding types to core JavaScript with JSDoc]] for examples of documenting parameters and return values.

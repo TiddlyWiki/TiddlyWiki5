@@ -19,6 +19,7 @@ Adds the following properties to the wiki object:
 
 "use strict";
 
+/** @type {typeof import("./widgets/widget.js")} */
 var widget = require("$:/core/modules/widgets/widget.js");
 
 var USER_NAME_TITLE = "$:/status/UserName",
@@ -1255,15 +1256,14 @@ exports.getSubstitutedText = function(text,thisWidget,options) {
 	});
 };
 
-/*
-Make a widget tree for a parse tree
-parser: parser object
-options: see below
-Options include:
-document: optional document to use
-variables: hashmap of variables to set
-parentWidget: optional parent widget for the root node
-*/
+/**
+ * Make a widget tree for a parse tree.
+ * @param {Pick<import('./parsers/base.js').Parser, 'tree'> | null} parser - Pass null for an empty widget
+ * @param {Object} [options]
+ * @param {Document} [options.document] - Document to render into
+ * @param {Record<string, unknown>} [options.variables] - Variables to set
+ * @param {import('./widgets/widget.js').WidgetInstance} [options.parentWidget] - Parent of the root widget
+ */
 exports.makeWidget = function(parser,options) {
 	options = options || {};
 	var widgetNode = {
@@ -1582,9 +1582,13 @@ exports.search = function(text,options) {
 	return results;
 };
 
-/*
-Trigger a load for a tiddler if it is skinny. Returns the text, or undefined if the tiddler is missing, null if the tiddler is being lazily loaded.
-*/
+/**
+ * Read the text field, triggering `lazyLoad` for a skinny tiddler.
+ *
+ * @param {string} title - Title of the tiddler
+ * @param {string} [defaultText] - Value to return when the tiddler does not exist
+ * @returns {string | null | undefined} Text (possibly empty), null while loading, or defaultText (undefined if omitted) when missing.
+ */
 exports.getTiddlerText = function(title,defaultText) {
 	var tiddler = this.getTiddler(title);
 	// Return undefined if the tiddler isn't found

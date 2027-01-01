@@ -32,6 +32,17 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
+  typecheck:
+    name: "TypeScript type check"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "${{ env.NODE_VERSION }}"
+      - run: npm ci --ignore-scripts
+      - name: Check sources, generate declarations and run type tests
+        run: npm run typecheck
   build-prerelease:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'

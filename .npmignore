@@ -4,3 +4,4 @@ tmp/
 output/
 node_modules/
 .claude/
+/types/source.d.ts

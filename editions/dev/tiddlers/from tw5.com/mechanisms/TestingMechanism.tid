@@ -4,6 +4,8 @@ title: TestingMechanism
 
 TiddlyWiki5 incorporates the Jasmine JavaScript testing framework (see https://jasmine.github.io/). It allows the same tests to be run both in the browser and under Node.js.
 
+The separate `npm run typecheck` command checks type declarations without running Jasmine. See [[Adding types to core JavaScript with JSDoc]] for how to write type tests.
+
 ! TiddlyWiki5 Testing Components
 
 There are two main elements to the TiddlyWiki5 testing mechanism:

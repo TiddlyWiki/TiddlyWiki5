@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "paths": {
+      // Allow `import('$:/core/modules/...')` instead of `import('../../core/modules/...')`.
+      // Only works inside this project when editor/tsc reads this tsconfig.
+      "$:/core/*": ["./core/*"]
+    },
+    "rootDir": ".",
+    "noImplicitAny": false,
+    "strict": false,
+    "allowJs": true,
+    "checkJs": false,
+    "allowSyntheticDefaultImports": true,
+    "noEmit": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "Node16",
+    "skipLibCheck": true,
+    "target": "ESNext"
+  },
+  // Give all core modules editor support on a clean checkout. Individual
+  // JavaScript files can opt in to diagnostics with // @ts-check.
+  "include": ["core/**/*.js", "core/**/*.ts", "types/source.d.ts"]
+}

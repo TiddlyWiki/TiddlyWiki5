@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "types/"
+  },
+  // Other core modules still expose private names that cannot be emitted.
+  // Never import the generated declarations into this project.
+  "include": [
+    "core/modules/parsers/**/*.js",
+    "core/modules/widgets/widget.js",
+    "core/modules/wiki.js",
+    "types/source.d.ts"
+  ],
+  "exclude": ["types/core"]
+}

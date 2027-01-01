@@ -1,0 +1,64 @@
+tags: dev howto
+title: Adding types to core JavaScript with JSDoc
+type: text/vnd.tiddlywiki
+
+When adding or changing a core method, describe its inputs and results in a JSDoc comment above the existing ~JavaScript function. This is particularly useful when callers need to distinguish several possible results. For example, in `core/modules/wiki.js`:
+
+```js
+/**
+ * @param {string} title
+ * @param {string} [defaultText] - Returned if the tiddler is missing
+ * @returns {string | null | undefined} Text (possibly empty), null while loading, or defaultText if missing.
+ */
+exports.getTiddlerText = function(title,defaultText) {
+	// Existing implementation
+};
+```
+
+Square brackets mark an optional argument. If the caller omits `defaultText`, a missing tiddler gives `undefined`. Use `@typedef` and `@property` for named object types. For a rule method which assigns to `this`, use a function type such as `@type {(this: WikiRuleBase, parser: Parser) => void}` as in `codeblock.js`. This keeps the generated declaration a method rather than a constructor.
+
+Start with methods used across modules, options and callback arguments, and the objects that parsers pass to widgets. Local variables whose types are clear from their initial values seldom need annotations.
+
+! Checking a file in VS Code
+
+Open the repository root in VS Code and hover over `$tw.wiki.getTiddlerText` in a core module. The root `tsconfig.json` includes core ~JavaScript and `types/source.d.ts`, so completion and signature help work without generating declarations.
+
+The project sets `checkJs` to `false`. To have ~TypeScript report errors in the implementation too, put `// @ts-check` after the module header and before any code, as in `core/modules/parsers/wikiparser/rules/codeblock.js`. This checks the whole file. You can annotate one method in a large file such as `wiki.js` without opting the file into checking.
+
+! Extending the declarations
+
+* Keep method signatures with the implementation. For a shared part of `$tw` such as the module registry, extend the appropriate interface in `types/runtime.d.ts`. Larger groups of related interfaces can go in a separate `.d.ts` file imported from `runtime.d.ts`.
+* `types/source.d.ts` and the package entry point `types/tw.d.ts` both use the shared interfaces. The former gets wiki methods from source, the latter from generated declarations.
+* Run `npm run build:types` from the repository root to generate `types/core/`. Do not edit, commit or import these files into core source. `tsconfig.build.json` selects the parsers, `widgets/widget.js` and `wiki.js` under `core/modules/`. Extend its `include` list when a new module needs declarations, not just for editor support.
+
+!! Publishing a parse tree node type
+
+For [[WikiRuleModules]], define the node alongside the rule. Reuse shared types with relative JSDoc imports such as `@typedef {import('../../base.js').ParseTreeAttribute} ParseTreeAttribute`. The `$:/core/*` alias is local to the project.
+
+When exposing a node to callers, describe the finished node, including literal `type` and `rule` values. In `codeblock.js`, `parse()` returns only `type` and `attributes`; the parser adds `rule`, `start` and `end`. Re-export the generated type in `types/ast.d.ts` and add it to `WikiASTNode`. This union covers only the nodes declared so far. Package users can write:
+
+```ts
+import type { WikiASTNode } from "tiddlywiki/types/ast";
+
+function getCode(node: WikiASTNode) {
+	if(node.type === "codeblock") {
+		return node.attributes.code.value;
+	}
+}
+```
+
+! Testing the public types
+
+Add a `*.test-d.ts` file under `types/tests/` or extend `wiki.test-d.ts` or `parser.test-d.ts`. Test a valid use and an invalid one:
+
+```ts
+import "../tw";
+
+const text: string | null | undefined = $tw.wiki.getTiddlerText("HelloThere");
+// @ts-expect-error A title must be a string
+$tw.wiki.getTiddlerText(42);
+```
+
+If the call starts accepting numbers, ~TypeScript reports the unused `@ts-expect-error`. For parser tests, import types from `../ast` and check that `node.type` or `node.rule` narrows the node to the expected type.
+
+After `npm install`, run `npm run typecheck` at the repository root. The CI type check runs the same script: it checks the source project, regenerates declarations and compiles the tests in strict mode using `types/tests/tsconfig.json`. These tests do not run the code. See [[TestingMechanism]] for runtime tests.

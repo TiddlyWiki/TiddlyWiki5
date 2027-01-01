@@ -44,18 +44,60 @@ The markers before the first one that is switched off still form a list, and the
 
 \*/
 
+/**
+ * @typedef {import('../../base.js').ParseTreeAttribute} ParseTreeAttribute
+ * @typedef {import('../../base.js').ParseTreeNode} ParseTreeNode
+ * @typedef {import('../wikirulebase.js').WikiRuleBase} WikiRuleBase
+ * @typedef {import('../../base.js').Parser} Parser
+ */
+
+/**
+ * A list item element node within a list (`<li>`, `<dt>`, `<dd>`, or `<div>`).
+ *
+ * @typedef {Object} ParseTreeListItemNode
+ * @property {"element"} type
+ * @property {"list"} [rule] - The parser only labels the root list
+ * @property {"li" | "dt" | "dd" | "div"} tag - List item tag
+ * @property {number} start
+ * @property {number} end
+ * @property {Object} [attributes]
+ * @property {ParseTreeAttribute & { type: "string" }} [attributes.class] - CSS classes on this item
+ * @property {ParseTreeNode[]} children - Item content nodes
+ */
+
+/**
+ * A list container element node (`<ul>`, `<ol>`, `<dl>`, or `<blockquote>`).
+ *
+ * @typedef {Object} ParseTreeListNode
+ * @property {"element"} type
+ * @property {"list"} rule - Parse rule that generated this node
+ * @property {"ul" | "ol" | "dl" | "blockquote"} tag - List container tag
+ * @property {number} start
+ * @property {number} end
+ * @property {ParseTreeListItemNode[]} children - List item nodes
+ */
+
 "use strict";
 
 exports.name = "list";
 exports.types = {block: true};
 exports.flags = ["list/unordered","list/ordered","list/definition","list/quote"];
 
+/**
+ * Initialise the list rule with the given parser.
+ *
+ * @type {(this: WikiRuleBase, parser: Parser) => void}
+ */
 exports.init = function(parser) {
 	this.parser = parser;
 	// Regexp to match
 	this.matchRegExp = /([\*#;:>]+)/mg;
 };
 
+/**
+ * Mapping from list marker character to the container and item HTML tags.
+ * @type {Record<string, { listTag: "ul" | "ol" | "dl" | "blockquote", itemTag: "li" | "dt" | "dd" | "div", flag: string }>}
+ */
 var listTypes = {
 	"*": {listTag: "ul", itemTag: "li", flag: "list/unordered"},
 	"#": {listTag: "ol", itemTag: "li", flag: "list/ordered"},
@@ -65,6 +107,7 @@ var listTypes = {
 };
 exports.listTypes = listTypes;
 
+/** @type {(this: WikiRuleBase & {appliedFlags?: string[]}, startPos: number) => number | undefined} */
 exports.findNextMatch = function(startPos) {
 	// Flags can change after init(), so rebuild the regexp when they do. It only matches the markers that are
 	// switched on, which leaves everything from the first other marker to be parsed as the content of the line
@@ -78,9 +121,13 @@ exports.findNextMatch = function(startPos) {
 	return this.match ? this.match.index : undefined;
 };
 
-/*
-Parse the most recent match
-*/
+/**
+ * Parse the most recent list match.
+ * Handles arbitrarily nested lists and optional CSS class specifiers on items.
+ *
+ * @this {WikiRuleBase}
+ * @returns {ParseTreeListNode[]} Array containing the root list element node
+ */
 exports.parse = function() {
 	// Array of parse tree nodes for the previous row of the list
 	var listStack = [];
