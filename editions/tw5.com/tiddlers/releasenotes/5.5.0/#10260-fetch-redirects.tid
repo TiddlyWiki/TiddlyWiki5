@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10260
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: nodejs
+description: Fixed --fetch hanging on redirect loops and crashing on relative redirects
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10260
+github-contributors: okdaokda
+type: text/vnd.tiddlywiki
+
+The `--fetch` command now stops with an error after 10 redirects instead of following a redirect loop forever. It also follows redirects to relative URLs, and reports a redirect without a `Location` header as an error.
