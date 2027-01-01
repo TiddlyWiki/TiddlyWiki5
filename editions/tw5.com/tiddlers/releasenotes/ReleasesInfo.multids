@@ -3,7 +3,7 @@ title: $:/tw5.com/releases/info/
 category-order: translation usability hackability widget filters plugin theme nodejs developer internal
 change-type-order: feature enhancement performance bugfix deprecation security
 impact-type-order: compatibility-break deprecation pluginisation
-tab-order: [[Summary]] [[By Type]] [[By Category]] [[Impacts]]
+tab-order: [[Highlights]] [[By Type]] [[By Category]] [[Impacts]]
 categories/developer/singular: Developer
 categories/developer/plural: Developer
 categories/filters/singular: Filters
