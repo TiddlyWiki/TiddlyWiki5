@@ -1,0 +1,13 @@
+change-category: widget
+change-type: enhancement
+description: Keep the selected item in view with the scrollable widget
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10255
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10255-scrollable-follow-item
+type: text/vnd.tiddlywiki
+
+<<.wlink ScrollableWidget>> will now bring an item into view when it has the `tc-scrollable-follow-item` class. This class does not change how the item looks.
+
+For example, adding `tc-scrollable-follow-item` alongside `tc-list-item-selected` in a [[custom search template|Customising search results]] will keep the highlighted result in view as you use the <kbd>↑</kbd>/<kbd>↓</kbd> arrow keys.
