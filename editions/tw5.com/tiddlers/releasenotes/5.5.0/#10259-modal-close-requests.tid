@@ -1,0 +1,13 @@
+change-category: usability
+change-type: enhancement
+description: Close modals with Escape or Android Back
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10259-modal-close-requests
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/issues/10224 https://github.com/TiddlyWiki/TiddlyWiki5/pull/10259
+type: text/vnd.tiddlywiki
+
+You can now close [[Modals]] with the `close-dialog` shortcut ((<kbd><<displayshortcuts "((close-dialog))">></kbd>) or, [[in supporting browsers|https://caniuse.com/wf-closewatcher]], by pressing Back on Android.
+
+You can set `modal-shortcut-closable` to ''no'' in [[WidgetMessage: tm-modal]] to disable both.
