@@ -83,10 +83,12 @@ FileSystemAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 		if(err) {
 			return callback(err);
 		}
+		var requestedFileInfo = fileInfo;
 		$tw.utils.saveTiddlerToFile(tiddler,fileInfo,function(err,fileInfo) {
 			if(err) {
 				if((err.code == "EPERM" || err.code == "EACCES") && err.syscall == "open") {
-					fileInfo = fileInfo || self.boot.files[tiddler.fields.title];
+					// A new tiddler has no entry in boot.files yet
+					fileInfo = fileInfo || self.boot.files[tiddler.fields.title] || requestedFileInfo;
 					fileInfo.writeError = true;
 					self.boot.files[tiddler.fields.title] = fileInfo;
 					$tw.syncer.logger.log("Sync failed for \""+tiddler.fields.title+"\" and will be retried with encoded filepath",encodeURIComponent(fileInfo.filepath));

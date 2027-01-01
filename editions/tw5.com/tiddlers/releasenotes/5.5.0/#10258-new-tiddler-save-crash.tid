@@ -1,0 +1,11 @@
+title: $:/changenotes/5.5.0/#10258
+tags: $:/tags/ChangeNote
+change-type: bugfix
+change-category: nodejs
+description: Fixed server crash if the file of a new tiddler can't be written
+release: 5.5.0
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10258 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10257
+github-contributors: pmario
+type: text/vnd.tiddlywiki
+
+The server no longer stops if it has no permission to write the file of a new tiddler. It tries again with an encoded file name in the `tiddlers` folder, as it does for existing tiddlers.
