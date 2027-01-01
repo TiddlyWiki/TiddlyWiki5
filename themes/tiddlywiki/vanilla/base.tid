@@ -2113,7 +2113,6 @@ html body.tc-body.tc-single-tiddler-window {
 	overflow-wrap: anywhere;
 }
 
-/* Safari before 15.4 (released 2022-03) needs word-break to keep long unbroken titles from widening the dropdown */
 @supports not (overflow-wrap: anywhere) {
 	.tc-block-dropdown > .tc-scrollable,
 	.tc-search-results.tc-scrollable {
