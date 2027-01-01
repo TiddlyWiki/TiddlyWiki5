@@ -70,6 +70,7 @@ function Syncer(options) {
 	this.titlesToBeLoaded = {}; // Hashmap of titles of tiddlers that need loading from the server
 	this.titlesHaveBeenLazyLoaded = {}; // Hashmap of titles of tiddlers that have already been lazily loaded from the server
 	this.failedSaves = Object.create(null); // Hashmap by title of {changeCount:,timestamp:} of tiddlers that could not be saved
+	this.saveWaiters = []; // Array of {title:,changeCount:,callback:} of the callers of waitForSave()
 	// Timers
 	this.taskTimerId = null; // Timer for task dispatch
 	this.pendingInterval = this.taskTimerInterval; // Interval until a pending task might be due
@@ -80,6 +81,7 @@ function Syncer(options) {
 	this.timestampLastSyncFromServer = new Date();
 	// Listen out for changes to tiddlers
 	this.wiki.addEventListener("change",function(changes) {
+		self.settleSaveWaiters();
 		// Filter the changes to just include ones that are being synced
 		var filteredChanges = self.getSyncedTiddlers(function(callback) {
 			$tw.utils.each(changes,function(change,title) {
@@ -418,10 +420,54 @@ Syncer.prototype.handleRefreshEvent = function() {
 };
 
 /*
+Wait until the current version of a tiddler is saved, then invoke callback(null), or callback(err) if this attempt to save it fails. A tiddler that doesn't need saving invokes callback(null) at once
+*/
+Syncer.prototype.waitForSave = function(title,callback) {
+	this.saveWaiters.push({
+		title: title,
+		changeCount: this.wiki.getChangeCount(title),
+		callback: callback
+	});
+	this.settleSaveWaiters();
+};
+
+/*
+Invoke the callbacks of waitForSave() that don't have to wait any longer. The optional failedSave is {title:,changeCount:,err:}
+*/
+Syncer.prototype.settleSaveWaiters = function(failedSave) {
+	var self = this,
+		settled = [];
+	this.saveWaiters = this.saveWaiters.filter(function(waiter) {
+		if(failedSave && failedSave.title === waiter.title && failedSave.changeCount >= waiter.changeCount) {
+			waiter.err = failedSave.err;
+		} else if(self.isWaitingForSave(waiter)) {
+			return true;
+		}
+		settled.push(waiter);
+		return false;
+	});
+	$tw.utils.each(settled,function(waiter) {
+		waiter.callback(waiter.err || null);
+	});
+};
+
+Syncer.prototype.isWaitingForSave = function(waiter) {
+	var tiddler = this.wiki.tiddlerExists(waiter.title) && this.wiki.getTiddler(waiter.title),
+		tiddlerInfo = this.tiddlerInfo[waiter.title];
+	if(!tiddler || (tiddlerInfo && tiddlerInfo.changeCount >= waiter.changeCount)) {
+		return false;
+	}
+	return this.getSyncedTiddlers(function(callback) {
+		callback(tiddler,waiter.title);
+	}).length > 0;
+};
+
+/*
 Process the next task
 */
 Syncer.prototype.processTaskQueue = function() {
 	var self = this;
+	this.settleSaveWaiters();
 	// Only process a task if the sync adaptor is fully initialised and we're not already performing
 	// a task. If we are already performing a task then we'll dispatch the next one when it completes
 	if((!this.syncadaptor.isReady || this.syncadaptor.isReady()) && this.numTasksInProgress === 0) {
@@ -568,6 +614,7 @@ SaveTiddlerTask.prototype.run = function(callback) {
 					changeCount: changeCount,
 					timestamp: Date.now()
 				};
+				self.syncer.settleSaveWaiters({title: self.title, changeCount: changeCount, err: err});
 				return callback(err);
 			}
 			delete self.syncer.failedSaves[self.title];

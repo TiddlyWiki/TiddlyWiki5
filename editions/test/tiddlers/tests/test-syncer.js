@@ -113,4 +113,48 @@ describe("Syncer with refused saves", function() {
 		expect(reads).toBe(readsBefore);
 	});
 
+	// The server answers a PUT request with this result, so it has to come for every tiddler
+	describe("waitForSave", function() {
+
+		function waitForSave(title) {
+			return new Promise(function(resolve) {
+				syncer.waitForSave(title,resolve);
+			});
+		}
+
+		it("should report success only after the tiddler was saved", async function() {
+			createSyncer(20);
+			wiki.addTiddler({title: "A"});
+			expect(attempts).toEqual([]);
+			expect(await waitForSave("A")).toBe(null);
+			expect(attempts).toEqual(["A"]);
+		});
+
+		// A is refused, B is not. Each of them gets its own result
+		it("should report the error of a refused tiddler, and only of this one", async function() {
+			createSyncer(20);
+			refused = ["A"];
+			wiki.addTiddler({title: "A"});
+			wiki.addTiddler({title: "B"});
+			expect(await Promise.all([waitForSave("A"),waitForSave("B")])).toEqual(["refused",null]);
+		});
+
+		// System tiddlers are not in the sync filter of this test, so they are never saved
+		it("should not wait for a tiddler that is not synced", async function() {
+			createSyncer(20);
+			wiki.addTiddler({title: "$:/not/synced"});
+			expect(await waitForSave("$:/not/synced")).toBe(null);
+			expect(attempts).toEqual([]);
+		});
+
+		it("should not wait for ever if the tiddler is deleted before it is saved", async function() {
+			createSyncer(20);
+			wiki.addTiddler({title: "A"});
+			var result = waitForSave("A");
+			wiki.deleteTiddler("A");
+			expect(await result).toBe(null);
+			expect(attempts).toEqual([]);
+		});
+	});
+
 });
