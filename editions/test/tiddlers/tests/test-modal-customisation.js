@@ -70,4 +70,28 @@ describe("Modal customisation tests", function() {
 		widget.render(container,null);
 		expect(container.innerHTML).toBe("<div><strong>bold</strong> text</div>");
 	});
+
+	it("should let modal-shortcut-closable override the field for one modal", function() {
+		var wiki = new $tw.Wiki(),
+			modal = new $tw.utils.Modal(wiki),
+			doc = Object.create($tw.fakeDocument),
+			event = {event: {target: {ownerDocument: doc}}},
+			escape = $tw.keyboardManager.parseKeyDescriptors("Escape")[0],
+			keydown;
+		doc.body = doc.createElement("body");
+		doc.defaultView = {innerHeight: 0, setTimeout: function(fn) {fn();}};
+		doc.body.addEventListener = function(type,listener) {keydown = listener;};
+		doc.body.removeEventListener = function() {keydown = undefined;};
+		wiki.addTiddler({title: "Modal", text: "Body", "shortcut-closable": "no", "mask-closable": "no"});
+		modal.display("Modal",{event: event});
+		expect(keydown).toBeUndefined();
+		modal.display("Modal",{event: event, variables: {"modal-shortcut-closable": "yes"}});
+		escape.preventDefault = escape.stopPropagation = function() {};
+		// The fake DOM doesn't implement querySelector or removeEventListener
+		doc.body.children[1].querySelector = function() {return null;};
+		doc.body.children[1].removeEventListener = function() {};
+		keydown(escape);
+		expect(doc.body.children.length).toBe(1);
+		expect(keydown).toBeUndefined();
+	});
 });
