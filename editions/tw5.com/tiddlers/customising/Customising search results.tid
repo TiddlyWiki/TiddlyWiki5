@@ -41,11 +41,13 @@ Here is an example of an alternative visualisation that displays results in reve
 ```
 <$list filter="[<userInput>minlength[1]]" variable="ignore">
 <$list filter={{{ [<configTiddler>get[first-search-filter]] }}}>
-<span class={{{[<currentTiddler>addsuffix[-primaryList]] -[<searchListState>get[text]] +[then[]else[tc-list-item-selected]] }}}>
+<span class={{{[<currentTiddler>addsuffix[-primaryList]] -[<searchListState>get[text]] +[then[]else[tc-list-item-selected tc-scrollable-follow-item]] }}}>
 <$transclude tiddler="$:/core/ui/ListItemTemplate"/>
 </span>
 </$list>
 </$list>
 ```
+
+<<.from-version "5.5.0">> As you move through the results with the arrow keys, the list scrolls to keep the highlighted link in view. Use `tc-list-item-selected` for highlighting, `tc-scrollable-follow-item` for [[automatic scrolling|ScrollableWidget]], or both.
 
 <$macrocall $name=".tip" _="Note that the <<.var searchTiddler>> variable still contains the name of the tiddler that is used for sorting the search results. The <<.var editTiddler>> variable contains the name of the tiddler that is being edited."/>
