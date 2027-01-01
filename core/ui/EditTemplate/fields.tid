@@ -64,7 +64,7 @@ tags: $:/tags/EditTemplate
 
 \function tf.primary-list-exceptions() created creator draft.of draft.title modified modifier tags text title type
 
-\function tf.list-selection-class(listSuffix) [<searchListState>get[text]removesuffix<listSuffix>match<currentField>then[tc-list-item-selected]]
+\function tf.list-selection-class(listSuffix) [<searchListState>get[text]removesuffix<listSuffix>match<currentField>then[tc-list-item-selected tc-scrollable-follow-item]]
 
 
 <$let newFieldValueTiddlerPrefix={{{ [<newFieldValueTiddlerPrefix>!is[blank]else<qualify "$:/temp/NewFieldValue">] }}} >
@@ -134,14 +134,15 @@ tags: $:/tags/EditTemplate
 					{{$:/core/images/down-arrow}}
 				</$button>
 				<$reveal state=<<qualify "$:/state/popup/field-dropdown">> type="nomatch" text="" default="" tag="div" class="tc-block-dropdown tc-edit-type-dropdown">
-					<$let tv-show-missing-links="yes">
+					<$scrollable>
 						<$linkcatcher to=<<newFieldNameTiddler>>>
-							<div class="tc-dropdown-item">
-								<<lingo Fields/Add/Dropdown/User>>
-							</div>
-							<$let newFieldName={{{ [<storeTitle>get[text]] }}}
+							<$let tv-show-missing-links="yes"
+								newFieldName={{{ [<storeTitle>get[text]] }}}
 								primaryListFields={{{ [!is[shadow]!is[system]fields[]format:titlelist[]join[ ]] }}}
 							>
+								<div class="tc-dropdown-item">
+									<<lingo Fields/Add/Dropdown/User>>
+								</div>
 								<$list filter="[enlist<primaryListFields>search:title<newFieldName>sort[]] :except[tf.primary-list-exceptions[]]" variable="currentField">
 									<$link to=<<currentField>> class=<<tf.list-selection-class "-primaryList">> >
 										<$text text=<<currentField>>/>
@@ -157,7 +158,7 @@ tags: $:/tags/EditTemplate
 								</$list>
 							</$let>
 						</$linkcatcher>
-					</$let>
+					</$scrollable>
 				</$reveal>
 			</div>
 

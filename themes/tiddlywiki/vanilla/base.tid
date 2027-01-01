@@ -884,7 +884,7 @@ button svg.tc-image-button, button .tc-image-button img,
 	vertical-align: baseline;
 }
 
-.tc-block-tags-dropdown > .tc-btn-invisible:hover {
+.tc-block-tags-dropdown a.tc-btn-invisible:hover {
 	background-color: <<colour primary>>;
 }
 
@@ -1051,7 +1051,7 @@ button.tc-btn-invisible.tc-remove-tag-button {
 	fill: <<colour sidebar-controls-foreground-hover>>;
 }
 
-.tc-sidebar-lists .tc-menu-list-item {
+.tc-sidebar-tabs .tc-menu-list-item {
 	white-space: nowrap;
 }
 
@@ -2103,6 +2103,22 @@ html body.tc-body.tc-single-tiddler-window {
 
 .tc-search-results {
 	padding: 0 7px 0 7px;
+}
+
+.tc-block-dropdown > .tc-scrollable,
+.tc-search-results.tc-scrollable {
+	max-width: min(75ch, 80vw);
+	max-height: min(20rem, 45vh);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* Safari before 15.4 (released 2022-03) needs word-break to keep long unbroken titles from widening the dropdown */
+@supports not (overflow-wrap: anywhere) {
+	.tc-block-dropdown > .tc-scrollable,
+	.tc-search-results.tc-scrollable {
+		word-break: break-word;
+	}
 }
 
 .tc-image-chooser, .tc-colour-chooser {
