@@ -214,7 +214,9 @@ TiddlyWebAdaptor.prototype.saveTiddler = function(tiddler,callback,options) {
 		data: this.convertTiddlerToTiddlyWebFormat(tiddler),
 		callback: function(err,data,request) {
 			if(err) {
-				return callback(err);
+				// Other servers and proxies may send a whole HTML page with an error
+				var isPlainText = (request.getResponseHeader("Content-Type") || "").indexOf("text/plain") === 0;
+				return callback(data && isPlainText ? err + ". " + data : err);
 			}
 			//If Browser-Storage plugin is present, remove tiddler from local storage after successful sync to the server
 			if($tw.browserStorage && $tw.browserStorage.isEnabled()) {

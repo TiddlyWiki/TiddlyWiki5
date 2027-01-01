@@ -25,3 +25,6 @@ Response:
 * 204 No Content
 *> `Content-Type: text/plain`
 *> `Etag: "default/<title>/<changecount>:"`
+* 500 Internal Server Error
+*> <<.from-version "5.5.0">> The tiddler could not be saved, for example because its file can't be written. The body contains the error code
+*> `Content-Type: text/plain`

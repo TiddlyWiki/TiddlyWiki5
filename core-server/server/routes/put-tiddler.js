@@ -42,9 +42,24 @@ exports.handler = function(request,response,state) {
 	}
 	state.wiki.addTiddler(new $tw.Tiddler(fields,{title: title}));
 	var changeCount = state.wiki.getChangeCount(title).toString();
-	response.writeHead(204, "OK",{
-		Etag: "\"default/" + encodeURIComponent(title) + "/" + changeCount + ":\"",
-		"Content-Type": "text/plain"
-	});
-	response.end();
+	var respond = function(err) {
+		if(err) {
+			// The message of the error can contain the path of the file, so only its code is sent
+			response.writeHead(500,"Internal Server Error",{
+				"Content-Type": "text/plain"
+			});
+			response.end("The server could not save the tiddler" + (err.code ? " (" + err.code + ")" : ""));
+			return;
+		}
+		response.writeHead(204, "OK",{
+			Etag: "\"default/" + encodeURIComponent(title) + "/" + changeCount + ":\"",
+			"Content-Type": "text/plain"
+		});
+		response.end();
+	};
+	if($tw.syncer && $tw.syncer.wiki === state.wiki) {
+		$tw.syncer.waitForSave(title,respond);
+	} else {
+		respond(null);
+	}
 };

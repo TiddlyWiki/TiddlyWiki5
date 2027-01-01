@@ -69,8 +69,11 @@ function Syncer(options) {
 	this.readTiddlerInfo();
 	this.titlesToBeLoaded = {}; // Hashmap of titles of tiddlers that need loading from the server
 	this.titlesHaveBeenLazyLoaded = {}; // Hashmap of titles of tiddlers that have already been lazily loaded from the server
+	this.failedSaves = Object.create(null); // Hashmap by title of {changeCount:,timestamp:} of tiddlers that could not be saved
+	this.saveWaiters = []; // Array of {title:,changeCount:,callback:} of the callers of waitForSave()
 	// Timers
 	this.taskTimerId = null; // Timer for task dispatch
+	this.pendingInterval = this.taskTimerInterval; // Interval until a pending task might be due
 	// Number of outstanding requests
 	this.numTasksInProgress = 0;
 	// True when we want to force an immediate sync from the server
@@ -78,6 +81,7 @@ function Syncer(options) {
 	this.timestampLastSyncFromServer = new Date();
 	// Listen out for changes to tiddlers
 	this.wiki.addEventListener("change",function(changes) {
+		self.settleSaveWaiters();
 		// Filter the changes to just include ones that are being synced
 		var filteredChanges = self.getSyncedTiddlers(function(callback) {
 			$tw.utils.each(changes,function(change,title) {
@@ -416,15 +420,62 @@ Syncer.prototype.handleRefreshEvent = function() {
 };
 
 /*
-Process the next task
+Wait until the current version of a tiddler is saved, then invoke callback(null), or callback(err) if this attempt to save it fails. A tiddler that doesn't need saving invokes callback(null) at once
 */
-Syncer.prototype.processTaskQueue = function() {
+Syncer.prototype.waitForSave = function(title,callback) {
+	this.saveWaiters.push({
+		title: title,
+		changeCount: this.wiki.getChangeCount(title),
+		callback: callback
+	});
+	this.settleSaveWaiters();
+};
+
+/*
+Invoke the callbacks of waitForSave() that don't have to wait any longer. The optional failedSave is {title:,changeCount:,err:}
+*/
+Syncer.prototype.settleSaveWaiters = function(failedSave) {
+	var self = this,
+		settled = [];
+	this.saveWaiters = this.saveWaiters.filter(function(waiter) {
+		if(failedSave && failedSave.title === waiter.title && failedSave.changeCount >= waiter.changeCount) {
+			waiter.err = failedSave.err;
+		} else if(self.isUnsaved(waiter.title,waiter.changeCount)) {
+			return true;
+		}
+		settled.push(waiter);
+		return false;
+	});
+	$tw.utils.each(settled,function(waiter) {
+		waiter.callback(waiter.err || null);
+	});
+};
+
+/*
+Check whether a tiddler still has to be saved. The optional changeCount asks for an older version than the current one
+*/
+Syncer.prototype.isUnsaved = function(title,changeCount) {
+	var tiddler = this.wiki.tiddlerExists(title) && this.wiki.getTiddler(title),
+		tiddlerInfo = this.tiddlerInfo[title];
+	if(!tiddler || (tiddlerInfo && tiddlerInfo.changeCount >= (changeCount || this.wiki.getChangeCount(title)))) {
+		return false;
+	}
+	return this.getSyncedTiddlers(function(callback) {
+		callback(tiddler,title);
+	}).length > 0;
+};
+
+/*
+Process the next task. After a failed save, skipSaves makes room for the other tasks before the next save is tried
+*/
+Syncer.prototype.processTaskQueue = function(skipSaves) {
 	var self = this;
+	this.settleSaveWaiters();
 	// Only process a task if the sync adaptor is fully initialised and we're not already performing
 	// a task. If we are already performing a task then we'll dispatch the next one when it completes
 	if((!this.syncadaptor.isReady || this.syncadaptor.isReady()) && this.numTasksInProgress === 0) {
 		// Choose the next task to perform
-		var task = this.chooseNextTask();
+		var task = this.chooseNextTask(skipSaves);
 		// Perform the task if we had one
 		if(typeof task === "object" && task !== null) {
 			this.numTasksInProgress += 1;
@@ -433,7 +484,11 @@ Syncer.prototype.processTaskQueue = function() {
 				if(err) {
 					self.displayError("Sync error while processing " + task.type + " of '" + task.title + "'",err);
 					self.updateDirtyStatus();
-					self.triggerTimeout(self.errorRetryInterval);
+					if(task.type === "save") {
+						self.processTaskQueue(true);
+					} else {
+						self.triggerTimeout(self.errorRetryInterval);
+					}
 				} else {
 					self.updateDirtyStatus();
 					// Process the next task
@@ -445,7 +500,7 @@ Syncer.prototype.processTaskQueue = function() {
 			this.updateDirtyStatus();
 			// And trigger a timeout if there is a pending task
 			if(task === true) {
-				this.triggerTimeout(this.taskTimerInterval);
+				this.triggerTimeout(this.pendingInterval);
 			} else if(this.canSyncFromServer()) {
 				this.triggerTimeout(this.pollTimerInterval);
 			}
@@ -475,10 +530,13 @@ Returns either:
 * the boolean true if there are pending sync tasks that aren't yet due
 * null if there's no pending sync tasks (just the next poll)
 */
-Syncer.prototype.chooseNextTask = function() {
-	var now = new Date(),
+Syncer.prototype.chooseNextTask = function(skipSaves) {
+	var self = this,
+		now = new Date(),
 		thresholdLastSaved = now - this.throttleInterval,
-		havePending = null;
+		havePending = null,
+		retry = null;
+	this.pendingInterval = this.taskTimerInterval;
 	// First we look for tiddlers that have been modified locally and need saving back to the server
 	var titles = this.getSyncedTiddlers();
 	for(var index=0; index<titles.length; index++) {
@@ -490,13 +548,27 @@ Syncer.prototype.chooseNextTask = function() {
 			var hasChanged = !tiddlerInfo || this.wiki.getChangeCount(title) > tiddlerInfo.changeCount,
 				isReadyToSave = !tiddlerInfo || !tiddlerInfo.timestampLastSaved || tiddlerInfo.timestampLastSaved < thresholdLastSaved;
 			if(hasChanged) {
-				if(isReadyToSave) {
+				var failedSave = this.failedSaves[title];
+				if(!isReadyToSave) {
+					havePending = true;
+				} else if(skipSaves) {
+					retry = {title: title, time: now.valueOf() + this.errorRetryInterval};
+				} else if(!failedSave) {
 					return new SaveTiddlerTask(this,title);
 				} else {
-					havePending = true;
+					// An edit may have removed the reason for the failure, so an edited tiddler doesn't wait
+					var isEdited = this.wiki.getChangeCount(title) !== failedSave.changeCount,
+						retryTime = failedSave.timestamp + (isEdited ? 0 : this.errorRetryInterval);
+					if(!retry || retryTime < retry.time) {
+						retry = {title: title, time: retryTime};
+					}
 				}
 			}
 		}
+	}
+	// Failed saves come after all other saves, so that a tiddler that can't be saved doesn't block them
+	if(retry && retry.time <= now) {
+		return new SaveTiddlerTask(this,retry.title);
 	}
 	// Second we check for an outstanding sync from server
 	if(this.forceSyncFromServer || (this.timestampLastSyncFromServer && (now.valueOf() >= (this.timestampLastSyncFromServer.valueOf() + this.pollTimerInterval)))) {
@@ -513,13 +585,18 @@ Syncer.prototype.chooseNextTask = function() {
 		}
 	}
 	// Finally, check for tiddlers that need loading
-	title = Object.keys(this.titlesToBeLoaded)[0];
+	title = Object.keys(this.titlesToBeLoaded).find(function(title) {
+		return !self.isUnsaved(title);
+	});
 	if(title) {
 		delete this.titlesToBeLoaded[title];
 		return new LoadTiddlerTask(this,title);
 	}
 	// No tasks are ready now, but might be in the future
-	return havePending;
+	if(retry && (skipSaves || !havePending)) {
+		this.pendingInterval = retry.time - now;
+	}
+	return havePending || (retry ? true : null);
 };
 
 function SaveTiddlerTask(syncer,title) {
@@ -539,10 +616,16 @@ SaveTiddlerTask.prototype.run = function(callback) {
 	this.syncer.logger.log("Dispatching 'save' task:",this.title);
 	if(tiddler) {
 		this.syncer.syncadaptor.saveTiddler(tiddler,function(err,adaptorInfo,revision) {
-			// If there's an error, exit without changing any internal state
+			// If there's an error, only remember that the save failed
 			if(err) {
+				self.syncer.failedSaves[self.title] = {
+					changeCount: changeCount,
+					timestamp: Date.now()
+				};
+				self.syncer.settleSaveWaiters({title: self.title, changeCount: changeCount, err: err});
 				return callback(err);
 			}
+			delete self.syncer.failedSaves[self.title];
 			// Adjust the info stored about this tiddler
 			self.syncer.tiddlerInfo[self.title] = {
 				changeCount: changeCount,
@@ -642,7 +725,7 @@ SyncFromServerTask.prototype.run = function(callback) {
 					self.syncer.titlesToBeLoaded[title] = true;
 				});
 				$tw.utils.each(updates.deletions,function(title) {
-					if(syncSystemFromServer || !self.syncer.wiki.isSystemTiddler(title)) {
+					if((syncSystemFromServer || !self.syncer.wiki.isSystemTiddler(title)) && !self.syncer.isUnsaved(title)) {
 						delete self.syncer.tiddlerInfo[title];
 						self.syncer.logger.log("Deleting tiddler missing from server:",title);
 						self.syncer.wiki.deleteTiddler(title);
@@ -675,7 +758,7 @@ SyncFromServerTask.prototype.run = function(callback) {
 				// Ignore the incoming tiddler if it's the same as the revision we've already got
 				if(currRevision !== incomingRevision) {
 					// Only load the skinny version if we don't already have a fat version of the tiddler
-					if(!tiddler || tiddler.fields.text === undefined) {
+					if(!tiddler || (tiddler.fields.text === undefined && !self.syncer.isUnsaved(tiddlerFields.title))) {
 						self.syncer.storeTiddler(tiddlerFields);
 					}
 					// Do a full load of this tiddler
@@ -684,7 +767,7 @@ SyncFromServerTask.prototype.run = function(callback) {
 			}
 			// Delete any tiddlers that were previously reported but missing this time
 			$tw.utils.each(previousTitles,function(title) {
-				if(syncSystemFromServer || !self.syncer.wiki.isSystemTiddler(title)) {
+				if((syncSystemFromServer || !self.syncer.wiki.isSystemTiddler(title)) && !self.syncer.isUnsaved(title)) {
 					delete self.syncer.tiddlerInfo[title];
 					self.syncer.logger.log("Deleting tiddler missing from server:",title);
 					self.syncer.wiki.deleteTiddler(title);
