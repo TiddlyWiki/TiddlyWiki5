@@ -1,10 +1,10 @@
-title: $:/changenotes/5.5.0/#TODO
+title: $:/changenotes/5.5.0/#10256
 tags: $:/tags/ChangeNote
 change-type: bugfix
 change-category: nodejs
 description: Fixed missing warning if the server can't save a tiddler
 release: 5.5.0
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/TODO https://github.com/TiddlyWiki/TiddlyWiki5/issues/4742
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10256 https://github.com/TiddlyWiki/TiddlyWiki5/issues/4742
 github-contributors: pmario
 type: text/vnd.tiddlywiki
 
