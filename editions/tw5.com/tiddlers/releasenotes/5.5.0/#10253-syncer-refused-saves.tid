@@ -4,7 +4,7 @@ change-type: bugfix
 change-category: internal
 description: Fixed one tiddler that can't be saved blocking all other saves
 release: 5.5.0
-github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10253 https://github.com/TiddlyWiki/TiddlyWiki5/issues/4742
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10253 https://github.com/TiddlyWiki/TiddlyWiki5/issues/10254
 github-contributors: pmario
 type: text/vnd.tiddlywiki
 
