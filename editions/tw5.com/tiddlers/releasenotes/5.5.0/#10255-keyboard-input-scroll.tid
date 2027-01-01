@@ -1,0 +1,13 @@
+change-category: usability
+change-type: enhancement
+description: Scroll through search results without moving the sidebar
+github-contributors: superuser-does
+github-links: https://github.com/TiddlyWiki/TiddlyWiki5/pull/10255
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/#10255-keyboard-input-scroll
+type: text/vnd.tiddlywiki
+
+* Sidebar search results now have their own scrollbar
+* Long titles wrap so you can read them without scrolling sideways.<br>The same applies when you in other dropdowns, like selecting field names or tags.
+* As you move through the list with the arrow keys, the highlighted item stays in view.<br>For example, if you search for `tiddler` in the sidebar and pressing <kbd>↑</kbd> once. The list will now scroll straight to the last match.

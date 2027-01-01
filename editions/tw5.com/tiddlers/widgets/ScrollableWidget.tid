@@ -14,13 +14,27 @@ The scrollable widget wraps its content in a scrollable frame. The user can scro
 The content of the `<$scrollable>` widget is displayed within a pair of wrapper DIVs. If the inner DIV is larger then it scrolls within the outer one. CSS is used to specify the size of the outer wrapper.
 
 |!Attribute |!Description |
-|class |The CSS class(es) to be applied to the outer DIV |
+|class |Optional CSS classes to apply to the outer DIV. <<.from-version "5.5.0">> The widget adds `tc-scrollable` automatically |
 |fallthrough |See below |
 |bind |<<.from-version "5.3.2">> Optional title of tiddler to which the scroll position should be bound |
 
 Binding the scroll position to a tiddler automatically copies the scroll coordinates into the `scroll-left` and `scroll-top` fields after scrolling occurs. Conversely, setting those field values will automatically cause the scrollable to scroll if it can.
 
 <$macrocall $name=".note" _="""If a scrollable widget can't handle the `tm-scroll` message because the inner DIV fits within the outer DIV, then by default the message falls through to the parent widget. Setting the ''fallthrough'' attribute to `no` prevents this behaviour."""/> 
+
+
+!! Keeping the selected item in view
+
+<<.from-version "5.5.0">> To keep the selected item in view, wrap your list in `<$scrollable>` and give the currently selected item the class `tc-scrollable-follow-item`. The widget will scroll automatically as the selection changes.
+
+This is how sidebar search keeps the highlighted result in view when using the [[keyboard-driven-input macro|keyboard-driven-input Macro]].
+
+For example, if you store the selected title in a variable called `selectedTitle`, you can use the following inside your `<$list>`:
+
+```
+<$link class={{{ [<currentTiddler>match<selectedTitle>then[tc-scrollable-follow-item]] }}}/>
+```
+
 
 ! Examples
 
