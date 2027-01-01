@@ -8,7 +8,7 @@ first-search-filter: [has:field[bibtex-entry-type]search:-created,modified,creat
 
 <$list filter="[<userInput>minlength[1]]" variable="ignore">
 	<$list filter={{{ [<configTiddler>get[first-search-filter]] }}} emptyMessage={{$:/language/Search/Matches/NoResult}}>
-		<span class={{{ [<currentTiddler>addsuffix[-primaryList]] -[<searchListState>get[text]] +[then[]else[tc-list-item-selected]] }}}>
+		<span class={{{ [<currentTiddler>addsuffix[-primaryList]] -[<searchListState>get[text]] +[then[]else[tc-list-item-selected tc-scrollable-follow-item]] }}}>
 			<$transclude tiddler="$:/core/ui/ListItemTemplate"/>
 		</span>
 	</$list>
