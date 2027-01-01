@@ -5,6 +5,7 @@ advanced-search: ctrl-shift-A
 advanced-search-sidebar: alt-Enter
 cancel-edit-tiddler: escape
 change-sidebar-layout: shift-alt-Down
+close-dialog: Escape
 delete-field: shift-alt-D
 excise: ctrl-E
 sidebar-search: ctrl-shift-F

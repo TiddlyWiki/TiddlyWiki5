@@ -13,7 +13,8 @@ The tiddler to be displayed can contain the following optional fields that are u
 |subtitle|The subtitle text for a modal, displayed in a `h3` html tag|
 |class|An additional class to apply to the modal wrapper|
 |help|An optional external link that will be displayed at the left of the footer with the text "Help"|
-|mask-closable|When set to ''yes'' or ''true'', will close the modal dialog when the mask (area outside the modal) is clicked|
+|mask-closable|<<.from-version 5.2.4>> Determines whether clicking the mask (the area outside the modal) closes the modal. <<.from-version 5.4.0>> Defaults to ''yes''. Set to ''no'' to disable.|
+|shortcut-closable|<<.from-version 5.5.0>> Defaults to ''yes''. Set to ''no'' to disable the `close-dialog` shortcut (<kbd><<displayshortcuts "((close-dialog))">></kbd>) and browser close requests such as Back on Android|
 
 <<.from-version "5.5.0">> Each of these fields can be overridden for a particular modal by passing a parameter of the same name prefixed with ''modal-'' (for example ''modal-footer'') with the [[WidgetMessage: tm-modal]]. The parameter takes precedence over the field.
 
@@ -21,7 +22,9 @@ Note that the footer and subtitle fields are not limited to plain text, and wiki
 
 Modals are displayed with the [[WidgetMessage: tm-modal]].
 
-<<.tip """<$macrocall $name=".from-version" version="5.2.4"/> allow using "mask-closable" field""">>
+The `close-dialog` [[keyboard shortcut|KeyboardShortcuts]] and [[close requests|https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher]] (e.g. pressing Back on Android) will close the topmost modal. If a drop-down is open inside it, the first press closes the drop-down instead as standard.
+
+The `shortcut-closable` and `mask-closable` fields are independent. If the user must choose an option, set both to ''no'' and provide a button that sends [[WidgetMessage: tm-close-tiddler]].
 
 !! Examples
 

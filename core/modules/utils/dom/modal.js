@@ -14,6 +14,7 @@ var navigator = require("$:/core/modules/widgets/navigator.js");
 var Modal = function(wiki) {
 	this.wiki = wiki;
 	this.modalCount = 0;
+	this.modalStacks = new WeakMap();
 };
 
 /*
@@ -48,6 +49,66 @@ Modal.prototype.makeWidgetForParameter = function(text,options) {
 };
 
 /*
+Only the top modal in each document handles close requests
+*/
+Modal.prototype.updateCloseHandler = function(doc) {
+	var stack = this.modalStacks.get(doc),
+		modal = stack.modals[stack.modals.length - 1],
+		keyboard = $tw.keyboardManager,
+		watcher;
+	if(stack.removeListeners) {
+		stack.removeListeners();
+	}
+	if(!modal || !modal.close) {
+		stack.removeListeners = null;
+		return;
+	}
+	function watch() {
+		watcher = new doc.defaultView.CloseWatcher();
+		watcher.onclose = requestClose;
+	}
+	function requestClose(nativeEvent) {
+		var popupCount = $tw.popup && $tw.popup.popups.length;
+		if(popupCount && modal.wrapper.querySelector(".tc-popup:not([hidden])")) {
+			$tw.popup.cancel(popupCount - 1);
+			// Native close requests consume the watcher
+			if(nativeEvent) {
+				watch();
+			}
+		} else {
+			modal.close();
+		}
+	}
+	function keydown(event) {
+		// Capture keys when focus is behind the modal. Inside it, let widgets handle the key before it bubbles to the wrapper.
+		var deferToWidgets = event.currentTarget === doc.body && modal.wrapper.contains(event.target);
+		if(deferToWidgets || event.defaultPrevented || event.isComposing) {
+			return;
+		}
+		if(keyboard.checkKeyDescriptors(event,keyboard.parseKeyDescriptors("((close-dialog))"))) {
+			event.preventDefault();
+			event.stopPropagation();
+			requestClose();
+		} else if(watcher && event.key === "Escape") {
+			// Don't let CloseWatcher bypass a customised shortcut
+			event.preventDefault();
+		}
+	}
+	doc.body.addEventListener("keydown",keydown,true);
+	modal.wrapper.addEventListener("keydown",keydown,false);
+	if(doc.defaultView.CloseWatcher) {
+		watch();
+	}
+	stack.removeListeners = function() {
+		doc.body.removeEventListener("keydown",keydown,true);
+		modal.wrapper.removeEventListener("keydown",keydown,false);
+		if(watcher) {
+			watcher.destroy();
+		}
+	};
+};
+
+/*
 Display a modal dialogue
 	title: Title of tiddler to display
 	options: see below
@@ -57,7 +118,7 @@ Options include:
 	variables: from event.paramObject
 
 The following parameters in options.variables take precedence over the field of the same name, without the "modal-" prefix, in the tiddler being displayed:
-	modal-subtitle, modal-footer (wikitext), modal-class, modal-help, modal-mask-closable
+	modal-subtitle, modal-footer (wikitext), modal-class, modal-help, modal-mask-closable, modal-shortcut-closable
 */
 Modal.prototype.display = function(title,options) {
 	options = options || {};
@@ -98,7 +159,7 @@ Modal.prototype.display = function(title,options) {
 		modalFooterButtons = this.srcDocument.createElement("span");
 	// Up the modal count and adjust the body class
 	this.modalCount++;
-	this.adjustPageClass();
+	this.adjustPageClass(this.srcDocument,true);
 	// Add classes
 	$tw.utils.addClass(wrapper,"tc-modal-wrapper");
 	var extraClass = customisation("class");
@@ -252,12 +313,21 @@ Modal.prototype.display = function(title,options) {
 	};
 	this.wiki.addEventListener("change",refreshHandler);
 	// Add the close event handler
-	var closeHandler = function(event) {
+	var doc = this.srcDocument,
+		stack = this.modalStacks.get(doc) || {modals: []},
+		modal = {wrapper: wrapper};
+	var closeHandler = function() {
+		var index = stack.modals.indexOf(modal);
+		if(index === -1) {
+			return false;
+		}
+		stack.modals.splice(index,1);
+		self.updateCloseHandler(doc);
 		// Remove our refresh handler
 		self.wiki.removeEventListener("change",refreshHandler);
 		// Decrease the modal count and adjust the body class
 		self.modalCount--;
-		self.adjustPageClass();
+		self.adjustPageClass(doc,stack.modals.length > 0);
 		// Force layout and animate the modal message away
 		$tw.utils.forceLayout(modalBackdrop);
 		$tw.utils.forceLayout(modalWrapper);
@@ -265,13 +335,13 @@ Modal.prototype.display = function(title,options) {
 			{opacity: "0"}
 		]);
 		$tw.utils.setStyle(modalWrapper,[
-			{transform: "translateY(" + self.srcWindow.innerHeight + "px)"}
+			{transform: "translateY(" + doc.defaultView.innerHeight + "px)"}
 		]);
 		// Set up an event for the transition end
-		self.srcWindow.setTimeout(function() {
+		doc.defaultView.setTimeout(function() {
 			if(wrapper.parentNode) {
 				// Remove the modal message from the DOM
-				self.srcDocument.body.removeChild(wrapper);
+				doc.body.removeChild(wrapper);
 			}
 		},duration);
 		// Don't let anyone else handle the tm-close-tiddler message
@@ -280,11 +350,17 @@ Modal.prototype.display = function(title,options) {
 	headerWidgetNode.addEventListener("tm-close-tiddler",closeHandler,false);
 	bodyWidgetNode.addEventListener("tm-close-tiddler",closeHandler,false);
 	footerWidgetNode.addEventListener("tm-close-tiddler",closeHandler,false);
-	// Whether to close the modal dialog when the mask (area outside the modal) is clicked
-	var maskClosable = customisation("mask-closable");
-	if(maskClosable === undefined || maskClosable === "yes" || maskClosable === "true" || maskClosable === "") {
+	// Mask clicks and close requests can be disabled independently.
+	var enabled = function(name) {
+		return [undefined,"yes","true",""].includes(customisation(name));
+	};
+	if(enabled("mask-closable")) {
 		modalBackdrop.addEventListener("click",closeHandler,false);
 	}
+	modal.close = enabled("shortcut-closable") ? closeHandler : null;
+	stack.modals.push(modal);
+	this.modalStacks.set(doc,stack);
+	this.updateCloseHandler(doc);
 	// Set up animation for the styles
 	$tw.utils.setStyle(modalBackdrop,[
 		{transition: "opacity " + duration + "ms ease-out"}
@@ -304,12 +380,12 @@ Modal.prototype.display = function(title,options) {
 	]);
 };
 
-Modal.prototype.adjustPageClass = function() {
-	var windowContainer = $tw.pageContainer ? ($tw.pageContainer === this.srcDocument.body.firstChild ? $tw.pageContainer : this.srcDocument.body.firstChild) : null;
+Modal.prototype.adjustPageClass = function(doc,displayed) {
+	var windowContainer = $tw.pageContainer && doc.body.firstChild;
 	if(windowContainer) {
-		$tw.utils.toggleClass(windowContainer,"tc-modal-displayed",this.modalCount > 0);
+		$tw.utils.toggleClass(windowContainer,"tc-modal-displayed",displayed);
 	}
-	$tw.utils.toggleClass(this.srcDocument.body,"tc-modal-prevent-scroll",this.modalCount > 0);
+	$tw.utils.toggleClass(doc.body,"tc-modal-prevent-scroll",displayed);
 };
 
 exports.Modal = Modal;

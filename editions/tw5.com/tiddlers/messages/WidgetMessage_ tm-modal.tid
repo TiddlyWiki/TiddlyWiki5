@@ -14,11 +14,12 @@ type: text/vnd.tiddlywiki
 |modal-class |<<.from-version 5.5.0>> Overrides the `class` field of the modal tiddler |
 |modal-help |<<.from-version 5.5.0>> Overrides the `help` field of the modal tiddler |
 |modal-mask-closable |<<.from-version 5.5.0>> Overrides the `mask-closable` field of the modal tiddler |
+|modal-shortcut-closable |<<.from-version 5.5.0>> Overrides the `shortcut-closable` field of the modal tiddler |
 |inherit |<<.from-version 5.5.0>> ''yes'' places the modal under the widget that sent the message, so it sees the same variables, including procedures and functions, and messages from the modal that its own navigator does not handle go up through that widget's ancestors. ''no'' (the default) keeps the modal under the root widget |
 
 The modal message is usually generated with the ButtonWidget. The modal message is handled by the TiddlyWiki core.
 
-[[Fields within the tiddler|Modals]] being displayed in the modal can be used to customise its appearance. The `modal-subtitle`, `modal-footer`, `modal-class`, `modal-help` and `modal-mask-closable` parameters of the message can be used to customise the modal in the same way. A parameter takes precedence over the field of the same name without the `modal-` prefix, so a single modal tiddler can be reused with different titles, footers and behaviour.
+[[Fields within the tiddler|Modals]] being displayed in the modal can be used to customise its appearance and behaviour. Each `modal-` parameter above takes precedence over the field of the same name without the `modal-` prefix, so a single modal tiddler can be reused with different titles, footers and behaviour.
 
 Because these names are reserved for customising the modal, they are not intended to be used for passing values to the modal as variables.
 
