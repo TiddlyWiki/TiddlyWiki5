@@ -90,10 +90,12 @@ Command.prototype.fetchFiles = function(options) {
 };
 
 Command.prototype.fetchFile = function(url,options,callback,redirectCount) {
+	redirectCount = redirectCount || 0;
 	if(redirectCount > 10) {
 		return callback("Error too many redirects retrieving " + url);
 	}
 	var self = this,
+		URL = require("url").URL,
 		lib = url.substr(0,8) === "https://" ? require("https") : require("http");
 	lib.get(url).on("response",function(response) {
 		var type = (response.headers["content-type"] || "").split(";")[0],
@@ -109,8 +111,10 @@ Command.prototype.fetchFile = function(url,options,callback,redirectCount) {
 				self.processBody(Buffer.concat(data),type,options,url);
 				callback(null);
 			} else {
-				if(response.statusCode === 302 || response.statusCode === 303 || response.statusCode === 307) {
-					return self.fetchFile(response.headers.location,options,callback,redirectCount + 1);
+				var location = response.headers.location;
+				if(location && (response.statusCode === 302 || response.statusCode === 303 || response.statusCode === 307)) {
+					// The Location header can be relative to the URL that was requested
+					return self.fetchFile(new URL(location,url).href,options,callback,redirectCount + 1);
 				} else {
 					return callback("Error " + response.statusCode + " retrieving " + url);
 				}
