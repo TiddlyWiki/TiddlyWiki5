@@ -1,0 +1,54 @@
+title: ActionStopEventWidget
+tags: ActionWidgets Widgets
+created: 20261224173136028
+modified: 20261224173136028
+
+! Introduction
+
+<<.from-version "5.5.0">>
+
+//This is an advanced widget intended for use by those familiar with JavaScript handling of DOM events.//
+
+The action-stopevent widget is intended for use within action strings, typically in the actions attribute of widgets that respond to DOM events.
+
+It can be used alongside other action widgets to prevent the triggering event's default behaviour or stop it from propagating.
+
+By default, both `preventDefault()` and `stopPropagation()` are called on the triggering event.
+
+!! Content and Attributes
+
+The ''action-stopevent'' widget is invisible. Any content within it is ignored.
+
+|! Attribute |! Description |! Default |
+| `preventDefault` | Set to `no` to prevent the widget from calling `preventDefault()` on the event | `yes` |
+| `stopPropagation` | Set to `no` to prevent the widget from calling `stopPropagation()` on the event | `yes` |
+
+!! Examples
+
+Suppress the browser's context menu on right click, while still allowing the event to propagate:
+
+```
+<$eventcatcher
+	$contextmenu="""<$action-stopevent stopPropagation="no"/><$action-setfield $tiddler="$:/temp/demo" text="right click"/>"""
+	stopPropagation="never"
+	tag="div">
+	Right click me
+</$eventcatcher>
+```
+
+Stop an event only when actions are carried out. Here a <kbd>ctrl</kbd>-click is handled by the inner [[EventCatcherWidget]] alone, while any other click also reaches the outer one. The inner widget needs `stopPropagation="never"` so that it does not stop every event it has actions for:
+
+```
+<$eventcatcher $click="""<$action-setfield $tiddler="$:/temp/demo/outer" text="clicked"/>""" tag="div">
+	<$eventcatcher
+		$click="""<%if [<modifier>match[ctrl]] %><$action-stopevent/><$action-setfield $tiddler="$:/temp/demo/inner" text="ctrl clicked"/><%endif%>"""
+		stopPropagation="never"
+		tag="div">
+		Click or ctrl-click me
+	</$eventcatcher>
+</$eventcatcher>
+```
+
+!! Notes
+
+The widget is intended for use within action strings. It modifies the triggering event but does not interrupt the execution of subsequent actions.
