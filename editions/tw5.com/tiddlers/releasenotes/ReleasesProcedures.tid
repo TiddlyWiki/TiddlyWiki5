@@ -161,15 +161,15 @@ tags: $:/tags/Global
 </$list>
 \end change-note-list
 
-\procedure summary-tab()
+\procedure highlights-tab()
 \whitespace trim
 These are significant improvements that will benefit a broad range of users, and are recommended for everyone to explore.
 <$let show-type-badge="yes" show-category-badge="yes" show-change-impacts="yes" show-tiddler-link="yes"
-	summaryListField={{{ [<release>addprefix[highlights/]] }}}
+	highlightListField={{{ [<release>addprefix[highlights/]] }}}
 >
-<$macrocall $name="change-note-list" filter="[[$:/tw5.com/releases/info/summary-lists]get<summaryListField>enlist-input[]]"/>
+<$transclude $variable="change-note-list" filter="[[$:/tw5.com/releases/info/highlight-lists]get<highlightListField>enlist-input[]]"/>
 </$let>
-\end summary-tab
+\end highlights-tab
 
 \procedure release-tab-search(stateTiddler)
 \whitespace trim
@@ -355,7 +355,7 @@ These are significant improvements that will benefit a broad range of users, and
 <$macrocall
 	$name="tabs"
 	tabsList="[enlist{$:/tw5.com/releases/info/tab-order}]"
-	default="Summary"
+	default="Highlights"
 	class="doc-release-tabs"
 	template="$:/tw5.com/releases/tab-template"
 />
