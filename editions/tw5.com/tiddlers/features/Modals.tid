@@ -22,7 +22,7 @@ Note that the footer and subtitle fields are not limited to plain text, and wiki
 
 Modals are displayed with the [[WidgetMessage: tm-modal]].
 
-The `close-dialog` [[keyboard shortcut|KeyboardShortcuts]] and[[close requests|https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher]] (e.g. the Android Back button) will close the topmost modal. If a drop-down is open inside it, the first press closes the drop-down instead as standard.
+The `close-dialog` [[keyboard shortcut|KeyboardShortcuts]] and [[close requests|https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher]] (e.g. pressing Back on Android) will close the topmost modal. If a drop-down is open inside it, the first press closes the drop-down instead as standard.
 
 The `shortcut-closable` and `mask-closable` fields are independent. If the user must choose an option, set both to ''no'' and provide a button that sends [[WidgetMessage: tm-close-tiddler]].
 
