@@ -2,6 +2,12 @@
 
 # Build all tiddlywiki.com assets.
 
+# Default to a larger heap for Node.js, because rendering alltiddlers.html can exceed the default limit on smaller build machines
+
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=4096}"
+
+echo "Using NODE_OPTIONS as [$NODE_OPTIONS]"
+
 # Default to the current version number for building the plugin library
 
 if [  -z "$TW5_BUILD_VERSION" ]; then

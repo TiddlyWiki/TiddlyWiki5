@@ -1,0 +1,32 @@
+title: LiveReorder/DropListWithoutField
+description: A drop saves the order of a list that had none
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+A tag that has never been reordered has no tiddler, or one without a `list` field. The order shown while dragging has to be saved all the same.
++
+title: Alpha
+tags: Subject
++
+title: Beta
+tags: Subject
++
+title: $:/state/drag/preview/Subject
+start: Alpha Beta
+list: Beta Alpha
+mode: drop
++
+title: Actions
+
+\import [[$:/core/wiki/macros/dragndrop]]
+<$let dragState="$:/state/drag" list="Subject" commit="drop"><<live-reorder-drop-actions>></$let>
++
+title: Output
+
+<$text text={{{ [[Subject]is[missing]then[missing]] :else[[Subject]get[list]] :else[[empty]] }}}/>
++
+title: ExpectedResult
+
+<p>Beta Alpha</p>

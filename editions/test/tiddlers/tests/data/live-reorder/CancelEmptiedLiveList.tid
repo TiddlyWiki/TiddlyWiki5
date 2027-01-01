@@ -1,0 +1,37 @@
+title: LiveReorder/CancelEmptiedLiveList
+description: A cancelled drag gives a live list its only item back
+type: text/vnd.tiddlywiki-multiple
+tags: [[$:/tags/wiki-test-spec]]
+
+title: Narrative
+
+A live list is written to while dragging. Taking its only item elsewhere empties it, and it has to be filled again if the drag is cancelled.
++
+title: From
+list: 
++
+title: To
+list: Beta Alpha
++
+title: $:/state/drag/preview/From
+start: Alpha
+list: 
+mode: live
++
+title: $:/state/drag/preview/To
+start: Beta
+list: Beta Alpha
+mode: live
++
+title: Actions
+
+\import [[$:/core/wiki/macros/dragndrop]]
+<$let dragState="$:/state/drag" list="To" commit="live"><<live-reorder-restore-actions>></$let>
++
+title: Output
+
+<$text text={{{ [[From]is[missing]then[missing]] :else[[From]get[list]] :else[[empty]] }}}/> <$text text={{{ [[To]is[missing]then[missing]] :else[[To]get[list]] :else[[empty]] }}}/>
++
+title: ExpectedResult
+
+<p>Alpha Beta</p>
