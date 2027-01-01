@@ -101,6 +101,7 @@ describe("Widget DOM node classes", function() {
 			"reveal": ["tc-reveal"],
 			"eventcatcher": ["tc-eventcatcher"],
 			"keyboard": ["tc-keyboard"],
+			"scrollable": ["tc-scrollable"],
 			"edit-text": []
 		};
 

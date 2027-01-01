@@ -128,6 +128,31 @@ ScrollableWidget.prototype.scrollSelectorIntoView = function(baseElement,selecto
 };
 
 /*
+Follow the marked item without undoing manual scrolling on unrelated refreshes
+*/
+ScrollableWidget.prototype.followItem = function() {
+	var outer = this.outerDomNode;
+	if(outer.isTiddlyWikiFakeDom) {
+		return;
+	}
+	// Ignore items belonging to nested scrollables
+	var items = this.innerDomNode.getElementsByClassName("tc-scrollable-follow-item"),
+		item;
+	for(var i = 0; i < items.length; i++) {
+		if(items[i].closest(".tc-scrollable") === outer) {
+			item = items[i];
+			break;
+		}
+	}
+	if(item !== this.followedItem) {
+		this.followedItem = item;
+		if(item && (outer.scrollHeight > outer.clientHeight || outer.scrollWidth > outer.clientWidth)) {
+			this.scrollIntoView(item,null,{animationDuration: 0});
+		}
+	}
+};
+
+/*
 Render this widget into the DOM
 */
 ScrollableWidget.prototype.render = function(parent,nextSibling) {
@@ -166,11 +191,12 @@ ScrollableWidget.prototype.render = function(parent,nextSibling) {
 	this.innerDomNode = this.document.createElement("div");
 	this.outerDomNode.appendChild(this.innerDomNode);
 	// Assign classes
-	this.outerDomNode.className = this["class"] || "";
+	this.assignDomNodeClasses();
 	// Insert element
 	parent.insertBefore(this.outerDomNode,nextSibling);
 	this.domNodes.push(this.outerDomNode);
 	this.renderChildren(this.innerDomNode,null);
+	this.followItem();
 	// If the scroll position is bound to a tiddler
 	if(this.scrollableBind) {
 		// After a delay for rendering, scroll to the bound position
@@ -226,9 +252,15 @@ Compute the internal state of the widget
 ScrollableWidget.prototype.execute = function() {
 	// Get attributes
 	this.scrollableBind = this.getAttribute("bind");
-	this["class"] = this.getAttribute("class");
 	// Make child widgets
 	this.makeChildWidgets();
+};
+
+ScrollableWidget.prototype.assignDomNodeClasses = function() {
+	this.appliedClass = this.applyDomNodeClasses(this.outerDomNode,{
+		oldClassString: this.appliedClass,
+		reservedClasses: "tc-scrollable"
+	});
 };
 
 /*
@@ -237,8 +269,7 @@ Selectively refreshes the widget if needed. Returns true if the widget or any of
 ScrollableWidget.prototype.refresh = function(changedTiddlers) {
 	var changedAttributes = this.computeAttributes();
 	if(changedAttributes["class"]) {
-		this.refreshSelf();
-		return true;
+		this.assignDomNodeClasses();
 	}
 	// If the bound tiddler has changed, update the eventListener and update scroll position
 	if(changedAttributes["bind"]) {
@@ -251,6 +282,7 @@ ScrollableWidget.prototype.refresh = function(changedTiddlers) {
 	}
 	// Refresh children
 	var result = this.refreshChildren(changedTiddlers);
+	this.followItem();
 	// If the bound tiddler has changed, update scroll position
 	if(changedAttributes["bind"] || changedTiddlers[this.getAttribute("bind")]) {
 		this.updateScrollPositionFromBoundTiddler();
