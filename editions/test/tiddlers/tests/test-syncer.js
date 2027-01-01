@@ -13,7 +13,7 @@ To see it by hand, run a wiki with the filesystem and tiddlyweb plugins, replace
 
 describe("Syncer with refused saves", function() {
 
-	var wiki, syncer, refused, attempts, reads, waiting;
+	var wiki, syncer, refused, attempts, waiting, server;
 
 	function createSyncer(errorRetryInterval) {
 		wiki = new $tw.Wiki();
@@ -28,9 +28,11 @@ describe("Syncer with refused saves", function() {
 				getTiddlerInfo: function() {
 					return {};
 				},
-				getUpdatedTiddlers: function(syncer,callback) {
-					reads++;
-					callback(null,{modifications: [], deletions: []});
+				loadTiddler: function(title,callback) {
+					callback(null,{title: title, text: "from server", revision: "9"});
+				},
+				getTiddlerRevision: function() {
+					return "1";
 				},
 				saveTiddler: function(tiddler,callback) {
 					var title = tiddler.fields.title;
@@ -55,8 +57,8 @@ describe("Syncer with refused saves", function() {
 	beforeEach(function() {
 		refused = [];
 		attempts = [];
-		reads = 0;
 		waiting = null;
+		server = null;
 	});
 
 	afterEach(function() {
@@ -99,18 +101,70 @@ describe("Syncer with refused saves", function() {
 		expect(syncer.isDirty()).toBe(false);
 	});
 
-	// A is refused and waits for its retry while B is saved. Reading from the server now could overwrite the unsaved edit of A
-	it("should not read from the server while a save is refused", async function() {
-		createSyncer(60 * 60 * 1000);
-		refused = ["A"];
-		wiki.addTiddler({title: "A"});
-		await saveAttempts(1);
-		var readsBefore = reads;
-		syncer.forceSyncFromServer = true;
-		wiki.addTiddler({title: "B"});
-		await saveAttempts(2);
-		expect(attempts).toEqual(["A","B"]);
-		expect(reads).toBe(readsBefore);
+	// A is known to the server, edited in the browser and refused. N is new on the server and D was deleted there
+	describe("while the server has changes", function() {
+
+		async function refuseAndRead() {
+			createSyncer(20);
+			["A","D"].forEach(function(title) {
+				syncer.storeTiddler({title: title, text: "old"});
+			});
+			Object.assign(syncer.syncadaptor,server);
+			refused = ["A"];
+			wiki.addTiddler({title: "A", text: "edited"});
+			syncer.forceSyncFromServer = true;
+			await saveAttempts(4);
+			expect(wiki.getTiddlerText("N")).toBe("from server");
+			expect(wiki.tiddlerExists("D")).toBe(false);
+			expect(wiki.getTiddlerText("A")).toBe("edited");
+			expect(syncer.isDirty()).toBe(true);
+			refused = [];
+			await saveAttempts(1 + attempts.length);
+			expect(syncer.tiddlerInfo.A.changeCount).toBe(wiki.getChangeCount("A"));
+		}
+
+		it("should apply them, but not overwrite an unsaved edit", async function() {
+			server = {getUpdatedTiddlers: function(syncer,callback) {
+				callback(null,{modifications: ["A","N"], deletions: ["D"]});
+			}};
+			await refuseAndRead();
+		});
+
+		it("should apply them, but not delete a tiddler with an unsaved edit", async function() {
+			server = {getUpdatedTiddlers: function(syncer,callback) {
+				callback(null,{modifications: ["N"], deletions: ["A","D"]});
+			}};
+			await refuseAndRead();
+		});
+
+		it("should do the same with a list of skinny tiddlers that has a new revision of it", async function() {
+			server = {getSkinnyTiddlers: function(callback) {
+				callback(null,[{title: "A", revision: "9"},{title: "N", revision: "9"}]);
+			}};
+			await refuseAndRead();
+		});
+
+		it("should do the same with a list of skinny tiddlers that lacks it", async function() {
+			server = {getSkinnyTiddlers: function(callback) {
+				callback(null,[{title: "N", revision: "9"}]);
+			}};
+			await refuseAndRead();
+		});
+
+		// A was never opened, so its text is not in the browser. Its tags were edited
+		it("should not overwrite the edit of a tiddler that is not loaded yet", async function() {
+			createSyncer(20);
+			syncer.storeTiddler({title: "A", tags: "old"});
+			syncer.syncadaptor.getSkinnyTiddlers = function(callback) {
+				callback(null,[{title: "A", tags: "from-server", revision: "9"},{title: "N", revision: "9"}]);
+			};
+			refused = ["A"];
+			wiki.addTiddler({title: "A", tags: "edited"});
+			syncer.forceSyncFromServer = true;
+			await saveAttempts(3);
+			expect(wiki.getTiddlerText("N")).toBe("from server");
+			expect(wiki.getTiddler("A").fields.tags).toEqual(["edited"]);
+		});
 	});
 
 	// The server answers a PUT request with this result, so it has to come for every tiddler
